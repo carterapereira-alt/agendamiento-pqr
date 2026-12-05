@@ -3,288 +3,290 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RutaPQR - Agendamiento Inteligente y Terreno</title>
+  <title>RutaPQR • Gestión Operativa y Terreno</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
-    .scroll-suave::-webkit-scrollbar { height: 8px; width: 8px; }
-    .scroll-suave::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .glass-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05); }
+    .btn-primary { background: linear-gradient(135deg, #059669 0%, #10b981 100%); }
+    .btn-primary:hover { background: linear-gradient(135deg, #047857 0%, #059669 100%); }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="min-h-screen flex flex-col">
 
-  <!-- BARRA SUPERIOR -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- NAVEGACIÓN SUPERIOR LIMPIA -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Marca -->
       <div class="flex items-center gap-3">
-        <div class="bg-emerald-500 p-2 rounded-xl text-slate-900 shadow">
-          <i data-lucide="route" class="w-6 h-6"></i>
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20">
+          <i data-lucide="navigation" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="font-extrabold text-lg leading-tight tracking-tight">RutaPQR <span class="text-emerald-400">En Línea</span></h1>
-          <p class="text-xs text-slate-400" id="subtitulo-estado">Conectando con la nube de tu equipo...</p>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900">Ruta<span class="text-emerald-600">PQR</span></span>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
+            <span id="dot-sync" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="label-sync">Sincronizando...</span>
+          </div>
         </div>
       </div>
 
-      <!-- SELECTOR DE PERFIL -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="bg-slate-800 p-1 rounded-xl flex items-center gap-1 border border-slate-700">
-          <button onclick="cambiarPerfil('OFICINA')" id="btn-perfil-OFICINA" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-500 text-slate-950">
-            🖥️ Oficina (Agendar)
-          </button>
-          <button onclick="cambiarPerfil('JUAN CAMILO MORA RENGIFO')" id="btn-perfil-JUAN" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
-            👷 Juan Camilo (Terreno)
-          </button>
-          <button onclick="cambiarPerfil('JEFERSON TOLOZA TOLOZA')" id="btn-perfil-JEFERSON" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
-            👷 Jeferson (Terreno)
-          </button>
-        </div>
-
-        <button onclick="abrirModalNube()" id="btn-nube" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center gap-1.5 transition">
-          <span id="punto-nube" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span id="texto-nube">Nube</span>
+      <!-- Selector de Vista Principal -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+        <button onclick="cambiarVista('LLAMADAS')" id="nav-LLAMADAS" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs flex items-center gap-1.5">
+          <i data-lucide="headset" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span class="hidden sm:inline">Agendar</span> Llamadas
+        </button>
+        <button onclick="cambiarVista('TERRENO')" id="nav-TERRENO" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-600"></i>
+          Ruta Terreno
+        </button>
+        <button onclick="cambiarVista('GESTION')" id="nav-GESTION" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="folder-kanban" class="w-3.5 h-3.5 text-purple-600"></i>
+          Base y Excel
         </button>
       </div>
     </div>
-  </header>
+  </nav>
 
-  <!-- CONTENIDO PRINCIPAL -->
-  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+  <!-- CONTENIDO CENTRAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
-    <!-- TARJETAS DE RESUMEN -->
-    <section class="grid grid-cols-2 md:grid-cols-5 gap-3" id="panel-kpis"></section>
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: CENTRO DE LLAMADAS (ENFOCADO Y SIN DISTRACCIONES)            -->
+    <!-- ===================================================================== -->
+    <section id="vista-LLAMADAS" class="space-y-6">
+      <!-- Encabezado y métricas rápidas -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Centro de Agendamiento</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Contacta al usuario y registra el resultado en un clic.</p>
+        </div>
 
-    <!-- BARRA DE HERRAMIENTAS -->
-    <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Pestañas rápidas -->
-        <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
-          <button onclick="cambiarFiltroEstado('ACTIVOS')" id="tab-ACTIVOS" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm">
-            📋 Pendientes Activos (<span id="cnt-activos">0</span>)
+        <div class="flex items-center gap-2">
+          <select id="llamadas-filtro-gestor" onchange="renderizarLlamadas()" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 shadow-2xs focus:outline-none focus:border-emerald-500">
+            <option value="TODOS">Todos los gestores</option>
+            <option value="JUAN CAMILO MORA RENGIFO">Juan Camilo Mora (Comunas 11-13)</option>
+            <option value="JEFERSON TOLOZA TOLOZA">Jeferson Toloza (Comunas 14, 15, 21)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mini barra de progreso -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Por Llamar</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-0.5" id="kpi-por-llamar">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i data-lucide="phone-outgoing" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Reagendar +3d</p>
+            <p class="text-2xl font-extrabold text-amber-600 mt-0.5" id="kpi-reagendar">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="clock" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ya Agendados</p>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-0.5" id="kpi-agendados">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- TARJETA PRINCIPAL DE GESTIÓN ACTIVA -->
+      <div id="tarjeta-llamada-activa"></div>
+
+      <!-- COLA DE PENDIENTES (LISTA LIMPIA) -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-700">Cola de Llamadas Pendientes</h3>
+          <span class="text-xs text-slate-400">Haz clic en cualquier caso para gestionarlo</span>
+        </div>
+        <div id="lista-cola-llamadas" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: AGENDA DE TERRENO (PARA JUAN CAMILO Y JEFERSON EN CELULAR)   -->
+    <!-- ===================================================================== -->
+    <section id="vista-TERRENO" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button onclick="seleccionarGestorTerreno('JUAN CAMILO MORA RENGIFO')" id="btn-terreno-JUAN" class="px-4 py-2 rounded-xl text-xs font-extrabold transition bg-slate-900 text-white">
+            👷 Juan Camilo
           </button>
-          <button onclick="cambiarFiltroEstado('SIN_AGENDAR')" id="tab-SIN_AGENDAR" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
-            📞 Por Llamar / Validar (<span id="cnt-sin-agendar">0</span>)
-          </button>
-          <button onclick="cambiarFiltroEstado('AGENDADOS')" id="tab-AGENDADOS" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
-            📅 Agendados Terreno (<span id="cnt-agendados">0</span>)
-          </button>
-          <button onclick="cambiarFiltroEstado('REAGENDAR')" id="tab-REAGENDAR" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
-            🔄 Reagendar +3 Días (<span id="cnt-reagendar">0</span>)
-          </button>
-          <button onclick="cambiarFiltroEstado('EJECUTADOS')" id="tab-EJECUTADOS" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
-            ✅ Ejecutados (<span id="cnt-ejecutados">0</span>)
+          <button onclick="seleccionarGestorTerreno('JEFERSON TOLOZA TOLOZA')" id="btn-terreno-JEFERSON" class="px-4 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+            👷 Jeferson Toloza
           </button>
         </div>
 
-        <!-- Botones de Acción -->
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-slate-500">Fecha visita:</label>
+          <input type="date" id="terreno-fecha" onchange="renderizarTerreno()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800" />
+          <button onclick="document.getElementById('terreno-fecha').value=''; renderizarTerreno();" class="text-xs font-bold text-blue-600 hover:underline px-2">Ver todas</button>
+        </div>
+      </div>
+
+      <div id="lista-visitas-terreno" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 3: BASE COMPLETA, SUBIDA DE EXCEL Y EXPORTACIÓN                 -->
+    <!-- ===================================================================== -->
+    <section id="vista-GESTION" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Administración de Reportes Excel</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Sube el archivo crudo diario (23 columnas) para cruzar casos nuevos y depurar ejecutados automáticamente.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <label class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 shadow-sm transition">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
             Subir Excel Crudo
-            <input type="file" id="input-excel" accept=".xlsx,.xls,.csv" class="hidden" onchange="procesarExcelSubido(event)" />
+            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="procesarExcelSubido(event)" />
           </label>
-
-          <button onclick="generarRuteroAutomatico()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            Ordenar Rutero
-          </button>
-
-          <button onclick="exportarExcelActualizado()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            Descargar Excel
+          <button onclick="exportarExcelActualizado()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 shadow-sm transition">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            Descargar Reporte Completo
           </button>
         </div>
       </div>
 
-      <!-- FILTROS -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 pt-2 border-t border-slate-100">
-        <div class="relative md:col-span-2">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-          <input type="text" id="buscador" oninput="renderizar()" placeholder="Buscar caso, dirección, barrio o cliente..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500" />
+      <!-- Buscador y filtro de tabla -->
+      <div class="glass-card rounded-2xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="relative flex-1 min-w-[240px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+            <input type="text" id="tabla-buscador" oninput="renderizarTabla()" placeholder="Buscar por número de caso, cliente, dirección o barrio..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-emerald-500" />
+          </div>
+          <select id="tabla-estado" onchange="renderizarTabla()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+            <option value="TODOS">Todos los estados (58)</option>
+            <option value="AGENDADO">✅ Agendados</option>
+            <option value="SIN_AGENDAR">📞 Por Llamar</option>
+            <option value="PENDIENTE_VALIDAR">⏳ Pendiente Validar</option>
+            <option value="REAGENDAR_3D">🔄 Reagendar +3d</option>
+            <option value="EJECUTADO">🏁 Ejecutados</option>
+          </select>
         </div>
 
-        <select id="filtro-gestor" onchange="renderizar()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
-          <option value="TODOS">👷 Todos los Gestores</option>
-          <option value="JUAN CAMILO MORA RENGIFO">Juan Camilo Mora</option>
-          <option value="JEFERSON TOLOZA TOLOZA">Jeferson Toloza</option>
-        </select>
-
-        <select id="filtro-comuna" onchange="renderizar()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
-          <option value="TODAS">📍 Todas las Comunas</option>
-        </select>
-
-        <div class="flex gap-1.5">
-          <input type="date" id="filtro-fecha" onchange="renderizar()" title="Filtrar por fecha agendada" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500" />
-          <button onclick="limpiarFecha()" title="Ver todas las fechas" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-600">✕</button>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-400">
+                <th class="py-3 px-2">Caso</th>
+                <th class="py-3 px-2">Usuario / Contacto</th>
+                <th class="py-3 px-2">Dirección y Barrio</th>
+                <th class="py-3 px-2">Gestor</th>
+                <th class="py-3 px-2">Cita</th>
+                <th class="py-3 px-2">Estado</th>
+                <th class="py-3 px-2 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-tabla" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- LISTA DE CASOS -->
-    <section id="contenedor-casos" class="space-y-3"></section>
-
   </main>
 
-  <!-- MODAL 1: GESTIÓN DE LLAMADA, AGENDAMIENTO Y PANTALLAZOS -->
-  <div id="modal-gestion" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-4">
-      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+  <!-- MODAL SIMPLE: AGENDAR CITA O SUBIR PANTALLAZOS -->
+  <div id="modal-cita" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400" id="m-proceso">PQR</span>
-          <h2 class="text-lg font-extrabold" id="m-titulo">Caso #000000</h2>
+          <span class="text-[11px] font-bold text-emerald-400 uppercase" id="mc-sub">Agendar Visita</span>
+          <h3 class="font-extrabold text-base" id="mc-titulo">Caso #000000</h3>
         </div>
-        <button onclick="cerrarModalGestion()" class="text-slate-400 hover:text-white p-1">
-          <i data-lucide="x" class="w-6 h-6"></i>
-        </button>
+        <button onclick="cerrarModalCita()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto scroll-suave">
-        <!-- Datos del cliente -->
-        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="text-xs text-slate-500">Usuario / Contacto</p>
-              <p class="font-bold text-sm text-slate-900" id="m-cliente"></p>
-            </div>
-            <div class="flex flex-wrap gap-2" id="m-botones-contacto"></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-xs">
-            <div><span class="text-slate-500">Dirección:</span> <strong id="m-direccion"></strong></div>
-            <div><span class="text-slate-500">Barrio / Comuna:</span> <strong id="m-barrio"></strong></div>
-            <div><span class="text-slate-500">Motivo:</span> <strong id="m-motivo"></strong></div>
-            <div><span class="text-slate-500">Contrato:</span> <strong id="m-contrato"></strong></div>
-          </div>
-          <div class="pt-1">
-            <p class="text-xs text-slate-500 mb-1">Detalle de la solicitud:</p>
-            <p class="text-xs bg-white p-2.5 rounded-lg border border-slate-200 text-slate-700 max-h-24 overflow-y-auto" id="m-descripcion"></p>
-          </div>
-        </div>
-
-        <!-- Resultado de la llamada -->
-        <div class="space-y-2">
-          <label class="block text-xs font-extrabold uppercase text-slate-700">1. ¿Cuál fue el resultado de la gestión telefónica?</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" onclick="seleccionarResultado('AGENDADO')" id="res-AGENDADO" class="btn-resultado p-3 rounded-xl border-2 text-left transition">
-              <div class="font-bold text-xs text-emerald-700">✅ Cita Confirmada (Agendar)</div>
-              <div class="text-[11px] text-slate-500">Usuario contestó y aceptó fecha/hora</div>
-            </button>
-            <button type="button" onclick="seleccionarResultado('REAGENDAR_3D')" id="res-REAGENDAR_3D" class="btn-resultado p-3 rounded-xl border-2 text-left transition">
-              <div class="font-bold text-xs text-amber-700">🔄 No contesta (Reagendar +3 días)</div>
-              <div class="text-[11px] text-slate-500">Se llamó y escribió WhatsApp sin respuesta</div>
-            </button>
-            <button type="button" onclick="seleccionarResultado('PENDIENTE_VALIDAR')" id="res-PENDIENTE_VALIDAR" class="btn-resultado p-3 rounded-xl border-2 text-left transition">
-              <div class="font-bold text-xs text-blue-700">⏳ Pendiente confirmar fecha</div>
-              <div class="text-[11px] text-slate-500">Usuario pidió devolver llamada o revisar</div>
-            </button>
-            <button type="button" onclick="seleccionarResultado('EJECUTADO')" id="res-EJECUTADO" class="btn-resultado p-3 rounded-xl border-2 text-left transition">
-              <div class="font-bold text-xs text-purple-700">🏁 Visita Ejecutada / Cerrada</div>
-              <div class="text-[11px] text-slate-500">Actividad finalizada o cancelada por usuario</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Fecha, Hora, Gestor y Orden -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-blue-50/50 p-3.5 rounded-xl border border-blue-100">
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Gestor en Terreno</label>
-            <select id="m-gestor" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
-              <option value="JUAN CAMILO MORA RENGIFO">JUAN CAMILO MORA RENGIFO</option>
-              <option value="JEFERSON TOLOZA TOLOZA">JEFERSON TOLOZA TOLOZA</option>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Fecha de visita</label>
+            <input type="date" id="mc-fecha" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Hora probable</label>
+            <input type="time" id="mc-hora" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Gestor asignado</label>
+            <select id="mc-gestor" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+              <option value="JUAN CAMILO MORA RENGIFO">Juan Camilo Mora</option>
+              <option value="JEFERSON TOLOZA TOLOZA">Jeferson Toloza</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Orden de Ruta (Ej: 1C, 2T)</label>
-            <input type="text" id="m-orden-ruta" placeholder="Ej: 1C" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Fecha Programada / Próximo Intento</label>
-            <input type="date" id="m-fecha" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Hora Probable</label>
-            <input type="time" id="m-hora" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Orden Ruta (Opcional)</label>
+            <input type="text" id="mc-orden" placeholder="Ej: 1C" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold" />
           </div>
         </div>
 
-        <!-- Observación -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Observación de la Llamada / Terreno</label>
-          <textarea id="m-observacion" rows="2" placeholder="Escribe aquí lo acordado con el usuario..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs"></textarea>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nota rápida para el gestor</label>
+          <input type="text" id="mc-obs" placeholder="Ej: Atiende la señora María en el 2do piso" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
         </div>
 
-        <!-- Pantallazos -->
-        <div class="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-extrabold text-amber-900">📸 Pantallazos de Llamadas y WhatsApp</p>
-              <p class="text-[11px] text-amber-700">Sube las capturas para que el gestor las descargue y cargue al aplicativo PQR.</p>
-            </div>
-            <label class="cursor-pointer bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              Adjuntar Pantallazos
-              <input type="file" accept="image/*" multiple class="hidden" onchange="cargarPantallazos(event)" />
+        <!-- Evidencias / Pantallazos -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">📸 Pantallazos (Llamada / WhatsApp)</span>
+            <label class="cursor-pointer text-xs font-extrabold text-emerald-700 hover:underline flex items-center gap-1">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> Agregar fotos
+              <input type="file" accept="image/*" multiple class="hidden" onchange="cargarFotosModal(event)" />
             </label>
           </div>
-          <div id="m-galeria-pantallazos" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1"></div>
+          <div id="mc-fotos" class="grid grid-cols-3 gap-2"></div>
         </div>
       </div>
 
-      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2">
-        <button onclick="cerrarModalGestion()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200">Cancelar</button>
-        <button onclick="guardarGestionCaso()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow">
-          💾 Guardar Cambios
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="cerrarModalCita()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-200">Cancelar</button>
+        <button onclick="confirmarCitaModal()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold text-white btn-primary shadow-md">
+          Guardar Cita
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: REPORTE DE DEPURACIÓN -->
-  <div id="modal-auditoria" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-blue-700 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="font-extrabold text-base flex items-center gap-2">
-          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-          Depuración de Excel Completada
-        </h3>
-        <button onclick="cerrarModalAuditoria()" class="text-blue-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- MODAL DE AUDITORÍA DE EXCEL -->
+  <div id="modal-excel" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl p-6 space-y-4">
+      <div class="flex items-center gap-3 text-emerald-600">
+        <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+        <h3 class="font-extrabold text-lg text-slate-900">Excel Sincronizado</h3>
       </div>
-      <div class="p-5 space-y-3 text-xs" id="contenido-auditoria"></div>
-      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
-        <button onclick="cerrarModalAuditoria()" class="px-4 py-2 bg-blue-600 text-white font-bold rounded-xl text-xs">Entendido</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 3: CONEXIÓN A LA NUBE -->
-  <div id="modal-nube" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="font-extrabold text-sm">☁️ Sincronización en Línea (Equipo y Terreno)</h3>
-        <button onclick="cerrarModalNube()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="p-5 space-y-3 text-xs">
-        <p class="text-slate-600">Enlace conectado a <strong>Firebase Realtime Database</strong>:</p>
-        <input type="url" id="input-url-firebase" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs" />
-        <div class="bg-emerald-50 text-emerald-800 p-3 rounded-xl border border-emerald-200">
-          <strong>Listo:</strong> Tu enlace ya está configurado automáticamente para todo el equipo.
-        </div>
-      </div>
-      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between">
-        <button onclick="forzarSubidaNube()" class="px-3 py-2 text-blue-700 font-bold text-xs hover:bg-blue-50 rounded-xl">Subir base local a nube</button>
-        <button onclick="guardarUrlFirebase()" class="px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs">Guardar y Sincronizar</button>
+      <div id="modal-excel-body" class="text-xs text-slate-600 space-y-3"></div>
+      <div class="flex justify-end pt-2">
+        <button onclick="document.getElementById('modal-excel').classList.add('hidden')" class="px-5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold">Listo</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. BASE DE DATOS INICIAL CONSOLIDADA (58 CASOS + CRUCE DE AGENDAMIENTOS)
+    // 1. CONFIGURACIÓN DE FIREBASE Y BASE CONSOLIDADA DE 58 CASOS
     // =========================================================================
-    const URL_FIREBASE_POR_DEFECTO = 'https://rutapqr-default-rtdb.firebaseio.com';
+    const FIREBASE_URL = 'https://rutapqr-default-rtdb.firebaseio.com';
 
     const DATOS_INICIALES = [
       {"Caso": "722776", "Fecha Radicado": "2026-11-20", "Motivo 2": "Tarifa cobrada", "Nombre del contacto": "Carlos Antonio Bastidas Checa", "Teléfono móvil": "3205136048", "Dirección": "Calle 76 26A3 - 19", "Barrio": "ALIRIO MORA BELTRAN", "Comuna": "14", "Contrato": "1418532", "Correo": "", "Descripción": "LLAMAR ANTES DE REALIZAR LA VISITA. SE DEBE DE INGRESAR A TODO EL PREDIO Y TOMAR EVIDENCIAS FOTOGRÁFICAS Cliente indica la existencia de un predio de un piso conformado por una unidad residencial actualmente desocupada.", "Proceso": "PQR", "FECHA LIMITE RADICADO": "2026-12-02", "Dias restantes RADICADO": "-1", "Dias restantes RECIBIDO": "-1", "ALERTA PROGRAMACION": "1. Prioritario 1", "Funcionario Asignado": "JUAN CAMILO MORA RENGIFO", "Oden": "1C", "fecha programación llamada": "2026-12-04", "hora": "07:30", "orden llamada": "0", "observacion llamada": "", "estadoGestion": "AGENDADO", "pantallazos": []},
@@ -344,699 +346,578 @@
       {"Caso": "723678", "Fecha Radicado": "2026-12-04", "Motivo 2": "Descuento por predio desocupado", "Nombre del contacto": "Esney Molina De Figueroa", "Teléfono móvil": "3133136785", "Dirección": "CL 26 B 24 A-67", "Barrio": "AGUABLANCA", "Comuna": "11", "Contrato": "618486", "Correo": "", "Descripción": "LLAMAR ANTES DE REALIZAR LA VISITA. Una unidad residencial desocupada en el piso 1.", "Proceso": "PQR", "FECHA LIMITE RADICADO": "2026-12-16", "Dias restantes RADICADO": "12", "Dias restantes RECIBIDO": "9", "ALERTA PROGRAMACION": "6. En tiempo", "Funcionario Asignado": "JUAN CAMILO MORA RENGIFO", "Oden": "", "fecha programación llamada": "2026-12-05", "hora": "10:40", "orden llamada": "8", "observacion llamada": "", "estadoGestion": "AGENDADO", "pantallazos": []},
       {"Caso": "723679", "Fecha Radicado": "2026-12-04", "Motivo 2": "Descuento por predio desocupado", "Nombre del contacto": "Luis Horacio Urueña Celis", "Teléfono móvil": "3183361111-3172449819", "Dirección": "CR 28 B4 72 S-102", "Barrio": "LOS COMUNEROS II", "Comuna": "13", "Contrato": "1342571", "Correo": "", "Descripción": "LLAMAR ANTES DE REALIZAR LA VISITA. Piso 1 una unidad residencial desocupada.", "Proceso": "PQR", "FECHA LIMITE RADICADO": "2026-12-16", "Dias restantes RADICADO": "12", "Dias restantes RECIBIDO": "9", "ALERTA PROGRAMACION": "6. En tiempo", "Funcionario Asignado": "JUAN CAMILO MORA RENGIFO", "Oden": "", "fecha programación llamada": "2026-12-05", "hora": "08:30", "orden llamada": "6", "observacion llamada": "", "estadoGestion": "AGENDADO", "pantallazos": []},
       {"Caso": "723681", "Fecha Radicado": "2026-12-04", "Motivo 2": "Verificación Unidades Independientes", "Nombre del contacto": "Abrahan Botero Samora", "Teléfono móvil": "3178113306-3183050232", "Dirección": "CL 73 26 L-28", "Barrio": "LOS LAGOS", "Comuna": "13", "Contrato": "1349260-1349258", "Correo": "", "Descripción": "LLAMAR ANTES DE REALIZAR LA VISITA. Predio de dos pisos conformado por tres unidades residenciales.", "Proceso": "PQR", "FECHA LIMITE RADICADO": "2026-12-16", "Dias restantes RADICADO": "12", "Dias restantes RECIBIDO": "9", "ALERTA PROGRAMACION": "6. En tiempo", "Funcionario Asignado": "JUAN CAMILO MORA RENGIFO", "Oden": "", "fecha programación llamada": "2026-12-05", "hora": "09:30", "orden llamada": "7", "observacion llamada": "", "estadoGestion": "AGENDADO", "pantallazos": []},
-      {"Caso": "723684", "Fecha Radicado": "2026-12-04", "Motivo 2": "Descuento por predio desocupado", "Nombre del contacto": "Ana Milena Barrera Valencia", "Teléfono móvil": "3163204107", "Dirección": "CL 84 C 20 A-07", "Barrio": "VALLEGRANDE", "Comuna": "21", "Contrato": "1407407", "Correo": "", "Descripción": "Usuario informa que el predio que factura mediante el contrato 1407407 aun se encuentra desocupado.", "Proceso": "PQR", "FECHA LIMITE RADICADO": "2026-12-16", "Dias restantes RADICADO": "12", "Dias restantes RECIBIDO": "9", "ALERTA PROGRAMACION": "6. En tiempo", "Funcionario Asignado": "JEFERSON TOLOZA TOLOZA", "Oden": "", "fecha programación llamada": "2026-12-05", "hora": "", "orden llamada": "8", "observacion llamada": "", "estadoGestion": "AGENDADO", "pantallazos": []}
+      {"Caso": "723684", "Fecha Radicado": "2026-12-04", "Motivo 2": "Descuento por predio desocupado", "Nombre del contacto": "Ana Milena Barrera Valencia", "Teléfono móvil": "3163204107", "Dirección": "CL 84 C 20 A-07", "Barrio": "VALLEGRANDE", "Comuna": "21", "Contrato": "1407407", "Correo": "", "Descripción": "Usuario informa que el predio que factura mediante el contrato 1407407 aun se encuentra desocupado.", "Proceso": "PQR", "FECHA LIMITE RADICADO": "2026-12-16", "Dias restantes RADICADO": "12", "Dias restantes RECIBIDO": "9", "ALERTA PROGRAMACION": "6. En tiempo", "Funcionario Asignado": "JEFERSON TOLOZA TOLOZA", "Oden": "", "fecha programación llamada": "2026-12-05", "hora": "09:00", "orden llamada": "8", "observacion llamada": "", "estadoGestion": "AGENDADO", "pantallazos": []}
     ];
 
     // =========================================================================
-    // 2. VARIABLES DE ESTADO Y ALMACENAMIENTO
+    // 2. ESTADO GLOBAL Y SINCRONIZACIÓN
     // =========================================================================
     let casos = [];
-    let perfilActual = 'OFICINA';
-    let filtroEstado = 'ACTIVOS';
-    let casoEditandoId = null;
-    let resultadoSeleccionado = 'SIN_AGENDAR';
-    let pantallazosTemporales = [];
-    let urlFirebase = localStorage.getItem('rutapqr_firebase_url') || URL_FIREBASE_POR_DEFECTO;
+    let vistaActual = 'LLAMADAS';
+    let casoSeleccionadoId = null;
+    let gestorTerrenoActual = 'JUAN CAMILO MORA RENGIFO';
+    let casoModalId = null;
+    let fotosModalTemp = [];
 
     window.addEventListener('DOMContentLoaded', async () => {
-      const guardados = localStorage.getItem('rutapqr_casos_v6');
-      casos = guardados ? JSON.parse(guardados) : [...DATOS_INICIALES];
-      actualizarOpcionesComunas();
-      renderizar();
-      if (urlFirebase) {
-        await iniciarConexionNube();
-        setInterval(sincronizarDesdeNube, 12000);
-      }
+      const local = localStorage.getItem('rutapqr_pro_v1');
+      casos = local ? JSON.parse(local) : [...DATOS_INICIALES];
+      // Por defecto en terreno mostrar mañana (2026-12-05) o fecha actual
+      document.getElementById('terreno-fecha').value = '2026-12-05';
+      renderizarTodo();
+      await sincronizarNube(true);
+      setInterval(() => sincronizarNube(false), 12000);
       lucide.createIcons();
     });
 
-    async function iniciarConexionNube() {
+    async function sincronizarNube(primeraVez) {
       try {
-        const endpoint = urlFirebase.replace(/\/$/, '') + '/casos.json';
-        const resp = await fetch(endpoint);
-        const data = await resp.json();
+        const res = await fetch(`${FIREBASE_URL}/casos.json`);
+        const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
           casos = data;
-          localStorage.setItem('rutapqr_casos_v6', JSON.stringify(casos));
-          actualizarOpcionesComunas();
-          renderizar();
-        } else {
-          // Primera vez: subir la base consolidada de 58 casos a Firebase automáticamente
-          await guardarLocalYNube();
+          localStorage.setItem('rutapqr_pro_v1', JSON.stringify(casos));
+          renderizarTodo();
+        } else if (primeraVez) {
+          await guardarNube();
         }
-        document.getElementById('punto-nube').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        document.getElementById('texto-nube').textContent = 'En Línea';
-        document.getElementById('subtitulo-estado').textContent = 'Conectado en tiempo real con oficina y terreno';
+        document.getElementById('dot-sync').className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        document.getElementById('label-sync').textContent = 'En línea • Equipo conectado';
       } catch (e) {
-        document.getElementById('punto-nube').className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-        document.getElementById('texto-nube').textContent = 'Sin Red';
+        document.getElementById('dot-sync').className = 'w-2 h-2 rounded-full bg-red-500';
+        document.getElementById('label-sync').textContent = 'Modo sin conexión';
       }
     }
 
-    async function guardarLocalYNube() {
-      localStorage.setItem('rutapqr_casos_v6', JSON.stringify(casos));
-      if (urlFirebase) {
-        try {
-          const endpoint = urlFirebase.replace(/\/$/, '') + '/casos.json';
-          await fetch(endpoint, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(casos)
-          });
-          document.getElementById('punto-nube').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-          document.getElementById('texto-nube').textContent = 'En Línea';
-          document.getElementById('subtitulo-estado').textContent = 'Sincronizado en línea • ' + new Date().toLocaleTimeString();
-        } catch (e) {
-          document.getElementById('subtitulo-estado').textContent = 'Guardado localmente (revisa internet)';
-        }
-      }
-    }
-
-    async function sincronizarDesdeNube() {
-      if (!urlFirebase) return;
+    async function guardarNube() {
+      localStorage.setItem('rutapqr_pro_v1', JSON.stringify(casos));
       try {
-        const endpoint = urlFirebase.replace(/\/$/, '') + '/casos.json';
-        const resp = await fetch(endpoint);
-        const data = await resp.json();
-        if (Array.isArray(data) && data.length > 0) {
-          casos = data;
-          localStorage.setItem('rutapqr_casos_v6', JSON.stringify(casos));
-          actualizarOpcionesComunas();
-          renderizar();
-        }
-        document.getElementById('punto-nube').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        document.getElementById('texto-nube').textContent = 'En Línea';
-      } catch (e) {
-        document.getElementById('punto-nube').className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-        document.getElementById('texto-nube').textContent = 'Error Red';
-      }
-    }
-
-    // =========================================================================
-    // 3. MOTOR DE DEPURACIÓN PARA ARCHIVOS CRUDOS (23 COLUMNAS)
-    // =========================================================================
-    function obtenerValorColumna(fila, posiblesNombres) {
-      const keys = Object.keys(fila);
-      for (const nombre of posiblesNombres) {
-        const encontrada = keys.find(k => k.trim().toLowerCase() === nombre.toLowerCase());
-        if (encontrada !== undefined && fila[encontrada] !== '') {
-          return fila[encontrada];
-        }
-      }
-      return '';
-    }
-
-    function procesarExcelSubido(event) {
-      const archivo = event.target.files[0];
-      if (!archivo) return;
-
-      const lector = new FileReader();
-      lector.onload = function(e) {
-        const datos = new Uint8Array(e.target.result);
-        const libro = XLSX.read(datos, { type: 'array' });
-
-        const hojaPrincipal = libro.SheetNames.find(n => !n.toLowerCase().includes('td ') && n.toLowerCase() !== 'urgentes') || libro.SheetNames[0];
-        const filas = XLSX.utils.sheet_to_json(libro.Sheets[hojaPrincipal], { defval: '' });
-
-        let nuevosAgregados = 0;
-        let preservadosGestion = 0;
-        let omitidosEjecutados = 0;
-        let duplicadosExcel = 0;
-        const vistosEnArchivo = new Set();
-
-        filas.forEach(fila => {
-          const idCaso = String(obtenerValorColumna(fila, ['Caso', 'Caso '])).trim();
-          if (!idCaso) return;
-
-          if (vistosEnArchivo.has(idCaso)) {
-            duplicadosExcel++;
-            return;
-          }
-          vistosEnArchivo.add(idCaso);
-
-          const existente = casos.find(c => String(c.Caso) === idCaso);
-
-          if (existente && existente.estadoGestion === 'EJECUTADO') {
-            omitidosEjecutados++;
-            return;
-          }
-
-          const comuna = String(obtenerValorColumna(fila, ['Comuna'])).trim();
-          let gestor = String(obtenerValorColumna(fila, ['Funcionario Asignado'])).trim().toUpperCase();
-          if (!gestor) {
-            gestor = ['11', '12', '13'].includes(comuna) ? 'JUAN CAMILO MORA RENGIFO' : 'JEFERSON TOLOZA TOLOZA';
-          }
-
-          const diasRadRaw = obtenerValorColumna(fila, ['Dias restantes RADICADO']);
-          const diasRad = parseInt(diasRadRaw);
-          let alertaProg = String(obtenerValorColumna(fila, ['ALERTA PROGRAMACION'])).trim();
-          if (!alertaProg && !isNaN(diasRad)) {
-            if (diasRad <= 0) alertaProg = '1. Prioritario 1';
-            else if (diasRad <= 5) alertaProg = '4. Oportuno';
-            else if (diasRad <= 9) alertaProg = '5. Medio';
-            else alertaProg = '6. En tiempo';
-          }
-
-          if (existente) {
-            if (diasRadRaw !== '') existente['Dias restantes RADICADO'] = String(diasRadRaw);
-            const diasRecRaw = obtenerValorColumna(fila, ['Dias restantes RECIBIDO']);
-            if (diasRecRaw !== '') existente['Dias restantes RECIBIDO'] = String(diasRecRaw);
-            if (alertaProg) existente['ALERTA PROGRAMACION'] = alertaProg;
-            preservadosGestion++;
-          } else {
-            const obsExcel = String(obtenerValorColumna(fila, ['observacion llamada'])).trim();
-            const fechaExcel = formatearFechaExcel(obtenerValorColumna(fila, ['fecha programación llamada', 'fecha programacion llamada']));
-            const horaExcel = String(obtenerValorColumna(fila, ['hora'])).trim();
-            const odenExcel = String(obtenerValorColumna(fila, ['Oden', 'Orden'])).trim();
-
-            let estadoInicial = 'SIN_AGENDAR';
-            if (obsExcel.toLowerCase().includes('ejecutado') || obsExcel.toLowerCase().includes('cancelo')) estadoInicial = 'EJECUTADO';
-            else if (obsExcel.toLowerCase().includes('no contesta')) estadoInicial = 'REAGENDAR_3D';
-            else if (fechaExcel) estadoInicial = 'AGENDADO';
-
-            casos.push({
-              "Caso": idCaso,
-              "Fecha Radicado": formatearFechaExcel(obtenerValorColumna(fila, ['Fecha Radicado'])),
-              "Motivo 2": String(obtenerValorColumna(fila, ['Motivo 2'])).trim(),
-              "Nombre del contacto": String(obtenerValorColumna(fila, ['Nombre del contacto'])).trim(),
-              "Teléfono móvil": String(obtenerValorColumna(fila, ['Teléfono móvil', 'Telefono movil'])).trim(),
-              "Dirección": String(obtenerValorColumna(fila, ['Dirección', 'Direccion'])).trim(),
-              "Barrio": String(obtenerValorColumna(fila, ['Barrio'])).trim().toUpperCase(),
-              "Comuna": comuna,
-              "Contrato": String(obtenerValorColumna(fila, ['Contrato'])).trim(),
-              "Correo": String(obtenerValorColumna(fila, ['Correo'])).trim(),
-              "Descripción": String(obtenerValorColumna(fila, ['Descripción', 'Descripcion'])).trim(),
-              "Proceso": String(obtenerValorColumna(fila, ['Proceso']) || 'PQR').trim(),
-              "FECHA LIMITE RADICADO": formatearFechaExcel(obtenerValorColumna(fila, ['FECHA LIMITE RADICADO'])),
-              "Dias restantes RADICADO": String(diasRadRaw || '10'),
-              "Dias restantes RECIBIDO": String(obtenerValorColumna(fila, ['Dias restantes RECIBIDO']) || '10'),
-              "ALERTA PROGRAMACION": alertaProg || '6. En tiempo',
-              "Funcionario Asignado": gestor,
-              "Oden": odenExcel,
-              "fecha programación llamada": fechaExcel,
-              "hora": horaExcel,
-              "orden llamada": String(obtenerValorColumna(fila, ['orden llamada']) || '99'),
-              "observacion llamada": obsExcel,
-              "estadoGestion": estadoInicial,
-              "pantallazos": []
-            });
-            nuevosAgregados++;
-          }
+        await fetch(`${FIREBASE_URL}/casos.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(casos)
         });
-
-        generarRuteroAutomatico(true);
-        guardarLocalYNube();
-        actualizarOpcionesComunas();
-        renderizar();
-
-        document.getElementById('contenido-auditoria').innerHTML = `
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
-              <div class="text-xl font-extrabold text-emerald-700">+${nuevosAgregados}</div>
-              <div class="text-emerald-900 font-semibold">Casos nuevos cargados</div>
-            </div>
-            <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
-              <div class="text-xl font-extrabold text-blue-700">${preservadosGestion}</div>
-              <div class="text-blue-900 font-semibold">En gestión preservados</div>
-            </div>
-            <div class="bg-slate-100 p-3 rounded-xl border border-slate-200">
-              <div class="text-xl font-extrabold text-slate-700">${omitidosEjecutados}</div>
-              <div class="text-slate-700 font-semibold">Ejecutados depurados</div>
-            </div>
-            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
-              <div class="text-xl font-extrabold text-amber-700">${duplicadosExcel}</div>
-              <div class="text-amber-900 font-semibold">Duplicados ignorados</div>
-            </div>
-          </div>
-          <p class="text-slate-600 pt-1">Hoja leída: <strong>${hojaPrincipal}</strong>. El rutero por <strong>Comuna, Barrio y Dirección</strong> se recalculó automáticamente.</p>
-        `;
-        document.getElementById('modal-auditoria').classList.remove('hidden');
-        document.getElementById('modal-auditoria').classList.add('flex');
-        event.target.value = '';
-      };
-      lector.readAsArrayBuffer(archivo);
-    }
-
-    function formatearFechaExcel(valor) {
-      if (!valor) return '';
-      if (typeof valor === 'number') {
-        const fecha = new Date(Math.round((valor - 25569) * 86400 * 1000));
-        return fecha.toISOString().split('T')[0];
+        document.getElementById('dot-sync').className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        document.getElementById('label-sync').textContent = 'Guardado en la nube • ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      } catch (e) {
+        document.getElementById('label-sync').textContent = 'Guardado local';
       }
-      return String(valor).split('T')[0].trim();
     }
 
     // =========================================================================
-    // 4. RUTERO AUTOMÁTICO POR URGENCIA + COMUNA + BARRIO + DIRECCIÓN
+    // 3. NAVEGACIÓN ENTRE VISTAS
     // =========================================================================
-    function generarRuteroAutomatico(silencioso = false) {
-      const pesoUrgencia = (alerta) => {
-        if (!alerta) return 9;
-        if (alerta.startsWith('1.')) return 1;
-        if (alerta.startsWith('4.')) return 2;
-        if (alerta.startsWith('5.')) return 3;
-        return 4;
-      };
-
-      casos.sort((a, b) => {
-        if (a['Funcionario Asignado'] !== b['Funcionario Asignado']) {
-          return a['Funcionario Asignado'].localeCompare(b['Funcionario Asignado']);
+    function cambiarVista(vista) {
+      vistaActual = vista;
+      ['LLAMADAS', 'TERRENO', 'GESTION'].forEach(v => {
+        const sec = document.getElementById('vista-' + v);
+        const btn = document.getElementById('nav-' + v);
+        if (v === vista) {
+          sec.classList.remove('hidden');
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs flex items-center gap-1.5';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
         }
-        const uA = pesoUrgencia(a['ALERTA PROGRAMACION']);
-        const uB = pesoUrgencia(b['ALERTA PROGRAMACION']);
-        if (uA !== uB) return uA - uB;
-
-        const cA = parseInt(a.Comuna) || 99;
-        const cB = parseInt(b.Comuna) || 99;
-        if (cA !== cB) return cA - cB;
-
-        if (a.Barrio !== b.Barrio) return a.Barrio.localeCompare(b.Barrio);
-        return a['Dirección'].localeCompare(b['Dirección']);
       });
-
-      const contadoresGestor = {};
-      casos.forEach(c => {
-        if (c.estadoGestion === 'EJECUTADO') return;
-        const g = c['Funcionario Asignado'];
-        contadoresGestor[g] = (contadoresGestor[g] || 0) + 1;
-        c['orden llamada'] = String(contadoresGestor[g]);
-      });
-
-      if (!silencioso) {
-        guardarLocalYNube();
-        renderizar();
-        alert('✅ Rutero optimizado por Urgencia, Comuna, Barrio y Dirección.');
-      }
+      renderizarTodo();
     }
 
-    // =========================================================================
-    // 5. RENDERIZADO DE TARJETAS Y KPIs
-    // =========================================================================
-    function extraerCelularValido(raw) {
+    function renderizarTodo() {
+      renderizarLlamadas();
+      renderizarTerreno();
+      renderizarTabla();
+      lucide.createIcons();
+    }
+
+    function extraerCelular(raw) {
       if (!raw) return '';
       const partes = String(raw).split(/[-/,\s]+/).map(p => p.replace(/\D/g, ''));
-      const cel10 = partes.find(p => p.length === 10 && p.startsWith('3'));
-      if (cel10) return cel10;
-      const cualquiera = partes.find(p => p.length >= 7);
-      return cualquiera ? cualquiera.slice(0, 10) : '';
+      return partes.find(p => p.length === 10 && p.startsWith('3')) || partes.find(p => p.length >= 7) || '';
     }
 
-    function cambiarPerfil(nuevoPerfil) {
-      perfilActual = nuevoPerfil;
-      ['OFICINA', 'JUAN', 'JEFERSON'].forEach(id => {
-        const el = document.getElementById('btn-perfil-' + id);
-        el.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
-      });
-      if (nuevoPerfil === 'OFICINA') {
-        document.getElementById('btn-perfil-OFICINA').className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-500 text-slate-950';
-        document.getElementById('filtro-gestor').value = 'TODOS';
-      } else if (nuevoPerfil.includes('JUAN')) {
-        document.getElementById('btn-perfil-JUAN').className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-500 text-slate-950';
-        document.getElementById('filtro-gestor').value = 'JUAN CAMILO MORA RENGIFO';
-        cambiarFiltroEstado('AGENDADOS');
-        return;
-      } else {
-        document.getElementById('btn-perfil-JEFERSON').className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-500 text-slate-950';
-        document.getElementById('filtro-gestor').value = 'JEFERSON TOLOZA TOLOZA';
-        cambiarFiltroEstado('AGENDADOS');
-        return;
-      }
-      renderizar();
+    function linkWhatsApp(c, tel) {
+      const num = tel.startsWith('57') ? tel : '57' + tel;
+      const msg = `Cordial saludo Sr(a). ${c['Nombre del contacto']}. Le escribimos de Veolia Aseo respecto a su solicitud (${c.Proceso} #${c.Caso} - ${c['Motivo 2']}) en ${c['Dirección']}, barrio ${c.Barrio}. Por favor confírmenos en qué horario podemos realizar la visita.`;
+      return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
     }
 
-    function cambiarFiltroEstado(estado) {
-      filtroEstado = estado;
-      ['ACTIVOS', 'SIN_AGENDAR', 'AGENDADOS', 'REAGENDAR', 'EJECUTADOS'].forEach(t => {
-        const btn = document.getElementById('tab-' + t);
-        if (t === estado) {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
-        }
-      });
-      renderizar();
-    }
-
-    function limpiarFecha() {
-      document.getElementById('filtro-fecha').value = '';
-      renderizar();
-    }
-
-    function actualizarOpcionesComunas() {
-      const select = document.getElementById('filtro-comuna');
-      const valorActual = select.value;
-      const comunas = [...new Set(casos.map(c => c.Comuna).filter(Boolean))].sort((a, b) => Number(a) - Number(b));
-      select.innerHTML = '<option value="TODAS">📍 Todas las Comunas</option>' +
-        comunas.map(c => `<option value="${c}">Comuna ${c}</option>`).join('');
-      if (comunas.includes(valorActual)) select.value = valorActual;
-    }
-
-    function renderizar() {
-      const activos = casos.filter(c => c.estadoGestion !== 'EJECUTADO');
-      const sinAgendar = casos.filter(c => c.estadoGestion === 'SIN_AGENDAR' || c.estadoGestion === 'PENDIENTE_VALIDAR');
-      const agendados = casos.filter(c => c.estadoGestion === 'AGENDADO');
-      const reagendar = casos.filter(c => c.estadoGestion === 'REAGENDAR_3D');
-      const ejecutados = casos.filter(c => c.estadoGestion === 'EJECUTADO');
-      const prioritarios = activos.filter(c => String(c['ALERTA PROGRAMACION']).startsWith('1.') || String(c['ALERTA PROGRAMACION']).startsWith('4.'));
-
-      document.getElementById('cnt-activos').textContent = activos.length;
-      document.getElementById('cnt-sin-agendar').textContent = sinAgendar.length;
-      document.getElementById('cnt-agendados').textContent = agendados.length;
-      document.getElementById('cnt-reagendar').textContent = reagendar.length;
-      document.getElementById('cnt-ejecutados').textContent = ejecutados.length;
-
-      document.getElementById('panel-kpis').innerHTML = `
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
-          <div class="text-[11px] font-bold text-slate-500 uppercase">Pendientes Activos</div>
-          <div class="text-2xl font-extrabold text-slate-900 mt-0.5">${activos.length}</div>
-        </div>
-        <div class="bg-red-50 p-3.5 rounded-2xl border border-red-200 shadow-xs">
-          <div class="text-[11px] font-bold text-red-700 uppercase">🚨 Urgentes / Oportunos</div>
-          <div class="text-2xl font-extrabold text-red-700 mt-0.5">${prioritarios.length}</div>
-        </div>
-        <div class="bg-blue-50 p-3.5 rounded-2xl border border-blue-200 shadow-xs">
-          <div class="text-[11px] font-bold text-blue-700 uppercase">📞 Por Llamar / Validar</div>
-          <div class="text-2xl font-extrabold text-blue-700 mt-0.5">${sinAgendar.length}</div>
-        </div>
-        <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 shadow-xs">
-          <div class="text-[11px] font-bold text-emerald-700 uppercase">📅 Agendados Terreno</div>
-          <div class="text-2xl font-extrabold text-emerald-700 mt-0.5">${agendados.length}</div>
-        </div>
-        <div class="bg-purple-50 p-3.5 rounded-2xl border border-purple-200 shadow-xs">
-          <div class="text-[11px] font-bold text-purple-700 uppercase">✅ Ejecutados / Cerrados</div>
-          <div class="text-2xl font-extrabold text-purple-700 mt-0.5">${ejecutados.length}</div>
-        </div>
-      `;
-
-      const texto = document.getElementById('buscador').value.toLowerCase();
-      const gestor = document.getElementById('filtro-gestor').value;
-      const comuna = document.getElementById('filtro-comuna').value;
-      const fechaFiltro = document.getElementById('filtro-fecha').value;
-
-      const filtrados = casos.filter(c => {
-        if (filtroEstado === 'ACTIVOS' && c.estadoGestion === 'EJECUTADO') return false;
-        if (filtroEstado === 'SIN_AGENDAR' && !['SIN_AGENDAR', 'PENDIENTE_VALIDAR'].includes(c.estadoGestion)) return false;
-        if (filtroEstado === 'AGENDADOS' && c.estadoGestion !== 'AGENDADO') return false;
-        if (filtroEstado === 'REAGENDAR' && c.estadoGestion !== 'REAGENDAR_3D') return false;
-        if (filtroEstado === 'EJECUTADOS' && c.estadoGestion !== 'EJECUTADO') return false;
-
-        if (gestor !== 'TODOS' && c['Funcionario Asignado'] !== gestor) return false;
-        if (comuna !== 'TODAS' && String(c.Comuna) !== comuna) return false;
-        if (fechaFiltro && c['fecha programación llamada'] !== fechaFiltro) return false;
-
-        if (texto) {
-          const bloque = `${c.Caso} ${c['Nombre del contacto']} ${c['Dirección']} ${c.Barrio} ${c['Motivo 2']}`.toLowerCase();
-          if (!bloque.includes(texto)) return false;
-        }
+    // =========================================================================
+    // 4. VISTA 1: CENTRO DE LLAMADAS INTUITIVO
+    // =========================================================================
+    function renderizarLlamadas() {
+      const filtroG = document.getElementById('llamadas-filtro-gestor').value;
+      const pendientes = casos.filter(c => {
+        const esPend = ['SIN_AGENDAR', 'PENDIENTE_VALIDAR', 'REAGENDAR_3D'].includes(c.estadoGestion);
+        if (!esPend) return false;
+        if (filtroG !== 'TODOS' && c['Funcionario Asignado'] !== filtroG) return false;
         return true;
       });
 
-      const contenedor = document.getElementById('contenedor-casos');
-      if (filtrados.length === 0) {
-        contenedor.innerHTML = `
-          <div class="bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-2">
-            <p class="text-slate-500 font-bold text-sm">No hay casos en esta vista con los filtros actuales.</p>
-            <p class="text-xs text-slate-400">Prueba cambiando de pestaña arriba o limpiando los filtros.</p>
+      const porLlamar = casos.filter(c => ['SIN_AGENDAR', 'PENDIENTE_VALIDAR'].includes(c.estadoGestion));
+      const reagendar = casos.filter(c => c.estadoGestion === 'REAGENDAR_3D');
+      const agendados = casos.filter(c => c.estadoGestion === 'AGENDADO');
+
+      document.getElementById('kpi-por-llamar').textContent = porLlamar.length;
+      document.getElementById('kpi-reagendar').textContent = reagendar.length;
+      document.getElementById('kpi-agendados').textContent = agendados.length;
+
+      // Elegir caso activo para la tarjeta principal
+      let activo = pendientes.find(c => String(c.Caso) === String(casoSeleccionadoId)) || pendientes[0];
+      const contenedorActivo = document.getElementById('tarjeta-llamada-activa');
+
+      if (!activo) {
+        contenedorActivo.innerHTML = `
+          <div class="glass-card rounded-3xl p-10 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
+              <i data-lucide="party-popper" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-extrabold text-base text-slate-900">¡Todas las llamadas de este filtro están al día!</h3>
+            <p class="text-xs text-slate-500">Revisa la pestaña "Ruta Terreno" para ver las visitas programadas.</p>
           </div>
         `;
-        return;
-      }
+      } else {
+        casoSeleccionadoId = activo.Caso;
+        const tel = extraerCelular(activo['Teléfono móvil']);
+        const fotosCount = (activo.pantallazos || []).length;
 
-      contenedor.innerHTML = filtrados.map(c => {
-        const badgeUrgencia = obtenerBadgeUrgencia(c['ALERTA PROGRAMACION']);
-        const badgeEstado = obtenerBadgeEstado(c.estadoGestion);
-        const telefonoLimpio = extraerCelularValido(c['Teléfono móvil']);
-        const tienePantallazos = c.pantallazos && c.pantallazos.length > 0;
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c['Dirección'] + ', ' + c.Barrio + ', Cali')}`;
+        contenedorActivo.innerHTML = `
+          <div class="glass-card rounded-3xl overflow-hidden border-2 border-emerald-500/30">
+            <div class="bg-slate-900 text-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="bg-emerald-500 text-slate-950 text-xs font-extrabold px-2.5 py-0.5 rounded-lg">CASO #${activo.Caso}</span>
+                <span class="text-xs font-semibold text-slate-300">${activo.Proceso} • Comuna ${activo.Comuna}</span>
+              </div>
+              <span class="text-xs font-bold text-amber-300">👷 Gestor: ${activo['Funcionario Asignado']}</span>
+            </div>
 
-        return `
-          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 hover:border-blue-400 transition">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="space-y-1.5 flex-1 min-w-[260px]">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="bg-slate-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">
-                    Ruta #${c['orden llamada'] || '-'} ${c.Oden ? '• ' + c.Oden : ''}
-                  </span>
-                  <span class="font-extrabold text-sm text-blue-700">Caso ${c.Caso}</span>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${c.Proceso}</span>
-                  ${badgeUrgencia}
-                  ${badgeEstado}
+            <div class="p-6 space-y-5">
+              <!-- Info principal clara -->
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="space-y-1">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Usuario</p>
+                  <h3 class="text-xl font-extrabold text-slate-900">${activo['Nombre del contacto']}</h3>
+                  <p class="text-sm font-semibold text-slate-600">📍 ${activo['Dirección']} — <span class="text-slate-900">${activo.Barrio}</span></p>
+                  <p class="text-xs text-slate-500 pt-1">Motivo: <strong class="text-slate-700">${activo['Motivo 2']}</strong> • Contrato: <strong>${activo.Contrato}</strong></p>
                 </div>
 
-                <div class="text-sm font-bold text-slate-900">
-                  📍 ${c['Dirección']} <span class="text-slate-500 font-semibold">• Barrio ${c.Barrio} (Comuna ${c.Comuna})</span>
+                <!-- Botones grandes de contacto -->
+                <div class="flex flex-wrap gap-2.5">
+                  ${tel ? `
+                    <a href="tel:${tel}" class="px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-2 shadow-sm transition">
+                      <i data-lucide="phone" class="w-4 h-4 text-emerald-400"></i>
+                      Llamar (${tel})
+                    </a>
+                    <a href="${linkWhatsApp(activo, tel)}" target="_blank" class="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-2 shadow-sm transition">
+                      <i data-lucide="message-circle" class="w-4 h-4"></i>
+                      Escribir WhatsApp
+                    </a>
+                  ` : '<span class="text-xs font-bold text-red-500 bg-red-50 px-3 py-2 rounded-xl">Sin teléfono válido</span>'}
                 </div>
-
-                <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
-                  <span>👤 <strong>${c['Nombre del contacto']}</strong></span>
-                  <span>📞 <strong>${c['Teléfono móvil'] || 'Sin teléfono'}</strong></span>
-                  <span>📋 ${c['Motivo 2']}</span>
-                </div>
-
-                ${c['observacion llamada'] ? `
-                  <div class="text-xs bg-amber-50 text-amber-900 px-3 py-1.5 rounded-lg border border-amber-200 inline-block">
-                    💬 <strong>Obs:</strong> ${c['observacion llamada']}
-                  </div>
-                ` : ''}
               </div>
 
-              <div class="flex flex-col sm:items-end gap-2 justify-between">
-                <div class="text-xs sm:text-right">
-                  <div class="font-bold text-slate-700">👷 ${c['Funcionario Asignado']}</div>
-                  ${c['fecha programación llamada'] ? `
-                    <div class="text-emerald-700 font-extrabold mt-0.5">
-                      📅 ${c['fecha programación llamada']} ${c.hora ? 'a las ' + c.hora : ''}
-                    </div>
-                  ` : `
-                    <div class="text-slate-400 italic mt-0.5">Sin fecha programada</div>
-                  `}
+              ${activo['observacion llamada'] ? `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 text-xs text-amber-900 flex items-center gap-2">
+                  <i data-lucide="info" class="w-4 h-4 shrink-0 text-amber-600"></i>
+                  <span><strong>Nota anterior:</strong> ${activo['observacion llamada']}</span>
                 </div>
+              ` : ''}
 
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${telefonoLimpio ? `
-                    <a href="tel:${telefonoLimpio}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1">
-                      📞 Llamar
-                    </a>
-                    <a href="${generarLinkWhatsApp(c, telefonoLimpio)}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-green-100 hover:bg-green-200 text-green-800 text-xs font-bold flex items-center gap-1">
-                      💬 WhatsApp
-                    </a>
-                  ` : ''}
+              <details class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                <summary class="font-bold text-slate-700 cursor-pointer">Ver detalle completo de la solicitud</summary>
+                <p class="mt-2 leading-relaxed text-slate-600">${activo['Descripción']}</p>
+              </details>
 
-                  <a href="${mapsUrl}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">
-                    🗺️ Mapa
-                  </a>
+              <!-- 3 ACCIONES DIRECTAS -->
+              <div class="pt-2 border-t border-slate-100">
+                <p class="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-3">¿Qué respondió el usuario?</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <button onclick="abrirModalCita('${activo.Caso}')" class="p-3.5 rounded-2xl btn-primary text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    Agendar Cita ${fotosCount > 0 ? `(${fotosCount} 📸)` : ''}
+                  </button>
 
-                  ${tienePantallazos ? `
-                    <button onclick="descargarZipPantallazos('${c.Caso}')" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
-                      📸 Pruebas (${c.pantallazos.length})
-                    </button>
-                  ` : ''}
+                  <button onclick="accionRapidaNoContesta('${activo.Caso}')" class="p-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                    <i data-lucide="phone-missed" class="w-4 h-4"></i>
+                    No Contesta (+3 días)
+                  </button>
 
-                  <button onclick="abrirModalGestion('${c.Caso}')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-extrabold shadow-xs transition">
-                    ⚙️ Gestionar
+                  <button onclick="accionRapidaPendiente('${activo.Caso}')" class="p-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+                    <i data-lucide="clock" class="w-4 h-4 text-blue-600"></i>
+                    Confirma Luego
                   </button>
                 </div>
               </div>
             </div>
           </div>
         `;
-      }).join('');
+      }
 
+      // Renderizar cola inferior limpia
+      const colaEl = document.getElementById('lista-cola-llamadas');
+      colaEl.innerHTML = pendientes.map(c => {
+        const esSel = String(c.Caso) === String(casoSeleccionadoId);
+        return `
+          <div onclick="seleccionarCasoLlamada('${c.Caso}')" class="cursor-pointer glass-card rounded-2xl p-4 transition flex items-center justify-between gap-3 ${esSel ? 'ring-2 ring-emerald-500 bg-emerald-50/20' : 'hover:border-slate-300'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-xs text-slate-900">#${c.Caso}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${c.estadoGestion === 'REAGENDAR_3D' ? 'bg-amber-100 text-amber-800' : c.estadoGestion === 'PENDIENTE_VALIDAR' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'}">
+                  ${c.estadoGestion === 'REAGENDAR_3D' ? 'Reagendar +3d' : c.estadoGestion === 'PENDIENTE_VALIDAR' ? 'Pendiente validar' : 'Sin llamar'}
+                </span>
+              </div>
+              <p class="font-bold text-sm text-slate-800 truncate mt-1">${c['Nombre del contacto']}</p>
+              <p class="text-xs text-slate-500 truncate">📍 ${c['Dirección']} • ${c.Barrio}</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function seleccionarCasoLlamada(id) {
+      casoSeleccionadoId = id;
+      renderizarLlamadas();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function accionRapidaNoContesta(id) {
+      const c = casos.find(x => String(x.Caso) === String(id));
+      if (!c) return;
+      const d = new Date();
+      d.setDate(d.getDate() + 3);
+      c.estadoGestion = 'REAGENDAR_3D';
+      c['fecha programación llamada'] = d.toISOString().split('T')[0];
+      c['observacion llamada'] = 'No contesta llamada ni WhatsApp, reagendado al 3er día.';
+      casoSeleccionadoId = null;
+      await guardarNube();
+      renderizarTodo();
+    }
+
+    async function accionRapidaPendiente(id) {
+      const nota = prompt('Escribe una nota breve (ej: "Confirma mañana por WhatsApp"):');
+      if (nota === null) return;
+      const c = casos.find(x => String(x.Caso) === String(id));
+      if (!c) return;
+      c.estadoGestion = 'PENDIENTE_VALIDAR';
+      c['observacion llamada'] = nota.trim() || 'Pendiente confirmar fecha con usuario.';
+      casoSeleccionadoId = null;
+      await guardarNube();
+      renderizarTodo();
+    }
+
+    // =========================================================================
+    // 5. MODAL SIMPLE DE AGENDAMIENTO
+    // =========================================================================
+    function abrirModalCita(id) {
+      const c = casos.find(x => String(x.Caso) === String(id));
+      if (!c) return;
+      casoModalId = c.Caso;
+      fotosModalTemp = [...(c.pantallazos || [])];
+
+      document.getElementById('mc-sub').textContent = `${c.Proceso} • ${c.Barrio} (Comuna ${c.Comuna})`;
+      document.getElementById('mc-titulo').textContent = `Caso #${c.Caso} — ${c['Nombre del contacto']}`;
+      document.getElementById('mc-fecha').value = c['fecha programación llamada'] || '2026-12-05';
+      document.getElementById('mc-hora').value = c.hora || '08:00';
+      document.getElementById('mc-gestor').value = c['Funcionario Asignado'];
+      document.getElementById('mc-orden').value = c.Oden || '';
+      document.getElementById('mc-obs').value = c['observacion llamada'] || '';
+
+      renderizarFotosModal();
+      document.getElementById('modal-cita').classList.remove('hidden');
+      document.getElementById('modal-cita').classList.add('flex');
       lucide.createIcons();
     }
 
-    function obtenerBadgeUrgencia(alerta) {
-      if (!alerta) return '';
-      if (alerta.startsWith('1.')) return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-red-100 text-red-700">🔥 ${alerta}</span>`;
-      if (alerta.startsWith('4.')) return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-orange-100 text-orange-700">⚡ ${alerta}</span>`;
-      if (alerta.startsWith('5.')) return `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">${alerta}</span>`;
-      return `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">${alerta}</span>`;
+    function cerrarModalCita() {
+      document.getElementById('modal-cita').classList.add('hidden');
+      document.getElementById('modal-cita').classList.remove('flex');
     }
 
-    function obtenerBadgeEstado(estado) {
-      const mapa = {
-        'SIN_AGENDAR': '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">Por Llamar</span>',
-        'AGENDADO': '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-600 text-white">✅ Agendado</span>',
-        'REAGENDAR_3D': '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500 text-white">🔄 Reagendar +3d</span>',
-        'PENDIENTE_VALIDAR': '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-600 text-white">⏳ Validar Fecha</span>',
-        'EJECUTADO': '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-600 text-white">🏁 Ejecutado</span>'
-      };
-      return mapa[estado] || '';
-    }
-
-    function generarLinkWhatsApp(caso, telefono) {
-      const tel = telefono.startsWith('57') ? telefono : '57' + telefono;
-      const mensaje = `Cordial saludo Sr(a). ${caso['Nombre del contacto']}. Le escribimos del equipo operativo de Veolia Aseo respecto a su solicitud (${caso.Proceso} #${caso.Caso} - ${caso['Motivo 2']}) en la dirección ${caso['Dirección']}, barrio ${caso.Barrio}. Por favor confírmenos disponibilidad para atender la visita en terreno.`;
-      return `https://wa.me/${tel}?text=${encodeURIComponent(mensaje)}`;
-    }
-
-    // =========================================================================
-    // 6. MODAL DE GESTIÓN DE LLAMADA, REAGENDAMIENTO +3 DÍAS Y PANTALLAZOS
-    // =========================================================================
-    function abrirModalGestion(idCaso) {
-      const c = casos.find(item => String(item.Caso) === String(idCaso));
-      if (!c) return;
-
-      casoEditandoId = c.Caso;
-      resultadoSeleccionado = c.estadoGestion || 'SIN_AGENDAR';
-      pantallazosTemporales = [...(c.pantallazos || [])];
-
-      document.getElementById('m-proceso').textContent = `${c.Proceso} • ${c['ALERTA PROGRAMACION']}`;
-      document.getElementById('m-titulo').textContent = `Caso #${c.Caso} — ${c['Nombre del contacto']}`;
-      document.getElementById('m-cliente').textContent = c['Nombre del contacto'];
-      document.getElementById('m-direccion').textContent = c['Dirección'];
-      document.getElementById('m-barrio').textContent = `${c.Barrio} (Comuna ${c.Comuna})`;
-      document.getElementById('m-motivo').textContent = c['Motivo 2'];
-      document.getElementById('m-contrato').textContent = c.Contrato || 'N/A';
-      document.getElementById('m-descripcion').textContent = c['Descripción'] || 'Sin descripción adicional.';
-
-      const tel = extraerCelularValido(c['Teléfono móvil']);
-      document.getElementById('m-botones-contacto').innerHTML = tel ? `
-        <a href="tel:${tel}" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">📞 Llamar (${tel})</a>
-        <a href="${generarLinkWhatsApp(c, tel)}" target="_blank" class="px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-bold">💬 Enviar WhatsApp</a>
-      ` : '<span class="text-xs text-red-500 font-bold">Sin número válido</span>';
-
-      document.getElementById('m-gestor').value = c['Funcionario Asignado'];
-      document.getElementById('m-orden-ruta').value = c.Oden || '';
-      document.getElementById('m-fecha').value = c['fecha programación llamada'] || '';
-      document.getElementById('m-hora').value = c.hora || '';
-      document.getElementById('m-observacion').value = c['observacion llamada'] || '';
-
-      actualizarEstilosResultado();
-      renderizarGaleriaPantallazos();
-
-      document.getElementById('modal-gestion').classList.remove('hidden');
-      document.getElementById('modal-gestion').classList.add('flex');
-    }
-
-    function seleccionarResultado(tipo) {
-      resultadoSeleccionado = tipo;
-      actualizarEstilosResultado();
-
-      if (tipo === 'REAGENDAR_3D') {
-        const fecha = new Date();
-        fecha.setDate(fecha.getDate() + 3);
-        document.getElementById('m-fecha').value = fecha.toISOString().split('T')[0];
-        const obsActual = document.getElementById('m-observacion').value;
-        if (!obsActual.includes('reagenda')) {
-          document.getElementById('m-observacion').value = (obsActual ? obsActual + ' | ' : '') + 'No contesta llamada ni WhatsApp, se reagenda al tercer día.';
-        }
-      }
-    }
-
-    function actualizarEstilosResultado() {
-      ['AGENDADO', 'REAGENDAR_3D', 'PENDIENTE_VALIDAR', 'EJECUTADO'].forEach(id => {
-        const el = document.getElementById('res-' + id);
-        if (id === resultadoSeleccionado) {
-          el.classList.add('border-slate-900', 'bg-slate-100');
-          el.classList.remove('border-slate-200');
-        } else {
-          el.classList.remove('border-slate-900', 'bg-slate-100');
-          el.classList.add('border-slate-200');
-        }
-      });
-    }
-
-    function cargarPantallazos(event) {
-      const archivos = Array.from(event.target.files);
-      archivos.forEach(file => {
+    function cargarFotosModal(e) {
+      Array.from(e.target.files).forEach(file => {
         const reader = new FileReader();
-        reader.onload = function(e) {
+        reader.onload = ev => {
           const img = new Image();
-          img.onload = function() {
+          img.onload = () => {
             const canvas = document.createElement('canvas');
-            const maxW = 800;
-            const scale = Math.min(1, maxW / img.width);
+            const scale = Math.min(1, 800 / img.width);
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-            pantallazosTemporales.push({
-              nombre: `Caso_${casoEditandoId}_Evidencia_${pantallazosTemporales.length + 1}.jpg`,
-              data: dataUrl
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            fotosModalTemp.push({
+              nombre: `Evidencia_${casoModalId}_${fotosModalTemp.length + 1}.jpg`,
+              data: canvas.toDataURL('image/jpeg', 0.72)
             });
-            renderizarGaleriaPantallazos();
+            renderizarFotosModal();
           };
-          img.src = e.target.result;
+          img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
       });
     }
 
-    function renderizarGaleriaPantallazos() {
-      const galeria = document.getElementById('m-galeria-pantallazos');
-      if (pantallazosTemporales.length === 0) {
-        galeria.innerHTML = '<p class="text-[11px] text-amber-800/70 col-span-full italic">Aún no hay pantallazos cargados en este caso.</p>';
+    function renderizarFotosModal() {
+      const box = document.getElementById('mc-fotos');
+      if (fotosModalTemp.length === 0) {
+        box.innerHTML = '<p class="text-[11px] text-slate-400 col-span-3">Sin pantallazos adjuntos.</p>';
         return;
       }
-      galeria.innerHTML = pantallazosTemporales.map((img, idx) => `
-        <div class="relative group bg-white p-1.5 rounded-xl border border-amber-200 shadow-2xs">
-          <img src="${img.data}" class="w-full h-24 object-cover rounded-lg" />
-          <div class="flex items-center justify-between pt-1 px-1">
-            <a href="${img.data}" download="${img.nombre}" class="text-[10px] font-bold text-blue-700 hover:underline">⬇️ Descargar</a>
-            <button type="button" onclick="eliminarPantallazo(${idx})" class="text-[10px] font-bold text-red-600">Quitar</button>
-          </div>
+      box.innerHTML = fotosModalTemp.map((f, i) => `
+        <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-white">
+          <img src="${f.data}" class="w-full h-16 object-cover" />
+          <button onclick="fotosModalTemp.splice(${i},1); renderizarFotosModal();" class="w-full text-[10px] font-bold text-red-600 py-0.5 bg-red-50">Quitar</button>
         </div>
       `).join('');
     }
 
-    function eliminarPantallazo(idx) {
-      pantallazosTemporales.splice(idx, 1);
-      renderizarGaleriaPantallazos();
-    }
-
-    async function guardarGestionCaso() {
-      const c = casos.find(item => String(item.Caso) === String(casoEditandoId));
+    async function confirmarCitaModal() {
+      const c = casos.find(x => String(x.Caso) === String(casoModalId));
       if (!c) return;
+      c.estadoGestion = 'AGENDADO';
+      c['fecha programación llamada'] = document.getElementById('mc-fecha').value;
+      c.hora = document.getElementById('mc-hora').value;
+      c['Funcionario Asignado'] = document.getElementById('mc-gestor').value;
+      c.Oden = document.getElementById('mc-orden').value.trim();
+      c['observacion llamada'] = document.getElementById('mc-obs').value.trim();
+      c.pantallazos = fotosModalTemp;
 
-      c.estadoGestion = resultadoSeleccionado;
-      c['Funcionario Asignado'] = document.getElementById('m-gestor').value;
-      c.Oden = document.getElementById('m-orden-ruta').value.trim();
-      c['fecha programación llamada'] = document.getElementById('m-fecha').value;
-      c.hora = document.getElementById('m-hora').value;
-      c['observacion llamada'] = document.getElementById('m-observacion').value.trim();
-      c.pantallazos = pantallazosTemporales;
-
-      await guardarLocalYNube();
-      cerrarModalGestion();
-      renderizar();
-    }
-
-    function cerrarModalGestion() {
-      document.getElementById('modal-gestion').classList.add('hidden');
-      document.getElementById('modal-gestion').classList.remove('flex');
-    }
-
-    function cerrarModalAuditoria() {
-      document.getElementById('modal-auditoria').classList.add('hidden');
-      document.getElementById('modal-auditoria').classList.remove('flex');
+      casoSeleccionadoId = null;
+      cerrarModalCita();
+      await guardarNube();
+      renderizarTodo();
     }
 
     // =========================================================================
-    // 7. DESCARGA DE PANTALLAZOS EN ZIP Y EXPORTACIÓN A EXCEL
+    // 6. VISTA 2: RUTA TERRENO (LIMPIA PARA CELULAR)
     // =========================================================================
-    async function descargarZipPantallazos(idCaso) {
-      const c = casos.find(item => String(item.Caso) === String(idCaso));
+    function seleccionarGestorTerreno(gestor) {
+      gestorTerrenoActual = gestor;
+      document.getElementById('btn-terreno-JUAN').className = gestor.includes('JUAN')
+        ? 'px-4 py-2 rounded-xl text-xs font-extrabold transition bg-slate-900 text-white'
+        : 'px-4 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 text-slate-600';
+      document.getElementById('btn-terreno-JEFERSON').className = gestor.includes('JEFERSON')
+        ? 'px-4 py-2 rounded-xl text-xs font-extrabold transition bg-slate-900 text-white'
+        : 'px-4 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 text-slate-600';
+      renderizarTerreno();
+      lucide.createIcons();
+    }
+
+    function renderizarTerreno() {
+      const fechaSel = document.getElementById('terreno-fecha').value;
+      const visitas = casos.filter(c => {
+        if (c.estadoGestion !== 'AGENDADO') return false;
+        if (c['Funcionario Asignado'] !== gestorTerrenoActual) return false;
+        if (fechaSel && c['fecha programación llamada'] !== fechaSel) return false;
+        return true;
+      }).sort((a, b) => (a.hora || '99:99').localeCompare(b.hora || '99:99'));
+
+      const cont = document.getElementById('lista-visitas-terreno');
+      if (visitas.length === 0) {
+        cont.innerHTML = `
+          <div class="glass-card rounded-3xl p-10 text-center space-y-2">
+            <p class="font-extrabold text-sm text-slate-700">No hay visitas agendadas para esta fecha.</p>
+            <p class="text-xs text-slate-400">Haz clic en "Ver todas" arriba para ver toda la programación del gestor.</p>
+          </div>
+        `;
+        return;
+      }
+
+      cont.innerHTML = visitas.map((c, idx) => {
+        const tel = extraerCelular(c['Teléfono móvil']);
+        const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c['Dirección'] + ', ' + c.Barrio + ', Cali')}`;
+        const fotos = (c.pantallazos || []).length;
+
+        return `
+          <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1 flex-1 min-w-[250px]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
+                <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg">
+                  📅 ${c['fecha programación llamada']} ${c.hora ? '• ' + c.hora : ''}
+                </span>
+                <span class="text-xs font-bold text-slate-400">#${c.Caso}</span>
+              </div>
+
+              <h3 class="text-base font-extrabold text-slate-900 pt-1">📍 ${c['Dirección']} • <span class="text-blue-700">${c.Barrio}</span></h3>
+              <p class="text-xs text-slate-600">👤 <strong>${c['Nombre del contacto']}</strong> • ${c['Motivo 2']}</p>
+              ${c['observacion llamada'] ? `<p class="text-xs text-amber-800 bg-amber-50 px-3 py-1.5 rounded-xl inline-block mt-1">💬 ${c['observacion llamada']}</p>` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="${maps}" target="_blank" class="px-3.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-4 h-4"></i> Ir (Maps)
+              </a>
+              ${tel ? `
+                <a href="tel:${tel}" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center gap-1.5">
+                  <i data-lucide="phone" class="w-4 h-4"></i> Llamar
+                </a>
+              ` : ''}
+              ${fotos > 0 ? `
+                <button onclick="descargarZip('${c.Caso}')" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold flex items-center gap-1.5">
+                  <i data-lucide="image" class="w-4 h-4"></i> Fotos (${fotos})
+                </button>
+              ` : ''}
+              <button onclick="marcarEjecutado('${c.Caso}')" class="px-4 py-2.5 rounded-xl btn-primary text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="check" class="w-4 h-4"></i> Ejecutado
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function marcarEjecutado(id) {
+      if (!confirm('¿Confirmas que esta visita ya fue ejecutada?')) return;
+      const c = casos.find(x => String(x.Caso) === String(id));
+      if (!c) return;
+      c.estadoGestion = 'EJECUTADO';
+      c['observacion llamada'] = (c['observacion llamada'] ? c['observacion llamada'] + ' | ' : '') + 'Ejecutado en terreno';
+      await guardarNube();
+      renderizarTodo();
+    }
+
+    async function descargarZip(id) {
+      const c = casos.find(x => String(x.Caso) === String(id));
       if (!c || !c.pantallazos || c.pantallazos.length === 0) return;
-
       const zip = new JSZip();
-      c.pantallazos.forEach((p, idx) => {
-        const base64 = p.data.split(',')[1];
-        zip.file(`Evidencia_${c.Caso}_${idx + 1}.jpg`, base64, { base64: true });
+      c.pantallazos.forEach((p, i) => zip.file(`Evidencia_${c.Caso}_${i + 1}.jpg`, p.data.split(',')[1], { base64: true }));
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Evidencias_${c.Caso}.zip`;
+      a.click();
+    }
+
+    // =========================================================================
+    // 7. VISTA 3: TABLA ADMINISTRATIVA Y CARGA DE EXCEL CRUDO
+    // =========================================================================
+    function renderizarTabla() {
+      const q = document.getElementById('tabla-buscador').value.toLowerCase();
+      const est = document.getElementById('tabla-estado').value;
+
+      const lista = casos.filter(c => {
+        if (est !== 'TODOS' && c.estadoGestion !== est) return false;
+        if (q && !`${c.Caso} ${c['Nombre del contacto']} ${c['Dirección']} ${c.Barrio}`.toLowerCase().includes(q)) return false;
+        return true;
       });
 
-      const contenido = await zip.generateAsync({ type: 'blob' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(contenido);
-      link.download = `Pantallazos_PQR_${c.Caso}.zip`;
-      link.click();
+      const badges = {
+        'AGENDADO': '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Agendado</span>',
+        'SIN_AGENDAR': '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">Por llamar</span>',
+        'PENDIENTE_VALIDAR': '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Validar fecha</span>',
+        'REAGENDAR_3D': '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Reagendar +3d</span>',
+        'EJECUTADO': '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">Ejecutado</span>'
+      };
+
+      document.getElementById('cuerpo-tabla').innerHTML = lista.map(c => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-3 px-2 font-extrabold text-slate-900">#${c.Caso}</td>
+          <td class="py-3 px-2">
+            <div class="font-bold text-slate-800">${c['Nombre del contacto']}</div>
+            <div class="text-[11px] text-slate-400">${c['Teléfono móvil']}</div>
+          </td>
+          <td class="py-3 px-2">
+            <div class="font-semibold text-slate-700">${c['Dirección']}</div>
+            <div class="text-[11px] text-slate-400">${c.Barrio} (Com. ${c.Comuna})</div>
+          </td>
+          <td class="py-3 px-2 font-semibold text-slate-600">${c['Funcionario Asignado'].split(' ')[0]}</td>
+          <td class="py-3 px-2 font-bold text-slate-700">${c['fecha programación llamada'] || '-'} ${c.hora || ''}</td>
+          <td class="py-3 px-2">${badges[c.estadoGestion] || ''}</td>
+          <td class="py-3 px-2 text-right">
+            <button onclick="abrirModalCita('${c.Caso}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">Editar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function obtenerColumna(fila, nombres) {
+      const keys = Object.keys(fila);
+      for (const n of nombres) {
+        const k = keys.find(x => x.trim().toLowerCase() === n.toLowerCase());
+        if (k !== undefined && fila[k] !== '') return fila[k];
+      }
+      return '';
+    }
+
+    function procesarExcelSubido(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const sheetName = wb.SheetNames.find(n => !n.toLowerCase().includes('td ') && n.toLowerCase() !== 'urgentes') || wb.SheetNames[0];
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+
+        let nuevos = 0, preservados = 0, depurados = 0;
+        const vistos = new Set();
+
+        rows.forEach(r => {
+          const id = String(obtenerColumna(r, ['Caso', 'Caso '])).trim();
+          if (!id || vistos.has(id)) return;
+          vistos.add(id);
+
+          const ex = casos.find(c => String(c.Caso) === id);
+          if (ex && ex.estadoGestion === 'EJECUTADO') { depurados++; return; }
+
+          if (ex) {
+            preservados++;
+          } else {
+            const com = String(obtenerColumna(r, ['Comuna'])).trim();
+            let ges = String(obtenerColumna(r, ['Funcionario Asignado'])).trim().toUpperCase();
+            if (!ges) ges = ['11', '12', '13'].includes(com) ? 'JUAN CAMILO MORA RENGIFO' : 'JEFERSON TOLOZA TOLOZA';
+
+            casos.push({
+              "Caso": id,
+              "Fecha Radicado": String(obtenerColumna(r, ['Fecha Radicado'])).split('T')[0],
+              "Motivo 2": String(obtenerColumna(r, ['Motivo 2'])).trim(),
+              "Nombre del contacto": String(obtenerColumna(r, ['Nombre del contacto'])).trim(),
+              "Teléfono móvil": String(obtenerColumna(r, ['Teléfono móvil', 'Telefono movil'])).trim(),
+              "Dirección": String(obtenerColumna(r, ['Dirección', 'Direccion'])).trim(),
+              "Barrio": String(obtenerColumna(r, ['Barrio'])).trim().toUpperCase(),
+              "Comuna": com,
+              "Contrato": String(obtenerColumna(r, ['Contrato'])).trim(),
+              "Correo": String(obtenerColumna(r, ['Correo'])).trim(),
+              "Descripción": String(obtenerColumna(r, ['Descripción', 'Descripcion'])).trim(),
+              "Proceso": String(obtenerColumna(r, ['Proceso']) || 'PQR').trim(),
+              "FECHA LIMITE RADICADO": String(obtenerColumna(r, ['FECHA LIMITE RADICADO'])).split('T')[0],
+              "Dias restantes RADICADO": String(obtenerColumna(r, ['Dias restantes RADICADO']) || '10'),
+              "Dias restantes RECIBIDO": String(obtenerColumna(r, ['Dias restantes RECIBIDO']) || '10'),
+              "ALERTA PROGRAMACION": String(obtenerColumna(r, ['ALERTA PROGRAMACION']) || '6. En tiempo').trim(),
+              "Funcionario Asignado": ges,
+              "Oden": "",
+              "fecha programación llamada": "",
+              "hora": "",
+              "orden llamada": "99",
+              "observacion llamada": "",
+              "estadoGestion": "SIN_AGENDAR",
+              "pantallazos": []
+            });
+            nuevos++;
+          }
+        });
+
+        await guardarNube();
+        renderizarTodo();
+        document.getElementById('modal-excel-body').innerHTML = `
+          <p>El archivo crudo se procesó sin alterar tus citas existentes:</p>
+          <ul class="space-y-1 font-bold text-slate-800">
+            <li>• +${nuevos} casos nuevos agregados a la cola</li>
+            <li>• ${preservados} casos en gestión respetados</li>
+            <li>• ${depurados} casos ejecutados depurados automáticamente</li>
+          </ul>
+        `;
+        document.getElementById('modal-excel').classList.remove('hidden');
+        document.getElementById('modal-excel').classList.add('flex');
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     function exportarExcelActualizado() {
-      const filasExportar = casos.map(c => ({
+      const data = casos.map(c => ({
         'Caso': c.Caso,
-        'Fecha Radicado': c['Fecha Radicado'],
         'Motivo 2': c['Motivo 2'],
         'Nombre del contacto': c['Nombre del contacto'],
         'Teléfono móvil': c['Teléfono móvil'],
@@ -1045,51 +926,16 @@
         'Comuna': c.Comuna,
         'Contrato': c.Contrato,
         'Proceso': c.Proceso,
-        'FECHA LIMITE RADICADO': c['FECHA LIMITE RADICADO'],
-        'Dias restantes RADICADO': c['Dias restantes RADICADO'],
-        'ALERTA PROGRAMACION': c['ALERTA PROGRAMACION'],
         'Funcionario Asignado': c['Funcionario Asignado'],
-        'Oden': c.Oden,
-        'fecha programación llamada': c['fecha programación llamada'],
-        'hora': c.hora,
-        'orden llamada': c['orden llamada'],
-        'observacion llamada': c['observacion llamada'],
-        'Estado Sistema': c.estadoGestion,
-        'Pantallazos Adjuntos': (c.pantallazos || []).length
+        'Fecha Programada': c['fecha programación llamada'],
+        'Hora': c.hora,
+        'Observación': c['observacion llamada'],
+        'Estado': c.estadoGestion
       }));
-
-      const hoja = XLSX.utils.json_to_sheet(filasExportar);
-      const libro = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(libro, hoja, 'PQR_Y_RCD_ACTUALIZADO');
-      XLSX.writeFile(libro, `Gestion_PQR_RCD_${new Date().toISOString().split('T')[0]}.xlsx`);
-    }
-
-    // =========================================================================
-    // 8. CONFIGURACIÓN DE NUBE FIREBASE
-    // =========================================================================
-    function abrirModalNube() {
-      document.getElementById('input-url-firebase').value = urlFirebase;
-      document.getElementById('modal-nube').classList.remove('hidden');
-      document.getElementById('modal-nube').classList.add('flex');
-    }
-
-    function cerrarModalNube() {
-      document.getElementById('modal-nube').classList.add('hidden');
-      document.getElementById('modal-nube').classList.remove('flex');
-    }
-
-    async function guardarUrlFirebase() {
-      const url = document.getElementById('input-url-firebase').value.trim();
-      if (!url) return;
-      urlFirebase = url;
-      localStorage.setItem('rutapqr_firebase_url', urlFirebase);
-      cerrarModalNube();
-      await iniciarConexionNube();
-    }
-
-    async function forzarSubidaNube() {
-      await guardarLocalYNube();
-      alert('✅ Base de datos subida correctamente a Firebase.');
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Gestion_PQR');
+      XLSX.writeFile(wb, `Reporte_PQR_${new Date().toISOString().split('T')[0]}.xlsx`);
     }
   </script>
 </body>
