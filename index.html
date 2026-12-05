@@ -3,166 +3,466 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestión Operativa PQR / RCD</title>
+  <title>RutaPro PQR/RCD • Enrutamiento y Agendamiento</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; min-height: 100vh; }
-    header { background: #0f172a; color: #fff; padding: 14px 20px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
-    .header-inner { max-width: 1150px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo { background: #2563eb; color: #fff; font-weight: 800; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
-    .status { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; }
-    .dot.warn { background: #f59e0b; }
-    .dot.err { background: #ef4444; }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    .btn-tab { border: 1px solid #334155; background: #1e293b; color: #e2e8f0; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn-tab.active { background: #2563eb; border-color: #2563eb; color: #fff; }
-    main { max-width: 1150px; margin: 20px auto; padding: 0 16px 40px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .kpi { background: #fff; padding: 14px 16px; border-radius: 12px; border: 1px solid #e2e8f0; }
-    .kpi span { font-size: 12px; color: #64748b; font-weight: 600; }
-    .kpi strong { display: block; font-size: 24px; margin-top: 4px; color: #0f172a; }
-    .toolbar { background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-    .toolbar input, .toolbar select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff; }
-    .toolbar input[type="text"] { flex: 1; min-width: 220px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .badge-id { background: #f1f5f9; font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 6px; }
-    .badge-est { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
-    .est-Agendado { background: #dcfce7; color: #166534; }
-    .est-Ejecutado { background: #f3e8ff; color: #6b21a8; }
-    .est-Por { background: #dbeafe; color: #1e40af; }
-    .est-Pendiente { background: #ffedd5; color: #9a3412; }
-    .est-Reagendar { background: #fef3c7; color: #92400e; }
-    .card h3 { font-size: 15px; margin: 6px 0 4px; color: #0f172a; }
-    .card p { font-size: 12.5px; color: #475569; line-height: 1.45; }
-    .cita-box { background: #ecfdf5; color: #065f46; font-weight: 600; font-size: 12px; padding: 6px 10px; border-radius: 8px; margin-top: 8px; display: inline-block; }
-    .obs-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 7px 10px; border-radius: 8px; font-size: 12px; color: #334155; margin-top: 8px; }
-    .card-foot { border-top: 1px solid #f1f5f9; padding-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
-    .btn { text-decoration: none; border: none; padding: 6px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-    .btn-gray { background: #f1f5f9; color: #334155; }
-    .btn-green { background: #dcfce7; color: #166534; }
-    .btn-blue { background: #dbeafe; color: #1e40af; }
-    .btn-dark { background: #0f172a; color: #fff; }
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 50px; }
+
+    /* Topbar moderna */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; letter-spacing: -0.5px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4);
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; color: #cbd5e1; margin-top: 2px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .dot.loading { background: #f59e0b; animation: pulse 1s infinite; }
+    .dot.error { background: #ef4444; }
+    @keyframes pulse { 50% { opacity: 0.4; } }
+
+    .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.16); }
+    .nav-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+    }
+
+    .container { max-width: 1200px; margin: 22px auto; padding: 0 16px; }
+
+    /* Panel Estadístico */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .stat-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-value { font-size: 28px; font-weight: 800; margin: 6px 0; color: var(--text); }
+    .stat-sub { font-size: 12px; color: var(--muted); }
+    .progress-bar { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+    /* Barra de herramientas */
+    .toolbar {
+      background: var(--surface);
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .input-search {
+      flex: 1; min-width: 230px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .select-box, .date-box {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fff;
+      color: var(--text);
+    }
+    .btn-route {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+    }
+    .btn-route:hover { filter: brightness(1.05); }
+
+    /* Tarjetas de casos */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 16px;
+    }
+    .case-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .case-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(15,23,42,0.09); }
+
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .order-pill {
+      background: #0f172a; color: #fff;
+      font-size: 11.5px; font-weight: 800;
+      padding: 4px 9px; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .case-id { font-weight: 700; font-size: 12.5px; color: var(--accent); background: #eff6ff; padding: 4px 8px; border-radius: 7px; }
+    .status-badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+    .st-Agendado { background: var(--emerald-bg); color: var(--emerald); }
+    .st-Ejecutado { background: var(--purple-bg); color: var(--purple); }
+    .st-Por { background: #eff6ff; color: var(--accent); }
+    .st-Pendiente { background: #fff7ed; color: #c2410c; }
+    .st-Reagendar { background: var(--amber-bg); color: var(--amber); }
+
+    .client-name { font-size: 16px; font-weight: 700; color: var(--text); margin-top: 8px; }
+    .address-box {
+      background: #f8fafc;
+      border-left: 3.5px solid var(--accent);
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 8px;
+    }
+    .address-main { font-size: 13.5px; font-weight: 700; color: #1e293b; }
+    .address-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .meta-line { font-size: 12.5px; color: #475569; margin-top: 8px; line-height: 1.45; }
+    .cita-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--emerald-bg); color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 6px 11px; border-radius: 9px;
+      font-size: 12.5px; font-weight: 700; margin-top: 9px;
+    }
+    .obs-tag {
+      background: #fefce8; border: 1px solid #fef08a;
+      color: #854d0e; font-size: 12px;
+      padding: 7px 10px; border-radius: 8px; margin-top: 8px;
+    }
+
+    .card-footer {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .gestor-chip { font-size: 12px; font-weight: 700; color: #334155; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-sm {
+      text-decoration: none; border: none;
+      padding: 7px 11px; border-radius: 8px;
+      font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+      transition: opacity 0.15s;
+    }
+    .btn-sm:hover { opacity: 0.88; }
+    .b-call { background: #f1f5f9; color: #0f172a; }
+    .b-wa { background: #dcfce7; color: #15803d; }
+    .b-map { background: #dbeafe; color: #1d4ed8; }
+    .b-primary { background: #0f172a; color: #fff; }
+    .b-done { background: var(--emerald); color: #fff; }
+
+    /* Vista Inspector Móvil Optimizada */
+    .inspector-banner {
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #fff; padding: 16px 20px; border-radius: var(--radius);
+      margin-bottom: 16px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+
+    /* Modal moderno */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal-card {
+      background: #fff; border-radius: 18px;
+      max-width: 480px; width: 100%; padding: 22px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip-btn {
+      background: #f1f5f9; border: 1px solid #cbd5e1;
+      color: #334155; padding: 5px 10px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .chip-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+
+    .form-group { margin-top: 13px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .form-control { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .upload-panel {
+      background: #fff; border: 2px dashed #cbd5e1;
+      border-radius: 18px; padding: 36px 24px;
+      max-width: 560px; margin: 20px auto; text-align: center;
+    }
     .hidden { display: none !important; }
-    .upload-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 28px; max-width: 540px; margin: 0 auto; text-align: center; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal { background: #fff; border-radius: 14px; max-width: 440px; width: 100%; padding: 20px; box-shadow: 0 20px 25px rgba(0,0,0,0.15); }
-    .field { margin-top: 12px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="header-inner">
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <div class="logo">PQR</div>
+        <div class="brand-icon">RP</div>
         <div>
-          <div style="font-weight:700; font-size:15px;">Control Operativo PQR / RCD</div>
-          <div class="status"><span id="dotEstado" class="dot warn"></span><span id="txtEstado">Conectando con Google Drive...</span></div>
+          <h1>RutaPro • Gestión & Enrutamiento PQR / RCD</h1>
+          <div class="sync-pill">
+            <span id="dotSync" class="dot loading"></span>
+            <span id="txtSync">Conectando con Google Drive...</span>
+          </div>
         </div>
       </div>
-      <nav>
-        <button onclick="cambiarVista('oficina')" id="btn-oficina" class="btn-tab active">📞 Oficina (<span id="cnt-oficina">0</span>)</button>
-        <button onclick="cambiarVista('terreno')" id="btn-terreno" class="btn-tab">🛵 Ruta Terreno (<span id="cnt-terreno">0</span>)</button>
-        <button onclick="cambiarVista('cargar')" id="btn-cargar" class="btn-tab">📥 Cargar Excel</button>
-        <button onclick="cargarDatos()" class="btn-tab" title="Actualizar">🔄</button>
+
+      <nav class="nav-pills">
+        <button onclick="setTab('oficina')" id="tab-oficina" class="nav-btn active">📞 Oficina (<span id="badge-oficina">0</span>)</button>
+        <button onclick="setTab('inspector')" id="tab-inspector" class="nav-btn">🛵 Vista Inspector (<span id="badge-inspector">0</span>)</button>
+        <button onclick="setTab('estadisticas')" id="tab-estadisticas" class="nav-btn">📊 Estadísticas</button>
+        <button onclick="setTab('cargar')" id="tab-cargar" class="nav-btn">📥 Subir Base</button>
+        <button onclick="cargarDatos()" class="nav-btn" title="Sincronizar ahora">🔄</button>
       </nav>
     </div>
   </header>
 
-  <main>
-    <div class="kpis">
-      <div class="kpi"><span>Total Activos</span><strong id="kpi-total">0</strong></div>
-      <div class="kpi"><span style="color:#2563eb;">Por Llamar / Validar</span><strong id="kpi-llamar" style="color:#1d4ed8;">0</strong></div>
-      <div class="kpi"><span style="color:#059669;">Agendados Ruta</span><strong id="kpi-agendados" style="color:#047857;">0</strong></div>
-      <div class="kpi"><span style="color:#7c3aed;">Ejecutados</span><strong id="kpi-ejecutados" style="color:#6d28d9;">0</strong></div>
-    </div>
+  <main class="container">
 
-    <!-- OFICINA -->
-    <section id="vista-oficina">
+    <!-- RESUMEN ESTADÍSTICO SUPERIOR -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-header"><span>Por Agendar (Oficina)</span><span>📞</span></div>
+        <div class="stat-value" id="st-por-agendar" style="color:#2563eb;">0</div>
+        <div class="stat-sub" id="st-sub-oficina">Pendientes de llamada / validar</div>
+        <div class="progress-bar"><div id="bar-por-agendar" class="progress-fill" style="background:#2563eb; width:0%"></div></div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header"><span>Agendados en Ruta</span><span>🗓️</span></div>
+        <div class="stat-value" id="st-agendados" style="color:#059669;">0</div>
+        <div class="stat-sub" id="st-sub-agendados">Listos para visita en terreno</div>
+        <div class="progress-bar"><div id="bar-agendados" class="progress-fill" style="background:#059669; width:0%"></div></div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header"><span>Ejecutados</span><span>✅</span></div>
+        <div class="stat-value" id="st-ejecutados" style="color:#7c3aed;">0</div>
+        <div class="stat-sub" id="st-sub-ejecutados">Visitas cerradas con éxito</div>
+        <div class="progress-bar"><div id="bar-ejecutados" class="progress-fill" style="background:#7c3aed; width:0%"></div></div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header"><span>Avance de Agendamiento</span><span>📈</span></div>
+        <div class="stat-value" id="st-porcentaje">0%</div>
+        <div class="stat-sub" id="st-total-txt">De 0 casos totales en base</div>
+        <div class="progress-bar"><div id="bar-total" class="progress-fill" style="background:#0f172a; width:0%"></div></div>
+      </div>
+    </section>
+
+    <!-- 1. VISTA OFICINA (ENRUTAMIENTO DE LLAMADAS Y AGENDAMIENTO) -->
+    <section id="view-oficina">
       <div class="toolbar">
-        <input type="text" id="buscadorOficina" oninput="renderizar()" placeholder="🔍 Buscar por Caso, Nombre, Dirección, Barrio o Contrato..." />
-        <select id="filtroEstadoOficina" onchange="renderizar()">
-          <option value="PENDIENTES">Pendientes (Por llamar / Validar / +3d)</option>
-          <option value="TODOS">Todos los casos</option>
+        <input type="text" id="searchOficina" oninput="renderAll()" class="input-search" placeholder="🔍 Buscar caso, dirección, barrio, cliente o teléfono..." />
+        <select id="filterGestorOficina" onchange="renderAll()" class="select-box">
+          <option value="TODOS">Todos los Gestores</option>
+          <option value="JUAN CAMILO MORA RENGIFO">Juan Camilo Mora (C. 11-13)</option>
+          <option value="JEFERSON TOLOZA TOLOZA">Jeferson Toloza (C. 14, 15, 21)</option>
+        </select>
+        <select id="filterEstadoOficina" onchange="renderAll()" class="select-box">
+          <option value="POR_AGENDAR">Por Agendar (Todos los pendientes)</option>
           <option value="Por Llamar">Solo Por Llamar</option>
           <option value="Pendiente Validar">Solo Pendiente Validar</option>
-          <option value="Reagendar +3 días">Solo Reagendar +3 días</option>
+          <option value="Reagendar +3 días">Reagendar +3 días</option>
           <option value="Agendado">Ya Agendados</option>
-          <option value="Ejecutado">Ejecutados</option>
+          <option value="TODOS">Ver Base Completa</option>
         </select>
+        <button onclick="enrutarAutomatico()" class="btn-route" title="Ordena las llamadas agrupando por comuna, barrio y cercanía de dirección">
+          🧭 Ordenar Llamadas por Ruta
+        </button>
       </div>
-      <div id="listaOficina" class="grid"></div>
+      <div id="gridOficina" class="cards-grid"></div>
     </section>
 
-    <!-- TERRENO -->
-    <section id="vista-terreno" class="hidden">
-      <div class="toolbar">
-        <select id="filtroGestor" onchange="renderizar()">
-          <option value="TODOS">Todos los Gestores</option>
-          <option value="JUAN CAMILO MORA RENGIFO">Juan Camilo Mora (Comunas 11-13)</option>
-          <option value="JEFERSON TOLOZA TOLOZA">Jeferson Toloza (Comunas 14, 15, 21)</option>
-        </select>
-        <input type="date" id="filtroFechaTerreno" onchange="renderizar()" />
-        <button onclick="document.getElementById('filtroFechaTerreno').value=''; renderizar();" class="btn btn-gray">Ver todas las fechas</button>
+    <!-- 2. VISTA INSPECTOR EN LÍNEA (MÓVIL FUNCIONAL) -->
+    <section id="view-inspector" class="hidden">
+      <div class="inspector-banner">
+        <div>
+          <h2 style="font-size:16px; font-weight:800;">🛵 Hoja de Ruta en Línea — Terreno</h2>
+          <p style="font-size:12.5px; opacity:0.9; margin-top:2px;">Ordenada cronológicamente y por cercanía de dirección para ejecución inmediata.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <select id="inspectorSelect" onchange="renderAll()" class="select-box">
+            <option value="TODOS">Ver Ambos Inspectores</option>
+            <option value="JUAN CAMILO MORA RENGIFO">👤 Juan Camilo Mora</option>
+            <option value="JEFERSON TOLOZA TOLOZA">👤 Jeferson Toloza</option>
+          </select>
+          <input type="date" id="inspectorDate" onchange="renderAll()" class="date-box" />
+          <button onclick="document.getElementById('inspectorDate').value=''; renderAll();" class="btn-sm b-call">Todas las fechas</button>
+        </div>
       </div>
-      <div id="listaTerreno" class="grid"></div>
+      <div id="gridInspector" class="cards-grid"></div>
     </section>
 
-    <!-- CARGAR EXCEL -->
-    <section id="vista-cargar" class="hidden">
-      <div class="upload-box">
-        <h2 style="font-size:16px; margin-bottom:6px;">📥 Cargar Reporte Crudo Diario (Excel)</h2>
-        <p style="font-size:12.5px; color:#64748b; margin-bottom:16px;">Selecciona el Excel descargado del sistema. Se filtrarán los casos repetidos y se asignará gestor automáticamente por comuna.</p>
-        <input type="file" id="inputExcel" accept=".xlsx,.xls,.csv" onchange="procesarExcel(event)" />
-        <div id="resultadoCarga" style="margin-top:14px; font-size:13px;"></div>
+    <!-- 3. VISTA ESTADÍSTICAS DETALLADAS -->
+    <section id="view-estadisticas" class="hidden">
+      <div class="stats-grid" id="detalleEstadisticas"></div>
+    </section>
+
+    <!-- 4. VISTA SUBIR BASE -->
+    <section id="view-cargar" class="hidden">
+      <div class="upload-panel">
+        <div style="font-size:34px; margin-bottom:8px;">📂</div>
+        <h2 style="font-size:17px; font-weight:800;">Cargar Base de Datos (Excel)</h2>
+        <p style="font-size:13px; color:var(--muted); margin:8px 0 18px;">
+          Sube el reporte crudo. El sistema extraerá <strong>únicamente la información importante</strong>, evitará duplicados, asignará inspector por comuna y calculará el orden óptimo de llamadas por dirección.
+        </p>
+        <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv" onchange="subirBaseExcel(event)" />
+        <div id="uploadMsg" style="margin-top:16px; font-size:13px;"></div>
       </div>
     </section>
+
   </main>
 
-  <!-- MODAL -->
-  <div id="modalEditar" class="modal-bg hidden">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:start; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
+  <!-- MODAL DE AGENDAMIENTO / GESTIÓN EN TERRENO -->
+  <div id="modalBox" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:start; border-bottom:1px solid var(--border); padding-bottom:12px;">
         <div>
-          <span id="m-caso" class="badge-id" style="background:#0f172a; color:#fff;"></span>
-          <h3 id="m-nombre" style="font-size:15px; margin-top:6px;"></h3>
-          <p id="m-dir" style="font-size:12px; color:#64748b;"></p>
+          <span id="md-id" class="case-id"></span>
+          <span id="md-ruta-orden" class="order-pill" style="margin-left:6px;"></span>
+          <h3 id="md-cliente" style="font-size:16px; font-weight:800; margin-top:6px;"></h3>
+          <p id="md-direccion" style="font-size:12.5px; color:var(--muted); margin-top:2px;"></p>
         </div>
-        <button onclick="cerrarModal()" style="border:none; background:none; font-size:20px; cursor:pointer;">&times;</button>
+        <button onclick="cerrarModal()" style="border:none; background:none; font-size:22px; color:#64748b; cursor:pointer;">&times;</button>
       </div>
 
-      <div class="field">
-        <label>Gestor Asignado</label>
-        <select id="m-gestor">
-          <option value="JUAN CAMILO MORA RENGIFO">JUAN CAMILO MORA RENGIFO</option>
-          <option value="JEFERSON TOLOZA TOLOZA">JEFERSON TOLOZA TOLOZA</option>
+      <!-- Opciones Rápidas al Agendar -->
+      <div class="form-group">
+        <label>⚡ Opciones rápidas de gestión (1 clic):</label>
+        <div class="quick-chips">
+          <button type="button" class="chip-btn" onclick="aplicarOpcionRapida('Agendado', 'Cliente confirma disponibilidad en el predio.')">✅ Confirmó cita</button>
+          <button type="button" class="chip-btn" onclick="aplicarOpcionRapida('Reagendar +3 días', 'No contesta llamada, se programa seguimiento en 3 días.')">📵 No contesta (+3d)</button>
+          <button type="button" class="chip-btn" onclick="aplicarOpcionRapida('Pendiente Validar', 'Se envía mensaje por WhatsApp, pendiente confirmar hora.')">💬 Pendiente WhatsApp</button>
+          <button type="button" class="chip-btn" onclick="aplicarOpcionRapida('Ejecutado', 'Visita realizada y verificada en terreno.')">🏁 Marcar Ejecutado</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Inspector Asignado</label>
+        <select id="md-gestor" class="form-control">
+          <option value="JUAN CAMILO MORA RENGIFO">JUAN CAMILO MORA RENGIFO (Comunas 11, 12, 13)</option>
+          <option value="JEFERSON TOLOZA TOLOZA">JEFERSON TOLOZA TOLOZA (Comunas 14, 15, 21)</option>
         </select>
       </div>
 
-      <div class="row2">
-        <div class="field">
-          <label>Fecha de Cita</label>
-          <input type="date" id="m-fecha" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Fecha de Visita</label>
+          <input type="date" id="md-fecha" class="form-control" />
         </div>
-        <div class="field">
+        <div class="form-group">
           <label>Hora Probable</label>
-          <input type="time" id="m-hora" />
+          <input type="time" id="md-hora" class="form-control" />
         </div>
       </div>
 
-      <div class="row2">
-        <div class="field">
-          <label>Estado de Gestión</label>
-          <select id="m-estado" onchange="autoFechaReagendar()">
+      <!-- Franjas horarias rápidas -->
+      <div class="quick-chips" style="margin-top:6px;">
+        <button type="button" class="chip-btn" onclick="document.getElementById('md-hora').value='07:30'">07:30 AM</button>
+        <button type="button" class="chip-btn" onclick="document.getElementById('md-hora').value='08:30'">08:30 AM</button>
+        <button type="button" class="chip-btn" onclick="document.getElementById('md-hora').value='09:30'">09:30 AM</button>
+        <button type="button" class="chip-btn" onclick="document.getElementById('md-hora').value='10:30'">10:30 AM</button>
+        <button type="button" class="chip-btn" onclick="document.getElementById('md-hora').value='14:00'">02:00 PM</button>
+        <button type="button" class="chip-btn" onclick="document.getElementById('md-hora').value='15:30'">03:30 PM</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Estado del Caso</label>
+          <select id="md-estado" class="form-control" style="font-weight:700;">
             <option value="Por Llamar">Por Llamar</option>
             <option value="Agendado">Agendado</option>
             <option value="Reagendar +3 días">Reagendar +3 días</option>
@@ -170,20 +470,20 @@
             <option value="Ejecutado">Ejecutado</option>
           </select>
         </div>
-        <div class="field">
-          <label>Orden Ruta (Opcional)</label>
-          <input type="text" id="m-orden" placeholder="Ej: 1C, 2T" />
+        <div class="form-group">
+          <label>Orden en Ruta</label>
+          <input type="text" id="md-orden" class="form-control" placeholder="Ej: 1, 2, 1C..." />
         </div>
       </div>
 
-      <div class="field">
-        <label>Observación (Oficina / Terreno)</label>
-        <textarea id="m-obs" rows="3" placeholder="Escribe acuerdo de cita o resultado de visita..."></textarea>
+      <div class="form-group">
+        <label>Observación / Acuerdo con Usuario</label>
+        <textarea id="md-obs" rows="3" class="form-control" placeholder="Escribe detalles clave para el inspector (ej: preguntar por portería, timbre piso 2...)"></textarea>
       </div>
 
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px; border-top:1px solid #f1f5f9; padding-top:12px;">
-        <button onclick="cerrarModal()" class="btn btn-gray">Cancelar</button>
-        <button onclick="guardarCambios()" id="btnGuardarModal" class="btn btn-dark">💾 Guardar en Drive</button>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px; border-top:1px solid var(--border); padding-top:14px;">
+        <button onclick="cerrarModal()" class="btn-sm b-call" style="padding:9px 14px;">Cancelar</button>
+        <button onclick="guardarCaso()" id="btnSave" class="btn-sm b-primary" style="padding:9px 16px;">💾 Guardar Cambios</button>
       </div>
     </div>
   </div>
@@ -191,30 +491,50 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbx7_Okqm5PHvofwVlTvlysFeYSnuQxRu1HdcOHfzyPg30MTKd7h2xgyak23_xsu__X2dA/exec';
     let casos = [];
-    let casoSeleccionado = null;
+    let currentCase = null;
 
-    function setEstado(tipo, texto) {
-      const dot = document.getElementById('dotEstado');
-      dot.className = 'dot ' + (tipo === 'ok' ? '' : tipo);
-      document.getElementById('txtEstado').textContent = texto;
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('dotSync');
+      dot.className = 'dot ' + (state === 'ok' ? '' : state);
+      document.getElementById('txtSync').textContent = text;
+    }
+
+    // Algoritmo de enrutamiento geográfico por Comuna + Barrio + Vía principal (Calle/Carrera/Diagonal)
+    function calcularClaveGeografica(c) {
+      const comuna = String(c['Comuna'] || '99').padStart(2, '0');
+      const barrio = String(c['Barrio'] || 'ZZZ').toUpperCase().trim();
+      const dir = String(c['Dirección'] || '').toUpperCase().replace(/#/g, ' ');
+      const matchVia = dir.match(/^(CL|CLL|CALLE|CR|KR|CARRERA|DG|DIAG|TV|TR)\s*(\d+)/);
+      const tipoVia = matchVia ? matchVia[1].slice(0, 2) : 'ZZ';
+      const numVia = matchVia ? String(matchVia[2]).padStart(4, '0') : '9999';
+      return `${comuna}-${barrio}-${tipoVia}-${numVia}`;
+    }
+
+    function asignarOrdenEnrutado(lista) {
+      const ordenados = [...lista].sort((a, b) => calcularClaveGeografica(a).localeCompare(calcularClaveGeografica(b)));
+      ordenados.forEach((item, idx) => {
+        item._ordenSugerido = idx + 1;
+      });
+      return ordenados;
     }
 
     async function cargarDatos() {
-      setEstado('warn', 'Sincronizando con Google Drive...');
+      setSyncStatus('loading', 'Sincronizando base en línea...');
       try {
         const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
-        const text = await res.text();
-        const data = JSON.parse(text);
-        casos = data.map(c => ({
+        const raw = await res.json();
+        casos = raw.map(c => ({
           ...c,
           'Fecha Cita': String(c['Fecha Cita'] || '').split('T')[0].slice(0, 10),
-          'Hora Cita': normalizarHora(c['Hora Cita'])
+          'Hora Cita': normalizarHora(c['Hora Cita']),
+          'Estado Gestion': c['Estado Gestion'] || 'Por Llamar'
         }));
-        setEstado('ok', `Conectado a Google Drive • ${casos.length} casos`);
-        renderizar();
-      } catch (err) {
-        setEstado('err', 'Sin conexión: revisa que Apps Script tenga acceso "Cualquier persona"');
-        console.error(err);
+        asignarOrdenEnrutado(casos);
+        setSyncStatus('ok', `En línea • ${casos.length} casos sincronizados`);
+        renderAll();
+      } catch (e) {
+        setSyncStatus('error', 'Error de conexión • Pulsa 🔄');
+        console.error(e);
       }
     }
 
@@ -228,155 +548,231 @@
       return s.slice(0, 5);
     }
 
-    function cambiarVista(vista) {
-      ['oficina', 'terreno', 'cargar'].forEach(v => {
-        document.getElementById('vista-' + v).classList.toggle('hidden', v !== vista);
-        document.getElementById('btn-' + v).classList.toggle('active', v === vista);
+    function enrutarAutomatico() {
+      asignarOrdenEnrutado(casos);
+      renderAll();
+      setSyncStatus('ok', '🧭 Llamadas ordenadas por cercanía de comuna, barrio y dirección');
+    }
+
+    function setTab(tab) {
+      ['oficina', 'inspector', 'estadisticas', 'cargar'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
       });
     }
 
-    function limpiarTel(tel) {
-      return String(tel || '').split('-')[0].replace(/\D/g, '');
+    function cleanPhone(p) {
+      return String(p || '').split('-')[0].replace(/\D/g, '');
     }
 
-    function renderizar() {
-      const pendientes = casos.filter(c => ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion']));
+    function renderAll() {
+      const total = casos.length || 1;
+      const porAgendar = casos.filter(c => ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion']));
       const agendados = casos.filter(c => c['Estado Gestion'] === 'Agendado');
       const ejecutados = casos.filter(c => c['Estado Gestion'] === 'Ejecutado');
+      const gestionados = agendados.length + ejecutados.length;
+      const pct = Math.round((gestionados / total) * 100);
 
-      document.getElementById('kpi-total').textContent = casos.length;
-      document.getElementById('kpi-llamar').textContent = pendientes.length;
-      document.getElementById('kpi-agendados').textContent = agendados.length;
-      document.getElementById('kpi-ejecutados').textContent = ejecutados.length;
-      document.getElementById('cnt-oficina').textContent = pendientes.length;
-      document.getElementById('cnt-terreno').textContent = agendados.length;
+      // KPIs superiores
+      document.getElementById('st-por-agendar').textContent = porAgendar.length;
+      document.getElementById('st-agendados').textContent = agendados.length;
+      document.getElementById('st-ejecutados').textContent = ejecutados.length;
+      document.getElementById('st-porcentaje').textContent = `${pct}%`;
+      document.getElementById('st-total-txt').textContent = `${gestionados} agendados/ejecutados de ${casos.length} totales`;
 
-      const q = document.getElementById('buscadorOficina').value.toLowerCase().trim();
-      const fEst = document.getElementById('filtroEstadoOficina').value;
+      document.getElementById('bar-por-agendar').style.width = `${Math.round((porAgendar.length / total) * 100)}%`;
+      document.getElementById('bar-agendados').style.width = `${Math.round((agendados.length / total) * 100)}%`;
+      document.getElementById('bar-ejecutados').style.width = `${Math.round((ejecutados.length / total) * 100)}%`;
+      document.getElementById('bar-total').style.width = `${pct}%`;
 
-      const filtradosOficina = casos.filter(c => {
-        const okEst = fEst === 'TODOS' ? true :
-          fEst === 'PENDIENTES' ? ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion']) :
-          c['Estado Gestion'] === fEst;
-        if (!okEst) return false;
-        if (!q) return true;
-        return [c['Caso'], c['Nombre del contacto'], c['Dirección'], c['Barrio'], c['Contrato'], c['Teléfono móvil']]
-          .some(v => String(v || '').toLowerCase().includes(q));
-      });
+      document.getElementById('badge-oficina').textContent = porAgendar.length;
+      document.getElementById('badge-inspector').textContent = agendados.length;
 
-      document.getElementById('listaOficina').innerHTML = filtradosOficina.map(c => tarjetaCaso(c, false)).join('') ||
-        '<p style="color:#64748b; font-size:13px;">No hay casos con este filtro.</p>';
+      // 1. Render Oficina (Ordenado por ruta de dirección)
+      const q = document.getElementById('searchOficina').value.toLowerCase().trim();
+      const fGestor = document.getElementById('filterGestorOficina').value;
+      const fEstado = document.getElementById('filterEstadoOficina').value;
 
-      const fGestor = document.getElementById('filtroGestor').value;
-      const fFecha = document.getElementById('filtroFechaTerreno').value;
+      const listOficina = casos
+        .filter(c => {
+          if (fGestor !== 'TODOS' && c['Funcionario Asignado'] !== fGestor) return false;
+          if (fEstado === 'POR_AGENDAR' && !['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])) return false;
+          if (fEstado !== 'POR_AGENDAR' && fEstado !== 'TODOS' && c['Estado Gestion'] !== fEstado) return false;
+          if (!q) return true;
+          return [c['Caso'], c['Nombre del contacto'], c['Dirección'], c['Barrio'], c['Teléfono móvil'], c['Motivo 2']]
+            .some(val => String(val || '').toLowerCase().includes(q));
+        })
+        .sort((a, b) => (a._ordenSugerido || 999) - (b._ordenSugerido || 999));
 
-      const filtradosTerreno = agendados
-        .filter(c => (fGestor === 'TODOS' || c['Funcionario Asignado'] === fGestor) && (!fFecha || c['Fecha Cita'] === fFecha))
-        .sort((a, b) => `${a['Fecha Cita']} ${a['Hora Cita']}`.localeCompare(`${b['Fecha Cita']} ${b['Hora Cita']}`));
+      document.getElementById('gridOficina').innerHTML = listOficina.map((c, idx) => buildCard(c, false, idx + 1)).join('') ||
+        '<p style="color:#64748b; font-size:13.5px;">No hay casos pendientes con ese filtro.</p>';
 
-      document.getElementById('listaTerreno').innerHTML = filtradosTerreno.map(c => tarjetaCaso(c, true)).join('') ||
-        '<p style="color:#64748b; font-size:13px;">No hay visitas agendadas para este filtro.</p>';
+      // 2. Render Vista Inspector (Ordenado por Fecha + Hora + Cercanía)
+      const insp = document.getElementById('inspectorSelect').value;
+      const inspDate = document.getElementById('inspectorDate').value;
+
+      const listInspector = agendados
+        .filter(c => (insp === 'TODOS' || c['Funcionario Asignado'] === insp) && (!inspDate || c['Fecha Cita'] === inspDate))
+        .sort((a, b) => {
+          const dtA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
+          const dtB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
+          if (dtA !== dtB) return dtA.localeCompare(dtB);
+          return (a._ordenSugerido || 999) - (b._ordenSugerido || 999);
+        });
+
+      document.getElementById('gridInspector').innerHTML = listInspector.map((c, idx) => buildCard(c, true, idx + 1)).join('') ||
+        '<p style="color:#64748b; font-size:13.5px;">No hay visitas agendadas para esta selección.</p>';
+
+      // 3. Render Estadísticas por Inspector
+      renderEstadisticasDetalladas();
     }
 
-    function tarjetaCaso(c, esTerreno) {
-      const tel = limpiarTel(c['Teléfono móvil']);
+    function buildCard(c, isInspector, pasoNumero) {
+      const tel = cleanPhone(c['Teléfono móvil']);
       const est = c['Estado Gestion'] || 'Por Llamar';
-      const estClase = 'est-' + est.split(' ')[0];
+      const stClass = 'st-' + est.split(' ')[0];
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c['Dirección'] + ', Cali, Colombia')}`;
-      const waUrl = tel ? `https://wa.me/57${tel}?text=${encodeURIComponent('Hola ' + c['Nombre del contacto'] + ', le escribimos respecto a su solicitud PQR/RCD #' + c['Caso'])}` : '#';
+      const waMsg = encodeURIComponent(`Hola ${c['Nombre del contacto']}, le escribimos respecto a su solicitud PQR/RCD #${c['Caso']} en ${c['Dirección']}.`);
+      const waUrl = tel ? `https://wa.me/57${tel}?text=${waMsg}` : '#';
+      const etiquetaOrden = isInspector ? `Parada #${pasoNumero}` : `Llamada #${pasoNumero}`;
 
       return `
-        <div class="card">
+        <article class="case-card">
           <div>
-            <div class="card-top">
+            <div class="card-head">
               <div>
-                <span class="badge-id">#${c['Caso']}</span>
-                <span style="font-size:11.5px; color:#64748b; margin-left:6px;">Comuna ${c['Comuna']} • ${c['Proceso']}</span>
+                <span class="order-pill">${isInspector ? '🛵' : '📞'} ${etiquetaOrden}</span>
+                <span class="case-id">#${c['Caso']}</span>
               </div>
-              <span class="badge-est ${estClase}">${est}</span>
+              <span class="status-badge ${stClass}">${est}</span>
             </div>
-            <h3>${c['Nombre del contacto']}</h3>
-            <p>📍 <strong>${c['Dirección']}</strong> — ${c['Barrio']}</p>
-            <p>📋 ${c['Motivo 2']} | Contrato: ${c['Contrato']}</p>
-            ${c['Fecha Cita'] ? `<div class="cita-box">🗓️ ${c['Fecha Cita']} ${c['Hora Cita'] ? '• ' + c['Hora Cita'] : ''} ${c['Orden Ruta'] ? '• Orden: ' + c['Orden Ruta'] : ''}</div>` : ''}
-            ${c['Observacion'] ? `<div class="obs-box">💬 ${c['Observacion']}</div>` : ''}
+
+            <h3 class="client-name">${c['Nombre del contacto']}</h3>
+
+            <div class="address-box">
+              <div class="address-main">📍 ${c['Dirección']}</div>
+              <div class="address-sub">Barrio: <strong>${c['Barrio']}</strong> • Comuna ${c['Comuna']} • ${c['Proceso']}</div>
+            </div>
+
+            <div class="meta-line">
+              <strong>Motivo:</strong> ${c['Motivo 2']}<br/>
+              ${c['Descripción'] ? `<strong>Detalle:</strong> ${c['Descripción']}` : ''}
+            </div>
+
+            ${c['Fecha Cita'] ? `
+              <div class="cita-tag">
+                🗓️ ${c['Fecha Cita']} ${c['Hora Cita'] ? '• ⏰ ' + c['Hora Cita'] : ''} ${c['Orden Ruta'] ? '• Ruta: ' + c['Orden Ruta'] : ''}
+              </div>
+            ` : ''}
+
+            ${c['Observacion'] ? `<div class="obs-tag">💬 ${c['Observacion']}</div>` : ''}
           </div>
-          <div class="card-foot">
-            <span style="font-size:11.5px; font-weight:700; color:#475569;">👤 ${String(c['Funcionario Asignado'] || '').split(' ').slice(0, 2).join(' ')}</span>
-            <div class="actions">
-              ${tel ? `<a href="tel:${tel}" class="btn btn-gray">📞 Llamar</a>` : ''}
-              ${tel ? `<a href="${waUrl}" target="_blank" class="btn btn-green">WhatsApp</a>` : ''}
-              ${esTerreno ? `<a href="${mapsUrl}" target="_blank" class="btn btn-blue">🗺️ Mapa</a>` : ''}
-              <button onclick="abrirModal('${c['Caso']}')" class="btn btn-dark">${esTerreno ? '✅ Gestionar' : '📅 Agendar'}</button>
+
+          <div class="card-footer">
+            <span class="gestor-chip">👤 ${String(c['Funcionario Asignado'] || '').split(' ').slice(0, 2).join(' ')}</span>
+            <div class="btn-group">
+              ${tel ? `<a href="tel:${tel}" class="btn-sm b-call">📞 Llamar</a>` : ''}
+              ${tel ? `<a href="${waUrl}" target="_blank" class="btn-sm b-wa">WhatsApp</a>` : ''}
+              <a href="${mapsUrl}" target="_blank" class="btn-sm b-map">🗺️ Mapa</a>
+              <button onclick="abrirModal('${c['Caso']}')" class="btn-sm ${isInspector ? 'b-done' : 'b-primary'}">
+                ${isInspector ? '✅ Cerrar / Gestionar' : '📅 Agendar'}
+              </button>
             </div>
           </div>
-        </div>
+        </article>
       `;
     }
 
-    function abrirModal(idCaso) {
-      casoSeleccionado = casos.find(x => String(x['Caso']) === String(idCaso));
-      if (!casoSeleccionado) return;
-      document.getElementById('m-caso').textContent = '#' + casoSeleccionado['Caso'];
-      document.getElementById('m-nombre').textContent = casoSeleccionado['Nombre del contacto'];
-      document.getElementById('m-dir').textContent = `${casoSeleccionado['Dirección']} (${casoSeleccionado['Barrio']})`;
-      document.getElementById('m-gestor').value = casoSeleccionado['Funcionario Asignado'] || 'JUAN CAMILO MORA RENGIFO';
-      document.getElementById('m-fecha').value = casoSeleccionado['Fecha Cita'] || '';
-      document.getElementById('m-hora').value = casoSeleccionado['Hora Cita'] || '';
-      document.getElementById('m-estado').value = casoSeleccionado['Estado Gestion'] || 'Por Llamar';
-      document.getElementById('m-orden').value = casoSeleccionado['Orden Ruta'] || '';
-      document.getElementById('m-obs').value = casoSeleccionado['Observacion'] || '';
-      document.getElementById('modalEditar').classList.remove('hidden');
+    function renderEstadisticasDetalladas() {
+      const inspectores = ['JUAN CAMILO MORA RENGIFO', 'JEFERSON TOLOZA TOLOZA'];
+      const html = inspectores.map(nombre => {
+        const sub = casos.filter(c => c['Funcionario Asignado'] === nombre);
+        const ag = sub.filter(c => c['Estado Gestion'] === 'Agendado').length;
+        const ej = sub.filter(c => c['Estado Gestion'] === 'Ejecutado').length;
+        const pend = sub.filter(c => ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])).length;
+        const pct = sub.length ? Math.round(((ag + ej) / sub.length) * 100) : 0;
+
+        return `
+          <div class="stat-card">
+            <div class="stat-header"><span>${nombre.split(' ').slice(0, 2).join(' ')}</span><span>${pct}%</span></div>
+            <div class="stat-value">${ag} <span style="font-size:14px; font-weight:600; color:var(--muted);">agendados</span></div>
+            <div class="stat-sub">📞 Por agendar: <strong>${pend}</strong> • ✅ Ejecutados: <strong>${ej}</strong> • Total: <strong>${sub.length}</strong></div>
+            <div class="progress-bar"><div class="progress-fill" style="background:#059669; width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('detalleEstadisticas').innerHTML = html;
+    }
+
+    function abrirModal(id) {
+      currentCase = casos.find(c => String(c['Caso']) === String(id));
+      if (!currentCase) return;
+      document.getElementById('md-id').textContent = `#${currentCase['Caso']}`;
+      document.getElementById('md-ruta-orden').textContent = `Orden #${currentCase._ordenSugerido || ''}`;
+      document.getElementById('md-cliente').textContent = currentCase['Nombre del contacto'];
+      document.getElementById('md-direccion').textContent = `${currentCase['Dirección']} — ${currentCase['Barrio']} (Comuna ${currentCase['Comuna']})`;
+
+      document.getElementById('md-gestor').value = currentCase['Funcionario Asignado'] || 'JUAN CAMILO MORA RENGIFO';
+      document.getElementById('md-fecha').value = currentCase['Fecha Cita'] || new Date().toISOString().split('T')[0];
+      document.getElementById('md-hora').value = currentCase['Hora Cita'] || '';
+      document.getElementById('md-estado').value = currentCase['Estado Gestion'] || 'Por Llamar';
+      document.getElementById('md-orden').value = currentCase['Orden Ruta'] || currentCase._ordenSugerido || '';
+      document.getElementById('md-obs').value = currentCase['Observacion'] || '';
+
+      document.getElementById('modalBox').classList.remove('hidden');
     }
 
     function cerrarModal() {
-      document.getElementById('modalEditar').classList.add('hidden');
+      document.getElementById('modalBox').classList.add('hidden');
     }
 
-    function autoFechaReagendar() {
-      if (document.getElementById('m-estado').value === 'Reagendar +3 días' && !document.getElementById('m-fecha').value) {
+    function aplicarOpcionRapida(estado, textoObs) {
+      document.getElementById('md-estado').value = estado;
+      const obsEl = document.getElementById('md-obs');
+      if (!obsEl.value.trim()) obsEl.value = textoObs;
+      if (estado === 'Reagendar +3 días') {
         const d = new Date();
         d.setDate(d.getDate() + 3);
-        document.getElementById('m-fecha').value = d.toISOString().split('T')[0];
+        document.getElementById('md-fecha').value = d.toISOString().split('T')[0];
       }
     }
 
-    async function guardarCambios() {
-      if (!casoSeleccionado) return;
-      const btn = document.getElementById('btnGuardarModal');
+    async function guardarCaso() {
+      if (!currentCase) return;
+      const btn = document.getElementById('btnSave');
       btn.disabled = true;
       btn.textContent = 'Guardando...';
 
       const payload = {
         accion: 'ACTUALIZAR',
-        Caso: casoSeleccionado['Caso'],
-        'Funcionario Asignado': document.getElementById('m-gestor').value,
-        'Fecha Cita': document.getElementById('m-fecha').value,
-        'Hora Cita': document.getElementById('m-hora').value,
-        'Estado Gestion': document.getElementById('m-estado').value,
-        'Orden Ruta': document.getElementById('m-orden').value,
-        'Observacion': document.getElementById('m-obs').value
+        Caso: currentCase['Caso'],
+        'Funcionario Asignado': document.getElementById('md-gestor').value,
+        'Fecha Cita': document.getElementById('md-fecha').value,
+        'Hora Cita': document.getElementById('md-hora').value,
+        'Estado Gestion': document.getElementById('md-estado').value,
+        'Orden Ruta': document.getElementById('md-orden').value,
+        'Observacion': document.getElementById('md-obs').value
       };
 
       try {
         await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
-        Object.assign(casoSeleccionado, payload);
-        renderizar();
+        Object.assign(currentCase, payload);
+        renderAll();
         cerrarModal();
-        setEstado('ok', 'Guardado en Google Drive ✔');
+        setSyncStatus('ok', `Caso #${currentCase['Caso']} guardado en Drive ✔`);
       } catch (e) {
-        alert('Error al guardar.');
+        alert('Error al guardar cambios.');
       } finally {
         btn.disabled = false;
-        btn.textContent = '💾 Guardar en Drive';
+        btn.textContent = '💾 Guardar Cambios';
       }
     }
 
-    async function procesarExcel(event) {
+    async function subirBaseExcel(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const resDiv = document.getElementById('resultadoCarga');
-      resDiv.textContent = 'Analizando archivo...';
+      const msg = document.getElementById('uploadMsg');
+      msg.innerHTML = '⏳ Procesando y enrutando casos nuevos...';
 
       const reader = new FileReader();
       reader.onload = async (e) => {
@@ -385,7 +781,7 @@
         const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
         const existentes = new Set(casos.map(c => String(c['Caso']).trim()));
-        const nuevasFilas = [];
+        const nuevos = [];
 
         rows.forEach(r => {
           const id = String(r['Caso'] || '').trim();
@@ -393,7 +789,7 @@
           existentes.add(id);
           const comuna = String(r['Comuna'] || '').trim();
           const gestor = ['11', '12', '13'].includes(comuna) ? 'JUAN CAMILO MORA RENGIFO' : 'JEFERSON TOLOZA TOLOZA';
-          nuevasFilas.push([
+          nuevos.push([
             id, r['Fecha Radicado'] || '', r['Motivo 2'] || '', r['Nombre del contacto'] || '',
             r['Teléfono móvil'] || '', r['Dirección'] || '', r['Barrio'] || '', comuna,
             r['Contrato'] || '', r['Correo'] || '', r['Descripción'] || '', r['Proceso'] || 'PQR',
@@ -402,13 +798,13 @@
           ]);
         });
 
-        if (nuevasFilas.length === 0) {
-          resDiv.innerHTML = '<p style="color:#b45309; font-weight:600;">No se encontraron casos nuevos (todos ya estaban cargados).</p>';
+        if (nuevos.length === 0) {
+          msg.innerHTML = '<span style="color:#d97706; font-weight:700;">No hay casos nuevos en el archivo (todos ya estaban cargados).</span>';
           return;
         }
 
-        await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accion: 'CARGAR_NUEVOS', filas: nuevasFilas }) });
-        resDiv.innerHTML = `<p style="color:#047857; font-weight:700;">✅ Se enviaron ${nuevasFilas.length} casos nuevos a Google Drive.</p>`;
+        await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accion: 'CARGAR_NUEVOS', filas: nuevos }) });
+        msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} casos nuevos cargados y enrutados por dirección.</span>`;
         setTimeout(cargarDatos, 1500);
       };
       reader.readAsBinaryString(file);
