@@ -14,6 +14,7 @@
       --panel: #ffffff;
       --dark: #090d16;
       --primary: #2563eb;
+      --primary-hover: #1d4ed8;
       --primary-soft: #eff6ff;
       --emerald: #059669;
       --emerald-soft: #ecfdf5;
@@ -176,6 +177,17 @@
       padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .day-btn.active { background: #059669; color: #fff; border-color: #059669; }
+
+    /* Filtro interruptor de Ejecutadas en Terreno */
+    .toggle-exec-btn {
+      background: #f5f3ff; border: 1.5px solid #c4b5fd; color: #5b21b6;
+      padding: 6px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
+    }
+    .toggle-exec-btn.on {
+      background: #7c3aed; border-color: #6d28d9; color: #fff;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+    }
 
     .legend-bar {
       padding: 8px 14px; background: #f8fafc; border-bottom: 1px solid var(--border);
@@ -431,7 +443,7 @@
         <div id="listaLlamadas" class="scroll-area"></div>
       </section>
 
-      <!-- PANEL 2 (NUEVO): MAPA Y LISTADO DE VISITAS EJECUTADAS (SOLO VISUAL ESCRITORIO) -->
+      <!-- PANEL 2: MAPA Y LISTADO SEPARADO DE VISITAS EJECUTADAS (VISUAL ESCRITORIO) -->
       <section id="panelEjecutadas" class="panel">
         <div class="exec-mapa-banner">
           <div>
@@ -449,13 +461,13 @@
 
     </div>
 
-    <!-- COLUMNA DERECHA: RUTA ACTIVA EN TERRENO (SOLO PENDIENTES DE VISITA) -->
+    <!-- COLUMNA DERECHA: RUTA ACTIVA EN TERRENO + INTERRUPTOR OPCIONAL DE EJECUTADAS -->
     <section id="panelTerreno" class="panel">
       <div class="map-card">
         <div class="ruta-mapa-banner">
           <div>
             <div style="font-size:15px; font-weight:800;">🗺️ Mapa de Ruta Activa (Por Visitar)</div>
-            <div style="font-size:12px; opacity:0.9;">Paradas agendadas activas ordenadas por horario y color de gestor</div>
+            <div style="font-size:12px; opacity:0.9;">Por defecto muestra solo paradas pendientes para no saturar el mapa</div>
           </div>
           <a id="btnRutaGoogleMaps" href="#" target="_blank" rel="noopener" class="btn-maps-full">
             🧭 Navegar en Google Maps
@@ -469,7 +481,13 @@
             <input type="date" id="fechaRuta" onchange="renderAll()" class="inp" style="padding:5px 9px;" />
             <button type="button" id="btnDiaTodos" onclick="seleccionarDiaRapido('TODOS')" class="day-btn active">Todos los días</button>
           </div>
-          <span style="font-size:12px; font-weight:800; color:#065f46;">Activas: <span id="cnt-ruta">0</span></span>
+
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" id="btnToggleExecMapa" onclick="toggleEjecutadasEnTerreno()" class="toggle-exec-btn" title="Mostrar u ocultar visitas ya ejecutadas en este mapa">
+              👁️ Ver Ejecutadas (<span id="cnt-exec-terreno">0</span>)
+            </button>
+            <span style="font-size:12px; font-weight:800; color:#065f46;">Activas: <span id="cnt-ruta">0</span></span>
+          </div>
         </div>
 
         <div class="legend-bar">
@@ -478,6 +496,7 @@
           <span class="legend-item"><span class="legend-dot" style="background:#ea580c;"></span> Eliana Ruiz</span>
           <span class="legend-item"><span class="legend-dot" style="background:#db2777;"></span> Martha Benítez</span>
           <span class="legend-item"><span class="legend-dot" style="background:#0891b2;"></span> Deivis Balza</span>
+          <span id="leyendaEjecTerreno" class="legend-item hidden"><span class="legend-dot" style="background:#7c3aed;"></span> Ejecutada (✓)</span>
         </div>
 
         <div id="mapaRutaCompleto"></div>
@@ -606,10 +625,10 @@
     let current = null;
     let modoActual = 'ESCRITORIO';
     let bloqueoTerreno = false;
+    let mostrarEjecEnMapaTerreno = false; // Por defecto apagado para mantener el mapa limpio
     let evidenciaBase64 = '';
     let evidenciaNombre = '';
 
-    // Dos mapas independientes: uno para Ruta Activa y otro para Ejecutadas en Escritorio
     let mapaActivo = null;
     let capaMarcadoresActivos = null;
 
@@ -638,6 +657,15 @@
       if (estado === 'Ejecutado') return '#7c3aed';
       const key = String(nombre || '').toUpperCase().trim();
       return COLORES_GESTOR[key] || '#0f172a';
+    }
+
+    function toggleEjecutadasEnTerreno() {
+      mostrarEjecEnMapaTerreno = !mostrarEjecEnMapaTerreno;
+      const btn = document.getElementById('btnToggleExecMapa');
+      const ley = document.getElementById('leyendaEjecTerreno');
+      btn.classList.toggle('on', mostrarEjecEnMapaTerreno);
+      ley.classList.toggle('hidden', !mostrarEjecEnMapaTerreno);
+      renderAll();
     }
 
     const COORD_BARRIOS_CALI = {
@@ -740,18 +768,18 @@
       return [base[0] + offsetLat, base[1] + offsetLng];
     }
 
-    async function dibujarParadasEnMapaActivo(paradas) {
+    async function dibujarParadasEnMapaActivo(paradasActivas, paradasEjecOpcionales) {
       inicializarMapas();
       setTimeout(() => mapaActivo.invalidateSize(), 150);
       capaMarcadoresActivos.clearLayers();
-      if (!paradas.length) return;
 
       const puntosTotales = [];
       const rutasPorGestor = {};
       const contadoresPorGestor = {};
 
-      for (let i = 0; i < paradas.length; i++) {
-        const p = paradas[i];
+      // 1. Dibujar paradas activas (Agendadas) con línea de trayectoria
+      for (let i = 0; i < paradasActivas.length; i++) {
+        const p = paradasActivas[i];
         const coords = await geocodificarDireccion(p);
         puntosTotales.push(coords);
 
@@ -764,7 +792,7 @@
         }
         rutasPorGestor[gestorKey].coords.push(coords);
 
-        const pinColor = getColorGestor(gestorKey, p['Estado Gestion']);
+        const pinColor = getColorGestor(gestorKey, 'Agendado');
         const nombreCorto = gestorKey.split(' ').slice(0, 2).join(' ');
 
         const icono = L.divIcon({
@@ -792,12 +820,43 @@
 
       Object.values(rutasPorGestor).forEach(grupo => {
         if (grupo.coords.length > 1) {
-          L.polyline(grupo.coords, { color: grupo.color, weight: 4, opacity: 0.8, dashArray: '8, 6' }).addTo(capaMarcadoresActivos);
+          L.polyline(grupo.coords, { color: grupo.color, weight: 4, opacity: 0.85, dashArray: '8, 6' }).addTo(capaMarcadoresActivos);
         }
       });
 
-      const bounds = L.latLngBounds(puntosTotales);
-      mapaActivo.fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
+      // 2. Si el filtro "Ver Ejecutadas" está encendido en terreno/supervisor, pintarlas sin cruzar la línea de ruta
+      if (mostrarEjecEnMapaTerreno && paradasEjecOpcionales.length) {
+        for (let i = 0; i < paradasEjecOpcionales.length; i++) {
+          const p = paradasEjecOpcionales[i];
+          const coords = await geocodificarDireccion(p);
+          puntosTotales.push(coords);
+
+          const gestorKey = String(p['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
+          const nombreCorto = gestorKey.split(' ').slice(0, 2).join(' ');
+
+          const icono = L.divIcon({
+            className: '',
+            html: `<div class="pin-numero" style="background:#7c3aed; opacity:0.9;">✓</div>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13]
+          });
+
+          const popupHtml = `
+            <div style="font-family:Segoe UI,sans-serif; min-width:195px;">
+              <span style="background:#7c3aed; color:#fff; padding:2px 7px; border-radius:99px; font-size:10.5px; font-weight:800;">✅ EJECUTADA (${nombreCorto})</span><br/>
+              <strong style="display:inline-block; margin-top:4px;">#${p['Caso']}</strong> - ${p['Nombre del contacto']}<br/>
+              <span style="font-size:12px;">📍 ${p['Dirección']} (${p['Barrio']})</span><br/>
+              ${p['Hora_Ejecucion'] ? `<span style="font-size:11.5px; color:#5b21b6; font-weight:700;">⏰ Cierre: ${p['Hora_Ejecucion']}</span>` : ''}
+            </div>
+          `;
+          L.marker(coords, { icon: icono }).bindPopup(popupHtml).addTo(capaMarcadoresActivos);
+        }
+      }
+
+      if (puntosTotales.length) {
+        const bounds = L.latLngBounds(puntosTotales);
+        mapaActivo.fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
+      }
     }
 
     async function dibujarMapaEjecutadas(listaEjec) {
@@ -1070,7 +1129,7 @@
       document.getElementById('listaEjecutadas').innerHTML = listaEjec.map((c, i) => cardHtml(c, 'EJECUTADA', i + 1)).join('') ||
         '<p style="text-align:center; color:#64748b; padding:20px; font-size:12.5px;">No hay visitas ejecutadas para esta fecha.</p>';
 
-      // 3. Ruta Activa en Terreno (Solo Agendados por visitar, manteniendo mapa limpio)
+      // 3. Ruta Activa en Terreno (Por defecto limpia; Ejecutadas solo si el usuario enciende el filtro)
       const fFecha = document.getElementById('fechaRuta').value;
       const rutaActiva = agend
         .filter(c => !fFecha || c['Fecha Cita'] === fFecha)
@@ -1080,16 +1139,26 @@
           return dA !== dB ? dA.localeCompare(dB) : (a._seq || 999) - (b._seq || 999);
         });
 
+      const ejecDelDiaTerreno = ejec.filter(c => !fFecha || c['Fecha Cita'] === fFecha);
       document.getElementById('cnt-ruta').textContent = rutaActiva.length;
+      document.getElementById('cnt-exec-terreno').textContent = ejecDelDiaTerreno.length;
+
       actualizarEnlaceMapaRuta(rutaActiva);
-      dibujarParadasEnMapaActivo(rutaActiva);
+      dibujarParadasEnMapaActivo(rutaActiva, ejecDelDiaTerreno);
 
       const contadorTarjetasGestor = {};
-      document.getElementById('listaRuta').innerHTML = rutaActiva.map(c => {
+      const tarjetasActivasHtml = rutaActiva.map(c => {
         const gKey = String(c['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
         contadorTarjetasGestor[gKey] = (contadorTarjetasGestor[gKey] || 0) + 1;
         return cardHtml(c, 'TERRENO', contadorTarjetasGestor[gKey]);
-      }).join('') || '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">🎉 Todas las paradas del día han sido ejecutadas.</p>';
+      }).join('');
+
+      const tarjetasEjecOpcionalesHtml = mostrarEjecEnMapaTerreno
+        ? ejecDelDiaTerreno.map((c, i) => cardHtml(c, 'EJECUTADA_TERRENO', i + 1)).join('')
+        : '';
+
+      document.getElementById('listaRuta').innerHTML = (tarjetasActivasHtml + tarjetasEjecOpcionalesHtml) ||
+        '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">🎉 Sin paradas pendientes. Puedes activar "Ver Ejecutadas" arriba si deseas revisar los cierres.</p>';
     }
 
     function actualizarEnlaceMapaRuta(paradas) {
@@ -1110,7 +1179,7 @@
 
     function cardHtml(c, contexto, idx) {
       const esTerreno = contexto === 'TERRENO';
-      const esEjec = contexto === 'EJECUTADA' || c['Estado Gestion'] === 'Ejecutado';
+      const esEjec = contexto === 'EJECUTADA' || contexto === 'EJECUTADA_TERRENO' || c['Estado Gestion'] === 'Ejecutado';
 
       const tels = extraerTelefonos(c['Teléfono móvil']);
       const t1 = tels[0];
@@ -1176,7 +1245,7 @@
               ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" onclick="sumarIntentoSilencioso('${c['Caso']}')" class="btn b-wa">💬 Chat</a>` : ''}
               <a href="${mapUrl}" target="_blank" rel="noopener" class="btn b-map">🗺️ Mapa</a>
               ${esTerreno && est === 'Agendado' ? `<button onclick="marcarEjecutadaRapido('${c['Caso']}')" class="btn b-green">✅ Ya Ejecutada</button>` : ''}
-              ${contexto !== 'TERRENO' ? `<button onclick="abrirDrawer('${c['Caso']}')" class="btn b-dark">📅 Editar</button>` : ''}
+              ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' ? `<button onclick="abrirDrawer('${c['Caso']}')" class="btn b-dark">📅 Editar</button>` : ''}
             </div>
           </div>
         </div>
