@@ -3,730 +3,137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Centro de Despacho & Enrutamiento PQR/RCD</title>
+  <title>Despacho & Ruta en Línea PQR/RCD</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg-app: #eef2f6;
-      --bg-panel: #ffffff;
-      --bg-sidebar: #0b1120;
+      --bg: #eef2f6;
+      --panel: #ffffff;
+      --dark: #0b1120;
       --primary: #2563eb;
       --primary-soft: #eff6ff;
       --emerald: #059669;
       --emerald-soft: #ecfdf5;
       --amber: #d97706;
       --amber-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
       --purple: #7c3aed;
       --purple-soft: #f5f3ff;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
+      --text: #0f172a;
+      --muted: #64748b;
       --border: #dde3ea;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg-app); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
-    /* Pantalla de selección inicial rápida */
+    /* Selector inicial de rol / inspector */
     .start-overlay {
-      position: fixed; inset: 0; background: rgba(11, 17, 32, 0.85);
+      position: fixed; inset: 0; background: rgba(11, 17, 32, 0.88);
       backdrop-filter: blur(6px); z-index: 100;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .start-box {
-      background: #fff; border-radius: 20px; max-width: 560px; width: 100%;
-      padding: 32px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4); text-align: center;
+      background: #fff; border-radius: 20px; max-width: 600px; width: 100%;
+      padding: 28px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45);
     }
-    .start-box h2 { font-size: 21px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
-    .start-box p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; }
-    .gestor-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .choice-card {
-      border: 2px solid var(--border); border-radius: 14px; padding: 18px 14px;
-      background: #f8fafc; cursor: pointer; transition: all 0.15s ease; text-align: left;
-    }
-    .choice-card:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); }
-    .choice-card strong { display: block; font-size: 15px; color: #0f172a; margin-bottom: 4px; }
-    .choice-card span { font-size: 12px; color: var(--text-muted); display: block; }
-    .choice-all {
-      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: #fff; font-size: 13px; font-weight: 700; color: #334155; cursor: pointer;
-    }
-    .choice-all:hover { background: #f1f5f9; }
+    .start-box h2 { font-size: 20px; font-weight: 800; text-align: center; }
+    .start-box p { font-size: 13px; color: var(--muted); text-align: center; margin: 6px 0 20px; }
+    .role-section { margin-bottom: 16px; }
+    .role-label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; margin-bottom: 8px; display: block; }
+    .choices-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 540px) { .choices-2 { grid-template-columns: 1fr; } }
 
-    /* Barra superior compacta */
+    .choice-btn {
+      border: 2px solid var(--border); border-radius: 14px; padding: 14px;
+      background: #f8fafc; cursor: pointer; text-align: left; transition: all 0.15s;
+    }
+    .choice-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .choice-btn.field:hover { border-color: var(--emerald); background: var(--emerald-soft); }
+    .choice-btn strong { display: block; font-size: 14.5px; color: var(--text); }
+    .choice-btn span { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+
+    /* Topbar */
     .topbar {
-      background: var(--bg-sidebar); color: #fff; padding: 12px 20px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--dark); color: #fff; padding: 12px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       position: sticky; top: 0; z-index: 40;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      background: var(--primary); color: #fff; font-weight: 800; font-size: 13px;
-      padding: 6px 10px; border-radius: 8px;
-    }
-    .brand-title { font-size: 15px; font-weight: 700; }
-    .sync-info { font-size: 11.5px; color: #94a3b8; display: flex; align-items: center; gap: 6px; }
+    .badge-logo { background: var(--primary); padding: 6px 10px; border-radius: 8px; font-weight: 800; font-size: 12.5px; }
+    .sync-txt { font-size: 11.5px; color: #94a3b8; display: flex; align-items: center; gap: 6px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
-    .dot.warn { background: #f59e0b; animation: blink 1s infinite; }
+    .dot.warn { background: #f59e0b; animation: pulse 1s infinite; }
     .dot.err { background: #ef4444; }
-    @keyframes blink { 50% { opacity: 0.3; } }
+    @keyframes pulse { 50% { opacity: 0.3; } }
 
-    .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .gestor-switcher {
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sel-dark {
       background: #1e293b; color: #fff; border: 1px solid #334155;
-      padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+      padding: 7px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
     }
-    .btn-top {
+    .btn-nav {
       background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-      padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .btn-top:hover { background: #334155; }
-    .btn-top.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-nav.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-nav.emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
 
-    /* Barra de estadísticas panorámica */
-    .kpi-strip {
-      max-width: 1440px; width: 100%; margin: 14px auto 0; padding: 0 16px;
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+    /* KPIs */
+    .kpi-bar {
+      max-width: 1440px; margin: 14px auto 0; padding: 0 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px;
     }
-    .kpi-box {
-      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 15px;
     }
-    .kpi-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-    .kpi-num { font-size: 24px; font-weight: 800; margin: 4px 0; }
-    .kpi-bar { height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
-    .kpi-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin: 3px 0; }
+    .prog { height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .prog > div { height: 100%; transition: width 0.3s; }
 
-    /* Workspace de una sola vista (2 columnas principales) */
+    /* Workspace Panorámico Escritorio */
     .workspace {
-      max-width: 1440px; width: 100%; margin: 14px auto 30px; padding: 0 16px;
+      max-width: 1440px; margin: 14px auto 40px; padding: 0 16px;
       display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: start;
     }
-    @media (max-width: 980px) {
-      .workspace { grid-template-columns: 1fr; }
-      .gestor-choices { grid-template-columns: 1fr; }
-    }
+    .workspace.solo-terreno { grid-template-columns: 1fr; max-width: 760px; }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
 
     .panel {
-      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px;
-      box-shadow: var(--shadow-md); overflow: hidden; display: flex; flex-direction: column;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(15,23,42,0.06); overflow: hidden;
     }
-    .panel-header {
-      padding: 14px 18px; border-bottom: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: #f8fafc;
+    .panel-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border); background: #f8fafc;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .panel-title { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .pill-count { background: #0f172a; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 99px; }
+    .panel-head h2 { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .count-pill { background: var(--dark); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 99px; }
 
-    .panel-filters {
-      padding: 10px 16px; border-bottom: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; gap: 8px; background: #fff;
+    .filter-row {
+      padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; background: #fff;
     }
-    .search-input {
-      flex: 1; min-width: 180px; padding: 8px 12px; border: 1px solid #cbd5e1;
-      border-radius: 8px; font-size: 12.5px; outline: none;
-    }
-    .search-input:focus { border-color: var(--primary); }
-    .mini-select, .mini-date {
-      padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; font-weight: 600; background: #fff;
-    }
+    .inp { padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; }
+    .inp.grow { flex: 1; min-width: 180px; }
 
-    .list-scroll {
-      max-height: calc(100vh - 265px); min-height: 420px; overflow-y: auto; padding: 12px;
+    .scroll-area {
+      max-height: calc(100vh - 260px); min-height: 400px; overflow-y: auto; padding: 12px;
       display: flex; flex-direction: column; gap: 10px;
     }
-    @media (max-width: 980px) { .list-scroll { max-height: none; } }
+    @media (max-width: 960px) { .scroll-area { max-height: none; } }
 
-    /* Filas / Items limpios */
-    .item-row {
-      border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px;
-      background: #fff; transition: all 0.15s ease; display: flex; flex-direction: column; gap: 8px;
+    /* Tarjeta Operativa */
+    .card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fff;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .item-row:hover { border-color: #94a3b8; box-shadow: var(--shadow-sm); }
-    .item-row.urgent { border-left: 4px solid #ef4444; }
-    .item-row.scheduled { border-left: 4px solid var(--emerald); }
+    .card.prio-alta { border-left: 4px solid var(--danger); }
+    .card.en-ruta { border-left: 4px solid var(--emerald); }
+    .card.ejecutada { border-left: 4px solid var(--purple); background: #faf8ff; }
 
-    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .seq-badge {
-      background: #0f172a; color: #fff; font-size: 11px; font-weight: 800;
-      padding: 3px 8px; border-radius: 6px;
-    }
-    .seq-badge.green { background: var(--emerald); }
-    .case-tag { font-weight: 800; font-size: 12px; color: var(--primary); margin-left: 6px; }
-    .sector-tag { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
-
-    .st-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
-    .st-Por { background: var(--primary-soft); color: var(--primary); }
-    .st-Pendiente { background: #fff7ed; color: #c2410c; }
-    .st-Reagendar { background: var(--amber-soft); color: var(--amber); }
-    .st-Agendado { background: var(--emerald-soft); color: var(--emerald); }
-    .st-Ejecutado { background: var(--purple-soft); color: var(--purple); }
-
-    .row-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .dir-text { font-size: 14px; font-weight: 800; color: #0f172a; }
-    .client-text { font-size: 12.5px; color: #334155; margin-top: 2px; }
-    .motivo-text { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-
-    .cita-strip {
-      background: var(--emerald-soft); color: #065f46; font-size: 12px; font-weight: 700;
-      padding: 5px 10px; border-radius: 7px; display: inline-flex; align-items: center; gap: 8px;
-    }
-    .obs-strip {
-      background: #f8fafc; border: 1px solid #e2e8f0; color: #475569;
-      font-size: 11.5px; padding: 5px 9px; border-radius: 7px;
-    }
-
-    .row-actions {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
-      padding-top: 8px; border-top: 1px solid #f1f5f9;
-    }
-    .btn-act {
-      text-decoration: none; border: none; padding: 6px 10px; border-radius: 7px;
-      font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-    }
-    .act-call { background: #f1f5f9; color: #0f172a; }
-    .act-wa { background: #dcfce7; color: #15803d; }
-    .act-map { background: #dbeafe; color: #1d4ed8; }
-    .act-edit { background: #0f172a; color: #fff; }
-    .act-done { background: var(--emerald); color: #fff; }
-
-    /* Drawer lateral de agendamiento rápido */
-    .drawer-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
-      backdrop-filter: blur(2px); z-index: 60; display: flex; justify-content: flex-end;
-    }
-    .drawer {
-      background: #fff; width: 100%; max-width: 440px; height: 100%; padding: 22px;
-      overflow-y: auto; box-shadow: -10px 0 30px rgba(0,0,0,0.15); display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
-    .q-btn {
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 8px;
-      font-size: 11.5px; font-weight: 700; color: #1e293b; cursor: pointer; text-align: left;
-    }
-    .q-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
-
-    .f-group { margin-top: 12px; }
-    .f-group label { display: block; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; }
-    .f-input { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13px; }
-    .f-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .time-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-    .t-chip {
-      background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 9px; border-radius: 6px;
-      font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .t-chip:hover { background: #0f172a; color: #fff; }
-
-    /* Modal Subir Excel */
-    .modal-center {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 70;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-upload {
-      background: #fff; border-radius: 16px; max-width: 480px; width: 100%; padding: 26px; text-align: center;
-    }
-    .hidden { display: none !important; }
-  </style>
-</head>
-<body>
-
-  <!-- 1. PANTALLA DE SELECCIÓN INICIAL DE GESTOR -->
-  <div id="startOverlay" class="start-overlay">
-    <div class="start-box">
-      <div style="font-size:32px; margin-bottom:8px;">🧭</div>
-      <h2>¿Con qué inspector vas a iniciar ruta hoy?</h2>
-      <p>Selecciona el gestor para priorizar sus llamadas en orden geográfico y visualizar su agenda de terreno en una sola pantalla.</p>
-      <div class="gestor-choices">
-        <div class="choice-card" onclick="seleccionarGestorInicial('JUAN CAMILO MORA RENGIFO')">
-          <strong>👤 Juan Camilo Mora</strong>
-          <span>Comunas 11, 12 y 13</span>
-          <span id="start-cnt-jc" style="color:#2563eb; font-weight:700; margin-top:6px;">Cargando casos...</span>
-        </div>
-        <div class="choice-card" onclick="seleccionarGestorInicial('JEFERSON TOLOZA TOLOZA')">
-          <strong>👤 Jeferson Toloza</strong>
-          <span>Comunas 14, 15 y 21</span>
-          <span id="start-cnt-jf" style="color:#059669; font-weight:700; margin-top:6px;">Cargando casos...</span>
-        </div>
-      </div>
-      <button class="choice-all" onclick="seleccionarGestorInicial('TODOS')">📊 Ver Operación Global (Ambos Inspectores)</button>
-    </div>
-  </div>
-
-  <!-- BARRA SUPERIOR -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">PQR/RCD</div>
-      <div>
-        <div class="brand-title">Centro de Despacho & Enrutamiento en Línea</div>
-        <div class="sync-info">
-          <span id="dotSync" class="dot warn"></span>
-          <span id="txtSync">Conectando con Google Drive...</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="top-controls">
-      <select id="activeGestor" onchange="renderAll()" class="gestor-switcher" title="Cambiar ruta de inspector">
-        <option value="TODOS">🌐 Operación Global (Todos)</option>
-        <option value="JUAN CAMILO MORA RENGIFO">👤 Ruta: Juan Camilo Mora (C. 11-13)</option>
-        <option value="JEFERSON TOLOZA TOLOZA">👤 Ruta: Jeferson Toloza (C. 14, 15, 21)</option>
-      </select>
-      <button onclick="document.getElementById('modalUpload').classList.remove('hidden')" class="btn-top primary">📥 Subir Base Excel</button>
-      <button onclick="cargarDatos()" class="btn-top" title="Actualizar datos">🔄 Sincronizar</button>
-    </div>
-  </header>
-
-  <!-- BARRA ESTADÍSTICA EN VIVO (AGENDADO VS POR AGENDAR) -->
-  <section class="kpi-strip">
-    <div class="kpi-box">
-      <div class="kpi-top"><span>Por Agendar</span><span>📞</span></div>
-      <div class="kpi-num" id="kpi-pend" style="color:#2563eb;">0</div>
-      <div class="kpi-bar"><div id="bar-pend" class="kpi-fill" style="background:#2563eb; width:0%"></div></div>
-    </div>
-    <div class="kpi-box">
-      <div class="kpi-top"><span>Agendados (Ruta)</span><span>🗓️</span></div>
-      <div class="kpi-num" id="kpi-agend" style="color:#059669;">0</div>
-      <div class="kpi-bar"><div id="bar-agend" class="kpi-fill" style="background:#059669; width:0%"></div></div>
-    </div>
-    <div class="kpi-box">
-      <div class="kpi-top"><span>Reagendar +3d</span><span>⏳</span></div>
-      <div class="kpi-num" id="kpi-reag" style="color:#d97706;">0</div>
-      <div class="kpi-bar"><div id="bar-reag" class="kpi-fill" style="background:#d97706; width:0%"></div></div>
-    </div>
-    <div class="kpi-box">
-      <div class="kpi-top"><span>Ejecutados</span><span>✅</span></div>
-      <div class="kpi-num" id="kpi-ejec" style="color:#7c3aed;">0</div>
-      <div class="kpi-bar"><div id="bar-ejec" class="kpi-fill" style="background:#7c3aed; width:0%"></div></div>
-    </div>
-    <div class="kpi-box">
-      <div class="kpi-top"><span>% Agendamiento</span><span>📈</span></div>
-      <div class="kpi-num" id="kpi-pct">0%</div>
-      <div class="kpi-bar"><div id="bar-pct" class="kpi-fill" style="background:#0f172a; width:0%"></div></div>
-    </div>
-  </section>
-
-  <!-- VISTA PANORÁMICA ÚNICA: IZQUIERDA (LLAMADAS ENRUTADAS) | DERECHA (AGENDA INSPECTOR EN LÍNEA) -->
-  <main class="workspace">
-
-    <!-- COLUMNA IZQUIERDA: COLA DE LLAMADAS ORDENADA POR DIRECCIÓN -->
-    <section class="panel">
-      <div class="panel-header">
-        <div class="panel-title">
-          <span>📞 Cola de Llamadas (Enrutada por Dirección)</span>
-          <span class="pill-count" id="cnt-llamadas">0</span>
-        </div>
-        <select id="filtroEstadoIzq" onchange="renderAll()" class="mini-select">
-          <option value="POR_AGENDAR">Pendientes por Agendar</option>
-          <option value="Por Llamar">Solo Por Llamar</option>
-          <option value="Pendiente Validar">Pendiente Validar</option>
-          <option value="Reagendar +3 días">Reagendar +3 días</option>
-          <option value="TODOS">Todos los del gestor</option>
-        </select>
-      </div>
-      <div class="panel-filters">
-        <input type="text" id="buscadorGlobal" oninput="renderAll()" class="search-input" placeholder="🔍 Filtrar por dirección, barrio, caso o nombre..." />
-      </div>
-      <div id="listaLlamadas" class="list-scroll"></div>
-    </section>
-
-    <!-- COLUMNA DERECHA: HOJA DE RUTA EN LÍNEA DEL INSPECTOR -->
-    <section class="panel">
-      <div class="panel-header" style="background:#ecfdf5;">
-        <div class="panel-title" style="color:#065f46;">
-          <span>🛵 Ruta en Línea del Inspector (Terreno)</span>
-          <span class="pill-count" style="background:#059669;" id="cnt-ruta">0</span>
-        </div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <input type="date" id="filtroFechaRuta" onchange="renderAll()" class="mini-date" title="Filtrar día de ruta" />
-          <button onclick="document.getElementById('filtroFechaRuta').value=''; renderAll();" class="btn-act act-call">Todos los días</button>
-        </div>
-      </div>
-      <div class="panel-filters" style="font-size:12px; color:#065f46; background:#f0fdf4;">
-        <span>Ordenada por <strong>Hora de Cita</strong> y <strong>Cercanía Geográfica</strong>. El inspector ve esta misma lista en vivo desde su celular.</span>
-      </div>
-      <div id="listaRutaInspector" class="list-scroll"></div>
-    </section>
-
-  </main>
-
-  <!-- PANEL LATERAL (DRAWER) PARA AGENDAR / GESTIONAR -->
-  <div id="drawerBg" class="drawer-bg hidden" onclick="if(event.target===this) cerrarDrawer()">
-    <div class="drawer">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:start; border-bottom:1px solid var(--border); padding-bottom:12px;">
-          <div>
-            <span id="dr-caso" class="seq-badge"></span>
-            <span id="dr-comuna" class="sector-tag" style="margin-left:6px;"></span>
-            <h3 id="dr-nombre" style="font-size:16px; font-weight:800; margin-top:6px;"></h3>
-            <p id="dr-dir" style="font-size:12.5px; color:var(--text-muted); margin-top:2px;"></p>
-          </div>
-          <button onclick="cerrarDrawer()" style="border:none; background:none; font-size:22px; cursor:pointer; color:#64748b;">&times;</button>
-        </div>
-
-        <div class="f-group">
-          <label>⚡ Opciones rápidas al agendar (1 clic)</label>
-          <div class="quick-grid">
-            <button type="button" class="q-btn" onclick="quickSet('Agendado', 'Cita confirmada con el usuario en el predio.')">✅ Confirmó Cita</button>
-            <button type="button" class="q-btn" onclick="quickSet('Reagendar +3 días', 'No contesta llamada, reagendar en 3 días.')">📵 No Contesta (+3d)</button>
-            <button type="button" class="q-btn" onclick="quickSet('Pendiente Validar', 'Se envía WhatsApp, pendiente confirmar hora.')">💬 Pendiente WhatsApp</button>
-            <button type="button" class="q-btn" onclick="quickSet('Ejecutado', 'Visita realizada y verificada en terreno.')">🏁 Visita Ejecutada</button>
-          </div>
-        </div>
-
-        <div class="f-group">
-          <label>Inspector Asignado</label>
-          <select id="dr-gestor" class="f-input">
-            <option value="JUAN CAMILO MORA RENGIFO">JUAN CAMILO MORA RENGIFO (C. 11-13)</option>
-            <option value="JEFERSON TOLOZA TOLOZA">JEFERSON TOLOZA TOLOZA (C. 14, 15, 21)</option>
-          </select>
-        </div>
-
-        <div class="f-row2">
-          <div class="f-group">
-            <label>Fecha de Visita</label>
-            <input type="date" id="dr-fecha" class="f-input" />
-          </div>
-          <div class="f-group">
-            <label>Hora Probable</label>
-            <input type="time" id="dr-hora" class="f-input" />
-          </div>
-        </div>
-
-        <div class="time-chips">
-          <button type="button" class="t-chip" onclick="document.getElementById('dr-hora').value='07:30'">07:30</button>
-          <button type="button" class="t-chip" onclick="document.getElementById('dr-hora').value='08:30'">08:30</button>
-          <button type="button" class="t-chip" onclick="document.getElementById('dr-hora').value='09:30'">09:30</button>
-          <button type="button" class="t-chip" onclick="document.getElementById('dr-hora').value='10:30'">10:30</button>
-          <button type="button" class="t-chip" onclick="document.getElementById('dr-hora').value='11:30'">11:30</button>
-          <button type="button" class="t-chip" onclick="document.getElementById('dr-hora').value='14:00'">14:00</button>
-          <button type="button" class="t-chip" onclick="document.getElementById('dr-hora').value='15:30'">15:30</button>
-        </div>
-
-        <div class="f-row2">
-          <div class="f-group">
-            <label>Estado</label>
-            <select id="dr-estado" class="f-input" style="font-weight:700;">
-              <option value="Por Llamar">Por Llamar</option>
-              <option value="Agendado">Agendado</option>
-              <option value="Reagendar +3 días">Reagendar +3 días</option>
-              <option value="Pendiente Validar">Pendiente Validar</option>
-              <option value="Ejecutado">Ejecutado</option>
-            </select>
-          </div>
-          <div class="f-group">
-            <label>Orden en Ruta</label>
-            <input type="text" id="dr-orden" class="f-input" placeholder="Ej: 1, 2, 1C" />
-          </div>
-        </div>
-
-        <div class="f-group">
-          <label>Observación para el Inspector</label>
-          <textarea id="dr-obs" rows="3" class="f-input" placeholder="Indicaciones de acceso, contacto en sitio o resultado..."></textarea>
-        </div>
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
-        <button onclick="cerrarDrawer()" class="btn-act act-call" style="flex:1; justify-content:center; padding:11px;">Cancelar</button>
-        <button onclick="guardarDrawer()" id="btnGuardarDrawer" class="btn-act act-edit" style="flex:2; justify-content:center; padding:11px; background:#2563eb;">💾 Guardar y Actualizar Ruta</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL SUBIR EXCEL -->
-  <div id="modalUpload" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
-    <div class="modal-upload">
-      <h3 style="font-size:17px; font-weight:800; margin-bottom:6px;">📥 Cargar Base Cruda (Excel)</h3>
-      <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">El sistema filtrará automáticamente las columnas innecesarias, evitará duplicados y calculará el orden óptimo de llamadas por dirección.</p>
-      <input type="file" id="inputExcel" accept=".xlsx,.xls,.csv" onchange="procesarExcel(event)" />
-      <div id="msgExcel" style="margin-top:14px; font-size:13px;"></div>
-      <button onclick="document.getElementById('modalUpload').classList.add('hidden')" class="btn-act act-call" style="margin-top:16px;">Cerrar</button>
-    </div>
-  </div>
-
-  <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbx7_Okqm5PHvofwVlTvlysFeYSnuQxRu1HdcOHfzyPg30MTKd7h2xgyak23_xsu__X2dA/exec';
-    let casos = [];
-    let selectedCase = null;
-
-    function seleccionarGestorInicial(gestor) {
-      document.getElementById('activeGestor').value = gestor;
-      document.getElementById('startOverlay').classList.add('hidden');
-      renderAll();
-    }
-
-    function setSync(state, text) {
-      const dot = document.getElementById('dotSync');
-      dot.className = 'dot ' + (state === 'ok' ? '' : state);
-      document.getElementById('txtSync').textContent = text;
-    }
-
-    // Enrutamiento geográfico inteligente: Comuna -> Barrio -> Tipo Vía -> Número de Vía
-    function claveRutaDireccion(c) {
-      const com = String(c['Comuna'] || '99').padStart(2, '0');
-      const bar = String(c['Barrio'] || 'ZZZ').toUpperCase().trim();
-      const dir = String(c['Dirección'] || '').toUpperCase().replace(/#/g, ' ');
-      const m = dir.match(/^(CL|CLL|CALLE|CR|KR|CARRERA|DG|DIAG|TV|TR)\s*(\d+)/);
-      const tipo = m ? m[1].slice(0, 2) : 'ZZ';
-      const num = m ? String(m[2]).padStart(4, '0') : '9999';
-      return `${com}|${bar}|${tipo}|${num}`;
-    }
-
-    function calcularOrdenes() {
-      const ordenados = [...casos].sort((a, b) => claveRutaDireccion(a).localeCompare(claveRutaDireccion(b)));
-      ordenados.forEach((c, idx) => { c._seq = idx + 1; });
-    }
-
-    async function cargarDatos() {
-      setSync('warn', 'Sincronizando con Google Drive...');
-      try {
-        const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
-        const data = await res.json();
-        casos = data.map(c => ({
-          ...c,
-          'Fecha Cita': String(c['Fecha Cita'] || '').split('T')[0].slice(0, 10),
-          'Hora Cita': parseHora(c['Hora Cita']),
-          'Estado Gestion': c['Estado Gestion'] || 'Por Llamar'
-        }));
-        calcularOrdenes();
-
-        // Actualizar contadores de pantalla inicial
-        const jcPend = casos.filter(c => c['Funcionario Asignado'] === 'JUAN CAMILO MORA RENGIFO' && c['Estado Gestion'] !== 'Ejecutado').length;
-        const jfPend = casos.filter(c => c['Funcionario Asignado'] === 'JEFERSON TOLOZA TOLOZA' && c['Estado Gestion'] !== 'Ejecutado').length;
-        document.getElementById('start-cnt-jc').textContent = `${jcPend} casos activos asignados`;
-        document.getElementById('start-cnt-jf').textContent = `${jfPend} casos activos asignados`;
-
-        setSync('ok', `Conectado • ${casos.length} casos en base`);
-        renderAll();
-      } catch (e) {
-        setSync('err', 'Error de conexión • Reintenta 🔄');
-      }
-    }
-
-    function parseHora(v) {
-      if (!v) return '';
-      const s = String(v);
-      if (s.includes('T')) {
-        const d = new Date(s);
-        if (!isNaN(d)) return d.toTimeString().slice(0, 5);
-      }
-      return s.slice(0, 5);
-    }
-
-    function cleanTel(t) {
-      return String(t || '').split('-')[0].replace(/\D/g, '');
-    }
-
-    function renderAll() {
-      const gestorActivo = document.getElementById('activeGestor').value;
-      const baseGestor = gestorActivo === 'TODOS' ? casos : casos.filter(c => c['Funcionario Asignado'] === gestorActivo);
-
-      // Estadísticas del gestor activo
-      const tot = baseGestor.length || 1;
-      const pend = baseGestor.filter(c => ['Por Llamar', 'Pendiente Validar'].includes(c['Estado Gestion']));
-      const agend = baseGestor.filter(c => c['Estado Gestion'] === 'Agendado');
-      const reag = baseGestor.filter(c => c['Estado Gestion'] === 'Reagendar +3 días');
-      const ejec = baseGestor.filter(c => c['Estado Gestion'] === 'Ejecutado');
-      const pct = Math.round(((agend.length + ejec.length) / tot) * 100);
-
-      document.getElementById('kpi-pend').textContent = pend.length;
-      document.getElementById('kpi-agend').textContent = agend.length;
-      document.getElementById('kpi-reag').textContent = reag.length;
-      document.getElementById('kpi-ejec').textContent = ejec.length;
-      document.getElementById('kpi-pct').textContent = `${pct}%`;
-
-      document.getElementById('bar-pend').style.width = `${Math.round((pend.length / tot) * 100)}%`;
-      document.getElementById('bar-agend').style.width = `${Math.round((agend.length / tot) * 100)}%`;
-      document.getElementById('bar-reag').style.width = `${Math.round((reag.length / tot) * 100)}%`;
-      document.getElementById('bar-ejec').style.width = `${Math.round((ejec.length / tot) * 100)}%`;
-      document.getElementById('bar-pct').style.width = `${pct}%`;
-
-      // Filtro de búsqueda
-      const q = document.getElementById('buscadorGlobal').value.toLowerCase().trim();
-      const fEst = document.getElementById('filtroEstadoIzq').value;
-
-      // 1. Cola de Llamadas (Izquierda) ordenada por dirección
-      const colaLlamadas = baseGestor
-        .filter(c => {
-          if (fEst === 'POR_AGENDAR' && !['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])) return false;
-          if (fEst !== 'POR_AGENDAR' && fEst !== 'TODOS' && c['Estado Gestion'] !== fEst) return false;
-          if (!q) return true;
-          return [c['Caso'], c['Nombre del contacto'], c['Dirección'], c['Barrio'], c['Teléfono móvil']]
-            .some(v => String(v || '').toLowerCase().includes(q));
-        })
-        .sort((a, b) => (a._seq || 999) - (b._seq || 999));
-
-      document.getElementById('cnt-llamadas').textContent = colaLlamadas.length;
-      document.getElementById('listaLlamadas').innerHTML = colaLlamadas.map((c, i) => renderItem(c, false, i + 1)).join('') ||
-        '<p style="color:#64748b; font-size:13px; text-align:center; padding:30px;">🎉 No hay llamadas pendientes en esta vista.</p>';
-
-      // 2. Ruta en Línea del Inspector (Derecha) ordenada por Fecha + Hora + Cercanía
-      const fFecha = document.getElementById('filtroFechaRuta').value;
-      const rutaTerreno = baseGestor
-        .filter(c => c['Estado Gestion'] === 'Agendado' && (!fFecha || c['Fecha Cita'] === fFecha))
-        .filter(c => !q || [c['Caso'], c['Nombre del contacto'], c['Dirección'], c['Barrio']].some(v => String(v || '').toLowerCase().includes(q)))
-        .sort((a, b) => {
-          const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
-          const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
-          return dA !== dB ? dA.localeCompare(dB) : (a._seq || 999) - (b._seq || 999);
-        });
-
-      document.getElementById('cnt-ruta').textContent = rutaTerreno.length;
-      document.getElementById('listaRutaInspector').innerHTML = rutaTerreno.map((c, i) => renderItem(c, true, i + 1)).join('') ||
-        '<p style="color:#64748b; font-size:13px; text-align:center; padding:30px;">No hay visitas agendadas para esta fecha.</p>';
-    }
-
-    function renderItem(c, isTerreno, idx) {
-      const tel = cleanTel(c['Teléfono móvil']);
-      const est = c['Estado Gestion'] || 'Por Llamar';
-      const stCls = 'st-' + est.split(' ')[0];
-      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c['Dirección'] + ', Cali, Colombia')}`;
-      const waUrl = tel ? `https://wa.me/57${tel}?text=${encodeURIComponent('Hola ' + c['Nombre del contacto'] + ', le escribimos respecto a su solicitud PQR/RCD #' + c['Caso'])}` : '#';
-      const urgente = String(c['ALERTA PROGRAMACION'] || '').includes('1.');
-
-      return `
-        <div class="item-row ${isTerreno ? 'scheduled' : (urgente ? 'urgent' : '')}">
-          <div class="row-top">
-            <div>
-              <span class="seq-badge ${isTerreno ? 'green' : ''}">${isTerreno ? 'Parada #' + idx : 'Llamada #' + idx}</span>
-              <span class="case-tag">#${c['Caso']}</span>
-              <span class="sector-tag">• C.${c['Comuna']} (${c['Proceso']})</span>
-            </div>
-            <span class="st-pill ${stCls}">${est}</span>
-          </div>
-
-          <div class="row-main">
-            <div>
-              <div class="dir-text">📍 ${c['Dirección']} — <span style="color:#2563eb;">${c['Barrio']}</span></div>
-              <div class="client-text"><strong>${c['Nombre del contacto']}</strong> ${tel ? '• 📱 ' + tel : ''}</div>
-              <div class="motivo-text">${c['Motivo 2']}</div>
-            </div>
-          </div>
-
-          ${c['Fecha Cita'] ? `<div class="cita-strip">🗓️ ${c['Fecha Cita']} ${c['Hora Cita'] ? '• ⏰ ' + c['Hora Cita'] : ''} ${c['Orden Ruta'] ? '• Orden: ' + c['Orden Ruta'] : ''}</div>` : ''}
-          ${c['Observacion'] ? `<div class="obs-strip">💬 ${c['Observacion']}</div>` : ''}
-
-          <div class="row-actions">
-            <span style="font-size:11px; font-weight:700; color:#64748b;">👤 ${String(c['Funcionario Asignado'] || '').split(' ').slice(0,2).join(' ')}</span>
-            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              ${tel ? `<a href="tel:${tel}" class="btn-act act-call">📞 Llamar</a>` : ''}
-              ${tel ? `<a href="${waUrl}" target="_blank" class="btn-act act-wa">WhatsApp</a>` : ''}
-              <a href="${mapUrl}" target="_blank" class="btn-act act-map">🗺️ Mapa</a>
-              <button onclick="abrirDrawer('${c['Caso']}')" class="btn-act ${isTerreno ? 'act-done' : 'act-edit'}">
-                ${isTerreno ? '✅ Gestionar' : '📅 Agendar'}
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function abrirDrawer(id) {
-      selectedCase = casos.find(c => String(c['Caso']) === String(id));
-      if (!selectedCase) return;
-      document.getElementById('dr-caso').textContent = `Caso #${selectedCase['Caso']}`;
-      document.getElementById('dr-comuna').textContent = `Comuna ${selectedCase['Comuna']} • ${selectedCase['Proceso']}`;
-      document.getElementById('dr-nombre').textContent = selectedCase['Nombre del contacto'];
-      document.getElementById('dr-dir').textContent = `${selectedCase['Dirección']} (${selectedCase['Barrio']})`;
-
-      document.getElementById('dr-gestor').value = selectedCase['Funcionario Asignado'] || 'JUAN CAMILO MORA RENGIFO';
-      document.getElementById('dr-fecha').value = selectedCase['Fecha Cita'] || new Date().toISOString().split('T')[0];
-      document.getElementById('dr-hora').value = selectedCase['Hora Cita'] || '';
-      document.getElementById('dr-estado').value = selectedCase['Estado Gestion'] || 'Por Llamar';
-      document.getElementById('dr-orden').value = selectedCase['Orden Ruta'] || selectedCase._seq || '';
-      document.getElementById('dr-obs').value = selectedCase['Observacion'] || '';
-
-      document.getElementById('drawerBg').classList.remove('hidden');
-    }
-
-    function cerrarDrawer() {
-      document.getElementById('drawerBg').classList.add('hidden');
-    }
-
-    function quickSet(estado, obs) {
-      document.getElementById('dr-estado').value = estado;
-      const el = document.getElementById('dr-obs');
-      if (!el.value.trim()) el.value = obs;
-      if (estado === 'Reagendar +3 días') {
-        const d = new Date();
-        d.setDate(d.getDate() + 3);
-        document.getElementById('dr-fecha').value = d.toISOString().split('T')[0];
-      }
-    }
-
-    async function guardarDrawer() {
-      if (!selectedCase) return;
-      const btn = document.getElementById('btnGuardarDrawer');
-      btn.disabled = true;
-      btn.textContent = 'Guardando...';
-
-      const payload = {
-        accion: 'ACTUALIZAR',
-        Caso: selectedCase['Caso'],
-        'Funcionario Asignado': document.getElementById('dr-gestor').value,
-        'Fecha Cita': document.getElementById('dr-fecha').value,
-        'Hora Cita': document.getElementById('dr-hora').value,
-        'Estado Gestion': document.getElementById('dr-estado').value,
-        'Orden Ruta': document.getElementById('dr-orden').value,
-        'Observacion': document.getElementById('dr-obs').value
-      };
-
-      try {
-        await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
-        Object.assign(selectedCase, payload);
-        renderAll();
-        cerrarDrawer();
-        setSync('ok', `Caso #${selectedCase['Caso']} actualizado en Drive ✔`);
-      } catch (e) {
-        alert('Error al guardar en Drive.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '💾 Guardar y Actualizar Ruta';
-      }
-    }
-
-    async function procesarExcel(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const msg = document.getElementById('msgExcel');
-      msg.textContent = '⏳ Analizando y enrutando casos nuevos...';
-
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const wb = XLSX.read(e.target.result, { type: 'binary' });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-        const existentes = new Set(casos.map(c => String(c['Caso']).trim()));
-        const nuevos = [];
-
-        rows.forEach(r => {
-          const id = String(r['Caso'] || '').trim();
-          if (!id || existentes.has(id)) return;
-          existentes.add(id);
-          const comuna = String(r['Comuna'] || '').trim();
-          const gestor = ['11', '12', '13'].includes(comuna) ? 'JUAN CAMILO MORA RENGIFO' : 'JEFERSON TOLOZA TOLOZA';
-          nuevos.push([
-            id, r['Fecha Radicado'] || '', r['Motivo 2'] || '', r['Nombre del contacto'] || '',
-            r['Teléfono móvil'] || '', r['Dirección'] || '', r['Barrio'] || '', comuna,
-            r['Contrato'] || '', r['Correo'] || '', r['Descripción'] || '', r['Proceso'] || 'PQR',
-            r['FECHA LIMITE RADICADO'] || '', r['Dias restantes RADICADO'] || '', r['Dias restantes RECIBIDO'] || '',
-            r['ALERTA PROGRAMACION'] || '', gestor, '', '', '', 99, 'Por Llamar', ''
-          ]);
-        });
-
-        if (nuevos.length === 0) {
-          msg.innerHTML = '<span style="color:#d97706; font-weight:700;">No hay casos nuevos en este archivo.</span>';
-          return;
-        }
-
-        await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accion: 'CARGAR_NUEVOS', filas: nuevos }) });
-        msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ Se cargaron ${nuevos.length} casos nuevos enrutados por dirección.</span>`;
-        setTimeout(cargarDatos, 1500);
-      };
-      reader.readAsBinaryString(file);
-    }
-
-    cargarDatos();
-  </script>
-</body>
-</html>
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge-seq { background: var(--dark); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+    .badge-seq.green { background: var(--emerald); }
+    .badge-hora { background: #fef3c7; color: #92400e;
