@@ -143,7 +143,7 @@
     .workspace.solo-terreno .scroll-area { max-height: none; }
     @media (max-width: 1024px) { .scroll-area { max-height: none; } }
 
-    /* Mapa Único Unificado Moderno */
+    /* Mapa Único Unificado */
     .map-card { background: #fff; border-bottom: 1px solid var(--border); }
     .ruta-mapa-banner {
       background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%); color: #fff;
@@ -748,7 +748,7 @@
     let sesionActual = null;
     let modoActual = 'ESCRITORIO';
     let bloqueoTerreno = false;
-    let mostrarEjecEnMapa = true; // Por defecto muestra las ejecutadas con ✓ verde independiente
+    let mostrarEjecEnMapa = true;
     let evidenciaBase64 = '';
     let evidenciaNombre = '';
 
@@ -940,9 +940,9 @@
 
     function inicializarMapaUnificado() {
       if (mapaUnificado) return;
-      // Cartografía moderna CartoDB Voyager + selector de vista Satélite / Callejero
-      const capaCalles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '© OpenStreetMap • CartoDB',
+      // OpenStreetMap estándar (100% libre de API keys) + vista Satélite Esri
+      const capaCalles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
         maxZoom: 19
       });
       const capaSatelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -956,7 +956,7 @@
         layers: [capaCalles]
       });
 
-      L.control.layers({ '🗺️ Mapa Moderno': capaCalles, '🛰️ Satélite': capaSatelite }).addTo(mapaUnificado);
+      L.control.layers({ '🗺️ Mapa Callejero': capaCalles, '🛰️ Satélite': capaSatelite }).addTo(mapaUnificado);
       capaMarcadores = L.layerGroup().addTo(mapaUnificado);
     }
 
@@ -1383,7 +1383,6 @@
       document.getElementById('cnt-ruta').textContent = rutaActiva.length;
       document.getElementById('cnt-exec-terreno').textContent = ejecDelDia.length;
 
-      // Actualizar datos para el cronómetro e historial ordenado por horas
       ultimosAgendadosCrono = [...rutaActiva, ...ejecDelDia].sort((a, b) => {
         const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
         const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
