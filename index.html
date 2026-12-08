@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GESTIONPQR • Centro de Despacho y Rutas en Vivo</title>
+  <title>GESTIONPQR • Centro de Despacho, GPS y Rutas en Vivo</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -154,6 +154,11 @@
       border-radius: 9px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
       box-shadow: 0 3px 10px rgba(0,0,0,0.18);
     }
+    .gps-status-bar {
+      padding: 8px 14px; background: #ecfdf5; border-bottom: 1px solid #a7f3d0;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 700; color: #065f46;
+    }
     .day-selector-bar {
       padding: 10px 14px; background: #f0f9ff; border-bottom: 1px solid #bae6fd;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
@@ -179,7 +184,7 @@
     .legend-item { display: inline-flex; align-items: center; gap: 5px; color: #334155; }
     .legend-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.18); }
 
-    #mapaUnificado { width: 100%; height: 390px; background: #e2e8f0; z-index: 10; }
+    #mapaUnificado { width: 100%; height: 400px; background: #e2e8f0; z-index: 10; }
 
     .pin-numero {
       color: #fff; border: 2.5px solid #fff;
@@ -193,8 +198,30 @@
       display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 14px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.45);
     }
+    .pin-gps-moto {
+      position: relative;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    }
+    .pin-gps-moto::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2.5px solid currentColor;
+      animation: radarPulse 1.8s infinite ease-out;
+    }
+    @keyframes radarPulse {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
 
-    /* Historial Cronológico + Cronómetro de Retrasos */
+    /* Historial Cronológico + Cronómetro + Proximidad */
     .crono-section {
       border-bottom: 1px solid var(--border);
       background: #ffffff;
@@ -207,7 +234,7 @@
       background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 8px;
       font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; color: #38bdf8;
     }
-    .crono-table-wrap { max-height: 230px; overflow-y: auto; }
+    .crono-table-wrap { max-height: 240px; overflow-y: auto; }
     .crono-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .crono-table th {
       background: #f8fafc; color: var(--muted); font-size: 10.5px; text-transform: uppercase;
@@ -224,6 +251,14 @@
     .t-ok { background: #ecfdf5; color: #059669; }
     .t-next { background: #eff6ff; color: #1d4ed8; }
     .t-late { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; animation: pulse 1.2s infinite; }
+
+    .badge-dist {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 800; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;
+    }
+    .badge-dist.en-sitio {
+      background: #d1fae5; color: #065f46; border-color: #34d399;
+    }
 
     /* Tarjetas Operativas */
     .card {
@@ -373,7 +408,7 @@
     <div class="brand">
       <div class="badge-logo">GESTIONPQR</div>
       <div>
-        <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Despacho & Ruta en Tiempo Real</div>
+        <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Despacho, GPS & Ruta en Tiempo Real</div>
         <div class="sync-txt"><span id="dotSync" class="dot warn"></span><span id="txtSync">Sincronizando...</span></div>
       </div>
     </div>
@@ -393,7 +428,7 @@
       <button id="btnCredenciales" onclick="document.getElementById('modalCredenciales').classList.remove('hidden')" class="btn-nav">🔑 Usuarios</button>
       <button id="btnExportarExcel" onclick="exportarReporteExcel()" class="btn-nav">📤 Reporte Excel</button>
       <button id="btnSubirExcel" onclick="document.getElementById('modalExcel').classList.remove('hidden')" class="btn-nav">📥 Cargar Base</button>
-      <button onclick="cargarDatos(false)" class="btn-nav sync-btn" title="Sincronizar ahora (Auto-sincroniza cada 40s)">🔄 Sincronizar</button>
+      <button onclick="cargarDatos(false)" class="btn-nav sync-btn" title="Sincronizar ahora (Auto-sincroniza cada 30s)">🔄 Sincronizar</button>
       <button onclick="cerrarSesion()" class="btn-nav logout-btn" title="Cambiar de usuario">Salir</button>
     </div>
   </header>
@@ -451,17 +486,23 @@
       <div id="listaLlamadas" class="scroll-area"></div>
     </section>
 
-    <!-- COLUMNA DERECHA: MAPA ÚNICO UNIFICADO + HISTORIAL CRONOLÓGICO CON CRONÓMETRO DE RETRASOS + TARJETAS -->
+    <!-- COLUMNA DERECHA: MAPA ÚNICO UNIFICADO + GPS EN VIVO + HISTORIAL CRONOLÓGICO + TARJETAS -->
     <section id="panelTerreno" class="panel">
       <div class="map-card">
         <div class="ruta-mapa-banner">
           <div>
-            <div style="font-size:15px; font-weight:800;">🗺️ Mapa Único Unificado • GESTIONPQR</div>
-            <div style="font-size:12px; opacity:0.9;">Rutas activas enlazadas por gestor • Ejecutadas marcadas con ✓ verde independiente</div>
+            <div style="font-size:15px; font-weight:800;">🗺️ Mapa Único Unificado & Rastreo GPS • GESTIONPQR</div>
+            <div style="font-size:12px; opacity:0.9;">Ubicación GPS en tiempo real, proximidad a cada predio y rutas activas</div>
           </div>
           <a id="btnRutaGoogleMaps" href="#" target="_blank" rel="noopener" class="btn-maps-full">
             🧭 Navegar en Google Maps
           </a>
+        </div>
+
+        <!-- Barra de estado GPS y proximidad en vivo -->
+        <div class="gps-status-bar">
+          <span id="txtGpsBanner">📡 Iniciando antena GPS...</span>
+          <button type="button" onclick="centrarEnMiGps()" class="btn b-green" style="padding:4px 9px; font-size:11px;">🎯 Centrar GPS</button>
         </div>
 
         <div class="day-selector-bar">
@@ -481,21 +522,22 @@
         </div>
 
         <div class="legend-bar">
+          <span class="legend-item">🛵 <strong>GPS en vivo</strong></span>
           <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span> Juan Camilo</span>
           <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span> Jeferson</span>
           <span class="legend-item"><span class="legend-dot" style="background:#ea580c;"></span> Eliana Ruiz</span>
           <span class="legend-item"><span class="legend-dot" style="background:#db2777;"></span> Martha Benítez</span>
           <span class="legend-item"><span class="legend-dot" style="background:#0891b2;"></span> Deivis Balza</span>
-          <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span> Ejecutada (✓ Verde sin línea)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span> Ejecutada (✓)</span>
         </div>
 
         <div id="mapaUnificado"></div>
       </div>
 
-      <!-- HISTORIAL CRONOLÓGICO DE AGENDADOS + CRONÓMETRO DE RETRASOS EN VIVO -->
+      <!-- HISTORIAL CRONOLÓGICO DE AGENDADOS + CRONÓMETRO DE RETRASOS + PROXIMIDAD GPS -->
       <div class="crono-section">
         <div class="crono-head">
-          <div style="font-size:13px; font-weight:800;">⏱️ Historial Cronológico de Inspecciones y Control de Retrasos</div>
+          <div style="font-size:13px; font-weight:800;">⏱️ Itinerario Cronológico, Proximidad GPS y Retrasos</div>
           <div class="reloj-vivo" id="relojVivo">🕒 --:--:--</div>
         </div>
         <div class="crono-table-wrap">
@@ -504,7 +546,7 @@
               <tr>
                 <th>Orden / Hora</th>
                 <th>Dirección y Barrio</th>
-                <th>Gestor</th>
+                <th>Distancia GPS</th>
                 <th>Cronómetro / Alerta</th>
               </tr>
             </thead>
@@ -671,12 +713,12 @@
         </thead>
         <tbody>
           <tr><td><strong>🖥️ Oficina / Escritorio</strong></td><td><code>oficina</code></td><td><code>gestion2026</code></td><td>Pide nombre obligatorio</td></tr>
-          <tr><td><strong>🛡️ Supervisor Terreno</strong></td><td><code>supervisor</code></td><td><code>sup2026</code></td><td>Mapa completo gestores</td></tr>
-          <tr><td><strong>🔵 Juan Camilo Mora</strong></td><td><code>juancamilo</code></td><td><code>jc2026</code></td><td>Solo su ruta terreno</td></tr>
-          <tr><td><strong>🟢 Jeferson Toloza</strong></td><td><code>jeferson</code></td><td><code>jt2026</code></td><td>Solo su ruta terreno</td></tr>
-          <tr><td><strong>🟠 Eliana Ruiz</strong></td><td><code>eliana</code></td><td><code>er2026</code></td><td>Solo su ruta terreno</td></tr>
-          <tr><td><strong>🩷 Martha Benítez</strong></td><td><code>martha</code></td><td><code>mb2026</code></td><td>Solo su ruta terreno</td></tr>
-          <tr><td><strong>🩵 Deivis Balza</strong></td><td><code>deivis</code></td><td><code>db2026</code></td><td>Solo su ruta terreno</td></tr>
+          <tr><td><strong>🛡️ Supervisor Terreno</strong></td><td><code>supervisor</code></td><td><code>sup2026</code></td><td>Mapa completo + GPS</td></tr>
+          <tr><td><strong>🔵 Juan Camilo Mora</strong></td><td><code>juancamilo</code></td><td><code>jc2026</code></td><td>Solo su ruta + su GPS</td></tr>
+          <tr><td><strong>🟢 Jeferson Toloza</strong></td><td><code>jeferson</code></td><td><code>jt2026</code></td><td>Solo su ruta + su GPS</td></tr>
+          <tr><td><strong>🟠 Eliana Ruiz</strong></td><td><code>eliana</code></td><td><code>er2026</code></td><td>Solo su ruta + su GPS</td></tr>
+          <tr><td><strong>🩷 Martha Benítez</strong></td><td><code>martha</code></td><td><code>mb2026</code></td><td>Solo su ruta + su GPS</td></tr>
+          <tr><td><strong>🩵 Deivis Balza</strong></td><td><code>deivis</code></td><td><code>db2026</code></td><td>Solo su ruta + su GPS</td></tr>
         </tbody>
       </table>
       <div style="margin-top:12px; text-align:right;">
@@ -743,6 +785,11 @@
     }
 
     let casos = [];
+    let gpsGestores = {};
+    let miGpsLocal = null;
+    let watchIdGps = null;
+    let ultimoEnvioGps = 0;
+
     let current = null;
     let currentReagTerreno = null;
     let sesionActual = null;
@@ -755,6 +802,7 @@
     let mapaUnificado = null;
     let capaMarcadores = null;
     const cacheGeo = JSON.parse(localStorage.getItem('geo_cali_v3') || '{}');
+    const coordsCasosMapa = {};
 
     const COLORES_GESTOR = {
       'JUAN CAMILO MORA RENGIFO': '#2563eb',
@@ -768,6 +816,93 @@
       if (estado === 'Ejecutado') return '#10b981';
       const key = String(nombre || '').toUpperCase().trim();
       return COLORES_GESTOR[key] || '#0f172a';
+    }
+
+    function calcularDistanciaMetros(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function formatearDistancia(metros) {
+      if (metros === null || metros === undefined || isNaN(metros)) return null;
+      if (metros <= 100) return { texto: `🎯 EN EL PUNTO (${metros} m)`, enSitio: true };
+      if (metros < 1000) return { texto: `📍 A ${metros} m`, enSitio: false };
+      return { texto: `📍 A ${(metros / 1000).toFixed(1)} km`, enSitio: false };
+    }
+
+    // === RASTREO GPS EN TIEMPO REAL ===
+    function iniciarRastreoGPS() {
+      if (!sesionActual) return;
+      const esGestorTerreno = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      const banner = document.getElementById('txtGpsBanner');
+
+      if (!esGestorTerreno) {
+        banner.textContent = '📡 Modo Monitoreo GPS: Visualizando ubicación en vivo de todos los gestores';
+        return;
+      }
+
+      if (!('geolocation' in navigator)) {
+        banner.textContent = '⚠️ Este navegador no soporta GPS en vivo.';
+        return;
+      }
+
+      banner.textContent = '📡 Conectando antena GPS del móvil...';
+      if (watchIdGps !== null) navigator.geolocation.clearWatch(watchIdGps);
+
+      watchIdGps = navigator.geolocation.watchPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy || 0);
+          miGpsLocal = { lat, lng, precision: acc };
+
+          const gestorNombre = sesionActual.perfil;
+          const horaAhora = new Date().toTimeString().slice(0, 5);
+          gpsGestores[gestorNombre] = { gestor: gestorNombre, lat, lng, precision: acc, actualizado: horaAhora };
+
+          banner.innerHTML = `🟢 <strong>Tu GPS Activo</strong> (Precisión: ±${acc} m • ${horaAhora})`;
+
+          const ahoraMs = Date.now();
+          if (ahoraMs - ultimoEnvioGps > 30000) {
+            ultimoEnvioGps = ahoraMs;
+            fetch(API_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: JSON.stringify({
+                accion: 'ACTUALIZAR_GPS',
+                gestor: gestorNombre,
+                lat: lat,
+                lng: lng,
+                precision: `${acc}m`,
+                actualizado: horaAhora
+              })
+            }).catch(() => {});
+          }
+          renderAll();
+        },
+        (err) => {
+          banner.textContent = '⚠️ Activa el permiso de Ubicación (GPS) en tu celular para ver tu distancia a los predios.';
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+      );
+    }
+
+    function centrarEnMiGps() {
+      if (!mapaUnificado) return;
+      if (miGpsLocal) {
+        mapaUnificado.setView([miGpsLocal.lat, miGpsLocal.lng], 16);
+        return;
+      }
+      const listaGps = Object.values(gpsGestores);
+      if (listaGps.length) {
+        const bounds = L.latLngBounds(listaGps.map(g => [g.lat, g.lng]));
+        mapaUnificado.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+      }
     }
 
     function verificarCampoNombreOficina() {
@@ -834,7 +969,7 @@
           sel.value = 'TODOS';
           sel.classList.remove('hidden');
           badgeFijo.classList.add('hidden');
-          document.getElementById('headerTitle').textContent = '🛡️ Supervisión General • GESTIONPQR';
+          document.getElementById('headerTitle').textContent = '🛡️ Supervisión General & GPS • GESTIONPQR';
         } else {
           sel.value = ses.perfil;
           sel.classList.add('hidden');
@@ -843,7 +978,7 @@
           badgeFijo.style.background = cGestor;
           badgeFijo.style.borderColor = '#fff';
           badgeFijo.classList.remove('hidden');
-          document.getElementById('headerTitle').textContent = '🛵 Mi Hoja de Ruta • GESTIONPQR';
+          document.getElementById('headerTitle').textContent = '🛵 Mi Ruta & GPS • GESTIONPQR';
         }
         cambiarModo('TERRENO');
       } else {
@@ -859,15 +994,19 @@
         document.getElementById('btnExportarExcel').classList.remove('hidden');
         document.getElementById('kpiCardPend').classList.remove('hidden');
         document.getElementById('kpiCardReag').classList.remove('hidden');
-        document.getElementById('headerTitle').textContent = '🖥️ Consola Despacho & Agendamiento • GESTIONPQR';
+        document.getElementById('headerTitle').textContent = '🖥️ Consola Despacho & GPS • GESTIONPQR';
         cambiarModo('ESCRITORIO');
       }
+
+      iniciarRastreoGPS();
       cargarDatos(false);
     }
 
     function cerrarSesion() {
+      if (watchIdGps !== null) navigator.geolocation.clearWatch(watchIdGps);
       localStorage.removeItem('gestionpqr_sesion');
       sesionActual = null;
+      miGpsLocal = null;
       document.getElementById('inpClave').value = '';
       document.getElementById('inpNombreAgendador').value = '';
       verificarCampoNombreOficina();
@@ -962,7 +1101,10 @@
     async function geocodificarDireccion(c) {
       const barrioKey = String(c['Barrio'] || '').toUpperCase().trim();
       const clave = `${c['Dirección']}|${barrioKey}|Cali`;
-      if (cacheGeo[clave]) return cacheGeo[clave];
+      if (cacheGeo[clave]) {
+        coordsCasosMapa[c['Caso']] = cacheGeo[clave];
+        return cacheGeo[clave];
+      }
 
       const dirLimpia = normalizarDirParaMapa(c['Dirección']);
       try {
@@ -976,6 +1118,7 @@
           if (lat >= 3.38 && lat <= 3.47 && lon >= -76.535 && lon <= -76.45) {
             const coords = [lat, lon];
             cacheGeo[clave] = coords;
+            coordsCasosMapa[c['Caso']] = coords;
             localStorage.setItem('geo_cali_v3', JSON.stringify(cacheGeo));
             return coords;
           }
@@ -986,7 +1129,25 @@
       const seed = Number(String(c['Caso']).replace(/\D/g, '').slice(-3) || 10);
       const offsetLat = ((seed % 14) - 7) * 0.00045;
       const offsetLng = (((seed * 7) % 14) - 7) * 0.00045;
-      return [base[0] + offsetLat, base[1] + offsetLng];
+      const fallback = [base[0] + offsetLat, base[1] + offsetLng];
+      coordsCasosMapa[c['Caso']] = fallback;
+      return fallback;
+    }
+
+    function obtenerDistanciaGestorAPredio(c) {
+      const destCoords = coordsCasosMapa[c['Caso']];
+      if (!destCoords) return null;
+
+      if (sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR' && miGpsLocal) {
+        return calcularDistanciaMetros(miGpsLocal.lat, miGpsLocal.lng, destCoords[0], destCoords[1]);
+      }
+
+      const gKey = String(c['Funcionario Asignado'] || '').toUpperCase().trim();
+      const gpsG = gpsGestores[gKey];
+      if (gpsG && gpsG.lat && gpsG.lng) {
+        return calcularDistanciaMetros(gpsG.lat, gpsG.lng, destCoords[0], destCoords[1]);
+      }
+      return null;
     }
 
     async function dibujarMapaUnificado(paradasActivas, paradasEjecutadas) {
@@ -998,7 +1159,6 @@
       const rutasPorGestor = {};
       const contadoresPorGestor = {};
 
-      // 1. Paradas Activas (Agendadas) con pines numerados y línea de trayectoria por gestor
       for (let i = 0; i < paradasActivas.length; i++) {
         const p = paradasActivas[i];
         const coords = await geocodificarDireccion(p);
@@ -1015,6 +1175,8 @@
 
         const pinColor = getColorGestor(gestorKey, 'Agendado');
         const nombreCorto = gestorKey.split(' ').slice(0, 2).join(' ');
+        const distM = obtenerDistanciaGestorAPredio(p);
+        const distFmt = formatearDistancia(distM);
 
         const icono = L.divIcon({
           className: '',
@@ -1024,8 +1186,9 @@
         });
 
         const popupHtml = `
-          <div style="font-family:Inter,sans-serif; min-width:215px;">
-            <span style="background:${pinColor}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">👤 ${nombreCorto}</span><br/>
+          <div style="font-family:Inter,sans-serif; min-width:220px;">
+            <span style="background:${pinColor}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">👤 ${nombreCorto}</span>
+            ${distFmt ? `<span style="background:#f1f5f9; color:#0f172a; padding:2px 7px; border-radius:99px; font-size:10.5px; font-weight:800; margin-left:4px;">${distFmt.texto}</span>` : ''}<br/>
             <strong style="color:${pinColor}; display:inline-block; margin-top:4px;">Parada #${numParadaGestor} ${p['Hora Cita'] ? '• ⏰ ' + formatearFranjaLlegada(p['Hora Cita']) : ''}</strong><br/>
             <strong>#${p['Caso']}</strong> - ${p['Nombre del contacto']}<br/>
             <span style="font-size:12px;">📍 ${p['Dirección']} (${p['Barrio']})</span><br/>
@@ -1040,14 +1203,12 @@
         L.marker(coords, { icon: icono }).bindPopup(popupHtml).addTo(capaMarcadores);
       }
 
-      // Unir únicamente las paradas activas (pendientes) con líneas de ruta
       Object.values(rutasPorGestor).forEach(grupo => {
         if (grupo.coords.length > 1) {
           L.polyline(grupo.coords, { color: grupo.color, weight: 4.5, opacity: 0.85, dashArray: '8, 6' }).addTo(capaMarcadores);
         }
       });
 
-      // 2. Visitas Ejecutadas: SOLO un chulo de color verde (✓) SIN líneas que las unan
       if (mostrarEjecEnMapa && paradasEjecutadas.length) {
         for (let i = 0; i < paradasEjecutadas.length; i++) {
           const p = paradasEjecutadas[i];
@@ -1076,10 +1237,43 @@
         }
       }
 
+      const esGestorIndividual = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      const filtroG = document.getElementById('selGestor').value;
+
+      Object.values(gpsGestores).forEach(g => {
+        if (!g || !g.lat || !g.lng) return;
+        const gKey = String(g.gestor || '').toUpperCase().trim();
+
+        if (esGestorIndividual && gKey !== sesionActual.perfil) return;
+        if (!esGestorIndividual && filtroG !== 'TODOS' && gKey !== filtroG) return;
+
+        const gCoords = [g.lat, g.lng];
+        puntosTotales.push(gCoords);
+        const colorMoto = COLORES_GESTOR[gKey] || '#0f172a';
+        const nombreCorto = gKey.split(' ').slice(0, 2).join(' ');
+
+        const iconoMoto = L.divIcon({
+          className: '',
+          html: `<div class="pin-gps-moto" style="background:${colorMoto}; color:${colorMoto};">🛵</div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+
+        const popupGps = `
+          <div style="font-family:Inter,sans-serif; min-width:185px;">
+            <span style="background:${colorMoto}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">📡 GPS EN VIVO</span><br/>
+            <strong style="display:inline-block; margin-top:4px; font-size:13px;">${esGestorIndividual ? 'Tu Ubicación Actual' : nombreCorto}</strong><br/>
+            <span style="font-size:11.5px; color:#475569;">🕒 Último reporte: ${g.actualizado || 'Ahora'}</span>
+          </div>
+        `;
+        L.marker(gCoords, { icon: iconoMoto, zIndexOffset: 1000 }).bindPopup(popupGps).addTo(capaMarcadores);
+      });
+
       if (puntosTotales.length) {
         const bounds = L.latLngBounds(puntosTotales);
         mapaUnificado.fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
       }
+      actualizarCronometroEnVivo();
     }
 
     function seleccionarDiaRapido(opcion) {
@@ -1163,8 +1357,20 @@
       if (!silencioso) setSync('warn', 'Sincronizando en vivo...');
       try {
         const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
-        const data = await res.json();
-        casos = data.map(c => ({
+        const rawData = await res.json();
+
+        const listaCasos = Array.isArray(rawData) ? rawData : (rawData.casos || []);
+        const listaGps = Array.isArray(rawData) ? [] : (rawData.gps || []);
+
+        listaGps.forEach(item => {
+          const gKey = String(item.gestor || '').toUpperCase().trim();
+          if (gKey && item.lat && item.lng) {
+            if (sesionActual.rol === 'TERRENO' && sesionActual.perfil === gKey && miGpsLocal) return;
+            gpsGestores[gKey] = item;
+          }
+        });
+
+        casos = listaCasos.map(c => ({
           ...c,
           'Fecha Cita': String(c['Fecha Cita'] || '').split('T')[0].slice(0, 10),
           'Hora Cita': parseHora(c['Hora Cita']),
@@ -1225,7 +1431,6 @@
       setSync('ok', msg);
     }
 
-    // === CRONÓMETRO EN TIEMPO REAL Y CÁLCULO DE RETRASOS ENTRE INSPECCIONES ===
     let ultimosAgendadosCrono = [];
 
     function calcularEstadoCronometro(item, prevItem, ahora) {
@@ -1240,7 +1445,7 @@
           const [h2, m2] = item['Hora_Ejecucion'].split(':').map(Number);
           if (!isNaN(h1) && !isNaN(h2)) {
             const mins = (h2 * 60 + m2) - (h1 * 60 + m1);
-            if (mins >= 0) diffStr = ` (+${mins}m tras anterior)`;
+            if (mins >= 0) diffStr = ` (+${mins}m)`;
           }
         }
         return {
@@ -1302,6 +1507,12 @@
         const gColor = getColorGestor(gKey, c['Estado Gestion']);
         const gNombre = gKey.split(' ').slice(0, 2).join(' ');
 
+        const distM = c['Estado Gestion'] === 'Agendado' ? obtenerDistanciaGestorAPredio(c) : null;
+        const distFmt = formatearDistancia(distM);
+        const distHtml = distFmt
+          ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>`
+          : `<span style="font-size:11px; color:#94a3b8;">${c['Estado Gestion'] === 'Ejecutado' ? 'Completada' : 'Sin GPS'}</span>`;
+
         return `
           <tr class="${st.rowCls}">
             <td>
@@ -1310,14 +1521,11 @@
             </td>
             <td>
               <strong style="color:#0f172a;">${c['Dirección']}</strong><br/>
-              <span style="font-size:11px; color:#64748b;">${c['Barrio']} (C.${c['Comuna']}) • Caso #${c['Caso']}</span>
+              <span class="gestor-pill" style="background:${gColor}; font-size:9.5px; padding:1px 6px;">${gNombre}</span>
+              <span style="font-size:11px; color:#64748b;"> • ${c['Barrio']}</span>
             </td>
-            <td>
-              <span class="gestor-pill" style="background:${gColor}; font-size:10px; padding:2px 7px;">${gNombre}</span>
-            </td>
-            <td>
-              <span class="badge-timer ${st.cls}">${st.texto}</span>
-            </td>
+            <td>${distHtml}</td>
+            <td><span class="badge-timer ${st.cls}">${st.texto}</span></td>
           </tr>
         `;
       }).join('');
@@ -1346,7 +1554,6 @@
       document.getElementById('b-ejec').style.width = `${Math.round((ejec.length / tot) * 100)}%`;
       document.getElementById('b-pct').style.width = `${pct}%`;
 
-      // 1. Cola Pre-Agendamiento ordenada por Comuna + Barrio + Dirección
       const q = document.getElementById('buscador').value.toLowerCase().trim();
       const fIzq = document.getElementById('filtroIzq').value;
 
@@ -1364,7 +1571,6 @@
       document.getElementById('listaLlamadas').innerHTML = cola.map((c, i) => cardHtml(c, 'ESCRITORIO', i + 1)).join('') ||
         '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin casos en esta vista.</p>';
 
-      // 2. Ruta Activa + Ejecutadas en Mapa Único Unificado + Cronómetro
       const fFecha = document.getElementById('fechaRuta').value;
       const rutaActiva = agend
         .filter(c => !fFecha || c['Fecha Cita'] === fFecha)
@@ -1386,7 +1592,6 @@
         const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
         return dA.localeCompare(dB);
       });
-      actualizarCronometroEnVivo();
 
       actualizarEnlaceMapaRuta(rutaActiva);
       dibujarMapaUnificado(rutaActiva, ejecDelDia);
@@ -1436,7 +1641,6 @@
 
       const tels = extraerTelefonos(c['Teléfono móvil']);
       const t1 = tels[0];
-      const t2 = tels[1];
       const telCel = tels.find(x => x.wifiUri);
       const est = c['Estado Gestion'] || 'Por Llamar';
       const stCls = 'st-' + est.split(' ')[0];
@@ -1457,12 +1661,16 @@
       const etiquetaOrden = esEjec ? `✓ Ejecutada #${idx}` : (esTerreno ? `Parada #${idx}` : `Comuna ${c['Comuna']} • #${idx}`);
       const franjaTexto = formatearFranjaLlegada(c['Hora Cita']);
 
+      const distM = est === 'Agendado' ? obtenerDistanciaGestorAPredio(c) : null;
+      const distFmt = formatearDistancia(distM);
+
       return `
         <div class="card ${esEjec ? 'ejecutada' : (yaAgendado && !esTerreno ? 'agendada-card' : (!esTerreno && vencePronto ? 'prio-alta' : ''))}" style="${borderStyle}">
           <div class="card-top">
             <div>
               <span class="badge-seq" style="background:${esEjec ? '#10b981' : (esTerreno ? colorGestor : '#090e1a')};">${etiquetaOrden}</span>
               ${franjaTexto ? `<span class="badge-hora">⏰ ${franjaTexto}</span>` : ''}
+              ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
               <strong style="font-size:12px; color:#2563eb; margin-left:5px;">#${c['Caso']}</strong>
               ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
             </div>
@@ -1899,7 +2107,7 @@
       } catch (e) {}
     }
 
-    setInterval(() => cargarDatos(true), 40000);
+    setInterval(() => cargarDatos(true), 30000);
     setInterval(actualizarCronometroEnVivo, 1000);
   </script>
 </body>
