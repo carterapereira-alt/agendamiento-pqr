@@ -160,19 +160,29 @@
       font-size: 12px; font-weight: 700; color: #065f46;
     }
     .day-selector-bar {
-      padding: 10px 14px; background: #f0f9ff; border-bottom: 1px solid #bae6fd;
+      padding: 9px 14px; background: #f0f9ff; border-bottom: 1px solid #bae6fd;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .day-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .exec-filter-bar {
+      padding: 8px 14px; background: #f0fdf4; border-bottom: 1px solid #bbf7d0;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .day-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .day-btn {
       background: #fff; border: 1px solid #7dd3fc; color: #0369a1;
-      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .day-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
 
+    .exec-chip-btn {
+      background: #fff; border: 1px solid #6ee7b7; color: #065f46;
+      padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .exec-chip-btn.active { background: #059669; color: #fff; border-color: #059669; }
+
     .toggle-exec-btn {
       background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46;
-      padding: 6px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      padding: 5px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
     }
     .toggle-exec-btn.on { background: #10b981; border-color: #059669; color: #fff; }
@@ -184,7 +194,7 @@
     .legend-item { display: inline-flex; align-items: center; gap: 5px; color: #334155; }
     .legend-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.18); }
 
-    #mapaUnificado { width: 100%; height: 400px; background: #e2e8f0; z-index: 10; }
+    #mapaUnificado { width: 100%; height: 390px; background: #e2e8f0; z-index: 10; }
 
     .pin-numero {
       color: #fff; border: 2.5px solid #fff;
@@ -451,7 +461,7 @@
       <div class="prog"><div id="b-reag" style="background:#d97706; width:0%"></div></div>
     </div>
     <div class="kpi">
-      <div class="kpi-lbl"><span>Ejecutados (✓)</span><span>✅</span></div>
+      <div class="kpi-lbl"><span>Ejecutados (Filtro)</span><span>✅</span></div>
       <div class="kpi-val" id="k-ejec" style="color:#10b981;">0</div>
       <div class="prog"><div id="b-ejec" style="background:#10b981; width:0%"></div></div>
     </div>
@@ -486,43 +496,54 @@
       <div id="listaLlamadas" class="scroll-area"></div>
     </section>
 
-    <!-- COLUMNA DERECHA: MAPA ÚNICO UNIFICADO + GPS EN VIVO + HISTORIAL CRONOLÓGICO + TARJETAS -->
+    <!-- COLUMNA DERECHA: MAPA ÚNICO UNIFICADO + FILTRO DE EJECUTADAS POR DÍA + HISTORIAL CRONOLÓGICO -->
     <section id="panelTerreno" class="panel">
       <div class="map-card">
         <div class="ruta-mapa-banner">
           <div>
             <div style="font-size:15px; font-weight:800;">🗺️ Mapa Único Unificado & Rastreo GPS • GESTIONPQR</div>
-            <div style="font-size:12px; opacity:0.9;">Ubicación GPS en tiempo real, proximidad a cada predio y rutas activas</div>
+            <div style="font-size:12px; opacity:0.9;">Rutas activas por gestor • Ejecutadas clasificadas por día con ✓ verde</div>
           </div>
           <a id="btnRutaGoogleMaps" href="#" target="_blank" rel="noopener" class="btn-maps-full">
             🧭 Navegar en Google Maps
           </a>
         </div>
 
-        <!-- Barra de estado GPS y proximidad en vivo -->
+        <!-- Barra de estado GPS -->
         <div class="gps-status-bar">
           <span id="txtGpsBanner">📡 Iniciando antena GPS...</span>
           <button type="button" onclick="centrarEnMiGps()" class="btn b-green" style="padding:4px 9px; font-size:11px;">🎯 Centrar GPS</button>
         </div>
 
+        <!-- Fila 1: Filtro de Ruta Activa (Por Visitar) -->
         <div class="day-selector-bar">
           <div class="day-chips">
+            <span style="font-size:11.5px; font-weight:800; color:#0369a1;">🗓️ Ruta Activa:</span>
             <button type="button" id="btnDiaHoy" onclick="seleccionarDiaRapido('HOY')" class="day-btn">Hoy</button>
             <button type="button" id="btnDiaManana" onclick="seleccionarDiaRapido('MANANA')" class="day-btn">Mañana</button>
-            <input type="date" id="fechaRuta" onchange="renderAll()" class="inp" style="padding:5px 9px;" />
+            <input type="date" id="fechaRuta" onchange="marcarBotonFechaRutaCustom()" class="inp" style="padding:4px 8px; font-size:12px;" />
             <button type="button" id="btnDiaTodos" onclick="seleccionarDiaRapido('TODOS')" class="day-btn active">Todos los días</button>
           </div>
+          <span style="font-size:12px; font-weight:800; color:#0369a1;">Activas: <span id="cnt-ruta">0</span></span>
+        </div>
 
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button type="button" id="btnToggleExecMapa" onclick="toggleEjecutadasEnMapa()" class="toggle-exec-btn on" title="Mostrar u ocultar pines ✓ verdes de visitas ejecutadas">
-              ✅ Mostrar Ejecutadas (<span id="cnt-exec-terreno">0</span>)
-            </button>
-            <span style="font-size:12px; font-weight:800; color:#0369a1;">Activas: <span id="cnt-ruta">0</span></span>
+        <!-- Fila 2: Filtro Independiente de Visitas Ejecutadas (Por defecto: HOY, con opción de Ayer / Otra Fecha / Todas) -->
+        <div class="exec-filter-bar">
+          <div class="day-chips">
+            <span style="font-size:11.5px; font-weight:800; color:#065f46;">✅ Ejecutadas:</span>
+            <button type="button" id="btnExecHoy" onclick="seleccionarDiaEjecutadas('HOY')" class="exec-chip-btn active">Hoy</button>
+            <button type="button" id="btnExecAyer" onclick="seleccionarDiaEjecutadas('AYER')" class="exec-chip-btn">Ayer</button>
+            <input type="date" id="fechaEjecutadas" onchange="seleccionarDiaEjecutadas('CUSTOM')" class="inp" style="padding:4px 8px; font-size:12px;" title="Consultar ejecutadas de un día anterior" />
+            <button type="button" id="btnExecTodas" onclick="seleccionarDiaEjecutadas('TODAS')" class="exec-chip-btn">Todas</button>
           </div>
+
+          <button type="button" id="btnToggleExecMapa" onclick="toggleEjecutadasEnMapa()" class="toggle-exec-btn on" title="Mostrar u ocultar pines ✓ verdes en el mapa">
+            👁️ Ver (<span id="cnt-exec-terreno">0</span>)
+          </button>
         </div>
 
         <div class="legend-bar">
-          <span class="legend-item">🛵 <strong>GPS en vivo</strong></span>
+          <span class="legend-item">🛵 <strong>GPS</strong></span>
           <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span> Juan Camilo</span>
           <span class="legend-item"><span class="legend-dot" style="background:#059669;"></span> Jeferson</span>
           <span class="legend-item"><span class="legend-dot" style="background:#ea580c;"></span> Eliana Ruiz</span>
@@ -784,6 +805,15 @@
       return `${horaStr} (Llegada: ${horaStr} a ${String(finH).padStart(2,'0')}:${finM})`;
     }
 
+    function obtenerFechaLocalISO(offsetDias = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDias);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
     let casos = [];
     let gpsGestores = {};
     let miGpsLocal = null;
@@ -796,6 +826,7 @@
     let modoActual = 'ESCRITORIO';
     let bloqueoTerreno = false;
     let mostrarEjecEnMapa = true;
+    let modoFiltroEjecutadas = 'HOY'; // 'HOY' | 'AYER' | 'CUSTOM' | 'TODAS'
     let evidenciaBase64 = '';
     let evidenciaNombre = '';
 
@@ -833,6 +864,27 @@
       if (metros <= 100) return { texto: `🎯 EN EL PUNTO (${metros} m)`, enSitio: true };
       if (metros < 1000) return { texto: `📍 A ${metros} m`, enSitio: false };
       return { texto: `📍 A ${(metros / 1000).toFixed(1)} km`, enSitio: false };
+    }
+
+    // === FILTRO DE EJECUTADAS POR DÍA (HOY POR DEFECTO, AYER, FECHA ESPECÍFICA O TODAS) ===
+    function seleccionarDiaEjecutadas(modo) {
+      modoFiltroEjecutadas = modo;
+      const inp = document.getElementById('fechaEjecutadas');
+      document.getElementById('btnExecHoy').classList.remove('active');
+      document.getElementById('btnExecAyer').classList.remove('active');
+      document.getElementById('btnExecTodas').classList.remove('active');
+
+      if (modo === 'HOY') {
+        inp.value = obtenerFechaLocalISO(0);
+        document.getElementById('btnExecHoy').classList.add('active');
+      } else if (modo === 'AYER') {
+        inp.value = obtenerFechaLocalISO(-1);
+        document.getElementById('btnExecAyer').classList.add('active');
+      } else if (modo === 'TODAS') {
+        inp.value = '';
+        document.getElementById('btnExecTodas').classList.add('active');
+      }
+      renderAll();
     }
 
     // === RASTREO GPS EN TIEMPO REAL ===
@@ -1230,7 +1282,7 @@
               <span style="background:#10b981; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">✓ EJECUTADA (${nombreCorto})</span><br/>
               <strong style="display:inline-block; margin-top:4px;">#${p['Caso']}</strong> - ${p['Nombre del contacto']}<br/>
               <span style="font-size:12px;">📍 ${p['Dirección']} (${p['Barrio']})</span><br/>
-              ${p['Hora_Ejecucion'] ? `<span style="font-size:11.5px; color:#059669; font-weight:700;">⏱️ Ejecutada a las: ${p['Hora_Ejecucion']}</span>` : ''}
+              <span style="font-size:11px; color:#475569;">📅 Fecha: ${p['Fecha Cita'] || ''} ${p['Hora_Ejecucion'] ? '• ⏱️ Cierre: ' + p['Hora_Ejecucion'] : ''}</span>
             </div>
           `;
           L.marker(coords, { icon: iconoVerde }).bindPopup(popupHtml).addTo(capaMarcadores);
@@ -1282,18 +1334,23 @@
       document.getElementById('btnDiaManana').classList.remove('active');
       document.getElementById('btnDiaTodos').classList.remove('active');
 
-      const hoy = new Date();
       if (opcion === 'HOY') {
-        inp.value = hoy.toISOString().split('T')[0];
+        inp.value = obtenerFechaLocalISO(0);
         document.getElementById('btnDiaHoy').classList.add('active');
       } else if (opcion === 'MANANA') {
-        hoy.setDate(hoy.getDate() + 1);
-        inp.value = hoy.toISOString().split('T')[0];
+        inp.value = obtenerFechaLocalISO(1);
         document.getElementById('btnDiaManana').classList.add('active');
       } else {
         inp.value = '';
         document.getElementById('btnDiaTodos').classList.add('active');
       }
+      renderAll();
+    }
+
+    function marcarBotonFechaRutaCustom() {
+      document.getElementById('btnDiaHoy').classList.remove('active');
+      document.getElementById('btnDiaManana').classList.remove('active');
+      document.getElementById('btnDiaTodos').classList.remove('active');
       renderAll();
     }
 
@@ -1434,7 +1491,7 @@
     let ultimosAgendadosCrono = [];
 
     function calcularEstadoCronometro(item, prevItem, ahora) {
-      const hoyStr = ahora.toISOString().split('T')[0];
+      const hoyStr = obtenerFechaLocalISO(0);
       const fechaCita = item['Fecha Cita'] || hoyStr;
       const horaCita = item['Hora Cita'];
 
@@ -1496,7 +1553,7 @@
       if (!tbody) return;
 
       if (!ultimosAgendadosCrono.length) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b; padding:14px;">Sin inspecciones agendadas para la fecha seleccionada.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b; padding:14px;">Sin inspecciones agendadas o ejecutadas para el filtro seleccionado.</td></tr>';
         return;
       }
 
@@ -1539,21 +1596,29 @@
       const pend = base.filter(c => ['Por Llamar', 'Pendiente Validar'].includes(c['Estado Gestion']));
       const agend = base.filter(c => c['Estado Gestion'] === 'Agendado');
       const reag = base.filter(c => c['Estado Gestion'] === 'Reagendar +3 días');
-      const ejec = base.filter(c => c['Estado Gestion'] === 'Ejecutado');
-      const pct = Math.round(((agend.length + ejec.length) / tot) * 100);
+      const todasEjec = base.filter(c => c['Estado Gestion'] === 'Ejecutado');
+
+      // Filtrado independiente de Ejecutadas por fecha (Por defecto: HOY)
+      const fEjec = document.getElementById('fechaEjecutadas').value;
+      const ejecFiltradas = todasEjec
+        .filter(c => !fEjec || c['Fecha Cita'] === fEjec)
+        .sort((a, b) => `${a['Fecha Cita'] || ''} ${a['Hora Cita'] || ''}`.localeCompare(`${b['Fecha Cita'] || ''} ${b['Hora Cita'] || ''}`));
+
+      const pct = Math.round(((agend.length + todasEjec.length) / tot) * 100);
 
       document.getElementById('k-pend').textContent = pend.length;
       document.getElementById('k-agend').textContent = agend.length;
       document.getElementById('k-reag').textContent = reag.length;
-      document.getElementById('k-ejec').textContent = ejec.length;
+      document.getElementById('k-ejec').textContent = ejecFiltradas.length;
       document.getElementById('k-pct').textContent = `${pct}%`;
 
       document.getElementById('b-pend').style.width = `${Math.round((pend.length / tot) * 100)}%`;
       document.getElementById('b-agend').style.width = `${Math.round((agend.length / tot) * 100)}%`;
       document.getElementById('b-reag').style.width = `${Math.round((reag.length / tot) * 100)}%`;
-      document.getElementById('b-ejec').style.width = `${Math.round((ejec.length / tot) * 100)}%`;
+      document.getElementById('b-ejec').style.width = `${Math.round((ejecFiltradas.length / tot) * 100)}%`;
       document.getElementById('b-pct').style.width = `${pct}%`;
 
+      // 1. Cola Pre-Agendamiento
       const q = document.getElementById('buscador').value.toLowerCase().trim();
       const fIzq = document.getElementById('filtroIzq').value;
 
@@ -1571,6 +1636,7 @@
       document.getElementById('listaLlamadas').innerHTML = cola.map((c, i) => cardHtml(c, 'ESCRITORIO', i + 1)).join('') ||
         '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin casos en esta vista.</p>';
 
+      // 2. Ruta Activa + Ejecutadas filtradas por su propio selector de día
       const fFecha = document.getElementById('fechaRuta').value;
       const rutaActiva = agend
         .filter(c => !fFecha || c['Fecha Cita'] === fFecha)
@@ -1580,21 +1646,17 @@
           return dA !== dB ? dA.localeCompare(dB) : claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b));
         });
 
-      const ejecDelDia = ejec
-        .filter(c => !fFecha || c['Fecha Cita'] === fFecha)
-        .sort((a, b) => `${a['Fecha Cita'] || ''} ${a['Hora Cita'] || ''}`.localeCompare(`${b['Fecha Cita'] || ''} ${b['Hora Cita'] || ''}`));
-
       document.getElementById('cnt-ruta').textContent = rutaActiva.length;
-      document.getElementById('cnt-exec-terreno').textContent = ejecDelDia.length;
+      document.getElementById('cnt-exec-terreno').textContent = ejecFiltradas.length;
 
-      ultimosAgendadosCrono = [...rutaActiva, ...ejecDelDia].sort((a, b) => {
+      ultimosAgendadosCrono = [...rutaActiva, ...(mostrarEjecEnMapa ? ejecFiltradas : [])].sort((a, b) => {
         const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
         const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
         return dA.localeCompare(dB);
       });
 
       actualizarEnlaceMapaRuta(rutaActiva);
-      dibujarMapaUnificado(rutaActiva, ejecDelDia);
+      dibujarMapaUnificado(rutaActiva, ejecFiltradas);
 
       const contadorTarjetasGestor = {};
       const tarjetasActivasHtml = rutaActiva.map(c => {
@@ -1604,11 +1666,11 @@
       }).join('');
 
       const tarjetasEjecHtml = mostrarEjecEnMapa
-        ? ejecDelDia.map((c, i) => cardHtml(c, 'EJECUTADA_TERRENO', i + 1)).join('')
+        ? ejecFiltradas.map((c, i) => cardHtml(c, 'EJECUTADA_TERRENO', i + 1)).join('')
         : '';
 
       document.getElementById('listaRuta').innerHTML = (tarjetasActivasHtml + tarjetasEjecHtml) ||
-        '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin inspecciones agendadas para esta fecha.</p>';
+        '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin inspecciones agendadas o ejecutadas para los filtros seleccionados.</p>';
     }
 
     function actualizarEnlaceMapaRuta(paradas) {
@@ -1761,9 +1823,7 @@
       let estadoFinal = 'Reagendar +3 días';
       let fechaFinal = nuevaFecha;
       if (!fechaFinal) {
-        const d = new Date();
-        d.setDate(d.getDate() + 3);
-        fechaFinal = d.toISOString().split('T')[0];
+        fechaFinal = obtenerFechaLocalISO(3);
       } else {
         estadoFinal = 'Agendado';
       }
@@ -1825,7 +1885,7 @@
       const ws = XLSX.utils.json_to_sheet(datosExport);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'CIERRE_GESTIONPQR');
-      const fechaHoy = new Date().toISOString().slice(0, 10);
+      const fechaHoy = obtenerFechaLocalISO(0);
       XLSX.writeFile(wb, `Reporte_GESTIONPQR_${fechaHoy}.xlsx`);
       setSync('ok', `📤 Reporte Excel descargado (${datosExport.length} registros)`);
     }
@@ -1835,7 +1895,7 @@
       if (!c) return;
       c['Intentos_Llamada'] = Number(c['Intentos_Llamada'] || 0) + 1;
       if (!c['Fecha_Primer_Intento']) {
-        c['Fecha_Primer_Intento'] = new Date().toISOString().split('T')[0];
+        c['Fecha_Primer_Intento'] = obtenerFechaLocalISO(0);
       }
       renderAll();
     }
@@ -1847,11 +1907,12 @@
       if (obs === null) return;
 
       const ahora = new Date().toTimeString().slice(0, 5);
+      const hoy = obtenerFechaLocalISO(0);
       const payload = {
         accion: 'ACTUALIZAR',
         Caso: c['Caso'],
         'Funcionario Asignado': c['Funcionario Asignado'],
-        'Fecha Cita': c['Fecha Cita'],
+        'Fecha Cita': c['Fecha Cita'] || hoy,
         'Hora Cita': c['Hora Cita'],
         'Estado Gestion': 'Ejecutado',
         'Orden Ruta': c['Orden Ruta'] || '',
@@ -1910,14 +1971,12 @@
         inpFecha.disabled = false;
         selHora.disabled = false;
         bannerLock.classList.add('hidden');
-        const manana = new Date();
-        manana.setDate(manana.getDate() + 1);
-        inpFecha.value = manana.toISOString().split('T')[0];
+        inpFecha.value = obtenerFechaLocalISO(1);
         selHora.value = current['Hora Cita'] || '';
         document.getElementById('dr-estado').value = 'Agendado';
         document.getElementById('dr-obs').value = current['Observacion'] ? `${current['Observacion']} | Reagendado: ` : 'Reagendado: ';
       } else {
-        inpFecha.value = current['Fecha Cita'] || new Date().toISOString().split('T')[0];
+        inpFecha.value = current['Fecha Cita'] || obtenerFechaLocalISO(0);
         selHora.value = current['Hora Cita'] || '';
         document.getElementById('dr-estado').value = current['Estado Gestion'] || 'Por Llamar';
         document.getElementById('dr-obs').value = current['Observacion'] || '';
@@ -1948,7 +2007,7 @@
       if (!current) return;
       current['Intentos_Llamada'] = Number(current['Intentos_Llamada'] || 0) + 1;
       if (!current['Fecha_Primer_Intento']) {
-        current['Fecha_Primer_Intento'] = new Date().toISOString().split('T')[0];
+        current['Fecha_Primer_Intento'] = obtenerFechaLocalISO(0);
       }
       actualizarTextoIntentos();
       verificarReglaEvidencia();
@@ -1997,9 +2056,7 @@
         registrarIntento();
       }
       if (estado === 'Reagendar +3 días') {
-        const d = new Date();
-        d.setDate(d.getDate() + 3);
-        document.getElementById('dr-fecha').value = d.toISOString().split('T')[0];
+        document.getElementById('dr-fecha').value = obtenerFechaLocalISO(3);
         document.getElementById('dr-fecha').disabled = false;
         document.getElementById('dr-hora').disabled = false;
       }
@@ -2098,7 +2155,10 @@
       reader.readAsBinaryString(file);
     }
 
+    // Inicializar franjas, filtro de ejecutadas en HOY y restaurar sesión
     poblarSelectoresFranjas();
+    seleccionarDiaEjecutadas('HOY');
+
     const sesionGuardada = localStorage.getItem('gestionpqr_sesion');
     if (sesionGuardada) {
       try {
