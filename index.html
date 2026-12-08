@@ -358,7 +358,7 @@
         </label>
         <input type="text" id="inpNombreAgendador" class="fc" placeholder="Escribe tu nombre y apellido completo..." />
         <span style="font-size:11px; color:#2563eb; display:block; margin-top:4px;">
-          * Este nombre aparecerá en los mensajes de WhatsApp de GESTIONPQR y quedará registrado en cada cita.
+          * Este nombre aparecerá en los mensajes de WhatsApp de ASEO VEOLIA DE CALI y quedará registrado en cada cita.
         </span>
       </div>
 
@@ -592,7 +592,7 @@
           <div class="q-grid">
             <button type="button" class="q-btn" onclick="quickAction('Agendado', 'Cita confirmada con el usuario.')">✅ Confirmar Cita</button>
             <button type="button" class="q-btn" onclick="quickAction('Reagendar +3 días', 'No contesta / pendiente reagendar (+3 días).')">🔄 Reagendar +3 días</button>
-            <button type="button" class="q-btn" onclick="quickAction('Pendiente Validar', 'Se envía WhatsApp GESTIONPQR, pendiente respuesta.')">💬 Pendiente WhatsApp</button>
+            <button type="button" class="q-btn" onclick="quickAction('Pendiente Validar', 'Se envía WhatsApp ASEO VEOLIA DE CALI, pendiente respuesta.')">💬 Pendiente WhatsApp</button>
             <button type="button" class="q-btn" onclick="quickAction('Ejecutado', 'Visita ejecutada en terreno.')">🏁 Marcar Ejecutada</button>
           </div>
         </div>
@@ -940,7 +940,6 @@
 
     function inicializarMapaUnificado() {
       if (mapaUnificado) return;
-      // OpenStreetMap estándar (100% libre de API keys) + vista Satélite Esri
       const capaCalles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
         maxZoom: 19
@@ -1132,7 +1131,6 @@
       return Math.ceil((dLim - new Date()) / (1000 * 60 * 60 * 24));
     }
 
-    // Ordenamiento estricto por Comuna -> Barrio -> Dirección para antes del agendamiento
     function claveRutaPreAgendamiento(c) {
       const ansUrgente = calcularDiasANS(c) <= 1 ? '0' : '1';
       const com = String(c['Comuna'] || '99').padStart(2, '0');
@@ -1425,9 +1423,9 @@
     }
 
     function construirMensajeCorporativo(c) {
-      const nombreRemitente = sesionActual ? sesionActual.nombreDisplay : 'Asesor de Atención GESTIONPQR';
+      const nombreRemitente = sesionActual ? sesionActual.nombreDisplay : 'Asesor de Atención';
       const motivo = c['Motivo 2'] || c['Proceso'] || 'revisión técnica';
-      const texto = `Mucho gusto, le escribo de la empresa de aseo GESTIONPQR. Mi nombre es ${nombreRemitente}, y me comunico con respecto a su caso #${c['Caso']} por motivo de ${motivo} en la dirección ${c['Dirección']}, para poder acordar su respectiva revisión en terreno. Quedamos atentos a su pronta respuesta.`;
+      const texto = `Mucho gusto, le escribo de la empresa de ASEO VEOLIA DE CALI. Mi nombre es ${nombreRemitente}, y me comunico con respecto a su caso #${c['Caso']} por motivo de ${motivo} en la dirección ${c['Dirección']}, para poder acordar su respectiva revisión en terreno. Quedamos atentos a su pronta respuesta.`;
       return encodeURIComponent(texto);
     }
 
