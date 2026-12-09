@@ -1,15 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- BLINDAJE DE SEGURIDAD (CSP): Bloquea anuncios, pop-ups maliciosos y scripts externos no autorizados -->
+  <!-- BLINDAJE DE SEGURIDAD (CSP): Autoriza OpenStreetMap (principal y subdominios) y bloquea anuncios/scripts maliciosos -->
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self' https://script.google.com https://script.googleusercontent.com;
     script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com;
     style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com;
-    img-src 'self' data: blob: https://*.tile.openstreetmap.org https://server.arcgisonline.com https://unpkg.com https://drive.google.com https://lh3.googleusercontent.com;
+    img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://unpkg.com https://drive.google.com https://lh3.googleusercontent.com;
     connect-src 'self' https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org;
     object-src 'none';
     base-uri 'self';
@@ -102,7 +103,7 @@
     /* Topbar Glassmorphism */
     .topbar {
       background: rgba(9, 14, 26, 0.96); backdrop-filter: blur(10px);
-      color: #fff; padding: 12px 22px;
+      color: #fff; padding: 10px 20px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       position: sticky; top: 0; z-index: 500;
       border-bottom: 1px solid rgba(255,255,255,0.08);
@@ -189,7 +190,7 @@
     .btn-maps-full {
       background: #fff; color: #0369a1; text-decoration: none; padding: 8px 14px;
       border-radius: 9px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18); white-space: nowrap;
     }
     .gps-status-bar {
       padding: 8px 14px; background: #ecfdf5; border-bottom: 1px solid #a7f3d0;
@@ -485,7 +486,7 @@
 </head>
 <body>
 
-  <!-- BANNER DE MODO FUERA DE LÍNEA (APARECE AUTOMÁTICAMENTE SI SE VA LA SEÑAL) -->
+  <!-- BANNER DE MODO FUERA DE LÍNEA -->
   <div id="offlineBanner" class="offline-banner hidden">
     <span>📴 MODO SIN SEÑAL ACTIVO • Puedes seguir consultando tu ruta, ejecutando y reagendando. Todo se guardará en el teléfono y se enviará solo al volver la señal.</span>
     <span id="offlineQueueBadge" style="background:rgba(0,0,0,0.28); padding:3px 9px; border-radius:99px;">0 pendientes por subir</span>
@@ -959,7 +960,6 @@
 
     function encolarOperacionOffline(payload) {
       const cola = obtenerColaOffline();
-      // Reemplazar si ya había una actualización pendiente para el mismo Caso
       const idxExistente = cola.findIndex(item => String(item.Caso) === String(payload.Caso));
       if (idxExistente !== -1) cola[idxExistente] = payload;
       else cola.push(payload);
@@ -1010,7 +1010,6 @@
     }
 
     async function enviarPayloadConRespaldoOffline(payload, casoObj) {
-      // Actualizar memoria y caché local de inmediato para que funcione aunque no haya internet
       if (casoObj) {
         Object.assign(casoObj, payload);
         casoObj._pendienteSync = true;
@@ -1256,7 +1255,6 @@
       banner.textContent = '📡 Conectando antena GPS del móvil (Funciona incluso sin señal móvil)...';
       if (watchIdGps !== null) navigator.geolocation.clearWatch(watchIdGps);
 
-      // El chip GPS del celular funciona por satélite aunque no haya internet
       watchIdGps = navigator.geolocation.watchPosition(
         (pos) => {
           const lat = pos.coords.latitude;
@@ -1351,7 +1349,6 @@
 
       errBox.classList.add('hidden');
       sesionActual = { user, rol: cuenta.rol, perfil: cuenta.perfil, nombreDisplay: nombreFinal };
-      // Guardar en localStorage para que sobreviva si se recarga el móvil en zona sin señal
       localStorage.setItem('gestionpqr_sesion', JSON.stringify(sesionActual));
       aplicarSesion(sesionActual);
     }
@@ -1402,7 +1399,6 @@
         cambiarModo('ESCRITORIO');
       }
 
-      // Cargar respaldo local al instante antes de consultar red
       if (cargarCacheLocalCasos()) {
         renderAll();
       }
@@ -1501,7 +1497,7 @@
 
     function inicializarMapaUnificado() {
       if (mapaUnificado) return;
-      if (typeof L === 'undefined') return; // Protección si cargó offline sin librería Leaflet
+      if (typeof L === 'undefined') return;
       const capaCalles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
         maxZoom: 19
@@ -1529,7 +1525,6 @@
         return cacheGeo[clave];
       }
 
-      // Si estamos fuera de línea, usar coordenadas cacheadas de barrio/comuna al instante sin esperar red
       if (!navigator.onLine) {
         const fallbackOffline = obtenerCoordsBaseRapido(c);
         coordsCasosMapa[c['Caso']] = fallbackOffline;
@@ -1980,7 +1975,6 @@
       if (!sesionActual) return;
       if (silencioso && (!document.getElementById('drawerBg').classList.contains('hidden') || !document.getElementById('modalReagendarTerreno').classList.contains('hidden'))) return;
 
-      // Si estamos fuera de línea, cargar inmediatamente desde la memoria caché local
       if (!navigator.onLine) {
         cargarCacheLocalCasos();
         actualizarIndicadorRedYCola();
@@ -2004,7 +1998,6 @@
           }
         });
 
-        // Conservar cambios locales pendientes en cola offline para no pisarlos antes de subir
         const colaPendiente = obtenerColaOffline();
         const mapaPendientes = {};
         colaPendiente.forEach(p => { mapaPendientes[String(p.Caso)] = p; });
