@@ -70,7 +70,6 @@
       z-index: 600;
     }
 
-    /* Login Corporativo GESTIONPQR */
     .login-overlay {
       position: fixed; inset: 0;
       background: radial-gradient(circle at top right, #0f172a 0%, #050811 100%);
@@ -97,7 +96,6 @@
       background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 12px; padding: 12px; margin-top: 12px;
     }
 
-    /* Topbar */
     .topbar {
       background: rgba(9, 14, 26, 0.96); backdrop-filter: blur(10px);
       color: #fff; padding: 10px 20px;
@@ -131,7 +129,6 @@
     .btn-nav.sync-btn { background: #059669; border-color: #10b981; color: #fff; }
     .btn-nav.logout-btn { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; }
 
-    /* KPIs */
     .kpi-bar {
       max-width: 1500px; margin: 14px auto 0; padding: 0 16px;
       display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 11px;
@@ -145,7 +142,6 @@
     .prog { height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
     .prog > div { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
 
-    /* Workspace */
     .workspace {
       max-width: 1500px; margin: 14px auto 40px; padding: 0 16px;
       display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 16px; align-items: start;
@@ -178,7 +174,6 @@
     .workspace.solo-terreno .scroll-area { max-height: none; }
     @media (max-width: 1024px) { .scroll-area { max-height: none; } }
 
-    /* Mapa Único Unificado */
     .map-card { background: #fff; border-bottom: 1px solid var(--border); }
     .ruta-mapa-banner {
       background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%); color: #fff;
@@ -266,11 +261,7 @@
       100% { transform: scale(1.45); opacity: 0; }
     }
 
-    /* Historial Cronológico */
-    .crono-section {
-      border-bottom: 1px solid var(--border);
-      background: #ffffff;
-    }
+    .crono-section { border-bottom: 1px solid var(--border); background: #ffffff; }
     .crono-head {
       padding: 10px 14px; background: #0f172a; color: #fff;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
@@ -301,9 +292,7 @@
       display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px;
       font-size: 11px; font-weight: 800; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;
     }
-    .badge-dist.en-sitio {
-      background: #d1fae5; color: #065f46; border-color: #34d399;
-    }
+    .badge-dist.en-sitio { background: #d1fae5; color: #065f46; border-color: #34d399; }
     .badge-multi {
       display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px;
       font-size: 10.5px; font-weight: 800; background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe;
@@ -313,7 +302,6 @@
       font-size: 10.5px; font-weight: 800; background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
     }
 
-    /* Tarjetas Operativas */
     .card {
       border: 1px solid var(--border); border-radius: 13px; padding: 14px; background: #fff;
       display: flex; flex-direction: column; gap: 8px; transition: box-shadow 0.15s ease;
@@ -373,7 +361,6 @@
     .b-dark { background: var(--dark); color: #fff; }
     .b-green { background: var(--emerald-dark); color: #fff; }
 
-    /* Drawer lateral */
     .drawer-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(2px); z-index: 800; display: flex; justify-content: flex-end;
@@ -386,19 +373,13 @@
       margin-top: 10px; border-radius: 12px; padding: 10px 12px;
       border: 1.5px solid #bae6fd; background: #f0f9ff; font-size: 12px;
     }
-    .smart-box.alerta-traslado {
-      border-color: #f87171; background: #fef2f2; color: #991b1b;
-    }
-    .smart-box.ok-traslado {
-      border-color: #6ee7b7; background: #ecfdf5; color: #065f46;
-    }
+    .smart-box.alerta-traslado { border-color: #f87171; background: #fef2f2; color: #991b1b; }
+    .smart-box.ok-traslado { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
 
     .slots-header-row {
       display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;
     }
-    .slots-legend {
-      display: flex; flex-wrap: wrap; gap: 7px; font-size: 10.5px; font-weight: 700;
-    }
+    .slots-legend { display: flex; flex-wrap: wrap; gap: 7px; font-size: 10.5px; font-weight: 700; }
     .btn-toggle-busy {
       background: #e2e8f0; color: #334155; border: none; border-radius: 6px; padding: 3px 8px;
       font-size: 10.5px; font-weight: 800; cursor: pointer;
@@ -488,13 +469,11 @@
 </head>
 <body>
 
-  <!-- BANNER DE MODO FUERA DE LÍNEA -->
   <div id="offlineBanner" class="offline-banner hidden">
     <span>📴 MODO SIN SEÑAL ACTIVO • Puedes seguir consultando tu ruta, ejecutando y reagendando. Todo se guardará en el teléfono y se enviará solo al volver la señal.</span>
     <span id="offlineQueueBadge" style="background:rgba(0,0,0,0.28); padding:3px 9px; border-radius:99px;">0 pendientes por subir</span>
   </div>
 
-  <!-- PANTALLA DE INICIO DE SESIÓN ÚNICA -->
   <div id="loginOverlay" class="login-overlay">
     <form class="login-box" onsubmit="procesarLogin(event)">
       <span class="brand-pill">GESTIONPQR • OFFLINE & GPS READY</span>
@@ -529,7 +508,6 @@
     </form>
   </div>
 
-  <!-- BARRA SUPERIOR -->
   <header class="topbar">
     <div class="brand">
       <div class="badge-logo">GESTIONPQR</div>
@@ -559,7 +537,6 @@
     </div>
   </header>
 
-  <!-- ESTADÍSTICAS EN VIVO -->
   <section class="kpi-bar">
     <div class="kpi" id="kpiCardPend">
       <div class="kpi-lbl"><span>Por Agendar</span><span>📞</span></div>
@@ -588,10 +565,7 @@
     </div>
   </section>
 
-  <!-- ÁREA DE TRABAJO -->
   <main id="workspace" class="workspace">
-
-    <!-- COLUMNA IZQUIERDA (ESCRITORIO) -->
     <section id="panelEscritorio" class="panel">
       <div class="panel-head">
         <h2>📞 Cola Pre-Agendamiento (Vencimiento + Comuna) <span class="count-pill" id="cnt-llamadas">0</span></h2>
@@ -613,7 +587,6 @@
       <div id="listaLlamadas" class="scroll-area"></div>
     </section>
 
-    <!-- COLUMNA DERECHA -->
     <section id="panelTerreno" class="panel">
       <div class="map-card">
         <div class="ruta-mapa-banner">
@@ -669,7 +642,6 @@
         <div id="mapaUnificado"></div>
       </div>
 
-      <!-- HISTORIAL CRONOLÓGICO DE AGENDADOS -->
       <div class="crono-section">
         <div class="crono-head">
           <div style="font-size:13px; font-weight:800;">⏱️ Itinerario Cronológico, Duración Multicontrato y Retrasos</div>
@@ -692,55 +664,43 @@
 
       <div id="listaRuta" class="scroll-area"></div>
     </section>
-
   </main>
 
-  <!-- MODAL RÁPIDO DE REAGENDAMIENTO PARA TERRENO / INSPECTOR -->
-  <div id="modalReagendarTerreno" class="modal-center hidden" onclick="if(event.target===this) cerrarModalReagendarTerreno()">
-    <div class="modal-box" style="max-width:450px;">
+  <div id="modalBitacoraLlamada" class="modal-center hidden" onclick="if(event.target===this) cerrarModalBitacora()">
+    <div class="modal-box" style="max-width:460px;">
       <div style="display:flex; justify-content:space-between; align-items:start; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
         <div>
-          <span id="rt-caso-badge" class="badge-seq" style="background:#d97706;"></span>
-          <h3 style="font-size:16px; font-weight:800; margin-top:5px;">🔄 Reagendar Visita en Terreno</h3>
-          <p id="rt-dir" style="font-size:12px; color:var(--muted);"></p>
+          <span id="bit-caso-badge" class="badge-seq" style="background:#2563eb;"></span>
+          <h3 style="font-size:16px; font-weight:800; margin-top:5px;">📞 Registrar Llamada y Novedad de Línea</h3>
+          <p id="bit-cliente-info" style="font-size:12px; color:var(--muted);"></p>
         </div>
-        <button onclick="cerrarModalReagendarTerreno()" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
+        <button onclick="cerrarModalBitacora()" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
       </div>
 
       <div class="fg" style="margin-top:0;">
-        <label>1. Motivo del reagendamiento</label>
+        <label>1. ¿Qué pasó con la línea al llamar? (Clic rápido)</label>
         <div class="q-grid">
-          <button type="button" class="q-btn" onclick="seleccionarMotivoTerreno('Usuario no se encontraba en el predio al momento de la visita.')">🚪 Usuario ausente</button>
-          <button type="button" class="q-btn" onclick="seleccionarMotivoTerreno('Usuario solicita reprogramar fecha/hora de visita.')">📅 Pidió otra fecha</button>
-          <button type="button" class="q-btn" onclick="seleccionarMotivoTerreno('Predio cerrado o sin acceso a zona de medición.')">🔒 Predio cerrado</button>
-          <button type="button" class="q-btn" onclick="seleccionarMotivoTerreno('Reprogramado por novedad operativa en ruta.')">⚠️ Novedad en ruta</button>
+          <button type="button" class="q-btn" onclick="seleccionarNovedadLinea('No contesta, timbra y pasa a buzón de voz.')">📵 No contesta / Buzón</button>
+          <button type="button" class="q-btn" onclick="seleccionarNovedadLinea('Teléfono apagado o fuera del área de cobertura.')">📴 Apagado / Sin señal</button>
+          <button type="button" class="q-btn" onclick="seleccionarNovedadLinea('Número equivocado o no corresponde al usuario.')">❌ Número equivocado</button>
+          <button type="button" class="q-btn" onclick="seleccionarNovedadLinea('Usuario pide devolver llamada más tarde.')">⏳ Devolver llamada</button>
         </div>
       </div>
 
       <div class="fg">
-        <label>2. Nueva fecha y franja (Excluye almuerzo 01:00 - 02:20 p. m.)</label>
-        <div class="r2">
-          <input type="date" id="rt-fecha" class="fc" />
-          <select id="rt-hora" class="fc"></select>
-        </div>
-        <span style="font-size:11px; color:var(--muted); display:block; margin-top:4px;">
-          * Si estás sin señal, se guardará en el teléfono y se sincronizará al volver la red.
-        </span>
+        <label>2. Observación detallada de la llamada *</label>
+        <textarea id="bit-obs" rows="3" maxlength="350" class="fc" placeholder="Escribe qué número marcaste, hora y qué ocurrió con la línea..."></textarea>
       </div>
 
-      <div class="fg">
-        <label>3. Detalle / Observación en terreno</label>
-        <textarea id="rt-obs" rows="2" maxlength="300" class="fc" placeholder="Describe brevemente lo ocurrido en el predio..."></textarea>
-      </div>
+      <div id="bit-historial-previo" style="margin-top:10px; font-size:11.5px; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0; max-height:110px; overflow-y:auto;"></div>
 
       <div style="display:flex; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
-        <button onclick="cerrarModalReagendarTerreno()" class="btn b-call" style="flex:1; justify-content:center; padding:10px;">Cancelar</button>
-        <button onclick="confirmarReagendamientoTerreno()" id="btnConfirmarRT" class="btn b-amber" style="flex:2; justify-content:center; padding:10px; font-weight:800;">🔄 Confirmar Reagendamiento</button>
+        <button onclick="cerrarModalBitacora()" class="btn b-call" style="flex:1; justify-content:center; padding:10px;">Cancelar</button>
+        <button onclick="guardarBitacoraLlamada()" id="btnGuardarBitacora" class="btn b-dark" style="flex:2; justify-content:center; padding:10px; background:#2563eb;">💾 Guardar Intento y Nota</button>
       </div>
     </div>
   </div>
 
-  <!-- DRAWER DE AGENDAMIENTO INTELIGENTE -->
   <div id="drawerBg" class="drawer-bg hidden" onclick="if(event.target===this) cerrarDrawer()">
     <div class="drawer">
       <div>
@@ -756,8 +716,11 @@
         </div>
 
         <div id="bannerBloqueoAgendado" class="lock-banner hidden">
-          <span>🔒 Caso ya agendado. Horarios bloqueados.</span>
-          <button type="button" onclick="desbloquearParaReagendar()" class="btn b-amber" style="padding:4px 8px; font-size:11px;">🔄 Reagendar</button>
+          <span>🔒 Cita bloqueada contra cambios accidentales.</span>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" onclick="desbloquearParaModificar()" class="btn b-dark" style="padding:4px 8px; font-size:11px; background:#2563eb;">✏️ Modificar Cita</button>
+            <button type="button" onclick="desbloquearParaReagendar()" class="btn b-amber" style="padding:4px 8px; font-size:11px;">🔄 Reagendar</button>
+          </div>
         </div>
 
         <div id="panelInteligenteAgendamiento" class="smart-box">
@@ -845,8 +808,14 @@
         <input type="hidden" id="dr-orden" />
 
         <div class="fg">
-          <label>Observación (Se anexará firma automática de quien agenda)</label>
-          <textarea id="dr-obs" rows="2" maxlength="350" class="fc" placeholder="Notas de llamada, motivo de reagendamiento o resultado..."></textarea>
+          <label>Observación / Bitácora de Llamadas (Se anexará firma y hora automática)</label>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;">
+            <button type="button" class="q-btn" style="padding:4px 8px; font-size:11px;" onclick="anexarNotaRapidaDrawer('No contesta, timbra y pasa a buzón.')">📵 No contesta</button>
+            <button type="button" class="q-btn" style="padding:4px 8px; font-size:11px;" onclick="anexarNotaRapidaDrawer('Teléfono apagado / fuera de cobertura.')">📴 Apagado</button>
+            <button type="button" class="q-btn" style="padding:4px 8px; font-size:11px;" onclick="anexarNotaRapidaDrawer('Número equivocado / no corresponde.')">❌ N.º equivocado</button>
+            <button type="button" class="q-btn" style="padding:4px 8px; font-size:11px;" onclick="anexarNotaRapidaDrawer('Cita confirmada con el usuario.')">✅ Confirmada</button>
+          </div>
+          <textarea id="dr-obs" rows="3" maxlength="450" class="fc" placeholder="Notas de llamada, qué pasó con la línea o resultado..."></textarea>
         </div>
       </div>
 
@@ -857,7 +826,6 @@
     </div>
   </div>
 
-  <!-- MODAL CREDENCIALES DE ACCESO -->
   <div id="modalCredenciales" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -885,7 +853,6 @@
     </div>
   </div>
 
-  <!-- MODAL SUBIR EXCEL -->
   <div id="modalExcel" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-box" style="text-align:center;">
       <h3 style="font-size:16px; font-weight:800; margin-bottom:6px;">📥 Cargar Base Cruda (Excel)</h3>
@@ -915,10 +882,7 @@
         const u = String(url || '');
         const dominiosPermitidos = ['google.com', 'whatsapp.com', 'script.google.com'];
         const esSeguro = u.startsWith('whatsapp://') || u.startsWith('tel:') || dominiosPermitidos.some(d => u.includes(d));
-        if (!esSeguro) {
-          console.warn('Ventana emergente bloqueada por seguridad:', u);
-          return null;
-        }
+        if (!esSeguro) return null;
         return originalOpen.call(window, url, target, 'noopener,noreferrer');
       };
 
@@ -938,14 +902,11 @@
     })();
 
     const API_URL = 'https://script.google.com/macros/s/AKfycbx7_Okqm5PHvofwVlTvlysFeYSnuQxRu1HdcOHfzyPg30MTKd7h2xgyak23_xsu__X2dA/exec';
-
     const KEY_CACHE_CASOS = 'gestionpqr_casos_cache_v1';
     const KEY_COLA_OFFLINE = 'gestionpqr_cola_offline_v1';
 
     function guardarCacheLocalCasos() {
-      try {
-        localStorage.setItem(KEY_CACHE_CASOS, JSON.stringify(casos));
-      } catch (e) {}
+      try { localStorage.setItem(KEY_CACHE_CASOS, JSON.stringify(casos)); } catch (e) {}
     }
 
     function cargarCacheLocalCasos() {
@@ -964,11 +925,7 @@
     }
 
     function obtenerColaOffline() {
-      try {
-        return JSON.parse(localStorage.getItem(KEY_COLA_OFFLINE) || '[]');
-      } catch (e) {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(KEY_COLA_OFFLINE) || '[]'); } catch (e) { return []; }
     }
 
     function encolarOperacionOffline(payload) {
@@ -989,11 +946,8 @@
       if (sinRed || cola.length > 0) {
         banner.classList.remove('hidden');
         badge.textContent = `${cola.length} pendiente(s) por subir`;
-        if (sinRed) {
-          setSync('warn', `📴 Sin señal • ${cola.length} en cola local`);
-        } else {
-          setSync('warn', `🔄 Señal recuperada • Subiendo ${cola.length} pendiente(s)...`);
-        }
+        if (sinRed) setSync('warn', `📴 Sin señal • ${cola.length} en cola local`);
+        else setSync('warn', `🔄 Señal recuperada • Subiendo ${cola.length} pendiente(s)...`);
       } else {
         banner.classList.add('hidden');
       }
@@ -1006,7 +960,6 @@
 
       setSync('warn', `Sincronizando ${cola.length} cambio(s) guardado(s) sin señal...`);
       const restantes = [];
-
       for (const item of cola) {
         try {
           await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(item) });
@@ -1014,12 +967,9 @@
           restantes.push(item);
         }
       }
-
       localStorage.setItem(KEY_COLA_OFFLINE, JSON.stringify(restantes));
       actualizarIndicadorRedYCola();
-      if (restantes.length === 0) {
-        setSync('ok', `✅ Cola offline sincronizada completamente`);
-      }
+      if (restantes.length === 0) setSync('ok', `✅ Cola offline sincronizada completamente`);
     }
 
     async function enviarPayloadConRespaldoOffline(payload, casoObj) {
@@ -1034,7 +984,6 @@
         encolarOperacionOffline(payload);
         return { offline: true };
       }
-
       try {
         await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
         if (casoObj) delete casoObj._pendienteSync;
@@ -1051,13 +1000,8 @@
       await cargarDatos(false);
     }
 
-    window.addEventListener('online', () => {
-      actualizarIndicadorRedYCola();
-      sincronizarTodoAhora();
-    });
-    window.addEventListener('offline', () => {
-      actualizarIndicadorRedYCola();
-    });
+    window.addEventListener('online', () => { actualizarIndicadorRedYCola(); sincronizarTodoAhora(); });
+    window.addEventListener('offline', () => { actualizarIndicadorRedYCola(); });
 
     const ALMUERZO_INICIO_MIN = 13 * 60;
     const ALMUERZO_FIN_MIN    = 14 * 60 + 20;
@@ -1088,32 +1032,17 @@
 
     const HORAS_DISPONIBLES = generarOpcionesHorarias();
 
-    function poblarSelectoresFranjas() {
-      const opts = '<option value="">-- Seleccionar hora inicio --</option>' +
-        HORAS_DISPONIBLES
-          .filter(f => f.mins < ALMUERZO_INICIO_MIN || f.mins >= ALMUERZO_FIN_MIN)
-          .map(f => `<option value="${f.val}">${f.label}</option>`)
-          .join('');
-      document.getElementById('rt-hora').innerHTML = opts;
-    }
-
     function extraerCantidadContratos(c) {
       const rawMulti = c['Multicontrato'] || c['MULTICONTRATO'] || c['multicontrato'] || '';
       const rawContrato = c['Contrato'] || '';
       const texto = String(rawMulti || rawContrato || '').trim();
       if (!texto || texto === '0') return 1;
-
-      if (/^\d{1,2}$/.test(texto)) {
-        return Math.max(1, parseInt(texto, 10));
-      }
-
+      if (/^\d{1,2}$/.test(texto)) return Math.max(1, parseInt(texto, 10));
       const partes = texto.split(/[-/,;\s]+/).filter(x => x.replace(/\D/g, '').length >= 4);
       if (partes.length > 1) return partes.length;
-
       const desc = String(c['Descripción'] || '').toUpperCase();
       const matchDesc = desc.match(/(\d+)\s*CONTRATOS?/);
       if (matchDesc) return Math.max(1, parseInt(matchDesc[1], 10));
-
       return 1;
     }
 
@@ -1173,18 +1102,13 @@
     function obtenerUrlsEvidenciaExistentes(c) {
       const raw = String(c['Evidencia_URL'] || '').trim();
       if (!raw || raw === '#') return [];
-      return raw
-        .split('|')
-        .map(u => u.trim())
-        .filter(u => u.startsWith('http'));
+      return raw.split('|').map(u => u.trim()).filter(u => u.startsWith('http'));
     }
 
     function convertirAEnlaceDescargaDirecta(url) {
       const s = String(url || '').trim();
       const matchId = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (matchId && matchId[1]) {
-        return `https://drive.google.com/uc?export=download&id=${matchId[1]}`;
-      }
+      if (matchId && matchId[1]) return `https://drive.google.com/uc?export=download&id=${matchId[1]}`;
       return s;
     }
 
@@ -1206,8 +1130,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.80);
-            resolve(dataUrl);
+            resolve(canvas.toDataURL('image/jpeg', 0.80));
           };
           img.onerror = () => resolve(ev.target.result);
           img.src = ev.target.result;
@@ -1220,7 +1143,6 @@
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
       const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
-
       for (const file of files) {
         if (!tiposPermitidos.includes(file.type)) {
           alert(`🛡️ Archivo bloqueado (${file.name}): Solo se permiten imágenes JPG, PNG o WEBP.`);
@@ -1234,7 +1156,6 @@
         const base64Comprimido = await comprimirImagenFile(file);
         evidenciasNuevasLista.push({ base64: base64Comprimido, nombre: nombreLimpio });
       }
-
       e.target.value = '';
       renderPreviewEvidencias();
       verificarReglaEvidencia();
@@ -1269,7 +1190,6 @@
     let ultimoEnvioGps = 0;
 
     let current = null;
-    let currentReagTerreno = null;
     let sesionActual = null;
     let modoActual = 'ESCRITORIO';
     let bloqueoTerreno = false;
@@ -1322,10 +1242,10 @@
       const lineaRectaM = calcularDistanciaMetros(coordsA[0], coordsA[1], coordsB[0], coordsB[1]);
       const distanciaVialM = Math.round(lineaRectaM * 1.25);
 
-      if (bA && bA === bB || distanciaVialM <= 1200) {
+      if ((bA && bA === bB) || distanciaVialM <= 1200) {
         return { distanciaM: distanciaVialM, minutosExtra: 0, etiquetaZona: 'Mismo sector / ≤1.2 km (0m extra)' };
       }
-      if (cA && cA === cB || distanciaVialM <= 3200) {
+      if ((cA && cA === cB) || distanciaVialM <= 3200) {
         return { distanciaM: distanciaVialM, minutosExtra: 15, etiquetaZona: `Zona cercana (~${(distanciaVialM/1000).toFixed(1)} km • +15m)` };
       }
       return { distanciaM: distanciaVialM, minutosExtra: 30, etiquetaZona: `Sector distante (~${(distanciaVialM/1000).toFixed(1)} km • +30m)` };
@@ -1414,7 +1334,7 @@
           }
           renderAll();
         },
-        (err) => {
+        () => {
           banner.textContent = '⚠️ Activa el permiso de Ubicación (GPS) en tu celular para ver tu distancia a los predios.';
         },
         { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
@@ -1527,10 +1447,7 @@
         cambiarModo('ESCRITORIO');
       }
 
-      if (cargarCacheLocalCasos()) {
-        renderAll();
-      }
-
+      if (cargarCacheLocalCasos()) renderAll();
       actualizarIndicadorRedYCola();
       iniciarRastreoGPS();
       sincronizarTodoAhora();
@@ -1832,9 +1749,7 @@
 
       if (!bloqueoHorarioDrawer && (autoSeleccionarSugerida || !horaActualVal || (evalActual && (evalActual.estado === 'BUSY' || evalActual.estado === 'LUNCH')))) {
         const mejorOpcion = evaluaciones.find(e => e.estado === 'REC') || evaluaciones.find(e => e.estado === 'OK');
-        if (mejorOpcion) {
-          hiddenHora.value = mejorOpcion.val;
-        }
+        if (mejorOpcion) hiddenHora.value = mejorOpcion.val;
       }
 
       const seleccionadaFinal = evaluaciones.find(e => e.val === hiddenHora.value);
@@ -1940,7 +1855,8 @@
             <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
             <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
               <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p['Dirección'] + ', ' + p['Barrio'] + ', Cali, Colombia')}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 8px; border-radius:6px; text-decoration:none; font-size:11px; font-weight:700;">🗺️ Ir</a>
-              <button onclick="abrirModalReagendarTerreno('${casoSafe}')" style="background:#f59e0b; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🔄 Reagendar</button>
+              <button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" style="background:#0f172a; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">✏️ Modificar</button>
+              <button onclick="abrirDrawer('${casoSafe}', true)" style="background:#f59e0b; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🔄 Reagendar</button>
               <button onclick="marcarEjecutadaRapido('${casoSafe}')" style="background:#10b981; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">✅ Ejecutada</button>
             </div>
           </div>
@@ -2092,21 +2008,13 @@
       return `${grupoUrgencia}|${scoreVencimiento}|${fechaRad}|${com}|${bar}|${tipo}|${num1}|${num2}|${dir}`;
     }
 
-    function diasDesdePrimerIntento(c) {
-      const f = c['Fecha_Primer_Intento'];
-      if (!f) return 0;
-      const inicio = new Date(f);
-      if (isNaN(inicio)) return 0;
-      return Math.floor((new Date() - inicio) / (1000 * 60 * 60 * 24));
-    }
-
     function requiereEvidenciaObligatoria(c) {
       return contarTotalFotosCaso(c) < 3;
     }
 
     async function cargarDatos(silencioso = false) {
       if (!sesionActual) return;
-      if (silencioso && (!document.getElementById('drawerBg').classList.contains('hidden') || !document.getElementById('modalReagendarTerreno').classList.contains('hidden'))) return;
+      if (silencioso && !document.getElementById('drawerBg').classList.contains('hidden')) return;
 
       if (!navigator.onLine) {
         cargarCacheLocalCasos();
@@ -2146,9 +2054,7 @@
             'Intentos_Llamada': Number(c['Intentos_Llamada'] || 0),
             'Multicontrato': extraerCantidadContratos(c)
           };
-          if (mapaPendientes[id]) {
-            Object.assign(baseObj, mapaPendientes[id], { _pendienteSync: true });
-          }
+          if (mapaPendientes[id]) Object.assign(baseObj, mapaPendientes[id], { _pendienteSync: true });
           return baseObj;
         });
 
@@ -2220,19 +2126,21 @@
 
     let ultimosAgendadosCrono = [];
 
-    function calcularEstadoCronometro(item, prevItem, ahora) {
+    function calcularEstadoCronometro(item, prevMismoGestorDia, ahora) {
       const hoyStr = obtenerFechaLocalISO(0);
       const fechaCita = item['Fecha Cita'] || hoyStr;
       const horaCita = item['Hora Cita'];
+      const nCont = extraerCantidadContratos(item);
+      const durMin = calcularDuracionPorContratos(nCont).minutos;
 
       if (item['Estado Gestion'] === 'Ejecutado') {
         let diffStr = '';
-        if (prevItem && prevItem['Hora_Ejecucion'] && item['Hora_Ejecucion']) {
-          const [h1, m1] = prevItem['Hora_Ejecucion'].split(':').map(Number);
+        if (prevMismoGestorDia && prevMismoGestorDia['Hora_Ejecucion'] && item['Hora_Ejecucion']) {
+          const [h1, m1] = prevMismoGestorDia['Hora_Ejecucion'].split(':').map(Number);
           const [h2, m2] = item['Hora_Ejecucion'].split(':').map(Number);
           if (!isNaN(h1) && !isNaN(h2)) {
             const mins = (h2 * 60 + m2) - (h1 * 60 + m1);
-            if (mins >= 0) diffStr = ` (+${mins}m)`;
+            if (mins >= 0) diffStr = ` (+${mins}m desde ant.)`;
           }
         }
         return {
@@ -2242,36 +2150,82 @@
         };
       }
 
-      if (!horaCita) {
-        return { cls: 't-next', rowCls: '', texto: '⏳ Sin hora fija' };
+      if (!horaCita) return { cls: 't-next', rowCls: '', texto: '⏳ Sin hora fija' };
+
+      if (fechaCita > hoyStr) {
+        return {
+          cls: 't-next',
+          rowCls: '',
+          texto: `📅 Programada (${fechaCita} • ${sanitizarTexto(horaCita)})`
+        };
       }
 
-      const target = new Date(`${fechaCita}T${horaCita}:00`);
-      if (isNaN(target)) return { cls: 't-next', rowCls: '', texto: `⏰ ${sanitizarTexto(horaCita)}` };
-
-      const diffMs = ahora - target;
-      const diffMins = Math.floor(diffMs / 60000);
-
-      if (diffMins > 0) {
-        const hrs = Math.floor(diffMins / 60);
-        const mins = diffMins % 60;
-        const fmtRetraso = hrs > 0 ? `${hrs}h ${mins}m` : `${mins} min`;
+      if (fechaCita < hoyStr) {
         return {
           cls: 't-late',
           rowCls: 'row-retraso',
-          texto: `🚨 RETRASO: +${fmtRetraso}`
+          texto: `⚠️ Sin cierre (${fechaCita})`
         };
-      } else {
-        const faltan = Math.abs(diffMins);
+      }
+
+      const minsAgendados = horaAMinutos(horaCita);
+      let minsInicioSecuencial = minsAgendados;
+      let notaSecuencia = '';
+
+      if (prevMismoGestorDia) {
+        const traslado = estimarTrasladoEntrePuntos(
+          obtenerCoordsBaseRapido(prevMismoGestorDia),
+          obtenerCoordsBaseRapido(item),
+          prevMismoGestorDia['Barrio'], item['Barrio'],
+          prevMismoGestorDia['Comuna'], item['Comuna']
+        );
+
+        if (prevMismoGestorDia['Estado Gestion'] === 'Ejecutado' && prevMismoGestorDia['Hora_Ejecucion']) {
+          const minsFinRealPrev = horaAMinutos(prevMismoGestorDia['Hora_Ejecucion']);
+          if (minsFinRealPrev !== null) {
+            minsInicioSecuencial = Math.max(minsAgendados, minsFinRealPrev + traslado.minutosExtra);
+            notaSecuencia = `Tras cierre ${prevMismoGestorDia['Hora_Ejecucion']}`;
+          }
+        } else if (prevMismoGestorDia['Hora Cita']) {
+          const durPrev = calcularDuracionPorContratos(extraerCantidadContratos(prevMismoGestorDia)).minutos;
+          const minsFinProjPrev = horaAMinutos(prevMismoGestorDia['Hora Cita']) + durPrev;
+          minsInicioSecuencial = Math.max(minsAgendados, minsFinProjPrev + traslado.minutosExtra);
+        }
+      }
+
+      const ahoraMins = ahora.getHours() * 60 + ahora.getMinutes();
+      const minsFinVentana = minsInicioSecuencial + durMin;
+
+      if (ahoraMins < minsInicioSecuencial) {
+        const faltan = minsInicioSecuencial - ahoraMins;
         const hrs = Math.floor(faltan / 60);
         const mins = faltan % 60;
         const fmtFalta = hrs > 0 ? `en ${hrs}h ${mins}m` : `en ${mins} min`;
         return {
           cls: 't-next',
           rowCls: '',
-          texto: `⏳ Inicia ${fmtFalta}`
+          texto: `⏳ Siguiente ${fmtFalta}${notaSecuencia ? ' (' + notaSecuencia + ')' : ''}`
         };
       }
+
+      if (ahoraMins <= minsFinVentana) {
+        const restantes = minsFinVentana - ahoraMins;
+        return {
+          cls: 't-ok',
+          rowCls: '',
+          texto: `🟢 En curso (${restantes}m rest. de ${durMin}m)`
+        };
+      }
+
+      const diffMins = ahoraMins - minsFinVentana;
+      const hrs = Math.floor(diffMins / 60);
+      const mins = diffMins % 60;
+      const fmtRetraso = hrs > 0 ? `${hrs}h ${mins}m` : `${mins} min`;
+      return {
+        cls: 't-late',
+        rowCls: 'row-retraso',
+        texto: `🚨 EXCEDIDO: +${fmtRetraso} (Fin est. ${minutesToHHMM(minsFinVentana)})`
+      };
     }
 
     function actualizarCronometroEnVivo() {
@@ -2287,10 +2241,16 @@
         return;
       }
 
+      const ultimoPorGestorDia = {};
+
       tbody.innerHTML = ultimosAgendadosCrono.map((c, idx) => {
-        const prev = idx > 0 ? ultimosAgendadosCrono[idx - 1] : null;
-        const st = calcularEstadoCronometro(c, prev, ahora);
         const gKey = String(c['Funcionario Asignado'] || '').toUpperCase().trim();
+        const fKey = c['Fecha Cita'] || obtenerFechaLocalISO(0);
+        const claveSecuencia = `${gKey}|${fKey}`;
+        const prevMismoGestorDia = ultimoPorGestorDia[claveSecuencia] || null;
+        ultimoPorGestorDia[claveSecuencia] = c;
+
+        const st = calcularEstadoCronometro(c, prevMismoGestorDia, ahora);
         const gColor = getColorGestor(gKey, c['Estado Gestion']);
         const gNombre = sanitizarTexto(gKey.split(' ').slice(0, 2).join(' '));
         const nCont = extraerCantidadContratos(c);
@@ -2515,87 +2475,105 @@
               ${telCels.map((tc, i) => `<a href="${tc.waUri}&text=${waMsg}" target="_blank" rel="noopener noreferrer" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-wa">💬 ${telCels.length > 1 ? 'Chat ' + (i + 1) : 'Chat'}</a>`).join('')}
               <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn b-map">🗺️ Mapa</a>
 
-              ${esTerreno && est === 'Agendado' ? `<button onclick="abrirModalReagendarTerreno('${casoSafe}')" class="btn b-amber">🔄 Reagendar</button>` : ''}
+              ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir fecha, hora, gestor o datos de esta cita">✏️ Modificar</button>` : ''}
+              ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
               ${esTerreno && est === 'Agendado' ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green">✅ Ya Ejecutada</button>` : ''}
+              ${contexto === 'EJECUTADA_TERRENO' && !bloqueoTerreno ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;">✏️ Modificar</button>` : ''}
 
+              ${contexto === 'ESCRITORIO' ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
+              ${contexto === 'ESCRITORIO' && (yaAgendado || esEjec) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
               ${contexto === 'ESCRITORIO' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
-              ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">${yaAgendado ? '🔒 Ver Cita' : '📅 Agendar'}</button>` : ''}
+              ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && !yaAgendado && !esEjec ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
             </div>
           </div>
         </div>
       `;
     }
 
-    function abrirModalReagendarTerreno(id) {
-      currentReagTerreno = casos.find(c => String(c['Caso']) === String(id));
-      if (!currentReagTerreno) return;
+    let currentBitacora = null;
 
-      document.getElementById('rt-caso-badge').textContent = `Caso #${currentReagTerreno['Caso']}`;
-      document.getElementById('rt-dir').textContent = `${currentReagTerreno['Dirección']} — ${currentReagTerreno['Barrio']} (${currentReagTerreno['Nombre del contacto']})`;
-      document.getElementById('rt-fecha').value = '';
-      document.getElementById('rt-hora').value = '';
-      document.getElementById('rt-obs').value = '';
-      document.getElementById('modalReagendarTerreno').classList.remove('hidden');
+    function abrirModalBitacora(id) {
+      currentBitacora = casos.find(c => String(c['Caso']) === String(id));
+      if (!currentBitacora) return;
+
+      const tels = extraerTelefonos(currentBitacora['Teléfono móvil']);
+      const telsTxt = tels.length ? tels.map(t => `${t.limpio} (${t.tipo})`).join(' / ') : 'Sin teléfono';
+      document.getElementById('bit-caso-badge').textContent = `Caso #${currentBitacora['Caso']} • Intento #${Number(currentBitacora['Intentos_Llamada'] || 0) + 1}`;
+      document.getElementById('bit-cliente-info').textContent = `${currentBitacora['Nombre del contacto']} • 📱 ${telsTxt}`;
+      document.getElementById('bit-obs').value = '';
+
+      const histEl = document.getElementById('bit-historial-previo');
+      histEl.innerHTML = currentBitacora['Observacion']
+        ? `<strong>📋 Historial registrado en este caso:</strong><br/>${sanitizarTexto(currentBitacora['Observacion'])}`
+        : `<span style="color:#64748b;">Sin observaciones previas registradas para esta línea.</span>`;
+
+      document.getElementById('modalBitacoraLlamada').classList.remove('hidden');
     }
 
-    function cerrarModalReagendarTerreno() {
-      document.getElementById('modalReagendarTerreno').classList.add('hidden');
-      currentReagTerreno = null;
+    function cerrarModalBitacora() {
+      document.getElementById('modalBitacoraLlamada').classList.add('hidden');
+      currentBitacora = null;
     }
 
-    function seleccionarMotivoTerreno(texto) {
-      document.getElementById('rt-obs').value = texto;
+    function seleccionarNovedadLinea(texto) {
+      document.getElementById('bit-obs').value = texto;
     }
 
-    async function confirmarReagendamientoTerreno() {
-      if (!currentReagTerreno) return;
-      const obsInput = document.getElementById('rt-obs').value.trim().replace(/[<>"']/g, '');
-      if (!obsInput) {
-        alert('Por favor selecciona o escribe el motivo por el cual se reagenda la visita.');
+    async function guardarBitacoraLlamada() {
+      if (!currentBitacora) return;
+      const notaRaw = document.getElementById('bit-obs').value.trim().replace(/[<>"']/g, '');
+      if (!notaRaw) {
+        alert('Por favor selecciona o escribe qué ocurrió al llamar a la línea.');
         return;
       }
 
-      const nuevaFecha = document.getElementById('rt-fecha').value;
-      const nuevaHora = document.getElementById('rt-hora').value;
-      const btn = document.getElementById('btnConfirmarRT');
+      const btn = document.getElementById('btnGuardarBitacora');
       btn.disabled = true;
       btn.textContent = 'Guardando...';
 
-      let estadoFinal = 'Reagendar +3 días';
-      let fechaFinal = nuevaFecha;
-      if (!fechaFinal) {
-        fechaFinal = obtenerFechaLocalISO(3);
-      } else {
-        estadoFinal = 'Agendado';
-      }
+      const nuevoIntento = Number(currentBitacora['Intentos_Llamada'] || 0) + 1;
+      const fechaHoy = obtenerFechaLocalISO(0);
+      const horaAhora = new Date().toTimeString().slice(0, 5);
+      const operador = sesionActual ? sesionActual.nombreDisplay.split(' ')[0] : 'Oficina';
 
-      const selloHora = new Date().toTimeString().slice(0, 5);
-      const obsCompleta = `[Terreno ${selloHora} - Reagendado]: ${obsInput}`;
+      const entradaBitacora = `[Intento ${nuevoIntento} • ${fechaHoy} ${horaAhora} - ${operador}]: ${notaRaw}`;
+      const obsPrev = String(currentBitacora['Observacion'] || '').trim();
+      const obsFinal = obsPrev ? `${obsPrev} | ${entradaBitacora}` : entradaBitacora;
+
+      const estadoActual = currentBitacora['Estado Gestion'] || 'Por Llamar';
+      const estadoNuevo = estadoActual === 'Por Llamar' ? 'Pendiente Validar' : estadoActual;
 
       const payload = {
         accion: 'ACTUALIZAR',
-        Caso: currentReagTerreno['Caso'],
-        'Funcionario Asignado': currentReagTerreno['Funcionario Asignado'],
-        'Fecha Cita': fechaFinal,
-        'Hora Cita': nuevaHora || '',
-        'Estado Gestion': estadoFinal,
-        'Orden Ruta': currentReagTerreno['Orden Ruta'] || '',
-        'Observacion': obsCompleta,
-        'Intentos_Llamada': currentReagTerreno['Intentos_Llamada'] || 0,
-        'Fecha_Primer_Intento': currentReagTerreno['Fecha_Primer_Intento'] || '',
-        'Hora_Ejecucion': ''
+        Caso: currentBitacora['Caso'],
+        'Funcionario Asignado': currentBitacora['Funcionario Asignado'],
+        'Fecha Cita': currentBitacora['Fecha Cita'] || '',
+        'Hora Cita': currentBitacora['Hora Cita'] || '',
+        'Estado Gestion': estadoNuevo,
+        'Orden Ruta': currentBitacora['Orden Ruta'] || '',
+        'Observacion': obsFinal,
+        'Intentos_Llamada': nuevoIntento,
+        'Fecha_Primer_Intento': currentBitacora['Fecha_Primer_Intento'] || fechaHoy,
+        'Hora_Ejecucion': currentBitacora['Hora_Ejecucion'] || ''
       };
 
-      const casoRef = currentReagTerreno;
+      const casoRef = currentBitacora;
       const res = await enviarPayloadConRespaldoOffline(payload, casoRef);
-      cerrarModalReagendarTerreno();
+      cerrarModalBitacora();
       btn.disabled = false;
-      btn.textContent = '🔄 Confirmar Reagendamiento';
+      btn.textContent = '💾 Guardar Intento y Nota';
 
-      if (res.offline) {
-        setSync('warn', `📴 Caso #${casoRef['Caso']} guardado en teléfono (se subirá al volver señal)`);
-      } else {
-        setSync('ok', `🔄 Caso #${casoRef['Caso']} reagendado correctamente`);
+      if (res.offline) setSync('warn', `📴 Intento #${nuevoIntento} del Caso #${casoRef['Caso']} guardado en teléfono`);
+      else setSync('ok', `📞 Intento #${nuevoIntento} registrado en Caso #${casoRef['Caso']} ✔`);
+    }
+
+    function anexarNotaRapidaDrawer(texto) {
+      const obsEl = document.getElementById('dr-obs');
+      const horaAhora = new Date().toTimeString().slice(0, 5);
+      const prefijo = `[${horaAhora}] ${texto}`;
+      obsEl.value = obsEl.value.trim() ? `${obsEl.value.trim()} | ${prefijo}` : prefijo;
+      if (texto.includes('No contesta') || texto.includes('Apagado') || texto.includes('equivocado')) {
+        registrarIntento();
       }
     }
 
@@ -2641,9 +2619,7 @@
       const c = casos.find(x => String(x['Caso']) === String(id));
       if (!c) return;
       c['Intentos_Llamada'] = Number(c['Intentos_Llamada'] || 0) + 1;
-      if (!c['Fecha_Primer_Intento']) {
-        c['Fecha_Primer_Intento'] = obtenerFechaLocalISO(0);
-      }
+      if (!c['Fecha_Primer_Intento']) c['Fecha_Primer_Intento'] = obtenerFechaLocalISO(0);
       guardarCacheLocalCasos();
       renderAll();
     }
@@ -2672,11 +2648,16 @@
       };
 
       const res = await enviarPayloadConRespaldoOffline(payload, c);
-      if (res.offline) {
-        setSync('warn', `📴 Ejecución Caso #${c['Caso']} guardada localmente (se subirá al volver señal)`);
-      } else {
-        setSync('ok', `✓ Caso #${c['Caso']} ejecutado hoy a las ${ahora}`);
-      }
+      if (res.offline) setSync('warn', `📴 Ejecución Caso #${c['Caso']} guardada localmente (se subirá al volver señal)`);
+      else setSync('ok', `✓ Caso #${c['Caso']} ejecutado hoy a las ${ahora}`);
+    }
+
+    function desbloquearParaModificar() {
+      bloqueoHorarioDrawer = false;
+      document.getElementById('dr-fecha').disabled = false;
+      document.getElementById('bannerBloqueoAgendado').classList.add('hidden');
+      if (current) document.getElementById('dr-id').textContent = `✏️ Modificar #${current['Caso']}`;
+      actualizarDisponibilidadHoraria(false);
     }
 
     function desbloquearParaReagendar() {
@@ -2690,9 +2671,12 @@
       actualizarDisponibilidadHoraria(true);
     }
 
-    function abrirDrawer(id, modoReagendar = false) {
+    function abrirDrawer(id, modo = false) {
       current = casos.find(c => String(c['Caso']) === String(id));
       if (!current) return;
+      const esModificar = modo === 'MODIFICAR';
+      const modoReagendar = modo === true;
+
       evidenciasNuevasLista = [];
       document.getElementById('fileEvidencia').value = '';
       renderPreviewEvidencias();
@@ -2707,7 +2691,9 @@
       const nCont = extraerCantidadContratos(current);
       const durInfo = calcularDuracionPorContratos(nCont);
 
-      document.getElementById('dr-id').textContent = modoReagendar ? `🔄 Reagendar #${current['Caso']}` : `Caso #${current['Caso']}`;
+      document.getElementById('dr-id').textContent = esModificar
+        ? `✏️ Modificar #${current['Caso']}`
+        : (modoReagendar ? `🔄 Reagendar #${current['Caso']}` : `Caso #${current['Caso']}`);
       document.getElementById('dr-multi-badge').textContent = `🏢 ${durInfo.etiqueta}`;
       document.getElementById('dr-prio').textContent = current['ALERTA PROGRAMACION'] || '';
       document.getElementById('dr-nombre').textContent = current['Nombre del contacto'];
@@ -2721,7 +2707,15 @@
       const hiddenHora = document.getElementById('dr-hora');
       const bannerLock = document.getElementById('bannerBloqueoAgendado');
 
-      if (modoReagendar) {
+      if (esModificar) {
+        bloqueoHorarioDrawer = false;
+        inpFecha.disabled = false;
+        bannerLock.classList.add('hidden');
+        inpFecha.value = current['Fecha Cita'] || obtenerFechaLocalISO(0);
+        hiddenHora.value = current['Hora Cita'] || '';
+        document.getElementById('dr-estado').value = current['Estado Gestion'] || 'Agendado';
+        document.getElementById('dr-obs').value = current['Observacion'] || '';
+      } else if (modoReagendar) {
         bloqueoHorarioDrawer = false;
         inpFecha.disabled = false;
         bannerLock.classList.add('hidden');
@@ -2761,9 +2755,7 @@
     function registrarIntento() {
       if (!current) return;
       current['Intentos_Llamada'] = Number(current['Intentos_Llamada'] || 0) + 1;
-      if (!current['Fecha_Primer_Intento']) {
-        current['Fecha_Primer_Intento'] = obtenerFechaLocalISO(0);
-      }
+      if (!current['Fecha_Primer_Intento']) current['Fecha_Primer_Intento'] = obtenerFechaLocalISO(0);
       actualizarTextoIntentos();
       verificarReglaEvidencia();
     }
@@ -2805,9 +2797,7 @@
     function quickAction(estado, obs) {
       document.getElementById('dr-estado').value = estado;
       if (!document.getElementById('dr-obs').value.trim()) document.getElementById('dr-obs').value = obs;
-      if (['Reagendar +3 días', 'Pendiente Validar'].includes(estado)) {
-        registrarIntento();
-      }
+      if (['Reagendar +3 días', 'Pendiente Validar'].includes(estado)) registrarIntento();
       if (estado === 'Reagendar +3 días') {
         bloqueoHorarioDrawer = false;
         document.getElementById('dr-fecha').value = obtenerFechaLocalISO(3);
@@ -2963,7 +2953,6 @@
       reader.readAsBinaryString(file);
     }
 
-    poblarSelectoresFranjas();
     seleccionarDiaEjecutadas('HOY');
 
     const sesionGuardada = localStorage.getItem('gestionpqr_sesion') || sessionStorage.getItem('gestionpqr_sesion');
