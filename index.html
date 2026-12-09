@@ -752,7 +752,7 @@
   <div id="modalExcel" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-box" style="text-align:center;">
       <h3 style="font-size:16px; font-weight:800; margin-bottom:6px;">📥 Cargar Base Cruda (Excel)</h3>
-      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Sube el reporte diario. Se cargará solo la información clave y se enrutará automáticamente por Comuna y Dirección.</p>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Sube el reporte diario (ej. <em>20 PQR Y RCD - CARGUE</em>). Se cargará limpiando encabezados y respetando la asignación por gestor/comuna.</p>
       <input type="file" accept=".xlsx,.xls,.csv" onchange="procesarExcel(event)" />
       <div id="msgExcel" style="margin-top:12px; font-size:12.5px;"></div>
       <button onclick="document.getElementById('modalExcel').classList.add('hidden')" class="btn b-call" style="margin-top:14px;">Cerrar</button>
@@ -814,6 +814,18 @@
       return `${y}-${m}-${day}`;
     }
 
+    function normalizarFechaExcel(val) {
+      if (!val) return '';
+      if (typeof val === 'number') {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(d)) return d.toISOString().split('T')[0];
+      }
+      const s = String(val).trim();
+      if (s.includes('T')) return s.split('T')[0];
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      return s;
+    }
+
     let casos = [];
     let gpsGestores = {};
     let miGpsLocal = null;
@@ -826,7 +838,7 @@
     let modoActual = 'ESCRITORIO';
     let bloqueoTerreno = false;
     let mostrarEjecEnMapa = true;
-    let modoFiltroEjecutadas = 'HOY'; // 'HOY' | 'AYER' | 'CUSTOM' | 'TODAS'
+    let modoFiltroEjecutadas = 'HOY';
     let evidenciaBase64 = '';
     let evidenciaNombre = '';
 
@@ -866,7 +878,6 @@
       return { texto: `📍 A ${(metros / 1000).toFixed(1)} km`, enSitio: false };
     }
 
-    // === FILTRO DE EJECUTADAS POR DÍA (HOY POR DEFECTO, AYER, FECHA ESPECÍFICA O TODAS) ===
     function seleccionarDiaEjecutadas(modo) {
       modoFiltroEjecutadas = modo;
       const inp = document.getElementById('fechaEjecutadas');
@@ -887,7 +898,6 @@
       renderAll();
     }
 
-    // === RASTREO GPS EN TIEMPO REAL ===
     function iniciarRastreoGPS() {
       if (!sesionActual) return;
       const esGestorTerreno = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
@@ -1104,7 +1114,9 @@
       'VILLACOLOMBIA': [3.4420, -76.5020],
       'EL TRONCAL': [3.4450, -76.5050],
       'PRIMAVERA': [3.4315, -76.5080],
-      'EL JARDIN': [3.4245, -76.5120]
+      'EL JARDIN': [3.4245, -76.5120],
+      'ALIRIO MORA BELTRAN': [3.4215, -76.4760],
+      'PRADOS DE ORIENTE': [3.4250, -76.5115]
     };
 
     const COORD_COMUNAS_CALI = {
@@ -1429,6 +1441,7 @@
 
         casos = listaCasos.map(c => ({
           ...c,
+          'Caso': String(c['Caso'] || c['Caso '] || '').trim(),
           'Fecha Cita': String(c['Fecha Cita'] || '').split('T')[0].slice(0, 10),
           'Hora Cita': parseHora(c['Hora Cita']),
           'Estado Gestion': c['Estado Gestion'] || 'Por Llamar',
@@ -1598,7 +1611,6 @@
       const reag = base.filter(c => c['Estado Gestion'] === 'Reagendar +3 días');
       const todasEjec = base.filter(c => c['Estado Gestion'] === 'Ejecutado');
 
-      // Filtrado independiente de Ejecutadas por fecha (Por defecto: HOY)
       const fEjec = document.getElementById('fechaEjecutadas').value;
       const ejecFiltradas = todasEjec
         .filter(c => !fEjec || c['Fecha Cita'] === fEjec)
@@ -1618,7 +1630,6 @@
       document.getElementById('b-ejec').style.width = `${Math.round((ejecFiltradas.length / tot) * 100)}%`;
       document.getElementById('b-pct').style.width = `${pct}%`;
 
-      // 1. Cola Pre-Agendamiento
       const q = document.getElementById('buscador').value.toLowerCase().trim();
       const fIzq = document.getElementById('filtroIzq').value;
 
@@ -1636,7 +1647,6 @@
       document.getElementById('listaLlamadas').innerHTML = cola.map((c, i) => cardHtml(c, 'ESCRITORIO', i + 1)).join('') ||
         '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin casos en esta vista.</p>';
 
-      // 2. Ruta Activa + Ejecutadas filtradas por su propio selector de día
       const fFecha = document.getElementById('fechaRuta').value;
       const rutaActiva = agend
         .filter(c => !fFecha || c['Fecha Cita'] === fFecha)
@@ -1912,7 +1922,7 @@
         accion: 'ACTUALIZAR',
         Caso: c['Caso'],
         'Funcionario Asignado': c['Funcionario Asignado'],
-        'Fecha Cita': c['Fecha Cita'] || hoy,
+        'Fecha Cita': hoy,
         'Hora Cita': c['Hora Cita'],
         'Estado Gestion': 'Ejecutado',
         'Orden Ruta': c['Orden Ruta'] || '',
@@ -1926,7 +1936,7 @@
       renderAll();
       setSync('warn', `Reportando ejecución Caso #${c['Caso']}...`);
       await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
-      setSync('ok', `✓ Caso #${c['Caso']} ejecutado a las ${ahora}`);
+      setSync('ok', `✓ Caso #${c['Caso']} ejecutado hoy a las ${ahora}`);
     }
 
     function desbloquearParaReagendar() {
@@ -2083,11 +2093,15 @@
         obsTexto = obsTexto ? `${obsTexto} (Agendado por: ${operadorNombre})` : `Agendado por: ${operadorNombre}`;
       }
 
+      const fechaFinal = est === 'Ejecutado' && !document.getElementById('dr-fecha').value
+        ? obtenerFechaLocalISO(0)
+        : document.getElementById('dr-fecha').value;
+
       const payload = {
         accion: 'ACTUALIZAR',
         Caso: current['Caso'],
         'Funcionario Asignado': document.getElementById('dr-gestor').value,
-        'Fecha Cita': document.getElementById('dr-fecha').value,
+        'Fecha Cita': fechaFinal,
         'Hora Cita': document.getElementById('dr-hora').value,
         'Estado Gestion': est,
         'Orden Ruta': document.getElementById('dr-orden').value,
@@ -2124,32 +2138,55 @@
       const reader = new FileReader();
       reader.onload = async (e) => {
         const wb = XLSX.read(e.target.result, { type: 'binary' });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
         const existentes = new Set(casos.map(c => String(c['Caso']).trim()));
         const nuevos = [];
 
-        rows.forEach(r => {
+        rawRows.forEach(raw => {
+          // Limpiar espacios en nombres de columnas (ej: 'Caso ' -> 'Caso')
+          const r = {};
+          Object.keys(raw).forEach(k => { r[k.trim()] = raw[k]; });
+
           const id = String(r['Caso'] || '').trim();
           if (!id || existentes.has(id)) return;
           existentes.add(id);
+
           const comuna = String(r['Comuna'] || '').trim();
-          const gestor = ['11', '12', '13'].includes(comuna) ? 'JUAN CAMILO MORA RENGIFO' : 'JEFERSON TOLOZA TOLOZA';
+          const gestorExcel = String(r['Funcionario Asignado'] || '').toUpperCase().trim();
+          const gestor = gestorExcel || (['11', '12', '13'].includes(comuna) ? 'JUAN CAMILO MORA RENGIFO' : 'JEFERSON TOLOZA TOLOZA');
+
+          const fRadicado = normalizarFechaExcel(r['Fecha Radicado']) || normalizarFechaExcel(r['Fecha Recibo']);
+          const fLimite = normalizarFechaExcel(r['FECHA LIMITE RADICADO']);
+
           nuevos.push([
-            id, r['Fecha Radicado'] || '', r['Motivo 2'] || '', r['Nombre del contacto'] || '',
-            r['Teléfono móvil'] || '', r['Dirección'] || '', r['Barrio'] || '', comuna,
-            r['Contrato'] || '', r['Correo'] || '', r['Descripción'] || '', r['Proceso'] || 'PQR',
-            r['FECHA LIMITE RADICADO'] || '', r['Dias restantes RADICADO'] || '', r['Dias restantes RECIBIDO'] || '',
-            r['ALERTA PROGRAMACION'] || '', gestor, '', '', '', 99, 'Por Llamar', '', 0, '', '', ''
+            id,
+            fRadicado,
+            r['Motivo 2'] || '',
+            r['Nombre del contacto'] || '',
+            String(r['Teléfono móvil'] || '').trim(),
+            String(r['Dirección'] || '').trim(),
+            String(r['Barrio'] || '').trim(),
+            comuna,
+            r['Contrato'] || '',
+            r['Correo'] || '',
+            r['Descripción'] || '',
+            r['Proceso'] || 'PQR',
+            fLimite,
+            r['Dias restantes RADICADO'] || '',
+            r['Dias restantes RECIBIDO'] || '',
+            r['ALERTA PROGRAMACION'] || '',
+            gestor,
+            '', '', '', 99, 'Por Llamar', '', 0, '', '', ''
           ]);
         });
 
         if (nuevos.length === 0) {
-          msg.innerHTML = '<span style="color:#d97706; font-weight:700;">No hay casos nuevos en el archivo.</span>';
+          msg.innerHTML = '<span style="color:#d97706; font-weight:700;">No hay casos nuevos en el archivo (ya están cargados o el archivo está vacío).</span>';
           return;
         }
 
         await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accion: 'CARGAR_NUEVOS', filas: nuevos }) });
-        msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} casos nuevos cargados y enrutados.</span>`;
+        msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} casos nuevos cargados y enrutados correctamente.</span>`;
         setTimeout(() => cargarDatos(false), 1500);
       };
       reader.readAsBinaryString(file);
