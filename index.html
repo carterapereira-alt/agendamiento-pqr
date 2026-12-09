@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GESTIONPQR • Centro de Despacho, GPS y Rutas en Vivo</title>
+  <title>GESTIONPQR • Centro de Despacho Inteligente, GPS y Rutas</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -269,6 +269,10 @@
     .badge-dist.en-sitio {
       background: #d1fae5; color: #065f46; border-color: #34d399;
     }
+    .badge-multi {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px;
+      font-size: 10.5px; font-weight: 800; background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe;
+    }
 
     /* Tarjetas Operativas */
     .card {
@@ -330,14 +334,24 @@
     .b-dark { background: var(--dark); color: #fff; }
     .b-green { background: var(--emerald-dark); color: #fff; }
 
-    /* Drawer lateral */
+    /* Drawer lateral & Asistente Inteligente */
     .drawer-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(2px); z-index: 800; display: flex; justify-content: flex-end;
     }
     .drawer {
-      background: #fff; width: 100%; max-width: 470px; height: 100%; padding: 20px;
+      background: #fff; width: 100%; max-width: 490px; height: 100%; padding: 20px;
       overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .smart-box {
+      margin-top: 12px; border-radius: 12px; padding: 11px 12px;
+      border: 1.5px solid #bae6fd; background: #f0f9ff; font-size: 12px;
+    }
+    .smart-box.alerta-traslado {
+      border-color: #f87171; background: #fef2f2; color: #991b1b;
+    }
+    .smart-box.ok-traslado {
+      border-color: #6ee7b7; background: #ecfdf5; color: #065f46;
     }
     .q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .q-btn {
@@ -418,7 +432,7 @@
     <div class="brand">
       <div class="badge-logo">GESTIONPQR</div>
       <div>
-        <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Despacho, GPS & Ruta en Tiempo Real</div>
+        <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Despacho Inteligente, GPS & Rutas</div>
         <div class="sync-txt"><span id="dotSync" class="dot warn"></span><span id="txtSync">Sincronizando...</span></div>
       </div>
     </div>
@@ -438,7 +452,7 @@
       <button id="btnCredenciales" onclick="document.getElementById('modalCredenciales').classList.remove('hidden')" class="btn-nav">🔑 Usuarios</button>
       <button id="btnExportarExcel" onclick="exportarReporteExcel()" class="btn-nav">📤 Reporte Excel</button>
       <button id="btnSubirExcel" onclick="document.getElementById('modalExcel').classList.remove('hidden')" class="btn-nav">📥 Cargar Base</button>
-      <button onclick="cargarDatos(false)" class="btn-nav sync-btn" title="Sincronizar ahora (Auto-sincroniza cada 30s)">🔄 Sincronizar</button>
+      <button onclick="cargarDatos(false)" class="btn-nav sync-btn" title="Sincronizar ahora">🔄 Sincronizar</button>
       <button onclick="cerrarSesion()" class="btn-nav logout-btn" title="Cambiar de usuario">Salir</button>
     </div>
   </header>
@@ -475,15 +489,16 @@
   <!-- ÁREA DE TRABAJO -->
   <main id="workspace" class="workspace">
 
-    <!-- COLUMNA IZQUIERDA (ESCRITORIO): COLA ORDENADA POR COMUNA Y DIRECCIÓN -->
+    <!-- COLUMNA IZQUIERDA (ESCRITORIO): COLA ORDENADA POR VENCIMIENTO + COMUNA + DIRECCIÓN -->
     <section id="panelEscritorio" class="panel">
       <div class="panel-head">
-        <h2>📞 Cola Pre-Agendamiento (Comuna + Dirección) <span class="count-pill" id="cnt-llamadas">0</span></h2>
+        <h2>📞 Cola Pre-Agendamiento (Vencimiento + Comuna) <span class="count-pill" id="cnt-llamadas">0</span></h2>
         <select id="filtroIzq" onchange="renderAll()" class="inp">
           <option value="POR_AGENDAR">Pendientes por Agendar</option>
           <option value="TODOS_ACTIVOS">Todos (Pendientes + Ya Agendados)</option>
           <option value="Agendado">✅ Ya Agendados (Bloqueados)</option>
           <option value="VENCE_PRONTO">🚨 Vencen Hoy / Mañana (ANS)</option>
+          <option value="MULTICONTRATO">🏢 Multicontratos (3+ contratos)</option>
           <option value="REQUIERE_EVIDENCIA">📎 Requieren Evidencia (2.º día)</option>
           <option value="Reagendar +3 días">🔄 Por Reagendar</option>
           <option value="Por Llamar">Solo Por Llamar</option>
@@ -509,13 +524,11 @@
           </a>
         </div>
 
-        <!-- Barra de estado GPS -->
         <div class="gps-status-bar">
           <span id="txtGpsBanner">📡 Iniciando antena GPS...</span>
           <button type="button" onclick="centrarEnMiGps()" class="btn b-green" style="padding:4px 9px; font-size:11px;">🎯 Centrar GPS</button>
         </div>
 
-        <!-- Fila 1: Filtro de Ruta Activa (Por Visitar) -->
         <div class="day-selector-bar">
           <div class="day-chips">
             <span style="font-size:11.5px; font-weight:800; color:#0369a1;">🗓️ Ruta Activa:</span>
@@ -527,7 +540,6 @@
           <span style="font-size:12px; font-weight:800; color:#0369a1;">Activas: <span id="cnt-ruta">0</span></span>
         </div>
 
-        <!-- Fila 2: Filtro Independiente de Visitas Ejecutadas (Por defecto: HOY, con opción de Ayer / Otra Fecha / Todas) -->
         <div class="exec-filter-bar">
           <div class="day-chips">
             <span style="font-size:11.5px; font-weight:800; color:#065f46;">✅ Ejecutadas:</span>
@@ -558,15 +570,15 @@
       <!-- HISTORIAL CRONOLÓGICO DE AGENDADOS + CRONÓMETRO DE RETRASOS + PROXIMIDAD GPS -->
       <div class="crono-section">
         <div class="crono-head">
-          <div style="font-size:13px; font-weight:800;">⏱️ Itinerario Cronológico, Proximidad GPS y Retrasos</div>
+          <div style="font-size:13px; font-weight:800;">⏱️ Itinerario Cronológico, Duración Multicontrato y Retrasos</div>
           <div class="reloj-vivo" id="relojVivo">🕒 --:--:--</div>
         </div>
         <div class="crono-table-wrap">
           <table class="crono-table">
             <thead>
               <tr>
-                <th>Orden / Hora</th>
-                <th>Dirección y Barrio</th>
+                <th>Orden / Ventana</th>
+                <th>Dirección y Contratos</th>
                 <th>Distancia GPS</th>
                 <th>Cronómetro / Alerta</th>
               </tr>
@@ -604,7 +616,7 @@
       </div>
 
       <div class="fg">
-        <label>2. Nueva fecha y franja (Cada 45 min • 08:00 a. m. - 05:00 p. m.)</label>
+        <label>2. Nueva fecha y franja (08:00 a. m. - 05:00 p. m.)</label>
         <div class="r2">
           <input type="date" id="rt-fecha" class="fc" />
           <select id="rt-hora" class="fc"></select>
@@ -626,14 +638,15 @@
     </div>
   </div>
 
-  <!-- DRAWER DE AGENDAMIENTO / REAGENDAMIENTO ESCRITORIO -->
+  <!-- DRAWER DE AGENDAMIENTO INTELIGENTE ESCRITORIO -->
   <div id="drawerBg" class="drawer-bg hidden" onclick="if(event.target===this) cerrarDrawer()">
     <div class="drawer">
       <div>
         <div style="display:flex; justify-content:space-between; align-items:start; border-bottom:1px solid var(--border); padding-bottom:10px;">
           <div>
             <span id="dr-id" class="badge-seq"></span>
-            <span id="dr-prio" class="badge-ans" style="margin-left:5px;"></span>
+            <span id="dr-multi-badge" class="badge-multi" style="margin-left:4px;"></span>
+            <span id="dr-prio" class="badge-ans" style="margin-left:4px;"></span>
             <h3 id="dr-nombre" style="font-size:15.5px; font-weight:800; margin-top:6px;"></h3>
             <p id="dr-dir" style="font-size:12.5px; color:var(--muted);"></p>
           </div>
@@ -645,8 +658,20 @@
           <button type="button" onclick="desbloquearParaReagendar()" class="btn b-amber" style="padding:4px 8px; font-size:11px;">🔄 Reagendar</button>
         </div>
 
+        <!-- PANEL INTELIGENTE DE DURACIÓN MULTICONTRATO Y TIEMPO DE TRASLADO -->
+        <div id="panelInteligenteAgendamiento" class="smart-box">
+          <div style="font-weight:800; margin-bottom:4px;">🧠 Asistente de Agendamiento Inteligente</div>
+          <div id="smart-duracion"></div>
+          <div id="smart-traslado" style="margin-top:4px;"></div>
+          <div id="smart-sugerencia-wrap" class="hidden" style="margin-top:7px;">
+            <button type="button" id="btnAplicarHoraSugerida" class="btn b-dark" style="padding:5px 10px; font-size:11px; background:#0284c7;">
+              ✨ Aplicar hora sugerida viable
+            </button>
+          </div>
+        </div>
+
         <div class="intentos-bar" style="margin-top:10px; justify-content:space-between;">
-          <span>📞 Intentos registrados: <strong id="dr-intentos-txt">0</strong> <span id="dr-primer-txt" style="color:var(--muted);"></span></span>
+          <span>📞 Intentos: <strong id="dr-intentos-txt">0</strong> <span id="dr-primer-txt" style="color:var(--muted);"></span></span>
           <button type="button" onclick="registrarIntento()" class="btn b-call" style="padding:4px 8px; font-size:11px;">+1 Intento</button>
         </div>
 
@@ -660,25 +685,31 @@
           </div>
         </div>
 
-        <div class="fg">
-          <label>Gestor de Terreno Asignado</label>
-          <select id="dr-gestor" class="fc">
-            <option value="JUAN CAMILO MORA RENGIFO">JUAN CAMILO MORA RENGIFO</option>
-            <option value="JEFERSON TOLOZA TOLOZA">JEFERSON TOLOZA TOLOZA</option>
-            <option value="ELIANA RUIZ">ELIANA RUIZ</option>
-            <option value="MARTHA BENITEZ">MARTHA BENITEZ</option>
-            <option value="DEIVIS BALZA">DEIVIS BALZA</option>
-          </select>
+        <div class="r2">
+          <div class="fg">
+            <label>Gestor Asignado</label>
+            <select id="dr-gestor" onchange="evaluarViabilidadAgendamiento()" class="fc">
+              <option value="JUAN CAMILO MORA RENGIFO">JUAN CAMILO MORA RENGIFO</option>
+              <option value="JEFERSON TOLOZA TOLOZA">JEFERSON TOLOZA TOLOZA</option>
+              <option value="ELIANA RUIZ">ELIANA RUIZ</option>
+              <option value="MARTHA BENITEZ">MARTHA BENITEZ</option>
+              <option value="DEIVIS BALZA">DEIVIS BALZA</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>N.º Contratos (Multicontrato)</label>
+            <input type="number" id="dr-contratos" min="1" max="50" value="1" oninput="evaluarViabilidadAgendamiento()" class="fc" />
+          </div>
         </div>
 
         <div class="r2">
           <div class="fg">
             <label>Fecha Agendada</label>
-            <input type="date" id="dr-fecha" class="fc" />
+            <input type="date" id="dr-fecha" onchange="evaluarViabilidadAgendamiento()" class="fc" />
           </div>
           <div class="fg">
-            <label>Franja Horaria (Cada 45m • Llegada 1h)</label>
-            <select id="dr-hora" class="fc"></select>
+            <label>Hora de Inicio Cita</label>
+            <select id="dr-hora" onchange="evaluarViabilidadAgendamiento()" class="fc"></select>
           </div>
         </div>
 
@@ -752,7 +783,7 @@
   <div id="modalExcel" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-box" style="text-align:center;">
       <h3 style="font-size:16px; font-weight:800; margin-bottom:6px;">📥 Cargar Base Cruda (Excel)</h3>
-      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Sube el reporte diario (ej. <em>20 PQR Y RCD - CARGUE</em>). Se cargará limpiando encabezados y respetando la asignación por gestor/comuna.</p>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Sube el reporte diario. Se detectará automáticamente la columna <strong>Multicontrato</strong> y se calcularán los tiempos de visita.</p>
       <input type="file" accept=".xlsx,.xls,.csv" onchange="procesarExcel(event)" />
       <div id="msgExcel" style="margin-top:12px; font-size:12.5px;"></div>
       <button onclick="document.getElementById('modalExcel').classList.add('hidden')" class="btn b-call" style="margin-top:14px;">Cerrar</button>
@@ -772,37 +803,94 @@
       'deivis':     { pass: 'db2026',      rol: 'TERRENO',    perfil: 'DEIVIS BALZA', nombreDisplay: 'Deivis Balza' }
     };
 
-    const FRANJAS_45_MIN = [
-      { val: '08:00', label: '08:00 a. m. (Llegada: 8:00 - 9:00 a. m.)' },
-      { val: '08:45', label: '08:45 a. m. (Llegada: 8:45 - 9:45 a. m.)' },
-      { val: '09:30', label: '09:30 a. m. (Llegada: 9:30 - 10:30 a. m.)' },
-      { val: '10:15', label: '10:15 a. m. (Llegada: 10:15 - 11:15 a. m.)' },
-      { val: '11:00', label: '11:00 a. m. (Llegada: 11:00 a. m. - 12:00 m.)' },
-      { val: '11:45', label: '11:45 a. m. (Llegada: 11:45 a. m. - 12:45 p. m.)' },
-      { val: '12:30', label: '12:30 p. m. (Llegada: 12:30 - 1:30 p. m.)' },
-      { val: '13:15', label: '01:15 p. m. (Llegada: 1:15 - 2:15 p. m.)' },
-      { val: '14:00', label: '02:00 p. m. (Llegada: 2:00 - 3:00 p. m.)' },
-      { val: '14:45', label: '02:45 p. m. (Llegada: 2:45 - 3:45 p. m.)' },
-      { val: '15:30', label: '03:30 p. m. (Llegada: 3:30 - 4:30 p. m.)' },
-      { val: '16:15', label: '04:15 p. m. (Llegada: 4:15 - 5:00 p. m.)' }
-    ];
+    // Horarios cada 15 minutos desde las 08:00 a. m. hasta las 04:30 p. m. para permitir ajustes exactos de +15 / +30 min
+    function generarOpcionesHorarias() {
+      const opciones = [];
+      for (let mins = 8 * 60; mins <= 16 * 60 + 30; mins += 15) {
+        const hh = Math.floor(mins / 60);
+        const mm = mins % 60;
+        const val = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+        const ampm = hh >= 12 ? 'p. m.' : 'a. m.';
+        const h12 = hh > 12 ? hh - 12 : hh;
+        opciones.push({ val, label: `${String(h12).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${ampm}` });
+      }
+      return opciones;
+    }
+
+    const HORAS_DISPONIBLES = generarOpcionesHorarias();
 
     function poblarSelectoresFranjas() {
-      const opts = '<option value="">-- Seleccionar franja (45m) --</option>' +
-        FRANJAS_45_MIN.map(f => `<option value="${f.val}">${f.label}</option>`).join('');
+      const opts = '<option value="">-- Seleccionar hora inicio --</option>' +
+        HORAS_DISPONIBLES.map(f => `<option value="${f.val}">${f.label}</option>`).join('');
       document.getElementById('dr-hora').innerHTML = opts;
       document.getElementById('rt-hora').innerHTML = opts;
     }
 
-    function formatearFranjaLlegada(horaStr) {
-      if (!horaStr) return '';
-      const f = FRANJAS_45_MIN.find(x => x.val === horaStr);
-      if (f) return f.label;
+    // === MOTOR DE DURACIÓN DINÁMICA POR MULTICONTRATO ===
+    function extraerCantidadContratos(c) {
+      const rawMulti = c['Multicontrato'] || c['MULTICONTRATO'] || c['multicontrato'] || '';
+      const rawContrato = c['Contrato'] || '';
+      const texto = String(rawMulti || rawContrato || '').trim();
+      if (!texto || texto === '0') return 1;
+
+      // Si viene como número entero pequeño (ej: 2, 3, 4, 6)
+      if (/^\d{1,2}$/.test(texto)) {
+        return Math.max(1, parseInt(texto, 10));
+      }
+
+      // Si viene como lista de cuentas contrato separadas por guion, coma, barra o espacio
+      const partes = texto.split(/[-/,;\s]+/).filter(x => x.replace(/\D/g, '').length >= 4);
+      if (partes.length > 1) return partes.length;
+
+      // Buscar menciones en Descripción si dice "MULTICONTRATO" o "3 CONTRATOS"
+      const desc = String(c['Descripción'] || '').toUpperCase();
+      const matchDesc = desc.match(/(\d+)\s*CONTRATOS?/);
+      if (matchDesc) return Math.max(1, parseInt(matchDesc[1], 10));
+
+      return 1;
+    }
+
+    function calcularDuracionPorContratos(numContratos) {
+      const n = Number(numContratos || 1);
+      // Regla del usuario:
+      // - 1 o 2 contratos: tiempo base (45 min)
+      // - 3 o 4 contratos: +15 minutos más (60 min)
+      // - 5 o más contratos: máximo +30 minutos más (75 min)
+      if (n >= 5) return { minutos: 75, extra: 30, etiqueta: `${n} contratos (+30m • 75 min)` };
+      if (n >= 3) return { minutos: 60, extra: 15, etiqueta: `${n} contratos (+15m • 60 min)` };
+      return { minutos: 45, extra: 0, etiqueta: n === 2 ? `2 contratos (Base • 45 min)` : `1 contrato (Base • 45 min)` };
+    }
+
+    function sumarMinutosAHora(horaStr, minsASumar) {
+      if (!horaStr || !horaStr.includes(':')) return '';
       const [hh, mm] = horaStr.split(':').map(Number);
-      if (isNaN(hh)) return horaStr;
-      const finH = Math.min(17, hh + 1);
-      const finM = hh + 1 >= 17 ? '00' : String(mm || 0).padStart(2, '0');
-      return `${horaStr} (Llegada: ${horaStr} a ${String(finH).padStart(2,'0')}:${finM})`;
+      if (isNaN(hh) || isNaN(mm)) return horaStr;
+      const total = Math.min(17 * 60, hh * 60 + mm + minsASumar);
+      const fh = Math.floor(total / 60);
+      const fm = total % 60;
+      return `${String(fh).padStart(2, '0')}:${String(fm).padStart(2, '0')}`;
+    }
+
+    function horaAMinutos(horaStr) {
+      if (!horaStr || !horaStr.includes(':')) return null;
+      const [hh, mm] = horaStr.split(':').map(Number);
+      return isNaN(hh) ? null : hh * 60 + (mm || 0);
+    }
+
+    function minutosAHora(totalMins) {
+      const clamped = Math.max(8 * 60, Math.min(16 * 60 + 30, totalMins));
+      // Redondear hacia arriba al múltiplo de 15 minutos más cercano para coincidir con el selector
+      const redondeado = Math.ceil(clamped / 15) * 15;
+      const hh = Math.floor(redondeado / 60);
+      const mm = redondeado % 60;
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
+    function formatearVentanaCita(horaStr, numContratos) {
+      if (!horaStr) return '';
+      const dur = calcularDuracionPorContratos(numContratos);
+      const horaFin = sumarMinutosAHora(horaStr, dur.minutos);
+      return `${horaStr} - ${horaFin} (${dur.minutos}m)`;
     }
 
     function obtenerFechaLocalISO(offsetDias = 0) {
@@ -861,6 +949,7 @@
       return COLORES_GESTOR[key] || '#0f172a';
     }
 
+    // Cálculo de distancia en metros (Haversine) y tiempo estimado de viaje urbano en Cali
     function calcularDistanciaMetros(lat1, lon1, lat2, lon2) {
       const R = 6371000;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -869,6 +958,15 @@
                 Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
                 Math.sin(dLon / 2) * Math.sin(dLon / 2);
       return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    // Factor de tortuosidad vial 1.35x y velocidad promedio urbana en Cali ~24 km/h (400 m/min) + 5 min de parqueo
+    function estimarTrasladoEntrePuntos(coordsA, coordsB) {
+      if (!coordsA || !coordsB) return { distanciaM: 1500, minutosViaje: 10 };
+      const lineaRectaM = calcularDistanciaMetros(coordsA[0], coordsA[1], coordsB[0], coordsB[1]);
+      const distanciaVialM = Math.round(lineaRectaM * 1.35);
+      const minutosViaje = Math.max(5, Math.round(distanciaVialM / 400) + 4);
+      return { distanciaM: distanciaVialM, minutosViaje };
     }
 
     function formatearDistancia(metros) {
@@ -1056,7 +1154,7 @@
         document.getElementById('btnExportarExcel').classList.remove('hidden');
         document.getElementById('kpiCardPend').classList.remove('hidden');
         document.getElementById('kpiCardReag').classList.remove('hidden');
-        document.getElementById('headerTitle').textContent = '🖥️ Consola Despacho & GPS • GESTIONPQR';
+        document.getElementById('headerTitle').textContent = '🖥️ Consola Despacho Inteligente • GESTIONPQR';
         cambiarModo('ESCRITORIO');
       }
 
@@ -1141,6 +1239,16 @@
         .trim();
     }
 
+    function obtenerCoordsBaseRapido(c) {
+      const barrioKey = String(c['Barrio'] || '').toUpperCase().trim();
+      const clave = `${c['Dirección']}|${barrioKey}|Cali`;
+      if (cacheGeo[clave]) return cacheGeo[clave];
+      if (coordsCasosMapa[c['Caso']]) return coordsCasosMapa[c['Caso']];
+      const base = COORD_BARRIOS_CALI[barrioKey] || COORD_COMUNAS_CALI[String(c['Comuna'] || '').trim()] || COORD_COMUNAS_CALI.DEFAULT;
+      const seed = Number(String(c['Caso']).replace(/\D/g, '').slice(-3) || 10);
+      return [base[0] + ((seed % 14) - 7) * 0.00045, base[1] + (((seed * 7) % 14) - 7) * 0.00045];
+    }
+
     function inicializarMapaUnificado() {
       if (mapaUnificado) return;
       const capaCalles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1189,17 +1297,13 @@
         }
       } catch (e) {}
 
-      const base = COORD_BARRIOS_CALI[barrioKey] || COORD_COMUNAS_CALI[String(c['Comuna'] || '').trim()] || COORD_COMUNAS_CALI.DEFAULT;
-      const seed = Number(String(c['Caso']).replace(/\D/g, '').slice(-3) || 10);
-      const offsetLat = ((seed % 14) - 7) * 0.00045;
-      const offsetLng = (((seed * 7) % 14) - 7) * 0.00045;
-      const fallback = [base[0] + offsetLat, base[1] + offsetLng];
+      const fallback = obtenerCoordsBaseRapido(c);
       coordsCasosMapa[c['Caso']] = fallback;
       return fallback;
     }
 
     function obtenerDistanciaGestorAPredio(c) {
-      const destCoords = coordsCasosMapa[c['Caso']];
+      const destCoords = obtenerCoordsBaseRapido(c);
       if (!destCoords) return null;
 
       if (sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR' && miGpsLocal) {
@@ -1212,6 +1316,126 @@
         return calcularDistanciaMetros(gpsG.lat, gpsG.lng, destCoords[0], destCoords[1]);
       }
       return null;
+    }
+
+    // === EVALUADOR INTELIGENTE DE VIABILIDAD DE TRASLADO Y DURACIÓN ===
+    function evaluarViabilidadAgendamiento() {
+      if (!current) return;
+      const gestor = document.getElementById('dr-gestor').value;
+      const fecha = document.getElementById('dr-fecha').value;
+      const horaElegida = document.getElementById('dr-hora').value;
+      const numContratos = Math.max(1, parseInt(document.getElementById('dr-contratos').value || '1', 10));
+
+      const durActual = calcularDuracionPorContratos(numContratos);
+      const horaFinActual = horaElegida ? sumarMinutosAHora(horaElegida, durActual.minutos) : '';
+
+      document.getElementById('smart-duracion').innerHTML =
+        `⏱️ <strong>Duración en predio:</strong> ${durActual.etiqueta}` +
+        (horaElegida ? ` &rarr; Ventana: <strong>${horaElegida} a ${horaFinActual}</strong>` : '');
+
+      const box = document.getElementById('panelInteligenteAgendamiento');
+      const divTraslado = document.getElementById('smart-traslado');
+      const wrapSugerencia = document.getElementById('smart-sugerencia-wrap');
+      const btnSugerir = document.getElementById('btnAplicarHoraSugerida');
+
+      box.classList.remove('alerta-traslado', 'ok-traslado');
+      wrapSugerencia.classList.add('hidden');
+
+      if (!fecha || !horaElegida) {
+        divTraslado.innerHTML = `<span style="color:#0369a1;">Selecciona fecha y hora para validar el traslado desde la parada anterior del gestor.</span>`;
+        return;
+      }
+
+      // Buscar otras citas agendadas del mismo gestor en la misma fecha (excluyendo el caso actual)
+      const citasDelGestor = casos
+        .filter(x =>
+          String(x['Caso']) !== String(current['Caso']) &&
+          String(x['Funcionario Asignado'] || '').toUpperCase().trim() === gestor &&
+          x['Fecha Cita'] === fecha &&
+          x['Hora Cita'] &&
+          ['Agendado', 'Ejecutado'].includes(x['Estado Gestion'])
+        )
+        .sort((a, b) => a['Hora Cita'].localeCompare(b['Hora Cita']));
+
+      if (!citasDelGestor.length) {
+        box.classList.add('ok-traslado');
+        divTraslado.innerHTML = `✅ <strong>Primera parada del día</strong> para ${gestor.split(' ')[0]}. Horario 100% viable.`;
+        return;
+      }
+
+      const minsInicioNuevo = horaAMinutos(horaElegida);
+      const minsFinNuevo = minsInicioNuevo + durActual.minutos;
+      const coordsNuevo = obtenerCoordsBaseRapido(current);
+
+      // Encontrar parada inmediatamente anterior y parada inmediatamente posterior
+      let paradaAnterior = null;
+      let paradaSiguiente = null;
+
+      for (const cita of citasDelGestor) {
+        const mCita = horaAMinutos(cita['Hora Cita']);
+        if (mCita !== null) {
+          if (mCita <= minsInicioNuevo) paradaAnterior = cita;
+          else if (!paradaSiguiente) paradaSiguiente = cita;
+        }
+      }
+
+      let mensajes = [];
+      let hayAlerta = false;
+      let horaMinimaViable = null;
+
+      if (paradaAnterior) {
+        const nContPrev = extraerCantidadContratos(paradaAnterior);
+        const durPrev = calcularDuracionPorContratos(nContPrev);
+        const minsFinPrev = horaAMinutos(paradaAnterior['Hora Cita']) + durPrev.minutos;
+        const coordsPrev = obtenerCoordsBaseRapido(paradaAnterior);
+        const traslado = estimarTrasladoEntrePuntos(coordsPrev, coordsNuevo);
+        const minsLlegadaPosible = minsFinPrev + traslado.minutosViaje;
+        const distKm = (traslado.distanciaM / 1000).toFixed(1);
+
+        if (minsInicioNuevo < minsLlegadaPosible) {
+          hayAlerta = true;
+          horaMinimaViable = minutosAHora(minsLlegadaPosible);
+          mensajes.push(
+            `🚨 <strong>CRUCE DE TIEMPO CON PARADA ANTERIOR:</strong> Viene de <u>${paradaAnterior['Dirección']}</u> (${paradaAnterior['Hora Cita']}, ${durPrev.minutos}m) + <strong>${traslado.minutosViaje} min de traslado (${distKm} km)</strong>. Llegaría aprox. a las <strong>${horaMinimaViable}</strong>.`
+          );
+        } else {
+          const holgura = minsInicioNuevo - minsLlegadaPosible;
+          mensajes.push(
+            `🛵 <strong>Traslado desde parada anterior (${paradaAnterior['Dirección']}):</strong> ~${distKm} km (${traslado.minutosViaje} min de viaje). Holgura libre: <strong>${holgura} min</strong>.`
+          );
+        }
+      }
+
+      if (paradaSiguiente) {
+        const minsInicioSig = horaAMinutos(paradaSiguiente['Hora Cita']);
+        const coordsSig = obtenerCoordsBaseRapido(paradaSiguiente);
+        const trasladoSig = estimarTrasladoEntrePuntos(coordsNuevo, coordsSig);
+        const minsLlegadaASig = minsFinNuevo + trasladoSig.minutosViaje;
+        const distSigKm = (trasladoSig.distanciaM / 1000).toFixed(1);
+
+        if (minsLlegadaASig > minsInicioSig) {
+          hayAlerta = true;
+          mensajes.push(
+            `⚠️ <strong>AFECTA LA SIGUIENTE CITA:</strong> Esta inspección termina a las ${horaFinActual} + ${trasladoSig.minutosViaje} min de viaje (${distSigKm} km) hasta <u>${paradaSiguiente['Dirección']}</u> (agendada a las ${paradaSiguiente['Hora Cita']}).`
+          );
+        }
+      }
+
+      if (hayAlerta) {
+        box.classList.add('alerta-traslado');
+        divTraslado.innerHTML = mensajes.join('<br/>');
+        if (horaMinimaViable) {
+          wrapSugerencia.classList.remove('hidden');
+          btnSugerir.textContent = `✨ Cambiar a ${horaMinimaViable} (Hora viable)`;
+          btnSugerir.onclick = () => {
+            document.getElementById('dr-hora').value = horaMinimaViable;
+            evaluarViabilidadAgendamiento();
+          };
+        }
+      } else {
+        box.classList.add('ok-traslado');
+        divTraslado.innerHTML = `✅ <strong>Ruta viable sin cruces.</strong><br/>` + mensajes.join('<br/>');
+      }
     }
 
     async function dibujarMapaUnificado(paradasActivas, paradasEjecutadas) {
@@ -1241,6 +1465,8 @@
         const nombreCorto = gestorKey.split(' ').slice(0, 2).join(' ');
         const distM = obtenerDistanciaGestorAPredio(p);
         const distFmt = formatearDistancia(distM);
+        const nCont = extraerCantidadContratos(p);
+        const ventana = formatearVentanaCita(p['Hora Cita'], nCont);
 
         const icono = L.divIcon({
           className: '',
@@ -1250,11 +1476,11 @@
         });
 
         const popupHtml = `
-          <div style="font-family:Inter,sans-serif; min-width:220px;">
+          <div style="font-family:Inter,sans-serif; min-width:225px;">
             <span style="background:${pinColor}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">👤 ${nombreCorto}</span>
             ${distFmt ? `<span style="background:#f1f5f9; color:#0f172a; padding:2px 7px; border-radius:99px; font-size:10.5px; font-weight:800; margin-left:4px;">${distFmt.texto}</span>` : ''}<br/>
-            <strong style="color:${pinColor}; display:inline-block; margin-top:4px;">Parada #${numParadaGestor} ${p['Hora Cita'] ? '• ⏰ ' + formatearFranjaLlegada(p['Hora Cita']) : ''}</strong><br/>
-            <strong>#${p['Caso']}</strong> - ${p['Nombre del contacto']}<br/>
+            <strong style="color:${pinColor}; display:inline-block; margin-top:4px;">Parada #${numParadaGestor} ${ventana ? '• ⏰ ' + ventana : ''}</strong><br/>
+            <strong>#${p['Caso']}</strong> - ${p['Nombre del contacto']} ${nCont > 1 ? `<strong>(${nCont} contratos)</strong>` : ''}<br/>
             <span style="font-size:12px;">📍 ${p['Dirección']} (${p['Barrio']})</span><br/>
             <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
               <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p['Dirección'] + ', ' + p['Barrio'] + ', Cali, Colombia')}" target="_blank" style="background:#2563eb; color:#fff; padding:4px 8px; border-radius:6px; text-decoration:none; font-size:11px; font-weight:700;">🗺️ Ir</a>
@@ -1395,7 +1621,11 @@
     }
 
     function claveRutaPreAgendamiento(c) {
-      const ansUrgente = calcularDiasANS(c) <= 1 ? '0' : '1';
+      const diasAns = calcularDiasANS(c);
+      const grupoUrgencia = diasAns <= 1 ? '0' : '1';
+      const scoreVencimiento = String(Math.max(0, Math.min(999, diasAns + 500))).padStart(4, '0');
+      const fechaRad = String(c['Fecha Radicado'] || '9999-99-99').slice(0, 10);
+
       const com = String(c['Comuna'] || '99').padStart(2, '0');
       const bar = String(c['Barrio'] || 'ZZZ').toUpperCase().trim();
       const dir = String(c['Dirección'] || '').toUpperCase().replace(/#/g, ' ').trim();
@@ -1403,7 +1633,7 @@
       const tipo = m ? m[1].slice(0, 2) : 'ZZ';
       const num1 = m ? String(m[2]).padStart(4, '0') : '9999';
       const num2 = (m && m[3]) ? String(m[3]).padStart(4, '0') : '9999';
-      return `${ansUrgente}|${com}|${bar}|${tipo}|${num1}|${num2}|${dir}`;
+      return `${grupoUrgencia}|${scoreVencimiento}|${fechaRad}|${com}|${bar}|${tipo}|${num1}|${num2}|${dir}`;
     }
 
     function diasDesdePrimerIntento(c) {
@@ -1445,7 +1675,8 @@
           'Fecha Cita': String(c['Fecha Cita'] || '').split('T')[0].slice(0, 10),
           'Hora Cita': parseHora(c['Hora Cita']),
           'Estado Gestion': c['Estado Gestion'] || 'Por Llamar',
-          'Intentos_Llamada': Number(c['Intentos_Llamada'] || 0)
+          'Intentos_Llamada': Number(c['Intentos_Llamada'] || 0),
+          'Multicontrato': extraerCantidadContratos(c)
         }));
         const ord = [...casos].sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
         ord.forEach((x, i) => x._seq = i + 1);
@@ -1469,12 +1700,14 @@
 
     function extraerTelefonos(raw) {
       if (!raw) return [];
+      const vistos = new Set();
       return String(raw)
         .split(/[-/,;\s]+/)
         .map(n => n.replace(/\D/g, ''))
         .filter(n => n.length >= 7)
         .map(n => {
           if (n.startsWith('57') && n.length >= 12) n = n.slice(2);
+          if (n.length === 11 && n.startsWith('3')) n = n.slice(0, 10);
           if (n.length === 10 && n.startsWith('3')) {
             return {
               limpio: n,
@@ -1493,6 +1726,11 @@
           }
           const fijo7 = n.slice(-7);
           return { limpio: `602 ${fijo7}`, tipo: 'Fijo Cali', telUri: `tel:+57602${fijo7}`, wifiUri: null, waUri: null };
+        })
+        .filter(item => {
+          if (vistos.has(item.limpio)) return false;
+          vistos.add(item.limpio);
+          return true;
         });
     }
 
@@ -1576,6 +1814,9 @@
         const gKey = String(c['Funcionario Asignado'] || '').toUpperCase().trim();
         const gColor = getColorGestor(gKey, c['Estado Gestion']);
         const gNombre = gKey.split(' ').slice(0, 2).join(' ');
+        const nCont = extraerCantidadContratos(c);
+        const dur = calcularDuracionPorContratos(nCont);
+        const ventana = formatearVentanaCita(c['Hora Cita'], nCont);
 
         const distM = c['Estado Gestion'] === 'Agendado' ? obtenerDistanciaGestorAPredio(c) : null;
         const distFmt = formatearDistancia(distM);
@@ -1586,11 +1827,12 @@
         return `
           <tr class="${st.rowCls}">
             <td>
-              <strong>#${idx + 1}</strong> • <span style="font-weight:800; color:#0f172a;">${c['Hora Cita'] || '--:--'}</span><br/>
+              <strong>#${idx + 1}</strong> • <span style="font-weight:800; color:#0f172a;">${ventana || '--:--'}</span><br/>
               <span style="font-size:10.5px; color:#64748b;">${c['Fecha Cita'] || ''}</span>
             </td>
             <td>
-              <strong style="color:#0f172a;">${c['Dirección']}</strong><br/>
+              <strong style="color:#0f172a;">${c['Dirección']}</strong>
+              ${nCont > 1 ? `<span class="badge-multi" style="margin-left:4px;">🏢 ${nCont} cont. (${dur.minutos}m)</span>` : ''}<br/>
               <span class="gestor-pill" style="background:${gColor}; font-size:9.5px; padding:1px 6px;">${gNombre}</span>
               <span style="font-size:11px; color:#64748b;"> • ${c['Barrio']}</span>
             </td>
@@ -1637,8 +1879,9 @@
         if (fIzq === 'POR_AGENDAR' && !['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])) return false;
         if (fIzq === 'TODOS_ACTIVOS' && c['Estado Gestion'] === 'Ejecutado') return false;
         if (fIzq === 'VENCE_PRONTO' && (c['Estado Gestion'] === 'Ejecutado' || calcularDiasANS(c) > 1)) return false;
+        if (fIzq === 'MULTICONTRATO' && extraerCantidadContratos(c) < 3) return false;
         if (fIzq === 'REQUIERE_EVIDENCIA' && !requiereEvidenciaObligatoria(c)) return false;
-        if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'VENCE_PRONTO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
+        if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
         if (!q) return true;
         return [c['Caso'], c['Comuna'], c['Nombre del contacto'], c['Dirección'], c['Barrio'], c['Teléfono móvil']].some(v => String(v || '').toLowerCase().includes(q));
       }).sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
@@ -1713,25 +1956,26 @@
 
       const tels = extraerTelefonos(c['Teléfono móvil']);
       const t1 = tels[0];
-      const telCel = tels.find(x => x.wifiUri);
+      const t2 = tels[1];
+      const telCels = tels.filter(x => x.wifiUri);
       const est = c['Estado Gestion'] || 'Por Llamar';
       const stCls = 'st-' + est.split(' ')[0];
       const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c['Dirección'] + ', ' + c['Barrio'] + ', Cali, Colombia')}`;
       const waMsg = construirMensajeCorporativo(c);
-      const waUrl = telCel ? `${telCel.waUri}&text=${waMsg}` : null;
-      const wifiUrl = telCel ? `${telCel.wifiUri}&text=${waMsg}` : null;
       const alertaEv = contexto === 'ESCRITORIO' && requiereEvidenciaObligatoria(c);
 
       const diasAns = calcularDiasANS(c);
       const vencePronto = !esEjec && diasAns <= 1;
-      const ansTexto = diasAns <= 0 ? '🚨 VENCE HOY (ANS)' : '⏰ VENCE MAÑANA';
+      const ansTexto = diasAns < 0 ? `🚨 VENCIDO (${Math.abs(diasAns)}d)` : (diasAns === 0 ? '🚨 VENCE HOY (ANS)' : '⏰ VENCE MAÑANA');
 
       const gestorNombre = String(c['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
       const colorGestor = getColorGestor(gestorNombre, est);
       const borderStyle = esEjec ? '' : (esTerreno ? `border-left: 4px solid ${colorGestor};` : '');
 
       const etiquetaOrden = esEjec ? `✓ Ejecutada #${idx}` : (esTerreno ? `Parada #${idx}` : `Comuna ${c['Comuna']} • #${idx}`);
-      const franjaTexto = formatearFranjaLlegada(c['Hora Cita']);
+      const nCont = extraerCantidadContratos(c);
+      const durInfo = calcularDuracionPorContratos(nCont);
+      const ventanaTexto = formatearVentanaCita(c['Hora Cita'], nCont);
 
       const distM = est === 'Agendado' ? obtenerDistanciaGestorAPredio(c) : null;
       const distFmt = formatearDistancia(distM);
@@ -1741,7 +1985,8 @@
           <div class="card-top">
             <div>
               <span class="badge-seq" style="background:${esEjec ? '#10b981' : (esTerreno ? colorGestor : '#090e1a')};">${etiquetaOrden}</span>
-              ${franjaTexto ? `<span class="badge-hora">⏰ ${franjaTexto}</span>` : ''}
+              ${ventanaTexto ? `<span class="badge-hora">⏰ ${ventanaTexto}</span>` : ''}
+              ${nCont >= 2 ? `<span class="badge-multi">🏢 ${durInfo.etiqueta}</span>` : ''}
               ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
               <strong style="font-size:12px; color:#2563eb; margin-left:5px;">#${c['Caso']}</strong>
               ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
@@ -1752,10 +1997,10 @@
           <div>
             <div class="dir-title">📍 ${c['Dirección']} — <span style="color:#0284c7;">${c['Barrio']}</span> <span style="font-size:11.5px; color:#64748b;">(Comuna ${c['Comuna']})</span></div>
             <div class="sub-info"><strong>${c['Nombre del contacto']}</strong> ${tels.length ? '• 📱 ' + tels.map(x => `${x.limpio} (${x.tipo})`).join(' / ') : ''}</div>
-            <div class="motivo-txt">${c['Proceso']} • ${c['Motivo 2']}</div>
+            <div class="motivo-txt">${c['Proceso']} • ${c['Motivo 2']} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + String(c['FECHA LIMITE RADICADO']).slice(0,10) : ''}</div>
           </div>
 
-          ${c['Fecha Cita'] ? `<div style="font-size:12px; font-weight:700; color:${esEjec ? '#065f46' : '#0369a1'};">🗓️ Fecha: ${c['Fecha Cita']} ${franjaTexto ? '• ' + franjaTexto : ''} ${c['Hora_Ejecucion'] ? '• ✓ Cierre: ' + c['Hora_Ejecucion'] : ''}</div>` : ''}
+          ${c['Fecha Cita'] ? `<div style="font-size:12px; font-weight:700; color:${esEjec ? '#065f46' : '#0369a1'};">🗓️ Fecha: ${c['Fecha Cita']} ${ventanaTexto ? '• ' + ventanaTexto : ''} ${c['Hora_Ejecucion'] ? '• ✓ Cierre: ' + c['Hora_Ejecucion'] : ''}</div>` : ''}
 
           ${c['Evidencia_URL'] ? `
             <div class="evidencia-terreno-bar">
@@ -1778,10 +2023,10 @@
           <div class="actions">
             <span class="gestor-pill" style="background:${colorGestor};">👤 ${gestorNombre.split(' ').slice(0,2).join(' ')}</span>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              ${t1 ? `<a href="${t1.telUri}" onclick="sumarIntentoSilencioso('${c['Caso']}')" class="btn b-call">📞 Llamar</a>` : ''}
-              ${contexto === 'ESCRITORIO' && wifiUrl ? `<a href="${wifiUrl}" onclick="sumarIntentoSilencioso('${c['Caso']}')" class="btn b-wifi">📶 Wi-Fi</a>` : ''}
-              ${contexto === 'ESCRITORIO' && t1 ? `<button type="button" onclick="copiarTexto('${t1.limpio.replace(/\s+/g,'')}', '📋 Número copiado')" class="btn b-call" title="Copiar número">📋</button>` : ''}
-              ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" onclick="sumarIntentoSilencioso('${c['Caso']}')" class="btn b-wa">💬 Chat</a>` : ''}
+              ${t1 ? `<a href="${t1.telUri}" onclick="sumarIntentoSilencioso('${c['Caso']}')" class="btn b-call">📞 ${t2 ? 'Tel 1' : 'Llamar'}</a>` : ''}
+              ${t2 ? `<a href="${t2.telUri}" onclick="sumarIntentoSilencioso('${c['Caso']}')" class="btn b-call">📞 Tel 2</a>` : ''}
+              ${contexto === 'ESCRITORIO' && telCels[0] ? `<a href="${telCels[0].wifiUri}&text=${waMsg}" onclick="sumarIntentoSilencioso('${c['Caso']}')" class="btn b-wifi">📶 Wi-Fi</a>` : ''}
+              ${telCels.map((tc, i) => `<a href="${tc.waUri}&text=${waMsg}" target="_blank" rel="noopener" onclick="sumarIntentoSilencioso('${c['Caso']}')" class="btn b-wa">💬 ${telCels.length > 1 ? 'Chat ' + (i + 1) : 'Chat'}</a>`).join('')}
               <a href="${mapUrl}" target="_blank" rel="noopener" class="btn b-map">🗺️ Mapa</a>
 
               ${esTerreno && est === 'Agendado' ? `<button onclick="abrirModalReagendarTerreno('${c['Caso']}')" class="btn b-amber">🔄 Reagendar</button>` : ''}
@@ -1871,26 +2116,32 @@
 
     function exportarReporteExcel() {
       if (!casos.length) return alert('No hay datos cargados para exportar.');
-      const datosExport = casos.map(c => ({
-        'Caso': c['Caso'],
-        'Proceso': c['Proceso'],
-        'Cliente': c['Nombre del contacto'],
-        'Telefono': c['Teléfono móvil'],
-        'Direccion': c['Dirección'],
-        'Barrio': c['Barrio'],
-        'Comuna': c['Comuna'],
-        'Motivo': c['Motivo 2'],
-        'Fecha_Limite_ANS': String(c['FECHA LIMITE RADICADO'] || '').slice(0, 10),
-        'Gestor_Asignado': c['Funcionario Asignado'],
-        'Fecha_Cita': c['Fecha Cita'],
-        'Franja_Horaria': formatearFranjaLlegada(c['Hora Cita']),
-        'Orden_Ruta': c['Orden Ruta'],
-        'Estado_Gestion': c['Estado Gestion'],
-        'Hora_Ejecucion_Terreno': c['Hora_Ejecucion'] || '',
-        'Intentos_Llamada': c['Intentos_Llamada'] || 0,
-        'Evidencia_Llamada_URL': c['Evidencia_URL'] || '',
-        'Observacion': c['Observacion'] || ''
-      }));
+      const datosExport = casos.map(c => {
+        const nCont = extraerCantidadContratos(c);
+        const dur = calcularDuracionPorContratos(nCont);
+        return {
+          'Caso': c['Caso'],
+          'Proceso': c['Proceso'],
+          'Cliente': c['Nombre del contacto'],
+          'Telefono': c['Teléfono móvil'],
+          'Direccion': c['Dirección'],
+          'Barrio': c['Barrio'],
+          'Comuna': c['Comuna'],
+          'Multicontrato': nCont,
+          'Duracion_Estimada_Min': dur.minutos,
+          'Motivo': c['Motivo 2'],
+          'Fecha_Limite_ANS': String(c['FECHA LIMITE RADICADO'] || '').slice(0, 10),
+          'Gestor_Asignado': c['Funcionario Asignado'],
+          'Fecha_Cita': c['Fecha Cita'],
+          'Ventana_Horaria': formatearVentanaCita(c['Hora Cita'], nCont),
+          'Orden_Ruta': c['Orden Ruta'],
+          'Estado_Gestion': c['Estado Gestion'],
+          'Hora_Ejecucion_Terreno': c['Hora_Ejecucion'] || '',
+          'Intentos_Llamada': c['Intentos_Llamada'] || 0,
+          'Evidencia_Llamada_URL': c['Evidencia_URL'] || '',
+          'Observacion': c['Observacion'] || ''
+        };
+      });
 
       const ws = XLSX.utils.json_to_sheet(datosExport);
       const wb = XLSX.utils.book_new();
@@ -1947,6 +2198,7 @@
       if (!obsEl.value.includes('Reagendado:')) {
         obsEl.value = obsEl.value ? `${obsEl.value} | Reagendado: ` : 'Reagendado: ';
       }
+      evaluarViabilidadAgendamiento();
     }
 
     function abrirDrawer(id, modoReagendar = false) {
@@ -1958,12 +2210,17 @@
       document.getElementById('previewEvidencia').innerHTML = current['Evidencia_URL']
         ? `<a href="${current['Evidencia_URL']}" target="_blank" style="color:#059669; font-weight:700;">📎 Ya tiene evidencia cargada (Ver / Descargar)</a>` : '';
 
+      const nCont = extraerCantidadContratos(current);
+      const durInfo = calcularDuracionPorContratos(nCont);
+
       document.getElementById('dr-id').textContent = modoReagendar ? `🔄 Reagendar #${current['Caso']}` : `Caso #${current['Caso']}`;
+      document.getElementById('dr-multi-badge').textContent = `🏢 ${durInfo.etiqueta}`;
       document.getElementById('dr-prio').textContent = current['ALERTA PROGRAMACION'] || '';
       document.getElementById('dr-nombre').textContent = current['Nombre del contacto'];
       document.getElementById('dr-dir').textContent = `${current['Dirección']} — ${current['Barrio']} (Comuna ${current['Comuna']})`;
 
       document.getElementById('dr-gestor').value = current['Funcionario Asignado'] || 'JUAN CAMILO MORA RENGIFO';
+      document.getElementById('dr-contratos').value = nCont;
 
       const yaEstabaAgendado = current['Estado Gestion'] === 'Agendado';
       const inpFecha = document.getElementById('dr-fecha');
@@ -1973,7 +2230,7 @@
       if (current['Hora Cita'] && ![...selHora.options].some(o => o.value === current['Hora Cita'])) {
         const opt = document.createElement('option');
         opt.value = current['Hora Cita'];
-        opt.textContent = formatearFranjaLlegada(current['Hora Cita']);
+        opt.textContent = current['Hora Cita'];
         selHora.appendChild(opt);
       }
 
@@ -2006,6 +2263,7 @@
 
       actualizarTextoIntentos();
       verificarReglaEvidencia();
+      evaluarViabilidadAgendamiento();
       document.getElementById('drawerBg').classList.remove('hidden');
     }
 
@@ -2071,6 +2329,7 @@
         document.getElementById('dr-hora').disabled = false;
       }
       verificarReglaEvidencia();
+      evaluarViabilidadAgendamiento();
     }
 
     async function guardarCaso() {
@@ -2087,8 +2346,14 @@
       btn.disabled = true;
       btn.textContent = 'Guardando en Drive...';
 
+      const numContratos = Math.max(1, parseInt(document.getElementById('dr-contratos').value || '1', 10));
+      const dur = calcularDuracionPorContratos(numContratos);
+
       let obsTexto = document.getElementById('dr-obs').value.trim();
       const operadorNombre = sesionActual ? sesionActual.nombreDisplay : '';
+      if (numContratos >= 3 && !obsTexto.includes('contratos')) {
+        obsTexto = `[Multicontrato: ${numContratos} cont. / ${dur.minutos}m] ${obsTexto}`;
+      }
       if (operadorNombre && !obsTexto.includes(operadorNombre)) {
         obsTexto = obsTexto ? `${obsTexto} (Agendado por: ${operadorNombre})` : `Agendado por: ${operadorNombre}`;
       }
@@ -2106,6 +2371,7 @@
         'Estado Gestion': est,
         'Orden Ruta': document.getElementById('dr-orden').value,
         'Observacion': obsTexto,
+        'Multicontrato': numContratos,
         'Intentos_Llamada': current['Intentos_Llamada'] || 0,
         'Fecha_Primer_Intento': current['Fecha_Primer_Intento'] || '',
         'Hora_Ejecucion': est === 'Ejecutado' ? new Date().toTimeString().slice(0, 5) : (current['Hora_Ejecucion'] || ''),
@@ -2133,7 +2399,7 @@
       const file = event.target.files[0];
       if (!file) return;
       const msg = document.getElementById('msgExcel');
-      msg.textContent = '⏳ Cargando y enrutando casos nuevos por Comuna y Dirección...';
+      msg.textContent = '⏳ Cargando y calculando tiempos por Multicontrato, vencimiento y Comuna...';
 
       const reader = new FileReader();
       reader.onload = async (e) => {
@@ -2143,7 +2409,6 @@
         const nuevos = [];
 
         rawRows.forEach(raw => {
-          // Limpiar espacios en nombres de columnas (ej: 'Caso ' -> 'Caso')
           const r = {};
           Object.keys(raw).forEach(k => { r[k.trim()] = raw[k]; });
 
@@ -2157,6 +2422,7 @@
 
           const fRadicado = normalizarFechaExcel(r['Fecha Radicado']) || normalizarFechaExcel(r['Fecha Recibo']);
           const fLimite = normalizarFechaExcel(r['FECHA LIMITE RADICADO']);
+          const nContratos = extraerCantidadContratos(r);
 
           nuevos.push([
             id,
@@ -2176,7 +2442,7 @@
             r['Dias restantes RECIBIDO'] || '',
             r['ALERTA PROGRAMACION'] || '',
             gestor,
-            '', '', '', 99, 'Por Llamar', '', 0, '', '', ''
+            '', '', '', 99, 'Por Llamar', '', 0, '', '', '', nContratos
           ]);
         });
 
@@ -2186,13 +2452,12 @@
         }
 
         await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accion: 'CARGAR_NUEVOS', filas: nuevos }) });
-        msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} casos nuevos cargados y enrutados correctamente.</span>`;
+        msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} casos nuevos cargados con cálculo de Multicontrato.</span>`;
         setTimeout(() => cargarDatos(false), 1500);
       };
       reader.readAsBinaryString(file);
     }
 
-    // Inicializar franjas, filtro de ejecutadas en HOY y restaurar sesión
     poblarSelectoresFranjas();
     seleccionarDiaEjecutadas('HOY');
 
