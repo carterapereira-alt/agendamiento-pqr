@@ -2653,4 +2653,332 @@
       if (!c) return;
       const obsRaw = prompt(`Confirmar ejecución del Caso #${c['Caso']} (${c['Dirección']}).\nEscribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecutada en terreno.');
       if (obsRaw === null) return;
-      const obs = String(obsRaw).replace(/[<>"']/g, '').trim
+      const obs = String(obsRaw).replace(/[<>"']/g, '').trim();
+
+      const ahora = new Date().toTimeString().slice(0, 5);
+      const hoy = obtenerFechaLocalISO(0);
+      const payload = {
+        accion: 'ACTUALIZAR',
+        Caso: c['Caso'],
+        'Funcionario Asignado': c['Funcionario Asignado'],
+        'Fecha Cita': hoy,
+        'Hora Cita': c['Hora Cita'],
+        'Estado Gestion': 'Ejecutado',
+        'Orden Ruta': c['Orden Ruta'] || '',
+        'Observacion': obs,
+        'Intentos_Llamada': c['Intentos_Llamada'] || 0,
+        'Fecha_Primer_Intento': c['Fecha_Primer_Intento'] || '',
+        'Hora_Ejecucion': ahora
+      };
+
+      const res = await enviarPayloadConRespaldoOffline(payload, c);
+      if (res.offline) {
+        setSync('warn', `📴 Ejecución Caso #${c['Caso']} guardada localmente (se subirá al volver señal)`);
+      } else {
+        setSync('ok', `✓ Caso #${c['Caso']} ejecutado hoy a las ${ahora}`);
+      }
+    }
+
+    function desbloquearParaReagendar() {
+      bloqueoHorarioDrawer = false;
+      document.getElementById('dr-fecha').disabled = false;
+      document.getElementById('bannerBloqueoAgendado').classList.add('hidden');
+      const obsEl = document.getElementById('dr-obs');
+      if (!obsEl.value.includes('Reagendado:')) {
+        obsEl.value = obsEl.value ? `${obsEl.value} | Reagendado: ` : 'Reagendado: ';
+      }
+      actualizarDisponibilidadHoraria(true);
+    }
+
+    function abrirDrawer(id, modoReagendar = false) {
+      current = casos.find(c => String(c['Caso']) === String(id));
+      if (!current) return;
+      evidenciasNuevasLista = [];
+      document.getElementById('fileEvidencia').value = '';
+      renderPreviewEvidencias();
+
+      const urlsPrevias = obtenerUrlsEvidenciaExistentes(current);
+      const casoSafe = sanitizarTexto(current['Caso']);
+      document.getElementById('evidenciaPreviasLinks').innerHTML = urlsPrevias.length
+        ? `<div style="font-weight:700; color:#059669; margin-bottom:4px;">✔ Fotos ya guardadas en Drive (${urlsPrevias.length}):</div>` +
+          urlsPrevias.map((u, i) => `<a href="${sanitizarTexto(convertirAEnlaceDescargaDirecta(u))}" target="_blank" rel="noopener noreferrer" download="Caso_${casoSafe}_Foto_${i + 1}.jpg" class="btn b-map" style="padding:3px 8px; font-size:11px; margin-right:4px;">📥 Descargar Foto ${i + 1}</a>`).join('')
+        : '';
+
+      const nCont = extraerCantidadContratos(current);
+      const durInfo = calcularDuracionPorContratos(nCont);
+
+      document.getElementById('dr-id').textContent = modoReagendar ? `🔄 Reagendar #${current['Caso']}` : `Caso #${current['Caso']}`;
+      document.getElementById('dr-multi-badge').textContent = `🏢 ${durInfo.etiqueta}`;
+      document.getElementById('dr-prio').textContent = current['ALERTA PROGRAMACION'] || '';
+      document.getElementById('dr-nombre').textContent = current['Nombre del contacto'];
+      document.getElementById('dr-dir').textContent = `${current['Dirección']} — ${current['Barrio']} (Comuna ${current['Comuna']})`;
+
+      document.getElementById('dr-gestor').value = current['Funcionario Asignado'] || 'JUAN CAMILO MORA RENGIFO';
+      document.getElementById('dr-contratos').value = nCont;
+
+      const yaEstabaAgendado = current['Estado Gestion'] === 'Agendado';
+      const inpFecha = document.getElementById('dr-fecha');
+      const hiddenHora = document.getElementById('dr-hora');
+      const bannerLock = document.getElementById('bannerBloqueoAgendado');
+
+      if (modoReagendar) {
+        bloqueoHorarioDrawer = false;
+        inpFecha.disabled = false;
+        bannerLock.classList.add('hidden');
+        inpFecha.value = obtenerFechaLocalISO(1);
+        hiddenHora.value = '';
+        document.getElementById('dr-estado').value = 'Agendado';
+        document.getElementById('dr-obs').value = current['Observacion'] ? `${current['Observacion']} | Reagendado: ` : 'Reagendado: ';
+      } else {
+        inpFecha.value = current['Fecha Cita'] || obtenerFechaLocalISO(0);
+        hiddenHora.value = current['Hora Cita'] || '';
+        document.getElementById('dr-estado').value = yaEstabaAgendado ? 'Agendado' : (current['Estado Gestion'] === 'Por Llamar' ? 'Agendado' : current['Estado Gestion']);
+        document.getElementById('dr-obs').value = current['Observacion'] || '';
+
+        if (yaEstabaAgendado) {
+          bloqueoHorarioDrawer = true;
+          inpFecha.disabled = true;
+          bannerLock.classList.remove('hidden');
+        } else {
+          bloqueoHorarioDrawer = false;
+          inpFecha.disabled = false;
+          bannerLock.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('dr-orden').value = current['Orden Ruta'] || current._seq || '';
+
+      actualizarTextoIntentos();
+      verificarReglaEvidencia();
+      actualizarDisponibilidadHoraria(!yaEstabaAgendado || modoReagendar);
+      document.getElementById('drawerBg').classList.remove('hidden');
+    }
+
+    function cerrarDrawer() {
+      document.getElementById('drawerBg').classList.add('hidden');
+    }
+
+    function registrarIntento() {
+      if (!current) return;
+      current['Intentos_Llamada'] = Number(current['Intentos_Llamada'] || 0) + 1;
+      if (!current['Fecha_Primer_Intento']) {
+        current['Fecha_Primer_Intento'] = obtenerFechaLocalISO(0);
+      }
+      actualizarTextoIntentos();
+      verificarReglaEvidencia();
+    }
+
+    function actualizarTextoIntentos() {
+      document.getElementById('dr-intentos-txt').textContent = current['Intentos_Llamada'] || 0;
+      document.getElementById('dr-primer-txt').textContent = current['Fecha_Primer_Intento'] ? `(1.º: ${String(current['Fecha_Primer_Intento']).slice(0,10)})` : '';
+    }
+
+    function verificarReglaEvidencia() {
+      if (!current) return;
+      const est = document.getElementById('dr-estado').value;
+      const esAgendamiento = est === 'Agendado';
+      const totalFotos = contarTotalFotosCaso(current);
+      const box = document.getElementById('boxEvidencia');
+      const lbl = document.getElementById('lblEvidencia');
+      const badge = document.getElementById('contadorFotosBadge');
+
+      badge.textContent = `${totalFotos} / 3 fotos`;
+      box.classList.remove('obligatoria', 'completa');
+
+      if (totalFotos >= 3) {
+        box.classList.add('completa');
+        lbl.style.color = '#059669';
+        lbl.textContent = '✅ Evidencia fotográfica completa (Listo para descargar por el gestor)';
+        badge.style.background = '#059669';
+      } else if (esAgendamiento) {
+        box.classList.add('obligatoria');
+        lbl.style.color = '#dc2626';
+        lbl.textContent = `🚨 OBLIGATORIO: Faltan ${3 - totalFotos} foto(s) para poder agendar`;
+        badge.style.background = '#dc2626';
+      } else {
+        lbl.style.color = '#92400e';
+        lbl.textContent = '📎 Evidencia fotográfica (Se exigirán mínimo 3 fotos al agendar)';
+        badge.style.background = '#d97706';
+      }
+    }
+
+    function quickAction(estado, obs) {
+      document.getElementById('dr-estado').value = estado;
+      if (!document.getElementById('dr-obs').value.trim()) document.getElementById('dr-obs').value = obs;
+      if (['Reagendar +3 días', 'Pendiente Validar'].includes(estado)) {
+        registrarIntento();
+      }
+      if (estado === 'Reagendar +3 días') {
+        bloqueoHorarioDrawer = false;
+        document.getElementById('dr-fecha').value = obtenerFechaLocalISO(3);
+        document.getElementById('dr-fecha').disabled = false;
+      }
+      verificarReglaEvidencia();
+      actualizarDisponibilidadHoraria(false);
+    }
+
+    async function guardarCaso() {
+      if (!current) return;
+      const est = document.getElementById('dr-estado').value;
+      const horaElegida = document.getElementById('dr-hora').value;
+
+      if (est === 'Agendado' && !horaElegida) {
+        alert('⚠️ Selecciona una franja horaria disponible en la grilla antes de confirmar el agendamiento.');
+        return;
+      }
+
+      const totalFotos = contarTotalFotosCaso(current);
+      if (est === 'Agendado' && totalFotos < 3) {
+        alert(`🚨 EVIDENCIA FOTOGRÁFICA INCOMPLETA (${totalFotos} de 3 fotos).\n\nPara realizar cualquier agendamiento es obligatorio adjuntar mínimo 3 fotos (pantallazos de llamada, WhatsApp o predio) para que el gestor pueda descargarlas en terreno.`);
+        document.getElementById('fileEvidencia').focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnGuardar');
+      btn.disabled = true;
+      btn.textContent = evidenciasNuevasLista.length ? `Subiendo ${evidenciasNuevasLista.length} foto(s) a Drive...` : 'Guardando...';
+
+      const numContratos = Math.max(1, parseInt(document.getElementById('dr-contratos').value || '1', 10));
+      const dur = calcularDuracionPorContratos(numContratos);
+
+      let obsTexto = document.getElementById('dr-obs').value.trim().replace(/[<>"']/g, '');
+      const operadorNombre = sesionActual ? sesionActual.nombreDisplay : '';
+      if (numContratos >= 3 && !obsTexto.includes('contratos')) {
+        obsTexto = `[Multicontrato: ${numContratos} cont. / ${dur.minutos}m] ${obsTexto}`;
+      }
+      if (operadorNombre && !obsTexto.includes(operadorNombre)) {
+        obsTexto = obsTexto ? `${obsTexto} (Agendado por: ${operadorNombre})` : `Agendado por: ${operadorNombre}`;
+      }
+
+      const fechaFinal = est === 'Ejecutado' && !document.getElementById('dr-fecha').value
+        ? obtenerFechaLocalISO(0)
+        : document.getElementById('dr-fecha').value;
+
+      const payload = {
+        accion: 'ACTUALIZAR',
+        Caso: current['Caso'],
+        'Funcionario Asignado': document.getElementById('dr-gestor').value,
+        'Fecha Cita': fechaFinal,
+        'Hora Cita': horaElegida,
+        'Estado Gestion': est,
+        'Orden Ruta': document.getElementById('dr-orden').value,
+        'Observacion': obsTexto,
+        'Multicontrato': numContratos,
+        'Intentos_Llamada': current['Intentos_Llamada'] || 0,
+        'Fecha_Primer_Intento': current['Fecha_Primer_Intento'] || '',
+        'Hora_Ejecucion': est === 'Ejecutado' ? new Date().toTimeString().slice(0, 5) : (current['Hora_Ejecucion'] || ''),
+        Evidencias_Lista: evidenciasNuevasLista
+      };
+
+      const casoRef = current;
+      const habiaFotosNuevas = evidenciasNuevasLista.length > 0;
+      const res = await enviarPayloadConRespaldoOffline(payload, casoRef);
+
+      cerrarDrawer();
+      btn.disabled = false;
+      btn.textContent = '💾 Guardar y Enviar Fotos';
+
+      if (res.offline) {
+        setSync('warn', `📴 Caso #${casoRef['Caso']} y sus fotos guardados localmente (se subirán al volver señal)`);
+      } else {
+        setSync('ok', `Caso #${casoRef['Caso']} guardado con ${totalFotos} foto(s) ✔`);
+        if (habiaFotosNuevas) setTimeout(() => cargarDatos(true), 2800);
+      }
+    }
+
+    async function procesarExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const extValida = /\.(xlsx|xls|csv)$/i.test(file.name);
+      if (!extValida) {
+        alert('🛡️ Archivo bloqueado por seguridad: Solo se permiten hojas de cálculo (.xlsx, .xls, .csv).');
+        event.target.value = '';
+        return;
+      }
+
+      if (!navigator.onLine) {
+        alert('📴 Estás sin conexión a internet. Conéctate para cargar la base masiva de Excel hacia Google Drive.');
+        return;
+      }
+
+      const msg = document.getElementById('msgExcel');
+      msg.textContent = '⏳ Analizando, sanitizando y calculando tiempos por Multicontrato...';
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const wb = XLSX.read(e.target.result, { type: 'binary' });
+        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+        const existentes = new Set(casos.map(c => String(c['Caso']).trim()));
+        const nuevos = [];
+
+        const limpiarCelda = (val) => String(val || '').replace(/^[=+\-@]+/, '').replace(/[<>]/g, '').trim();
+
+        rawRows.forEach(raw => {
+          const r = {};
+          Object.keys(raw).forEach(k => { r[k.trim()] = raw[k]; });
+
+          const id = limpiarCelda(r['Caso']).replace(/\D/g, '');
+          if (!id || existentes.has(id)) return;
+          existentes.add(id);
+
+          const comuna = limpiarCelda(r['Comuna']);
+          const gestorExcel = limpiarCelda(r['Funcionario Asignado']).toUpperCase();
+          const gestor = gestorExcel || (['11', '12', '13'].includes(comuna) ? 'JUAN CAMILO MORA RENGIFO' : 'JEFERSON TOLOZA TOLOZA');
+
+          const fRadicado = normalizarFechaExcel(r['Fecha Radicado']) || normalizarFechaExcel(r['Fecha Recibo']);
+          const fLimite = normalizarFechaExcel(r['FECHA LIMITE RADICADO']);
+          const nContratos = extraerCantidadContratos(r);
+
+          nuevos.push([
+            id,
+            fRadicado,
+            limpiarCelda(r['Motivo 2']),
+            limpiarCelda(r['Nombre del contacto']),
+            limpiarCelda(r['Teléfono móvil']),
+            limpiarCelda(r['Dirección']),
+            limpiarCelda(r['Barrio']),
+            comuna,
+            limpiarCelda(r['Contrato']),
+            limpiarCelda(r['Correo']),
+            limpiarCelda(r['Descripción']),
+            limpiarCelda(r['Proceso']) || 'PQR',
+            fLimite,
+            r['Dias restantes RADICADO'] || '',
+            r['Dias restantes RECIBIDO'] || '',
+            limpiarCelda(r['ALERTA PROGRAMACION']),
+            gestor,
+            '', '', '', 99, 'Por Llamar', '', 0, '', '', '', nContratos
+          ]);
+        });
+
+        if (nuevos.length === 0) {
+          msg.innerHTML = '<span style="color:#d97706; font-weight:700;">No hay casos nuevos en el archivo (ya están cargados o el archivo está vacío).</span>';
+          return;
+        }
+
+        await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accion: 'CARGAR_NUEVOS', filas: nuevos }) });
+        msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} casos nuevos cargados y blindados correctamente.</span>`;
+        setTimeout(() => cargarDatos(false), 1500);
+      };
+      reader.readAsBinaryString(file);
+    }
+
+    poblarSelectoresFranjas();
+    seleccionarDiaEjecutadas('HOY');
+
+    const sesionGuardada = localStorage.getItem('gestionpqr_sesion') || sessionStorage.getItem('gestionpqr_sesion');
+    if (sesionGuardada) {
+      try {
+        sesionActual = JSON.parse(sesionGuardada);
+        aplicarSesion(sesionActual);
+      } catch (e) {}
+    }
+
+    setInterval(() => {
+      procesarColaOffline();
+      cargarDatos(true);
+    }, 30000);
+    setInterval(actualizarCronometroEnVivo, 1000);
+  </script>
+</body>
+</html>
