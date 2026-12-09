@@ -1,10 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- BLINDAJE DE SEGURIDAD (CSP): Autoriza OpenStreetMap (principal y subdominios) y bloquea anuncios/scripts maliciosos -->
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self' https://script.google.com https://script.googleusercontent.com;
     script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com;
@@ -51,7 +49,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
-    /* Bloqueo preventivo de cualquier contenedor de anuncios inyectado por extensiones */
     ins.adsbygoogle, [id^="google_ads"], [class*="ad-banner"], [class*="adsbox"], iframe:not([src*="google"]) {
       display: none !important;
       visibility: hidden !important;
@@ -59,7 +56,6 @@
       width: 0 !important;
     }
 
-    /* Banner de Modo Fuera de Línea */
     .offline-banner {
       background: linear-gradient(90deg, #b45309, #d97706);
       color: #fff;
@@ -100,7 +96,7 @@
       background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 12px; padding: 12px; margin-top: 12px;
     }
 
-    /* Topbar Glassmorphism */
+    /* Topbar */
     .topbar {
       background: rgba(9, 14, 26, 0.96); backdrop-filter: blur(10px);
       color: #fff; padding: 10px 20px;
@@ -269,7 +265,7 @@
       100% { transform: scale(1.45); opacity: 0; }
     }
 
-    /* Historial Cronológico + Cronómetro + Proximidad */
+    /* Historial Cronológico */
     .crono-section {
       border-bottom: 1px solid var(--border);
       background: #ffffff;
@@ -376,13 +372,13 @@
     .b-dark { background: var(--dark); color: #fff; }
     .b-green { background: var(--emerald-dark); color: #fff; }
 
-    /* Drawer lateral & Grilla Inteligente de Horarios */
+    /* Drawer lateral & Grilla Inteligente Optimizada */
     .drawer-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(2px); z-index: 800; display: flex; justify-content: flex-end;
     }
     .drawer {
-      background: #fff; width: 100%; max-width: 520px; height: 100%; padding: 20px;
+      background: #fff; width: 100%; max-width: 525px; height: 100%; padding: 20px;
       overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between;
     }
     .smart-box {
@@ -396,12 +392,19 @@
       border-color: #6ee7b7; background: #ecfdf5; color: #065f46;
     }
 
+    .slots-header-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;
+    }
     .slots-legend {
-      display: flex; flex-wrap: wrap; gap: 8px; font-size: 10.5px; font-weight: 700; margin-bottom: 6px;
+      display: flex; flex-wrap: wrap; gap: 7px; font-size: 10.5px; font-weight: 700;
+    }
+    .btn-toggle-busy {
+      background: #e2e8f0; color: #334155; border: none; border-radius: 6px; padding: 3px 8px;
+      font-size: 10.5px; font-weight: 800; cursor: pointer;
     }
     .slots-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      max-height: 235px; overflow-y: auto; padding: 4px; background: #f8fafc;
+      max-height: 235px; overflow-y: auto; padding: 6px; background: #f8fafc;
       border: 1px solid #e2e8f0; border-radius: 10px;
     }
     .slot-btn {
@@ -435,7 +438,7 @@
     .slot-btn.slot-lunch .slot-tag { background: #ffedd5; color: #c2410c; }
 
     .slot-btn.slot-busy {
-      border-color: #e2e8f0; background: #f1f5f9; opacity: 0.58; cursor: not-allowed;
+      border-color: #e2e8f0; background: #f1f5f9; opacity: 0.55; cursor: not-allowed;
     }
     .slot-btn.slot-busy .slot-time { text-decoration: line-through; color: #94a3b8; }
     .slot-btn.slot-busy .slot-tag { background: #fee2e2; color: #b91c1c; }
@@ -617,7 +620,7 @@
         <div class="ruta-mapa-banner">
           <div>
             <div style="font-size:15px; font-weight:800;">🗺️ Mapa Único Unificado & Rastreo GPS • GESTIONPQR</div>
-            <div style="font-size:12px; opacity:0.9;">Rutas activas por gestor • Funciona sin señal (Offline-First) • Almuerzo 01:00 - 02:20 p. m.</div>
+            <div style="font-size:12px; opacity:0.9;">Rutas activas por gestor • Almuerzo 01:00 - 02:20 p. m. protegido • Ejecutadas con ✓ verde</div>
           </div>
           <a id="btnRutaGoogleMaps" href="#" target="_blank" rel="noopener noreferrer" class="btn-maps-full">
             🧭 Navegar en Google Maps
@@ -738,7 +741,7 @@
     </div>
   </div>
 
-  <!-- DRAWER DE AGENDAMIENTO INTELIGENTE -->
+  <!-- DRAWER DE AGENDAMIENTO INTELIGENTE OPTIMIZADO -->
   <div id="drawerBg" class="drawer-bg hidden" onclick="if(event.target===this) cerrarDrawer()">
     <div class="drawer">
       <div>
@@ -759,7 +762,7 @@
         </div>
 
         <div id="panelInteligenteAgendamiento" class="smart-box">
-          <div style="font-weight:800; margin-bottom:3px;">🧠 Asistente Inteligente de Ruta, Almuerzo y Tiempo</div>
+          <div style="font-weight:800; margin-bottom:3px;">🧠 Asistente Inteligente de Optimización de Ruta</div>
           <div id="smart-duracion"></div>
           <div id="smart-traslado" style="margin-top:3px;"></div>
         </div>
@@ -799,12 +802,16 @@
         </div>
 
         <div class="fg">
-          <label>⏰ Selecciona Hora de Inicio (Almuerzo 1h20m y horas ocupadas bloqueadas)</label>
-          <div class="slots-legend">
-            <span style="color:#059669;">✨ Recomendada</span>
+          <div class="slots-header-row">
+            <label style="margin:0;">⏰ Horarios Disponibles (Optimizados por sector)</label>
+            <button type="button" id="btnToggleOcupadas" onclick="toggleMostrarOcupadas()" class="btn-toggle-busy">
+              👁️ Mostrar ocupadas
+            </button>
+          </div>
+          <div class="slots-legend" style="margin-bottom:6px;">
+            <span style="color:#059669;">✨ Óptima</span>
             <span style="color:#0369a1;">✅ Libre</span>
             <span style="color:#c2410c;">🍽️ Almuerzo (1:00-2:20p)</span>
-            <span style="color:#94a3b8; text-decoration:line-through;">🔒 Ocupada</span>
           </div>
           <input type="hidden" id="dr-hora" />
           <div id="gridHorasInteligente" class="slots-grid"></div>
@@ -925,7 +932,7 @@
 
     const API_URL = 'https://script.google.com/macros/s/AKfycbx7_Okqm5PHvofwVlTvlysFeYSnuQxRu1HdcOHfzyPg30MTKd7h2xgyak23_xsu__X2dA/exec';
 
-    // === GESTIÓN OFFLINE-FIRST (CACHÉ LOCAL + COLA DE SINCRONIZACIÓN AUTOMÁTICA) ===
+    // === GESTIÓN OFFLINE-FIRST ===
     const KEY_CACHE_CASOS = 'gestionpqr_casos_cache_v1';
     const KEY_COLA_OFFLINE = 'gestionpqr_cola_offline_v1';
 
@@ -1168,6 +1175,7 @@
     let modoActual = 'ESCRITORIO';
     let bloqueoTerreno = false;
     let bloqueoHorarioDrawer = false;
+    let mostrarOcupadasEnGrid = false; // Por defecto oculta las tachadas para mayor claridad y rendimiento
     let mostrarEjecEnMapa = true;
     let modoFiltroEjecutadas = 'HOY';
     let evidenciaBase64 = '';
@@ -1202,12 +1210,32 @@
       return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
-    function estimarTrasladoEntrePuntos(coordsA, coordsB) {
-      if (!coordsA || !coordsB) return { distanciaM: 1500, minutosViaje: 10 };
+    // Cálculo realista de traslado urbano en moto/vehículo sin inflar tiempos innecesariamente:
+    // - Mismo sector / <= 1.2 km: 0 min extra (ya cubierto dentro de los 45 min de la visita)
+    // - Zona cercana / 1.2 km a 3.0 km: +15 min
+    // - Zona distante / > 3.0 km: +30 min
+    function estimarTrasladoEntrePuntos(coordsA, coordsB, barrioA, barrioB, comunaA, comunaB) {
+      const bA = String(barrioA || '').toUpperCase().trim();
+      const bB = String(barrioB || '').toUpperCase().trim();
+      const cA = String(comunaA || '').trim();
+      const cB = String(comunaB || '').trim();
+
+      if (!coordsA || !coordsB) {
+        if (bA && bA === bB) return { distanciaM: 500, minutosExtra: 0, etiquetaZona: 'Mismo barrio (Continuidad inmediata)' };
+        if (cA && cA === cB) return { distanciaM: 1800, minutosExtra: 15, etiquetaZona: `Misma comuna ${cA} (+15m)` };
+        return { distanciaM: 3500, minutosExtra: 15, etiquetaZona: 'Traslado sectorial (+15m)' };
+      }
+
       const lineaRectaM = calcularDistanciaMetros(coordsA[0], coordsA[1], coordsB[0], coordsB[1]);
-      const distanciaVialM = Math.round(lineaRectaM * 1.35);
-      const minutosViaje = Math.max(5, Math.round(distanciaVialM / 400) + 4);
-      return { distanciaM: distanciaVialM, minutosViaje };
+      const distanciaVialM = Math.round(lineaRectaM * 1.25);
+
+      if (bA && bA === bB || distanciaVialM <= 1200) {
+        return { distanciaM: distanciaVialM, minutosExtra: 0, etiquetaZona: 'Mismo sector / ≤1.2 km (0m extra)' };
+      }
+      if (cA && cA === cB || distanciaVialM <= 3200) {
+        return { distanciaM: distanciaVialM, minutosExtra: 15, etiquetaZona: `Zona cercana (~${(distanciaVialM/1000).toFixed(1)} km • +15m)` };
+      }
+      return { distanciaM: distanciaVialM, minutosExtra: 30, etiquetaZona: `Sector distante (~${(distanciaVialM/1000).toFixed(1)} km • +30m)` };
     }
 
     function formatearDistancia(metros) {
@@ -1215,6 +1243,13 @@
       if (metros <= 100) return { texto: `🎯 EN EL PUNTO (${metros} m)`, enSitio: true };
       if (metros < 1000) return { texto: `📍 A ${metros} m`, enSitio: false };
       return { texto: `📍 A ${(metros / 1000).toFixed(1)} km`, enSitio: false };
+    }
+
+    function toggleMostrarOcupadas() {
+      mostrarOcupadasEnGrid = !mostrarOcupadasEnGrid;
+      const btn = document.getElementById('btnToggleOcupadas');
+      btn.textContent = mostrarOcupadasEnGrid ? '🙈 Ocultar ocupadas' : '👁️ Mostrar ocupadas';
+      actualizarDisponibilidadHoraria(false);
     }
 
     function seleccionarDiaEjecutadas(modo) {
@@ -1571,6 +1606,7 @@
       return null;
     }
 
+    // === MOTOR OPTIMIZADO DE DISPONIBILIDAD HORARIA ===
     function actualizarDisponibilidadHoraria(autoSeleccionarSugerida = false) {
       if (!current) return;
       const gestor = document.getElementById('dr-gestor').value;
@@ -1599,6 +1635,8 @@
           return {
             caso: sanitizarTexto(c['Caso']),
             dir: sanitizarTexto(c['Dirección']),
+            barrio: c['Barrio'],
+            comuna: c['Comuna'],
             horaStr: c['Hora Cita'],
             ini,
             fin: ini + d,
@@ -1613,13 +1651,15 @@
         const sIni = slot.mins;
         const sFin = sIni + durActual.minutos;
 
+        // 1. Almuerzo protegido (01:00 p. m. a 02:20 p. m.)
         if (sIni >= ALMUERZO_INICIO_MIN && sIni < ALMUERZO_FIN_MIN) {
-          return { ...slot, estado: 'LUNCH', tag: '🍽️ Almuerzo (1h20m)' };
+          return { ...slot, estado: 'LUNCH', tag: '🍽️ Almuerzo' };
         }
         if (sIni < ALMUERZO_INICIO_MIN && sFin > ALMUERZO_TOPE_SALIDA_MIN) {
           return { ...slot, estado: 'LUNCH', tag: '🍽️ Cruza almuerzo' };
         }
 
+        // 2. Validar cruce directo con citas existentes
         let bloqueadaPor = null;
         let paradaAnt = null;
         let paradaSig = null;
@@ -1634,66 +1674,68 @@
           }
         }
 
-        let trasladoAntMin = 0;
-        let distAntKm = '0.0';
-        let trasladoSigMin = 0;
+        let trasladoInfo = { distanciaM: 0, minutosExtra: 0, etiquetaZona: '' };
         let vieneDespuesDeAlmuerzo = false;
 
         if (!bloqueadaPor && paradaAnt) {
-          const tr = estimarTrasladoEntrePuntos(paradaAnt.coords, coordsNuevo);
-          trasladoAntMin = tr.minutosViaje;
-          distAntKm = (tr.distanciaM / 1000).toFixed(1);
+          trasladoInfo = estimarTrasladoEntrePuntos(
+            paradaAnt.coords, coordsNuevo,
+            paradaAnt.barrio, current['Barrio'],
+            paradaAnt.comuna, current['Comuna']
+          );
 
           if (paradaAnt.fin <= ALMUERZO_TOPE_SALIDA_MIN && sIni >= ALMUERZO_FIN_MIN) {
             vieneDespuesDeAlmuerzo = true;
-            const llegadaTardeMinima = ALMUERZO_FIN_MIN + trasladoAntMin;
+            const llegadaTardeMinima = ALMUERZO_FIN_MIN + trasladoInfo.minutosExtra;
             if (sIni < llegadaTardeMinima) {
-              bloqueadaPor = `Post-almuerzo (+${trasladoAntMin}m)`;
+              bloqueadaPor = `Traslado (+${trasladoInfo.minutosExtra}m)`;
             }
           } else {
-            const llegadaMinima = paradaAnt.fin + trasladoAntMin;
+            const llegadaMinima = paradaAnt.fin + trasladoInfo.minutosExtra;
             if (sIni < llegadaMinima) {
-              bloqueadaPor = `En traslado (+${trasladoAntMin}m)`;
+              bloqueadaPor = `Traslado (+${trasladoInfo.minutosExtra}m)`;
             }
           }
         }
 
         if (!bloqueadaPor && paradaSig) {
-          const trSig = estimarTrasladoEntrePuntos(coordsNuevo, paradaSig.coords);
-          trasladoSigMin = trSig.minutosViaje;
+          const trSig = estimarTrasladoEntrePuntos(
+            coordsNuevo, paradaSig.coords,
+            current['Barrio'], paradaSig.barrio,
+            current['Comuna'], paradaSig.comuna
+          );
           const mismaJornada = (sIni < ALMUERZO_INICIO_MIN && paradaSig.ini < ALMUERZO_INICIO_MIN) ||
                                (sIni >= ALMUERZO_FIN_MIN && paradaSig.ini >= ALMUERZO_FIN_MIN);
-          if (mismaJornada && sFin + trasladoSigMin > paradaSig.ini) {
-            bloqueadaPor = `Cruza cita ${paradaSig.horaStr}`;
+          if (mismaJornada && sFin + trSig.minutosExtra > paradaSig.ini) {
+            bloqueadaPor = `Cruza ${paradaSig.horaStr}`;
           }
         }
 
         if (bloqueadaPor) {
-          return { ...slot, estado: 'BUSY', tag: `🔒 ${bloqueadaPor}`, paradaAnt, trasladoAntMin, distAntKm };
+          return { ...slot, estado: 'BUSY', tag: `🔒 ${bloqueadaPor}`, paradaAnt, trasladoInfo };
         }
 
+        // 3. Priorización de franjas óptimas para maximizar rendimiento diario
         if (!citasExistentes.length && slot.val === '08:00') {
-          return { ...slot, estado: 'REC', tag: '✨ Recomendada', paradaAnt, trasladoAntMin, distAntKm };
+          return { ...slot, estado: 'REC', tag: '✨ Óptima 8:00a', paradaAnt, trasladoInfo };
         }
 
         if (vieneDespuesDeAlmuerzo) {
-          const llegadaTardeMinima = ALMUERZO_FIN_MIN + trasladoAntMin;
+          const llegadaTardeMinima = ALMUERZO_FIN_MIN + trasladoInfo.minutosExtra;
           const esperaTarde = sIni - llegadaTardeMinima;
-          if (esperaTarde >= 0 && esperaTarde <= 20) {
-            return { ...slot, estado: 'REC', tag: '✨ Post-Almuerzo', paradaAnt, trasladoAntMin, distAntKm, vieneDespuesDeAlmuerzo };
+          if (esperaTarde >= 0 && esperaTarde <= 15) {
+            return { ...slot, estado: 'REC', tag: '✨ Óptima Tarde', paradaAnt, trasladoInfo, vieneDespuesDeAlmuerzo };
           }
         } else if (paradaAnt) {
-          const llegadaMinima = paradaAnt.fin + trasladoAntMin;
+          const llegadaMinima = paradaAnt.fin + trasladoInfo.minutosExtra;
           const espera = sIni - llegadaMinima;
-          if (espera >= 0 && espera <= 25) {
-            return { ...slot, estado: 'REC', tag: '✨ Recomendada', paradaAnt, trasladoAntMin, distAntKm };
-          }
-          if (espera < 5) {
-            return { ...slot, estado: 'TIGHT', tag: '⚠️ Justa', paradaAnt, trasladoAntMin, distAntKm };
+          if (espera >= 0 && espera <= 15) {
+            const tagOptima = trasladoInfo.minutosExtra === 0 ? '✨ Óptima (Mismo sector)' : '✨ Óptima Continua';
+            return { ...slot, estado: 'REC', tag: tagOptima, paradaAnt, trasladoInfo };
           }
         }
 
-        return { ...slot, estado: 'OK', tag: '✅ Libre', paradaAnt, trasladoAntMin, distAntKm, vieneDespuesDeAlmuerzo };
+        return { ...slot, estado: 'OK', tag: '✅ Disponible', paradaAnt, trasladoInfo, vieneDespuesDeAlmuerzo };
       });
 
       const horaActualVal = hiddenHora.value;
@@ -1708,32 +1750,37 @@
 
       const seleccionadaFinal = evaluaciones.find(e => e.val === hiddenHora.value);
       const horaFin = hiddenHora.value ? sumarMinutosAHora(hiddenHora.value, durActual.minutos) : '';
+      const totalLibres = evaluaciones.filter(e => e.estado === 'REC' || e.estado === 'OK').length;
 
       divDur.innerHTML = `⏱️ <strong>Duración:</strong> ${durActual.etiqueta}` +
-        (hiddenHora.value ? ` &rarr; Ventana: <strong>${hiddenHora.value} a ${horaFin}</strong>` : '');
+        (hiddenHora.value ? ` &rarr; Ventana: <strong>${hiddenHora.value} a ${horaFin}</strong> (${totalLibres} franjas libres)` : '');
 
       box.classList.remove('alerta-traslado', 'ok-traslado');
+      box.classList.add('ok-traslado');
+
       if (!citasExistentes.length) {
-        box.classList.add('ok-traslado');
-        divTraslado.innerHTML = `✅ <strong>Agenda libre:</strong> ${sanitizarTexto(gestor.split(' ')[0])} inicia a las <strong>08:00</strong>. Almuerzo bloqueado de <strong>01:00 a 02:20 p. m. (1h 20m)</strong>.`;
+        divTraslado.innerHTML = `✅ <strong>Ruta optimizada:</strong> ${sanitizarTexto(gestor.split(' ')[0])} inicia a las <strong>08:00</strong>. Almuerzo protegido (01:00 - 02:20 p. m.).`;
       } else if (seleccionadaFinal) {
-        box.classList.add('ok-traslado');
         if (seleccionadaFinal.vieneDespuesDeAlmuerzo) {
-          divTraslado.innerHTML = `🍽️ <strong>Reanudación post-almuerzo (02:20 p. m.):</strong> + <strong>${seleccionadaFinal.trasladoAntMin} min de viaje (${seleccionadaFinal.distAntKm} km)</strong> desde <u>${seleccionadaFinal.paradaAnt.dir}</u>.`;
+          divTraslado.innerHTML = `🍽️ <strong>Turno tarde (post-almuerzo 02:20 p. m.):</strong> ${seleccionadaFinal.trasladoInfo.etiquetaZona} desde <u>${seleccionadaFinal.paradaAnt.dir}</u>.`;
         } else if (seleccionadaFinal.paradaAnt) {
-          divTraslado.innerHTML = `🛵 <strong>Viabilidad verificada:</strong> Viene de <u>${seleccionadaFinal.paradaAnt.dir}</u> (termina ${minutesToHHMM(seleccionadaFinal.paradaAnt.fin)}) + <strong>${seleccionadaFinal.trasladoAntMin} min de viaje (${seleccionadaFinal.distAntKm} km)</strong>.`;
+          divTraslado.innerHTML = `🛵 <strong>Continuidad óptima:</strong> Viene de <u>${seleccionadaFinal.paradaAnt.dir}</u> (fin ${minutesToHHMM(seleccionadaFinal.paradaAnt.fin)}) • <strong>${seleccionadaFinal.trasladoInfo.etiquetaZona}</strong>.`;
         } else {
-          divTraslado.innerHTML = `✅ <strong>Horario viable</strong> respetando las ${citasExistentes.length} paradas agendadas y el almuerzo (01:00 - 02:20 p. m.).`;
+          divTraslado.innerHTML = `✅ <strong>Franja libre óptima</strong> antes de las ${citasExistentes.length} paradas agendadas del día.`;
         }
       }
 
-      grid.innerHTML = evaluaciones.map(ev => {
+      // Filtrar grilla para mostrar solo las viables por defecto (o todas si el usuario pulsa "Mostrar ocupadas")
+      const listaRender = mostrarOcupadasEnGrid
+        ? evaluaciones
+        : evaluaciones.filter(ev => ev.estado !== 'BUSY' || ev.val === hiddenHora.value);
+
+      grid.innerHTML = listaRender.map(ev => {
         const isSel = ev.val === hiddenHora.value;
         let clsEstado = 'slot-ok';
         if (ev.estado === 'BUSY') clsEstado = 'slot-busy';
         else if (ev.estado === 'LUNCH') clsEstado = 'slot-lunch';
         else if (ev.estado === 'REC') clsEstado = 'slot-rec';
-        else if (ev.estado === 'TIGHT') clsEstado = 'slot-tight';
 
         const disabledAttr = (ev.estado === 'BUSY' || ev.estado === 'LUNCH' || bloqueoHorarioDrawer) ? 'disabled' : '';
         return `
