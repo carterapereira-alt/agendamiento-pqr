@@ -610,7 +610,9 @@
         <h2>📞 Cola Pre-Agendamiento (Fecha Radicado ≤ 6d + Comuna) <span class="count-pill" id="cnt-llamadas">0</span></h2>
         <select id="filtroIzq" onchange="renderAll()" class="inp">
           <option value="POR_AGENDAR">Pendientes por Agendar</option>
-          <option value="TODOS_ACTIVOS">Todos (Pendientes + Ya Agendados)</option>
+          <option value="TODOS_ACTIVOS">Todos Activos (Sin Ejecutados)</option>
+          <option value="TODOS_CON_EJECUTADOS">🌐 Todos (Incluye Ejecutados)</option>
+          <option value="Ejecutado">✓ Solo Ejecutados</option>
           <option value="Agendado">✅ Ya Agendados (Bloqueados)</option>
           <option value="VENCE_PRONTO">🚨 Vencen Hoy / Mañana (ANS)</option>
           <option value="MULTICONTRATO">🏢 Multicontratos (3+ contratos)</option>
@@ -2811,14 +2813,16 @@
       const fIzq = document.getElementById('filtroIzq').value;
 
       const cola = base.filter(c => {
+        if (q) {
+          return [c['Caso'], c['Comuna'], c['Nombre del contacto'], c['Dirección'], c['Barrio'], c['Teléfono móvil'], c['Estado Gestion']].some(v => String(v || '').toLowerCase().includes(q));
+        }
         if (fIzq === 'POR_AGENDAR' && !['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])) return false;
         if (fIzq === 'TODOS_ACTIVOS' && c['Estado Gestion'] === 'Ejecutado') return false;
         if (fIzq === 'VENCE_PRONTO' && (c['Estado Gestion'] === 'Ejecutado' || (calcularDiasANS(c) > 1 && (calcularDiasDesdeRadicado(c) === null || calcularDiasDesdeRadicado(c) < 5)))) return false;
         if (fIzq === 'MULTICONTRATO' && extraerCantidadContratos(c) < 3) return false;
         if (fIzq === 'REQUIERE_EVIDENCIA' && obtenerUrlsEvidenciaExistentes(c).length >= 1) return false;
-        if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
-        if (!q) return true;
-        return [c['Caso'], c['Comuna'], c['Nombre del contacto'], c['Dirección'], c['Barrio'], c['Teléfono móvil']].some(v => String(v || '').toLowerCase().includes(q));
+        if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'TODOS_CON_EJECUTADOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
+        return true;
       }).sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
 
       document.getElementById('cnt-llamadas').textContent = cola.length;
