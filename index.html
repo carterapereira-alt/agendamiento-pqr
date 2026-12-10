@@ -604,7 +604,7 @@
     <!-- COLUMNA IZQUIERDA (ESCRITORIO) -->
     <section id="panelEscritorio" class="panel">
       <div class="panel-head">
-        <h2>📞 Cola Pre-Agendamiento (Vencimiento + Comuna) <span class="count-pill" id="cnt-llamadas">0</span></h2>
+        <h2>📞 Cola Pre-Agendamiento (Fecha Radicado ≤ 6d + Comuna) <span class="count-pill" id="cnt-llamadas">0</span></h2>
         <select id="filtroIzq" onchange="renderAll()" class="inp">
           <option value="POR_AGENDAR">Pendientes por Agendar</option>
           <option value="TODOS_ACTIVOS">Todos (Pendientes + Ya Agendados)</option>
@@ -2090,6 +2090,55 @@
       document.getElementById('txtSync').textContent = txt;
     }
 
+    // Festivos oficiales de Colombia (Ley Emiliani y fechas fijas 2025-2027)
+    const FESTIVOS_COLOMBIA = new Set([
+      // 2025
+      '2025-01-01', '2025-01-06', '2025-03-24', '2025-04-17', '2025-04-18',
+      '2025-05-01', '2025-06-02', '2025-06-23', '2025-06-30', '2025-07-20',
+      '2025-08-07', '2025-08-18', '2025-10-13', '2025-11-03', '2025-11-17',
+      '2025-12-08', '2025-12-25',
+      // 2026
+      '2026-01-01', '2026-01-12', '2026-03-23', '2026-04-02', '2026-04-03',
+      '2026-05-01', '2026-05-18', '2026-06-08', '2026-06-15', '2026-06-29',
+      '2026-07-20', '2026-08-07', '2026-08-17', '2026-10-12', '2026-11-02',
+      '2026-11-16', '2026-12-08', '2026-12-25',
+      // 2027
+      '2027-01-01', '2027-01-11', '2027-03-22', '2027-03-25', '2027-03-26',
+      '2027-05-01', '2027-05-10', '2027-05-31', '2027-06-07', '2027-07-05',
+      '2027-07-20', '2027-08-07', '2027-08-16', '2027-10-18', '2027-11-01',
+      '2027-11-15', '2027-12-08', '2027-12-25'
+    ]);
+
+    function esDiaNoHabilColombia(fechaObj) {
+      if (fechaObj.getDay() === 0) return true; // Domingo
+      const y = fechaObj.getFullYear();
+      const m = String(fechaObj.getMonth() + 1).padStart(2, '0');
+      const d = String(fechaObj.getDate()).padStart(2, '0');
+      return FESTIVOS_COLOMBIA.has(`${y}-${m}-${d}`);
+    }
+
+    function calcularDiasDesdeRadicado(c) {
+      const rawRad = String(c['Fecha Radicado'] || '').split('T')[0].trim();
+      if (!rawRad || rawRad.length < 10) return null;
+      const dRad = new Date(rawRad + 'T00:00:00');
+      if (isNaN(dRad)) return null;
+
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      if (hoy <= dRad) return 0;
+
+      // Contar únicamente días hábiles (Lunes a Sábado, excluyendo domingos y festivos de Colombia)
+      let diasHabiles = 0;
+      const cursor = new Date(dRad);
+      while (cursor < hoy) {
+        cursor.setDate(cursor.getDate() + 1);
+        if (!esDiaNoHabilColombia(cursor)) {
+          diasHabiles++;
+        }
+      }
+      return diasHabiles;
+    }
+
     function calcularDiasANS(c) {
       const lim = String(c['FECHA LIMITE RADICADO'] || '').split('T')[0];
       if (!lim || lim.length < 10) return 99;
@@ -2099,10 +2148,13 @@
     }
 
     function claveRutaPreAgendamiento(c) {
+      const fechaRad = String(c['Fecha Radicado'] || '9999-99-99').split('T')[0].slice(0, 10) || '9999-99-99';
+      const diasRad = calcularDiasDesdeRadicado(c);
       const diasAns = calcularDiasANS(c);
-      const grupoUrgencia = diasAns <= 1 ? '0' : '1';
+
+      // Prioridad 1: Casos con 5 o más días desde radicado (tope máximo 6 días) o próximos a vencer ANS
+      const grupoUrgencia = ((diasRad !== null && diasRad >= 5) || diasAns <= 1) ? '0' : '1';
       const scoreVencimiento = String(Math.max(0, Math.min(999, diasAns + 500))).padStart(4, '0');
-      const fechaRad = String(c['Fecha Radicado'] || '9999-99-99').slice(0, 10);
 
       const com = String(c['Comuna'] || '99').padStart(2, '0');
       const bar = String(c['Barrio'] || 'ZZZ').toUpperCase().trim();
@@ -2111,7 +2163,7 @@
       const tipo = m ? m[1].slice(0, 2) : 'ZZ';
       const num1 = m ? String(m[2]).padStart(4, '0') : '9999';
       const num2 = (m && m[3]) ? String(m[3]).padStart(4, '0') : '9999';
-      return `${grupoUrgencia}|${scoreVencimiento}|${fechaRad}|${com}|${bar}|${tipo}|${num1}|${num2}|${dir}`;
+      return `${grupoUrgencia}|${fechaRad}|${scoreVencimiento}|${com}|${bar}|${tipo}|${num1}|${num2}|${dir}`;
     }
 
     function diasDesdePrimerIntento(c) {
@@ -2458,7 +2510,7 @@
       const cola = base.filter(c => {
         if (fIzq === 'POR_AGENDAR' && !['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])) return false;
         if (fIzq === 'TODOS_ACTIVOS' && c['Estado Gestion'] === 'Ejecutado') return false;
-        if (fIzq === 'VENCE_PRONTO' && (c['Estado Gestion'] === 'Ejecutado' || calcularDiasANS(c) > 1)) return false;
+        if (fIzq === 'VENCE_PRONTO' && (c['Estado Gestion'] === 'Ejecutado' || (calcularDiasANS(c) > 1 && (calcularDiasDesdeRadicado(c) === null || calcularDiasDesdeRadicado(c) < 5)))) return false;
         if (fIzq === 'MULTICONTRATO' && extraerCantidadContratos(c) < 3) return false;
         if (fIzq === 'REQUIERE_EVIDENCIA' && obtenerUrlsEvidenciaExistentes(c).length >= 1) return false;
         if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
@@ -2543,9 +2595,28 @@
       const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c['Dirección'] + ', ' + c['Barrio'] + ', Cali, Colombia')}`;
       const waMsg = construirMensajeCorporativo(c);
 
+      const fechaRadStr = String(c['Fecha Radicado'] || '').split('T')[0].slice(0, 10);
+      const diasRad = calcularDiasDesdeRadicado(c);
+      const radCritico = !esEjec && diasRad !== null && diasRad >= 5;
+      const radBadgeHtml = fechaRadStr
+        ? `<span style="display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:6px; font-size:10.5px; font-weight:800; margin-left:4px; ${
+            !esEjec && diasRad !== null && diasRad > 6
+              ? 'background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;'
+              : (!esEjec && diasRad !== null && diasRad >= 5
+                  ? 'background:#fef3c7; color:#b45309; border:1px solid #fcd34d;'
+                  : 'background:#f1f5f9; color:#334155; border:1px solid #cbd5e1;')
+          }">📄 Rad: ${sanitizarTexto(fechaRadStr)}${diasRad !== null ? ` (${diasRad}d/6d)` : ''}</span>`
+        : '';
+
       const diasAns = calcularDiasANS(c);
-      const vencePronto = !esEjec && diasAns <= 1;
-      const ansTexto = diasAns < 0 ? `🚨 VENCIDO (${Math.abs(diasAns)}d)` : (diasAns === 0 ? '🚨 VENCE HOY (ANS)' : '⏰ VENCE MAÑANA');
+      const vencePronto = !esEjec && (diasAns <= 1 || radCritico);
+      const ansTexto = (diasRad !== null && diasRad > 6)
+        ? `🚨 SUPERA 6 DÍAS HÁB. RAD. (${diasRad}d)`
+        : (diasRad !== null && diasRad === 6
+            ? '🚨 DÍA 6 HÁBIL RAD. (HOY)'
+            : (diasRad !== null && diasRad === 5
+                ? '⏰ DÍA 5 HÁBIL RAD. (MÁX. MAÑANA)'
+                : (diasAns < 0 ? `🚨 VENCIDO (${Math.abs(diasAns)}d)` : (diasAns === 0 ? '🚨 VENCE HOY (ANS)' : '⏰ VENCE MAÑANA'))));
 
       const gestorNombre = String(c['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
       const colorGestor = getColorGestor(gestorNombre, est);
@@ -2576,6 +2647,7 @@
               ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
               ${c._pendienteSync ? `<span class="badge-offline-item">📴 Guardado sin señal</span>` : ''}
               <strong style="font-size:12px; color:#2563eb; margin-left:5px;">#${casoSafe}</strong>
+              ${radBadgeHtml}
               ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
             </div>
             <span class="badge-st ${stCls}">${esEjec ? '✓ EJECUTADA' : (yaAgendado ? '🗓️ AGENDADO' : sanitizarTexto(est))}</span>
@@ -2728,6 +2800,8 @@
         const dur = calcularDuracionPorContratos(nCont);
         return {
           'Caso': c['Caso'],
+          'Fecha_Radicado': String(c['Fecha Radicado'] || '').split('T')[0].slice(0, 10),
+          'Dias_Desde_Radicado': calcularDiasDesdeRadicado(c) ?? '',
           'Proceso': c['Proceso'],
           'Cliente': c['Nombre del contacto'],
           'Telefono': c['Teléfono móvil'],
