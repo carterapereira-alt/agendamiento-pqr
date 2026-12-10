@@ -258,10 +258,12 @@
       font-weight: 800; font-size: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.35);
     }
     .pin-check-verde {
-      background: linear-gradient(135deg, #4338ca, #6366f1); color: #fff; border: 2.5px solid #fff;
-      border-radius: 9px; width: 32px; height: 28px;
+      background: transparent; color: rgba(79, 70, 229, 0.58); border: none;
+      width: auto; height: 26px;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 11.5px; box-shadow: 0 4px 12px rgba(67, 56, 202, 0.5);
+      font-weight: 900; font-size: 18px;
+      text-shadow: 0 0 3px #fff, 0 0 5px #fff, 0 1px 2px rgba(15,23,42,0.28);
+      pointer-events: auto;
     }
     .pin-x-roja {
       background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff; border: 2.5px solid #fff;
@@ -347,7 +349,7 @@
     .card:hover { box-shadow: var(--shadow-sm); }
     .card.prio-alta { border-left: 4px solid var(--danger); }
     .card.agendada-card { border-left: 4px solid var(--brand); background: #f8fafc; }
-    .card.ejecutada { border-left: 4px solid #4f46e5; background: #eef2ff; }
+    .card.ejecutada { border-left: 3px dashed rgba(79, 70, 229, 0.45); background: rgba(238, 242, 255, 0.48); opacity: 0.80; }
     .card.desistida { border-left: 4px solid #dc2626; background: #fef2f2; opacity: 0.94; }
 
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -667,30 +669,55 @@
   <section id="panelAuditoria" class="audit-dashboard hidden">
     <div class="audit-banner">
       <div>
-        <div style="font-size:15.5px; font-weight:900; letter-spacing:-0.2px;">🔍 Tablero Ejecutivo de Auditoría, Control de Calidad y Prevención de Errores</div>
-        <div style="font-size:12px; opacity:0.9; margin-top:2px;">Modo Solo Lectura • Supervisión global de cumplimiento (≤ 6 días hábiles), evidencias fotográficas, productividad por gestor y alertas operativas.</div>
+        <div style="font-size:15.5px; font-weight:900; letter-spacing:-0.2px;">🔍 Tablero de Productividad, Cumplimiento SLA y Auditoría Satelital</div>
+        <div style="font-size:12px; opacity:0.9; margin-top:2px;">Modo Solo Lectura • Cumplimiento ANS (≤ 6 días hábiles), geocercas &lt;150m, efectividad al 1.er intento y ranking de gestores.</div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <span id="badgeAuditHealth" style="background:rgba(255,255,255,0.16); padding:6px 12px; border-radius:99px; font-size:12px; font-weight:800;">Analizando calidad...</span>
       </div>
     </div>
 
+    <!-- Indicadores SLA en Tiempo Real -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:11px; margin-bottom:12px;">
+      <div class="kpi">
+        <div class="kpi-lbl"><span>Efectividad 1.er Intento</span><span>📞</span></div>
+        <div class="kpi-val" id="sla-primer-intento" style="color:#2563eb;">0%</div>
+        <div style="font-size:11px; color:var(--muted);" id="sla-primer-intento-sub">Agendados en 1 llamada</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl"><span>Tiempo Prom. Visita Real</span><span>⏱️</span></div>
+        <div class="kpi-val" id="sla-tiempo-visita" style="color:#0284c7;">-- min</div>
+        <div style="font-size:11px; color:var(--muted);" id="sla-tiempo-visita-sub">Hora cita vs. cierre real</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl"><span>Geocerca &lt; 150 m</span><span>🎯</span></div>
+        <div class="kpi-val" id="sla-geocerca-ok" style="color:#059669;">0%</div>
+        <div style="font-size:11px; color:var(--muted);" id="sla-geocerca-sub">Cierres verificados en punto</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl"><span>Cumplimiento ANS (≤6d)</span><span>🛡️</span></div>
+        <div class="kpi-val" id="sla-ans-ok" style="color:#4f46e5;">0%</div>
+        <div style="font-size:11px; color:var(--muted);" id="sla-ans-sub">Casos dentro de plazo hábil</div>
+      </div>
+    </div>
+
     <div class="audit-grid">
-      <!-- Rendimiento por Gestor -->
+      <!-- Ranking y Productividad por Gestor -->
       <div class="audit-card">
         <div class="audit-card-head">
-          <h3>📊 Rendimiento y Efectividad por Gestor en Terreno</h3>
-          <span style="font-size:11px; color:var(--muted); font-weight:700;">Base real (excluye QA)</span>
+          <h3>🏆 Ranking Mensual y Productividad por Gestor</h3>
+          <span style="font-size:11px; color:var(--muted); font-weight:700;">Ordenado por cumplimiento</span>
         </div>
         <div style="overflow-x:auto;">
           <table class="audit-table">
             <thead>
               <tr>
-                <th>Gestor</th>
-                <th>Asignados</th>
-                <th>Agendados</th>
-                <th>Ejecutados</th>
-                <th>% Efectividad</th>
+                <th>Pos / Gestor</th>
+                <th>Asig.</th>
+                <th>Agend.</th>
+                <th>Ejec.</th>
+                <th>% Cumpl.</th>
+                <th>🎯 En Punto</th>
                 <th>Sin Foto</th>
               </tr>
             </thead>
@@ -699,14 +726,23 @@
         </div>
       </div>
 
-      <!-- Detector Automático de Errores y Riesgos -->
+      <!-- Gráfico de Barras Comparativo por Comuna -->
       <div class="audit-card">
         <div class="audit-card-head">
-          <h3>🚨 Detector de Hallazgos, Riesgos ANS y Errores</h3>
-          <span id="auditAlertCount" class="count-pill" style="background:#dc2626;">0</span>
+          <h3>📊 Avance y Carga Operativa por Comuna (Barras)</h3>
+          <span style="font-size:11px; color:var(--muted); font-weight:700;">Ejecutados / Agendados / Pendientes</span>
         </div>
-        <div id="auditAlertsList" class="audit-alert-list"></div>
+        <div id="auditComunasBars" style="padding:12px 16px; display:flex; flex-direction:column; gap:10px; max-height:290px; overflow-y:auto;"></div>
       </div>
+    </div>
+
+    <!-- Detector Automático de Errores, Geocercas y Riesgos ANS -->
+    <div class="audit-card" style="margin-bottom:14px;">
+      <div class="audit-card-head">
+        <h3>🚨 Detector de Hallazgos, Geocercas (&gt;150m), Riesgos ANS y Errores</h3>
+        <span id="auditAlertCount" class="count-pill" style="background:#dc2626;">0</span>
+      </div>
+      <div id="auditAlertsList" class="audit-alert-list"></div>
     </div>
   </section>
 
@@ -760,7 +796,10 @@
             <input type="date" id="fechaRuta" onchange="marcarBotonFechaRutaCustom()" class="inp" style="padding:4px 8px; font-size:12px;" />
             <button type="button" id="btnDiaTodos" onclick="seleccionarDiaRapido('TODOS')" class="day-btn">Todos los días</button>
           </div>
-          <span style="font-size:12px; font-weight:800; color:#0369a1;">Activas: <span id="cnt-ruta">0</span></span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" id="btnToggleHeatmap" onclick="toggleMapaCalor()" class="day-btn" style="border-color:#f97316; color:#c2410c; font-weight:800;" title="Activar capa térmica de casos pendientes y próximos a vencer (días 5 y 6 hábiles)">🔥 Mapa de Calor</button>
+            <span style="font-size:12px; font-weight:800; color:#0369a1;">Activas: <span id="cnt-ruta">0</span></span>
+          </div>
         </div>
 
         <div class="exec-filter-bar" style="background:#eef2ff; border-bottom-color:#c7d2fe;">
@@ -783,7 +822,7 @@
           <span class="legend-item"><span class="legend-dot" style="background:#ea580c;"></span> Eliana Ruiz</span>
           <span class="legend-item"><span class="legend-dot" style="background:#db2777;"></span> Martha Benítez</span>
           <span class="legend-item"><span class="legend-dot" style="background:#0891b2;"></span> Deivis Balza</span>
-          <span class="legend-item"><span class="legend-dot" style="background:#4f46e5; border-radius:4px;"></span> Ejecutada (✔)</span>
+          <span class="legend-item"><strong style="color:rgba(79,70,229,0.75); font-size:14px; line-height:1;">✔</strong> Ejecutada</span>
           <span class="legend-item"><span class="legend-dot" style="background:#dc2626; border-radius:4px;"></span> Cliente Desiste (<strong style="color:#dc2626;">✖</strong>)</span>
         </div>
 
@@ -1657,6 +1696,8 @@
 
     let mapaUnificado = null;
     let capaMarcadores = null;
+    let capaHeatmap = null;
+    let mostrarHeatmap = false;
     const cacheGeo = JSON.parse(localStorage.getItem('geo_cali_v3') || '{}');
     const coordsCasosMapa = {};
 
@@ -2065,10 +2106,68 @@
 
 
     const COORD_BARRIOS_CALI = {
+      // Comuna 11
+      'PRIMAVERA': [3.4315, -76.5080],
+      'LA PRIMAVERA': [3.4315, -76.5080],
+      'EL JARDIN': [3.4245, -76.5120],
+      'LOS CONQUISTADORES': [3.4265, -76.5110],
+      'SAN CARLOS': [3.4230, -76.5140],
+      'PRADOS DE ORIENTE': [3.4250, -76.5115],
+      'SAN PEDRO CLAVER': [3.4215, -76.5135],
+      'LA ESPERANZA': [3.4280, -76.5125],
+      'AGUABLANCA': [3.4330, -76.5105],
+      'LA GRAN COLOMBIA': [3.4295, -76.5130],
+      'SAN BENITO': [3.4225, -76.5155],
+      'LEON XIII': [3.4270, -76.5145],
+      // Comuna 12
+      'NUEVA FLORESTA': [3.4325, -76.5015],
+      '12 DE OCTUBRE': [3.4275, -76.4985],
+      'DOCE DE OCTUBRE': [3.4275, -76.4985],
+      'EL RODEO': [3.4355, -76.5035],
+      'SINDICAL': [3.4365, -76.4995],
+      'BELLO HORIZONTE': [3.4385, -76.5015],
+      'VILLANUEVA': [3.4395, -76.5045],
+      'ASTURIAS': [3.4410, -76.5005],
+      'EDUARDO SANTOS': [3.4340, -76.4970],
+      'ALFONSO BARBERENA': [3.4295, -76.5060],
+      'EL PARAISO': [3.4375, -76.5065],
+      'FENALCO KENNEDY': [3.4310, -76.4975],
+      'VILLACOLOMBIA': [3.4420, -76.5020],
+      'EL TRONCAL': [3.4450, -76.5050],
+      // Comuna 13
+      'ULPIANO LLOREDA': [3.4255, -76.4895],
+      'EL VERGEL': [3.4220, -76.4910],
+      'EL POBLADO I': [3.4195, -76.4925],
+      'EL POBLADO II': [3.4175, -76.4905],
+      'VILLA DEL LAGO': [3.4185, -76.4935],
+      'LOS LAGOS': [3.4165, -76.4890],
+      'CHARCO AZUL': [3.4210, -76.4885],
+      'LOS ROBLES': [3.4145, -76.4945],
+      'LOS COMUNEROS II': [3.4135, -76.4910],
+      'COMUNEROS II': [3.4135, -76.4910],
+      'RICARDO BALCAZAR': [3.4240, -76.4935],
+      'OMAR TORRIJOS': [3.4155, -76.4875],
+      'EL DIAMANTE': [3.4130, -76.4965],
+      'Lleras Restrepo': [3.4115, -76.4950],
+      'LLERAS RESTREPO': [3.4115, -76.4950],
+      'RODRIGO LARA BONILLA': [3.4235, -76.4875],
+      'YIRA CASTRO': [3.4180, -76.4870],
+      // Comuna 14
       'PROMOCIONES POPULARES': [3.4285, -76.4795],
       'LOS NARANJOS': [3.4310, -76.4820],
+      'LOS NARANJOS I': [3.4315, -76.4830],
+      'LOS NARANJOS II': [3.4295, -76.4810],
       'MANUELA BELTRAN': [3.4235, -76.4775],
       'LAS ORQUIDEAS': [3.4210, -76.4750],
+      'ALIRIO MORA BELTRAN': [3.4215, -76.4760],
+      'JOSE MANUEL MARROQUIN I': [3.4265, -76.4835],
+      'JOSE MANUEL MARROQUIN II': [3.4250, -76.4815],
+      'MARROQUIN I': [3.4265, -76.4835],
+      'MARROQUIN II': [3.4250, -76.4815],
+      'PUERTA DEL SOL': [3.4275, -76.4765],
+      'ALFONSO BONILLA ARAGON': [3.4225, -76.4805],
+      'BONILLA ARAGON': [3.4225, -76.4805],
+      // Comuna 15
       'VALLADO': [3.4045, -76.4945],
       'EL VALLADO': [3.4045, -76.4945],
       'CIUDAD CORDOBA': [3.4060, -76.5045],
@@ -2076,30 +2175,103 @@
       'EL RETIRO': [3.4095, -76.4970],
       'COMUNEROS I': [3.4110, -76.4930],
       'LOS COMUNEROS I': [3.4110, -76.4930],
-      'LOS COMUNEROS II': [3.4135, -76.4910],
       'LAUREANO GOMEZ': [3.4080, -76.5015],
       'EL MORICHAL': [3.4025, -76.5020],
+      'LLANO VERDE': [3.3985, -76.4935],
+      'CIUDADELA INVICALI': [3.4015, -76.4965],
+      'ANTONIO NARIÑO': [3.4105, -76.5055],
+      // Comuna 21
       'PIZAMOS I': [3.4360, -76.4715],
       'PIZAMOS II': [3.4380, -76.4695],
+      'PIZAMOS III': [3.4395, -76.4680],
       'EL REMANSO': [3.4395, -76.4730],
       'VALLEGRANDE': [3.4335, -76.4765],
-      'ALFONSO BARBERENA': [3.4295, -76.5060],
-      'NUEVA FLORESTA': [3.4325, -76.5015],
-      'LOS CONQUISTADORES': [3.4265, -76.5110],
-      'SAN CARLOS': [3.4230, -76.5140],
-      'VILLA DEL LAGO': [3.4185, -76.4935],
-      '12 DE OCTUBRE': [3.4275, -76.4985],
-      'AGUABLANCA': [3.4330, -76.5105],
-      'LOS LAGOS': [3.4165, -76.4890],
-      'CHARCO AZUL': [3.4210, -76.4885],
-      'ULPIANO LLOREDA': [3.4255, -76.4895],
-      'VILLACOLOMBIA': [3.4420, -76.5020],
-      'EL TRONCAL': [3.4450, -76.5050],
-      'PRIMAVERA': [3.4315, -76.5080],
-      'EL JARDIN': [3.4245, -76.5120],
-      'ALIRIO MORA BELTRAN': [3.4215, -76.4760],
-      'PRADOS DE ORIENTE': [3.4250, -76.5115]
+      'POTRERO GRANDE': [3.4310, -76.4685],
+      'DESEPAZ': [3.4345, -76.4665],
+      'COMPARTIR': [3.4375, -76.4655],
+      'TALANGA': [3.4415, -76.4675],
+      'PLANTA DE TRATAMIENTO': [3.4430, -76.4710],
+      'SOL DE ORIENTE': [3.4355, -76.4745],
+      'CALIMIO DESEPAZ': [3.4330, -76.4645]
     };
+
+    // Malla Vial de Alta Precisión en Oriente de Cali (Ejes estructurantes Calles/Carreras/Diagonales/Transversales)
+    // Interpola la coordenada exacta de la esquina a partir de los números de vía de la dirección antes de consultar Nominatim
+    const MALLA_VIAL_ORIENTE_CALI = [
+      // Ejes Norte-Sur / Sur-Norte (Carreras y Transversales principales del Oriente)
+      { tipo: 'CR', num: 23, lat: 3.4315, lng: -76.5135 },
+      { tipo: 'CR', num: 25, lat: 3.4305, lng: -76.5105 },
+      { tipo: 'CR', num: 26, lat: 3.4285, lng: -76.5085 },
+      { tipo: 'CR', num: 27, lat: 3.4270, lng: -76.5065 },
+      { tipo: 'CR', num: 28, lat: 3.4240, lng: -76.5035 },
+      { tipo: 'CR', num: 29, lat: 3.4215, lng: -76.5005 },
+      { tipo: 'CR', num: 32, lat: 3.4185, lng: -76.4985 },
+      { tipo: 'CR', num: 39, lat: 3.4125, lng: -76.4960 },
+      { tipo: 'CR', num: 41, lat: 3.4095, lng: -76.4950 },
+      { tipo: 'CR', num: 42, lat: 3.4075, lng: -76.4945 },
+      { tipo: 'CR', num: 46, lat: 3.4045, lng: -76.4965 },
+      { tipo: 'CR', num: 48, lat: 3.4055, lng: -76.4995 },
+      { tipo: 'CR', num: 50, lat: 3.4065, lng: -76.5035 },
+      { tipo: 'TV', num: 103, lat: 3.4265, lng: -76.4805 },
+      { tipo: 'DG', num: 19, lat: 3.4070, lng: -76.5040 },
+      { tipo: 'DG', num: 26, lat: 3.4255, lng: -76.4920 },
+      // Ejes Oriente-Occidente (Calles principales)
+      { tipo: 'CL', num: 36, lat: 3.4335, lng: -76.5070 },
+      { tipo: 'CL', num: 44, lat: 3.4310, lng: -76.5020 },
+      { tipo: 'CL', num: 48, lat: 3.4075, lng: -76.5025 },
+      { tipo: 'CL', num: 54, lat: 3.4090, lng: -76.4980 },
+      { tipo: 'CL', num: 57, lat: 3.4115, lng: -76.4940 },
+      { tipo: 'CL', num: 70, lat: 3.4295, lng: -76.4895 },
+      { tipo: 'CL', num: 72, lat: 3.4265, lng: -76.4875 },
+      { tipo: 'CL', num: 73, lat: 3.4245, lng: -76.4840 },
+      { tipo: 'CL', num: 80, lat: 3.4255, lng: -76.4795 },
+      { tipo: 'CL', num: 83, lat: 3.4235, lng: -76.4775 },
+      { tipo: 'CL', num: 96, lat: 3.4220, lng: -76.4755 },
+      { tipo: 'CL', num: 103, lat: 3.4265, lng: -76.4805 },
+      { tipo: 'CL', num: 112, lat: 3.4230, lng: -76.4765 },
+      { tipo: 'CL', num: 121, lat: 3.4365, lng: -76.4710 },
+      { tipo: 'CL', num: 123, lat: 3.4380, lng: -76.4690 }
+    ];
+
+    function calcularCoordenadaMallaVial(c, baseCoords) {
+      const p = parsearDireccionNumerica(c['Dirección']);
+      if (!p || p.num1 === 9999) return baseCoords;
+
+      let eje1 = null;
+      let eje2 = null;
+      let minDiff1 = 999;
+      let minDiff2 = 999;
+
+      MALLA_VIAL_ORIENTE_CALI.forEach(nodo => {
+        if (nodo.tipo === p.tipo) {
+          const diff = Math.abs(nodo.num - p.num1);
+          if (diff <= 6 && diff < minDiff1) {
+            minDiff1 = diff;
+            eje1 = nodo;
+          }
+        }
+        if (p.num2 !== 9999 && nodo.tipo !== p.tipo) {
+          const diff2 = Math.abs(nodo.num - p.num2);
+          if (diff2 <= 8 && diff2 < minDiff2) {
+            minDiff2 = diff2;
+            eje2 = nodo;
+          }
+        }
+      });
+
+      if (eje1 && eje2) {
+        // Intersección directa de los dos ejes viales + desplazamiento fino por número de placa (num3)
+        const placaOffset = p.num3 !== 9999 ? ((p.num3 % 100) - 50) * 0.000012 : 0;
+        const lat = (eje1.lat * 0.55 + eje2.lat * 0.45) + placaOffset;
+        const lng = (eje1.lng * 0.55 + eje2.lng * 0.45) - placaOffset;
+        return [lat, lng];
+      }
+      if (eje1) {
+        const placaOffset = p.num2 !== 9999 ? ((p.num2 % 80) - 40) * 0.000035 : 0;
+        return [eje1.lat + placaOffset, eje1.lng - placaOffset];
+      }
+      return baseCoords;
+    }
 
     const COORD_COMUNAS_CALI = {
       '11': [3.4260, -76.5090],
@@ -2131,9 +2303,16 @@
       const clave = `${c['Dirección']}|${barrioKey}|Cali`;
       if (cacheGeo[clave]) return cacheGeo[clave];
       if (coordsCasosMapa[c['Caso']]) return coordsCasosMapa[c['Caso']];
-      const base = COORD_BARRIOS_CALI[barrioKey] || COORD_COMUNAS_CALI[String(c['Comuna'] || '').trim()] || COORD_COMUNAS_CALI.DEFAULT;
+      const baseBarrio = COORD_BARRIOS_CALI[barrioKey] || COORD_COMUNAS_CALI[String(c['Comuna'] || '').trim()] || COORD_COMUNAS_CALI.DEFAULT;
+      const coordsMalla = calcularCoordenadaMallaVial(c, null);
+      if (coordsMalla) {
+        // Combinar malla vial exacta (75%) con centroide del barrio (25%) para garantizar que caiga dentro del barrio y en la esquina exacta
+        const resMalla = [coordsMalla[0] * 0.75 + baseBarrio[0] * 0.25, coordsMalla[1] * 0.75 + baseBarrio[1] * 0.25];
+        coordsCasosMapa[c['Caso']] = resMalla;
+        return resMalla;
+      }
       const seed = Number(String(c['Caso']).replace(/\D/g, '').slice(-3) || 10);
-      return [base[0] + ((seed % 14) - 7) * 0.00045, base[1] + (((seed * 7) % 14) - 7) * 0.00045];
+      return [baseBarrio[0] + ((seed % 14) - 7) * 0.00045, baseBarrio[1] + (((seed * 7) % 14) - 7) * 0.00045];
     }
 
     function inicializarMapaUnificado() {
@@ -2156,6 +2335,18 @@
 
       L.control.layers({ '🗺️ Mapa Callejero': capaCalles, '🛰️ Satélite': capaSatelite }).addTo(mapaUnificado);
       capaMarcadores = L.layerGroup().addTo(mapaUnificado);
+      capaHeatmap = L.layerGroup().addTo(mapaUnificado);
+    }
+
+    function toggleMapaCalor() {
+      mostrarHeatmap = !mostrarHeatmap;
+      const btn = document.getElementById('btnToggleHeatmap');
+      if (btn) {
+        btn.style.background = mostrarHeatmap ? 'linear-gradient(135deg, #ea580c, #dc2626)' : '#fff';
+        btn.style.color = mostrarHeatmap ? '#fff' : '#c2410c';
+        btn.textContent = mostrarHeatmap ? '🔥 Calor: ON' : '🔥 Mapa de Calor';
+      }
+      renderAll();
     }
 
     async function geocodificarDireccion(c) {
@@ -2522,12 +2713,12 @@
 
           const iconoVerde = L.divIcon({
             className: '',
-            html: `<div class="pin-ruta-wrap" title="Ejecución #${ordenRealEjec}${horaEjec ? ' a las ' + horaEjec : ''}">
-                     <div class="pin-hora-badge" style="background:#312e81; border-color:#a5b4fc; color:#eef2ff;">${horaEjec ? '✔ ' + horaEjec : '✔ Cerrada'}</div>
-                     <div class="pin-check-verde">✔${ordenRealEjec}</div>
+            html: `<div class="pin-ruta-wrap" style="opacity:0.72;" title="Ejecución #${ordenRealEjec}${horaEjec ? ' a las ' + horaEjec : ''}">
+                     <div class="pin-hora-badge" style="background:rgba(238,242,255,0.88); border:1px solid rgba(99,102,241,0.45); color:#3730a3; font-size:9.5px; box-shadow:0 1px 3px rgba(0,0,0,0.18);">${horaEjec ? horaEjec : 'Cerrada'}</div>
+                     <div class="pin-check-verde">✔<span style="font-size:11px; margin-left:1px;">${ordenRealEjec}</span></div>
                    </div>`,
-            iconSize: [80, 52],
-            iconAnchor: [40, 36]
+            iconSize: [72, 48],
+            iconAnchor: [36, 34]
           });
 
           const popupHtml = `
@@ -2608,6 +2799,76 @@
         `;
         L.marker(gCoords, { icon: iconoMoto, zIndexOffset: 1000 }).bindPopup(popupGps).addTo(capaMarcadores);
       });
+
+      if (capaHeatmap) {
+        capaHeatmap.clearLayers();
+        if (mostrarHeatmap) {
+          const gSel = document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'TODOS';
+          const pendientesCalor = casos.filter(c => {
+            if (esCasoDePrueba(c)) return false;
+            if (['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion'])) return false;
+            if (gSel !== 'TODOS' && gSel !== 'GESTOR PRUEBA' && String(c['Funcionario Asignado'] || '').toUpperCase().trim() !== gSel) return false;
+            return true;
+          });
+
+          // Agrupar por celda espacial (~400m) para calcular intensidad térmica y saturación
+          const clusters = {};
+          pendientesCalor.forEach(c => {
+            const pt = obtenerCoordsBaseRapido(c);
+            const key = `${Math.round(pt[0] * 250)}_${Math.round(pt[1] * 250)}`;
+            if (!clusters[key]) {
+              clusters[key] = { latSum: 0, lngSum: 0, total: 0, criticos: 0, barrio: c['Barrio'] || '', comuna: c['Comuna'] || '' };
+            }
+            const dRad = calcularDiasDesdeRadicado(c);
+            const esCrit = (dRad !== null && dRad >= 5) || calcularDiasANS(c) <= 1;
+            clusters[key].latSum += pt[0];
+            clusters[key].lngSum += pt[1];
+            clusters[key].total += 1;
+            if (esCrit) clusters[key].criticos += 1;
+          });
+
+          Object.values(clusters).forEach(cl => {
+            const cLat = cl.latSum / cl.total;
+            const cLng = cl.lngSum / cl.total;
+            puntosTotales.push([cLat, cLng]);
+
+            const peso = cl.total + (cl.criticos * 2);
+            const esMuyCritico = cl.criticos >= 1 || cl.total >= 4;
+            const esMedio = !esMuyCritico && cl.total >= 2;
+
+            const colorHalo = esMuyCritico ? '#dc2626' : (esMedio ? '#f97316' : '#eab308');
+            const radioM = Math.min(580, 210 + peso * 45);
+
+            // Halo térmico exterior difuminado
+            L.circle([cLat, cLng], {
+              radius: radioM,
+              color: colorHalo,
+              weight: 1,
+              opacity: 0.35,
+              fillColor: colorHalo,
+              fillOpacity: esMuyCritico ? 0.28 : 0.20
+            }).addTo(capaHeatmap);
+
+            // Núcleo térmico central
+            L.circle([cLat, cLng], {
+              radius: Math.round(radioM * 0.48),
+              color: colorHalo,
+              weight: 1.5,
+              opacity: 0.6,
+              fillColor: colorHalo,
+              fillOpacity: esMuyCritico ? 0.45 : 0.32
+            }).bindPopup(`
+              <div style="font-family:Inter,sans-serif; min-width:190px;">
+                <span style="background:${colorHalo}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">🔥 ZONA TÉRMICA • COMUNA ${sanitizarTexto(cl.comuna)}</span><br/>
+                <strong style="display:inline-block; margin-top:4px;">${sanitizarTexto(cl.barrio)}</strong><br/>
+                <span style="font-size:12px;">📌 Pendientes en sector: <strong>${cl.total}</strong></span><br/>
+                <span style="font-size:12px; color:#b91c1c;">🚨 Próximos a vencer (días 5-6): <strong>${cl.criticos}</strong></span><br/>
+                <span style="font-size:11px; color:#475569;">${esMuyCritico ? '💡 Sugerencia: Enviar gestor de apoyo a este sector.' : '✅ Carga manejable en zona.'}</span>
+              </div>
+            `).addTo(capaHeatmap);
+          });
+        }
+      }
 
       if (puntosTotales.length) {
         const bounds = L.latLngBounds(puntosTotales);
@@ -3303,7 +3564,56 @@
       const reales = casos.filter(c => !esCasoDePrueba(c));
       const hoyStr = obtenerFechaLocalISO(0);
 
-      // 1. Tabla de productividad por gestor
+      // 0. KPIs SLA en Tiempo Real
+      const conGestion = reales.filter(c => ['Agendado', 'Ejecutado'].includes(c['Estado Gestion']));
+      const enPrimerIntento = conGestion.filter(c => Number(c['Intentos_Llamada'] || 0) <= 1);
+      const pctPrimerIntento = conGestion.length ? Math.round((enPrimerIntento.length / conGestion.length) * 100) : 0;
+      const elPrimer = document.getElementById('sla-primer-intento');
+      if (elPrimer) {
+        elPrimer.textContent = `${pctPrimerIntento}%`;
+        document.getElementById('sla-primer-intento-sub').textContent = `${enPrimerIntento.length} de ${conGestion.length} citas al 1.er contacto`;
+      }
+
+      // Tiempo promedio real de visita en terreno (Hora Cita vs Hora_Ejecucion)
+      const ejecConHoras = reales.filter(c => c['Estado Gestion'] === 'Ejecutado' && c['Hora Cita'] && c['Hora_Ejecucion']);
+      let sumaDurReal = 0;
+      let countDurReal = 0;
+      ejecConHoras.forEach(c => {
+        const mIni = horaAMinutos(c['Hora Cita']);
+        const mFin = horaAMinutos(c['Hora_Ejecucion']);
+        if (mIni !== null && mFin !== null && mFin >= mIni && (mFin - mIni) <= 240) {
+          sumaDurReal += (mFin - mIni);
+          countDurReal++;
+        }
+      });
+      const elTiempo = document.getElementById('sla-tiempo-visita');
+      if (elTiempo) {
+        elTiempo.textContent = countDurReal ? `${Math.round(sumaDurReal / countDurReal)} min` : '-- min';
+        document.getElementById('sla-tiempo-visita-sub').textContent = countDurReal ? `Medido en ${countDurReal} cierres con hora` : 'Sin cierres con hora inicial/final';
+      }
+
+      // Geocerca < 150m
+      const ejecutados = reales.filter(c => c['Estado Gestion'] === 'Ejecutado');
+      const conGeocercaOk = ejecutados.filter(c => String(c['Observacion'] || '').includes('Geocerca OK'));
+      const conGeocercaFuera = ejecutados.filter(c => String(c['Observacion'] || '').includes('fuera de radio'));
+      const totalConGps = conGeocercaOk.length + conGeocercaFuera.length;
+      const pctGeo = totalConGps ? Math.round((conGeocercaOk.length / totalConGps) * 100) : (ejecutados.length ? 100 : 0);
+      const elGeo = document.getElementById('sla-geocerca-ok');
+      if (elGeo) {
+        elGeo.textContent = `${pctGeo}%`;
+        document.getElementById('sla-geocerca-sub').textContent = `${conGeocercaOk.length} en punto (<150m) • ${conGeocercaFuera.length} fuera`;
+      }
+
+      // Cumplimiento ANS <= 6 días hábiles
+      const vencidosAns = reales.filter(c => !['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion']) && (calcularDiasDesdeRadicado(c) || 0) > 6);
+      const pctAns = reales.length ? Math.round(((reales.length - vencidosAns.length) / reales.length) * 100) : 100;
+      const elAns = document.getElementById('sla-ans-ok');
+      if (elAns) {
+        elAns.textContent = `${pctAns}%`;
+        document.getElementById('sla-ans-sub').textContent = `${vencidosAns.length} caso(s) superan 6 días hábiles`;
+      }
+
+      // 1. Ranking Mensual y Productividad por Gestor
       const gestoresLista = [
         'JUAN CAMILO MORA RENGIFO',
         'JEFERSON TOLOZA TOLOZA',
@@ -3312,30 +3622,78 @@
         'DEIVIS BALZA'
       ];
 
+      const statsGestores = gestoresLista.map(gName => {
+        const sub = reales.filter(c => String(c['Funcionario Asignado'] || '').toUpperCase().trim() === gName);
+        const ag = sub.filter(c => c['Estado Gestion'] === 'Agendado');
+        const ej = sub.filter(c => c['Estado Gestion'] === 'Ejecutado');
+        const geoOk = ej.filter(c => String(c['Observacion'] || '').includes('Geocerca OK')).length;
+        const sinFoto = ag.filter(c => obtenerUrlsEvidenciaExistentes(c).length === 0).length;
+        const pctEf = sub.length ? Math.round((ej.length / sub.length) * 100) : 0;
+        return { gName, sub, ag, ej, geoOk, sinFoto, pctEf };
+      }).sort((a, b) => b.pctEf - a.pctEf || b.ej.length - a.ej.length);
+
       const tbodyG = document.getElementById('auditGestoresBody');
       if (tbodyG) {
-        tbodyG.innerHTML = gestoresLista.map(gName => {
-          const sub = reales.filter(c => String(c['Funcionario Asignado'] || '').toUpperCase().trim() === gName);
-          const ag = sub.filter(c => c['Estado Gestion'] === 'Agendado');
-          const ej = sub.filter(c => c['Estado Gestion'] === 'Ejecutado');
-          const sinFoto = ag.filter(c => obtenerUrlsEvidenciaExistentes(c).length === 0).length;
-          const pctEf = sub.length ? Math.round((ej.length / sub.length) * 100) : 0;
-          const colorG = COLORES_GESTOR[gName] || '#0f172a';
-          const nombreCorto = sanitizarTexto(gName.split(' ').slice(0, 2).join(' '));
+        tbodyG.innerHTML = statsGestores.map((st, idx) => {
+          const colorG = COLORES_GESTOR[st.gName] || '#0f172a';
+          const nombreCorto = sanitizarTexto(st.gName.split(' ').slice(0, 2).join(' '));
+          const medalla = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
           return `
             <tr>
-              <td><span class="gestor-pill" style="background:${colorG};">${nombreCorto}</span></td>
-              <td><strong>${sub.length}</strong></td>
-              <td style="color:#0284c7; font-weight:700;">${ag.length}</td>
-              <td style="color:#059669; font-weight:800;">${ej.length}</td>
-              <td><strong>${pctEf}%</strong></td>
-              <td>${sinFoto > 0 ? `<span style="background:#fee2e2; color:#b91c1c; padding:2px 7px; border-radius:99px; font-weight:800; font-size:11px;">⚠️ ${sinFoto}</span>` : '<span style="color:#059669; font-weight:700;">✔ 0</span>'}</td>
+              <td><strong style="margin-right:4px;">${medalla}</strong><span class="gestor-pill" style="background:${colorG};">${nombreCorto}</span></td>
+              <td><strong>${st.sub.length}</strong></td>
+              <td style="color:#0284c7; font-weight:700;">${st.ag.length}</td>
+              <td style="color:#059669; font-weight:800;">${st.ej.length}</td>
+              <td>
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <strong>${st.pctEf}%</strong>
+                  <div style="width:44px; height:6px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
+                    <div style="width:${st.pctEf}%; height:100%; background:#4f46e5;"></div>
+                  </div>
+                </div>
+              </td>
+              <td><span style="color:#059669; font-weight:800;">🎯 ${st.geoOk}/${st.ej.length}</span></td>
+              <td>${st.sinFoto > 0 ? `<span style="background:#fee2e2; color:#b91c1c; padding:2px 7px; border-radius:99px; font-weight:800; font-size:11px;">⚠️ ${st.sinFoto}</span>` : '<span style="color:#059669; font-weight:700;">✔ 0</span>'}</td>
             </tr>
           `;
         }).join('');
       }
 
-      // 2. Detector automático de errores y riesgos operativos
+      // 1B. Gráfico de Barras Comparativo por Comuna
+      const comunasEl = document.getElementById('auditComunasBars');
+      if (comunasEl) {
+        const mapaComunas = {};
+        reales.forEach(c => {
+          const com = String(c['Comuna'] || 'Sin Comuna').trim();
+          if (!mapaComunas[com]) mapaComunas[com] = { com, total: 0, ejec: 0, agend: 0, pend: 0 };
+          mapaComunas[com].total++;
+          if (c['Estado Gestion'] === 'Ejecutado') mapaComunas[com].ejec++;
+          else if (c['Estado Gestion'] === 'Agendado') mapaComunas[com].agend++;
+          else if (c['Estado Gestion'] !== 'Cliente Desiste') mapaComunas[com].pend++;
+        });
+        const listaComunas = Object.values(mapaComunas).sort((a, b) => b.total - a.total);
+        comunasEl.innerHTML = listaComunas.map(cm => {
+          const totC = cm.total || 1;
+          const pEjec = Math.round((cm.ejec / totC) * 100);
+          const pAgend = Math.round((cm.agend / totC) * 100);
+          const pPend = Math.max(0, 100 - pEjec - pAgend);
+          return `
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:800; margin-bottom:3px;">
+                <span>Comuna ${sanitizarTexto(cm.com)} <span style="color:var(--muted); font-weight:600;">(${cm.total} casos)</span></span>
+                <span><span style="color:#4f46e5;">✔ ${cm.ejec}</span> • <span style="color:#0284c7;">🗓️ ${cm.agend}</span> • <span style="color:#d97706;">📞 ${cm.pend}</span></span>
+              </div>
+              <div style="height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden; display:flex;">
+                <div style="width:${pEjec}%; background:#4f46e5;" title="Ejecutados: ${cm.ejec}"></div>
+                <div style="width:${pAgend}%; background:#0284c7;" title="Agendados: ${cm.agend}"></div>
+                <div style="width:${pPend}%; background:#f59e0b;" title="Pendientes: ${cm.pend}"></div>
+              </div>
+            </div>
+          `;
+        }).join('') || '<div style="text-align:center; color:#64748b;">Sin datos por comuna.</div>';
+      }
+
+      // 2. Detector automático de errores, geocercas y riesgos operativos
       const hallazgos = [];
 
       // A. Casos con 6 o más días hábiles desde radicado sin ejecutar
@@ -3375,7 +3733,17 @@
         });
       });
 
-      // D. Cruces horarios del mismo gestor el mismo día
+      // D. Cierres en terreno fuera del radio de geocerca (> 150 m)
+      reales.filter(c => c['Estado Gestion'] === 'Ejecutado' && String(c['Observacion'] || '').includes('fuera de radio')).forEach(c => {
+        const gCorto = sanitizarTexto(String(c['Funcionario Asignado'] || '').split(' ')[0]);
+        hallazgos.push({
+          nivel: 'warn',
+          caso: c['Caso'],
+          msg: `📍 <strong>Cierre fuera de geocerca (&gt;150m):</strong> Caso #${sanitizarTexto(c['Caso'])} cerrado por ${gCorto} (${sanitizarTexto(c['Barrio'])}).`
+        });
+      });
+
+      // E. Cruces horarios del mismo gestor el mismo día
       const porGestorFecha = {};
       reales.filter(c => c['Estado Gestion'] === 'Agendado' && c['Fecha Cita'] && c['Hora Cita']).forEach(c => {
         const k = `${String(c['Funcionario Asignado'] || '').toUpperCase().trim()}|${c['Fecha Cita']}`;
@@ -3416,7 +3784,7 @@
                 <button type="button" onclick="document.getElementById('buscador').value='${sanitizarTexto(h.caso)}'; renderAll();" class="btn b-dark" style="padding:4px 8px; font-size:11px;">🔎 Ver Caso</button>
               </div>
             `).join('')
-          : '<div style="text-align:center; color:#059669; font-weight:700; padding:24px;">✅ Excelente: No hay casos vencidos, ni agendados sin foto, ni cruces horarios.</div>';
+          : '<div style="text-align:center; color:#059669; font-weight:700; padding:24px;">✅ Excelente: No hay casos vencidos, ni agendados sin foto, ni cierres fuera de geocerca.</div>';
       }
     }
 
@@ -3739,6 +4107,7 @@
           'Orden_Ruta': c['Orden Ruta'],
           'Estado_Gestion': c['Estado Gestion'],
           'Hora_Ejecucion_Terreno': c['Hora_Ejecucion'] || '',
+          'Validacion_Geocerca': String(c['Observacion'] || '').includes('Geocerca OK') ? 'EN EL PUNTO (<150m)' : (String(c['Observacion'] || '').includes('fuera de radio') ? 'FUERA DE RADIO (>150m)' : ''),
           'Intentos_Llamada': c['Intentos_Llamada'] || 0,
           'Cantidad_Fotos_Evidencia': obtenerUrlsEvidenciaExistentes(c).length,
           'Evidencia_Llamada_URL': c['Evidencia_URL'] || '',
@@ -3765,13 +4134,28 @@
       renderAll();
     }
 
+    function obtenerSelloGeocercaEjecucion(c) {
+      const distM = obtenerDistanciaGestorAPredio(c);
+      if (distM === null || distM === undefined || isNaN(distM)) {
+        return '[GPS: Sin señal satelital al cerrar]';
+      }
+      if (distM <= 150) {
+        return `[🎯 EN EL PUNTO • Geocerca OK: ${distM} m]`;
+      }
+      return `[⚠️ Cierre fuera de radio: ${distM} m del predio]`;
+    }
+
     async function marcarEjecutadaRapido(id) {
       const c = casos.find(x => String(x['Caso']) === String(id));
       if (!c) return;
       const obsRaw = prompt(`Confirmar ejecución del Caso #${c['Caso']} (${c['Dirección']}).
 Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecutada en terreno.');
       if (obsRaw === null) return;
-      const obs = String(obsRaw).replace(/[<>"']/g, '').trim();
+      const obsLimpia = String(obsRaw).replace(/[<>"']/g, '').trim();
+      const selloGps = obtenerSelloGeocercaEjecucion(c);
+      const obs = obsLimpia.includes('Geocerca OK') || obsLimpia.includes('fuera de radio') || obsLimpia.includes('Sin señal satelital')
+        ? obsLimpia
+        : `${obsLimpia} ${selloGps}`.trim();
 
       const ahora = new Date().toTimeString().slice(0, 5);
       const hoy = obtenerFechaLocalISO(0);
@@ -3793,7 +4177,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       if (res.offline) {
         setSync('warn', `📴 Ejecución Caso #${c['Caso']} guardada localmente (se subirá al volver señal)`);
       } else {
-        setSync('ok', `✓ Caso #${c['Caso']} ejecutado hoy a las ${ahora}`);
+        setSync('ok', `✓ Caso #${c['Caso']} ejecutado hoy a las ${ahora} • ${selloGps}`);
       }
     }
 
@@ -4092,6 +4476,9 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       }
       if (operadorNombre && !obsTexto.includes(operadorNombre)) {
         obsTexto = obsTexto ? `${obsTexto} (Agendado por: ${operadorNombre})` : `Agendado por: ${operadorNombre}`;
+      }
+      if (est === 'Ejecutado' && !obsTexto.includes('Geocerca OK') && !obsTexto.includes('fuera de radio') && !obsTexto.includes('Sin señal satelital')) {
+        obsTexto = `${obsTexto} ${obtenerSelloGeocercaEjecucion(current)}`.trim();
       }
 
       const esEstadoConCita = ['Agendado', 'Ejecutado'].includes(est);
