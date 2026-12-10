@@ -3210,8 +3210,24 @@
     }
 
     function parseHora(v) {
-      if (!v) return '';
+      if (v === null || v === undefined || v === '') return '';
+      if (typeof v === 'number' && v >= 0 && v < 1) {
+        const totalMins = Math.round(v * 24 * 60);
+        const hh = Math.floor(totalMins / 60) % 24;
+        const mm = totalMins % 60;
+        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      }
       const s = String(v).trim();
+      // Detectar formato 12h con AM/PM (ej: "5:30:00 p. m." o "05:30 PM")
+      const matchAmPm = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(a\.?\s*m\.?|p\.?\s*m\.?)/i);
+      if (matchAmPm) {
+        let hh = parseInt(matchAmPm[1], 10);
+        const mm = matchAmPm[2];
+        const esPm = /^p/i.test(matchAmPm[3]);
+        if (esPm && hh < 12) hh += 12;
+        if (!esPm && hh === 12) hh = 0;
+        return `${String(hh).padStart(2, '0')}:${mm}`;
+      }
       const matchDirecto = s.match(/^(\d{1,2}):(\d{2})/);
       if (matchDirecto) {
         return `${matchDirecto[1].padStart(2, '0')}:${matchDirecto[2]}`;
@@ -3219,12 +3235,10 @@
       if (s.includes('T')) {
         const d = new Date(s);
         if (!isNaN(d)) {
-          if (d.getUTCFullYear() <= 1900) {
-            const colombiaMs = d.getTime() - (5 * 60 * 60 * 1000);
-            const dc = new Date(colombiaMs);
-            return `${String(dc.getUTCHours()).padStart(2, '0')}:${String(dc.getUTCMinutes()).padStart(2, '0')}`;
-          }
-          return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          // Convertir siempre usando UTC-5 (hora oficial de Colombia) para evitar desfase de +5h en fechas serializadas de Google Sheets
+          const colombiaMs = d.getTime() - (5 * 60 * 60 * 1000);
+          const dc = new Date(colombiaMs);
+          return `${String(dc.getUTCHours()).padStart(2, '0')}:${String(dc.getUTCMinutes()).padStart(2, '0')}`;
         }
       }
       return s.slice(0, 5);
