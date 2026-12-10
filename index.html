@@ -601,7 +601,7 @@
           <option value="Agendado">✅ Ya Agendados (Bloqueados)</option>
           <option value="VENCE_PRONTO">🚨 Vencen Hoy / Mañana (ANS)</option>
           <option value="MULTICONTRATO">🏢 Multicontratos (3+ contratos)</option>
-          <option value="REQUIERE_EVIDENCIA">📸 Faltan Fotos Evidencia (&lt; 3)</option>
+          <option value="REQUIERE_EVIDENCIA">📸 Sin Foto Evidencia (0 fotos)</option>
           <option value="Reagendar +3 días">🔄 Por Reagendar</option>
           <option value="Por Llamar">Solo Por Llamar</option>
           <option value="Pendiente Validar">Pendiente Validar</option>
@@ -813,14 +813,14 @@
         <div id="boxEvidencia" class="evidencia-box obligatoria">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
             <span id="lblEvidencia" style="font-size:12px; font-weight:800; color:#dc2626;">
-              📸 EVIDENCIA OBLIGATORIA (Mínimo 3 fotos para agendar)
+              📸 EVIDENCIA OBLIGATORIA (Mínimo 1 foto • Máximo 4 fotos)
             </span>
             <span id="contadorFotosBadge" style="background:#dc2626; color:#fff; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:800;">
-              0 / 3 fotos
+              0 / 4 fotos (Mín. 1)
             </span>
           </div>
           <p style="font-size:11px; color:#475569; margin-bottom:7px;">
-            Adjunta mínimo <strong>3 fotos</strong> (pantallazos de llamada, chat de WhatsApp o fachada/predio). El gestor las podrá descargar directamente desde su celular en terreno.
+            Adjunta <strong>mínimo 1 foto y máximo 4 fotos</strong> (pantallazo de llamada, chat de WhatsApp o fachada/predio). El gestor las podrá descargar directamente desde su celular en terreno.
           </p>
           <input type="file" id="fileEvidencia" accept="image/jpeg,image/png,image/webp" multiple onchange="cargarImagenesEvidencia(event)" style="font-size:12px; width:100%;" />
           <div id="previewEvidencia" class="thumbs-grid"></div>
@@ -1222,6 +1222,10 @@
       const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
 
       for (const file of files) {
+        if (contarTotalFotosCaso(current) >= 4) {
+          alert('⚠️ Límite alcanzado: Máximo 4 fotos permitidas por caso.');
+          break;
+        }
         if (!tiposPermitidos.includes(file.type)) {
           alert(`🛡️ Archivo bloqueado (${file.name}): Solo se permiten imágenes JPG, PNG o WEBP.`);
           continue;
@@ -2102,7 +2106,7 @@
     }
 
     function requiereEvidenciaObligatoria(c) {
-      return contarTotalFotosCaso(c) < 3;
+      return contarTotalFotosCaso(c) < 1;
     }
 
     async function cargarDatos(silencioso = false) {
@@ -2436,7 +2440,7 @@
         if (fIzq === 'TODOS_ACTIVOS' && c['Estado Gestion'] === 'Ejecutado') return false;
         if (fIzq === 'VENCE_PRONTO' && (c['Estado Gestion'] === 'Ejecutado' || calcularDiasANS(c) > 1)) return false;
         if (fIzq === 'MULTICONTRATO' && extraerCantidadContratos(c) < 3) return false;
-        if (fIzq === 'REQUIERE_EVIDENCIA' && obtenerUrlsEvidenciaExistentes(c).length >= 3) return false;
+        if (fIzq === 'REQUIERE_EVIDENCIA' && obtenerUrlsEvidenciaExistentes(c).length >= 1) return false;
         if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
         if (!q) return true;
         return [c['Caso'], c['Comuna'], c['Nombre del contacto'], c['Dirección'], c['Barrio'], c['Teléfono móvil']].some(v => String(v || '').toLowerCase().includes(q));
@@ -2570,13 +2574,13 @@
               <span>📸 Evidencias enviadas por escritorio (${urlsFotos.length} foto${urlsFotos.length > 1 ? 's' : ''}):</span>
               <div style="display:flex; gap:5px; flex-wrap:wrap;">${botonesDescargaFotosHtml}</div>
             </div>
-          ` : (yaAgendado ? `<div class="alerta-evidencia">⚠️ Caso agendado sin las 3 fotos de evidencia descargables.</div>` : '')}
+          ` : (yaAgendado ? `<div class="alerta-evidencia">⚠️ Caso agendado sin foto de evidencia descargable.</div>` : '')}
 
           ${contexto === 'ESCRITORIO' ? `
             <div class="intentos-bar">
               <span>📞 Intentos: <strong>${Number(c['Intentos_Llamada'] || 0)}</strong></span>
               ${c['Fecha_Primer_Intento'] ? `<span>• 1.er contacto: ${sanitizarTexto(String(c['Fecha_Primer_Intento']).slice(0,10))}</span>` : ''}
-              <span>• 📸 Fotos adjuntas: <strong>${urlsFotos.length} / 3</strong></span>
+              <span>• 📸 Fotos adjuntas: <strong>${urlsFotos.length} / 4</strong></span>
             </div>
           ` : ''}
 
@@ -2905,22 +2909,29 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       const lbl = document.getElementById('lblEvidencia');
       const badge = document.getElementById('contadorFotosBadge');
 
-      badge.textContent = `${totalFotos} / 3 fotos`;
+      badge.textContent = `${totalFotos} / 4 fotos (Mín. 1)`;
       box.classList.remove('obligatoria', 'completa');
 
-      if (totalFotos >= 3) {
+      if (totalFotos >= 1 && totalFotos <= 4) {
         box.classList.add('completa');
         lbl.style.color = '#059669';
-        lbl.textContent = '✅ Evidencia fotográfica completa (Listo para descargar por el gestor)';
+        lbl.textContent = totalFotos === 4
+          ? '✅ Evidencia completa (4/4 fotos • Máximo alcanzado)'
+          : `✅ Evidencia válida (${totalFotos}/4 fotos • Puedes agregar hasta ${4 - totalFotos} más)`;
         badge.style.background = '#059669';
+      } else if (totalFotos > 4) {
+        box.classList.add('obligatoria');
+        lbl.style.color = '#dc2626';
+        lbl.textContent = '🚨 Máximo 4 fotos permitidas. Quita las sobrantes.';
+        badge.style.background = '#dc2626';
       } else if (esAgendamiento) {
         box.classList.add('obligatoria');
         lbl.style.color = '#dc2626';
-        lbl.textContent = `🚨 OBLIGATORIO: Faltan ${3 - totalFotos} foto(s) para poder agendar`;
+        lbl.textContent = '🚨 OBLIGATORIO: Adjunta mínimo 1 foto (máx. 4) para agendar';
         badge.style.background = '#dc2626';
       } else {
         lbl.style.color = '#92400e';
-        lbl.textContent = '📎 Evidencia fotográfica (Se exigirán mínimo 3 fotos al agendar)';
+        lbl.textContent = '📎 Evidencia fotográfica (Mínimo 1 foto • Máximo 4 fotos al agendar)';
         badge.style.background = '#d97706';
       }
     }
@@ -2951,9 +2962,13 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       }
 
       const totalFotos = contarTotalFotosCaso(current);
-      if (est === 'Agendado' && totalFotos < 3) {
-        alert(`🚨 EVIDENCIA FOTOGRÁFICA INCOMPLETA (${totalFotos} de 3 fotos).\n\nPara realizar cualquier agendamiento es obligatorio adjuntar mínimo 3 fotos (pantallazos de llamada, WhatsApp o predio) para que el gestor pueda descargarlas en terreno.`);
+      if (est === 'Agendado' && totalFotos < 1) {
+        alert('🚨 EVIDENCIA FOTOGRÁFICA REQUERIDA (0 fotos).\n\nPara realizar cualquier agendamiento es obligatorio adjuntar mínimo 1 foto (máximo 4 fotos) para que el gestor pueda descargarla en terreno.');
         document.getElementById('fileEvidencia').focus();
+        return;
+      }
+      if (totalFotos > 4) {
+        alert(`⚠️ Has adjuntado ${totalFotos} fotos. El máximo permitido es 4 fotos por caso.`);
         return;
       }
 
