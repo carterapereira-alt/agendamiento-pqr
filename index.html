@@ -645,15 +645,13 @@
         <div class="exec-filter-bar">
           <div class="day-chips">
             <span style="font-size:11.5px; font-weight:800; color:#065f46;">✅ Ejecutadas:</span>
-            <button type="button" id="btnExecHoy" onclick="seleccionarDiaEjecutadas('HOY')" class="exec-chip-btn active">Hoy</button>
-            <button type="button" id="btnExecAyer" onclick="seleccionarDiaEjecutadas('AYER')" class="exec-chip-btn">Ayer</button>
-            <input type="date" id="fechaEjecutadas" onchange="seleccionarDiaEjecutadas('CUSTOM')" class="inp" style="padding:4px 8px; font-size:12px;" title="Consultar ejecutadas de un día anterior" />
-            <button type="button" id="btnExecTodas" onclick="seleccionarDiaEjecutadas('TODAS')" class="exec-chip-btn">Todas</button>
+            <input type="date" id="fechaEjecutadas" onchange="seleccionarDiaEjecutadas()" class="inp" style="padding:4px 8px; font-size:12px;" title="Selecciona una fecha en el calendario para ver las ejecutadas de ese día" />
+            <button type="button" id="btnLimpiarExec" onclick="limpiarFechaEjecutadas()" class="exec-chip-btn hidden" title="Quitar fecha y ocultar ejecutadas">✖ Ocultar</button>
           </div>
 
-          <button type="button" id="btnToggleExecMapa" onclick="toggleEjecutadasEnMapa()" class="toggle-exec-btn on" title="Mostrar u ocultar pines ✓ verdes en el mapa">
-            👁️ Ver (<span id="cnt-exec-terreno">0</span>)
-          </button>
+          <span id="badgeExecInfo" class="toggle-exec-btn" style="cursor:default;">
+            🙈 Ocultas (<span id="cnt-exec-terreno">0</span>)
+          </span>
         </div>
 
         <div class="legend-bar">
@@ -819,7 +817,7 @@
               0 / 4 fotos (Mín. 1)
             </span>
           </div>
-          <p id="descEvidencia" style="font-size:11px; color:#475569; margin-bottom:7px;">
+          <p style="font-size:11px; color:#475569; margin-bottom:7px;">
             Adjunta <strong>mínimo 1 foto y máximo 4 fotos</strong> (pantallazo de llamada, chat de WhatsApp o fachada/predio). El gestor las podrá descargar directamente desde su celular en terreno.
           </p>
           <input type="file" id="fileEvidencia" accept="image/jpeg,image/png,image/webp" multiple onchange="cargarImagenesEvidencia(event)" style="font-size:12px; width:100%;" />
@@ -1094,8 +1092,7 @@
           .filter(f => f.mins < ALMUERZO_INICIO_MIN || f.mins >= ALMUERZO_FIN_MIN)
           .map(f => `<option value="${f.val}">${f.label}</option>`)
           .join('');
-      const elRt = document.getElementById('rt-hora');
-      if (elRt) elRt.innerHTML = opts;
+      document.getElementById('rt-hora').innerHTML = opts;
     }
 
     function extraerCantidadContratos(c) {
@@ -1281,8 +1278,8 @@
     let bloqueoHorarioDrawer = false;
     let modoModificacionDirecta = false;
     let mostrarOcupadasEnGrid = false;
-    let mostrarEjecEnMapa = true;
-    let modoFiltroEjecutadas = 'HOY';
+    let mostrarEjecEnMapa = false;
+    let modoFiltroEjecutadas = 'NINGUNO';
 
     let mapaUnificado = null;
     let capaMarcadores = null;
@@ -1351,24 +1348,36 @@
       actualizarDisponibilidadHoraria(false);
     }
 
-    function seleccionarDiaEjecutadas(modo) {
-      modoFiltroEjecutadas = modo;
+    function seleccionarDiaEjecutadas() {
       const inp = document.getElementById('fechaEjecutadas');
-      document.getElementById('btnExecHoy').classList.remove('active');
-      document.getElementById('btnExecAyer').classList.remove('active');
-      document.getElementById('btnExecTodas').classList.remove('active');
-
-      if (modo === 'HOY') {
-        inp.value = obtenerFechaLocalISO(0);
-        document.getElementById('btnExecHoy').classList.add('active');
-      } else if (modo === 'AYER') {
-        inp.value = obtenerFechaLocalISO(-1);
-        document.getElementById('btnExecAyer').classList.add('active');
-      } else if (modo === 'TODAS') {
-        inp.value = '';
-        document.getElementById('btnExecTodas').classList.add('active');
+      const btnLimpiar = document.getElementById('btnLimpiarExec');
+      if (inp && inp.value) {
+        modoFiltroEjecutadas = 'CUSTOM';
+        mostrarEjecEnMapa = true;
+        if (btnLimpiar) btnLimpiar.classList.remove('hidden');
+      } else {
+        modoFiltroEjecutadas = 'NINGUNO';
+        mostrarEjecEnMapa = false;
+        if (btnLimpiar) btnLimpiar.classList.add('hidden');
       }
+      actualizarBotonToggleExec();
       renderAll();
+    }
+
+    function limpiarFechaEjecutadas() {
+      const inp = document.getElementById('fechaEjecutadas');
+      if (inp) inp.value = '';
+      seleccionarDiaEjecutadas();
+    }
+
+    function actualizarBotonToggleExec() {
+      const badge = document.getElementById('badgeExecInfo');
+      if (!badge) return;
+      badge.classList.toggle('on', mostrarEjecEnMapa);
+      const cnt = document.getElementById('cnt-exec-terreno') ? document.getElementById('cnt-exec-terreno').textContent : '0';
+      badge.innerHTML = mostrarEjecEnMapa
+        ? `👁️ Mostrando (<span id="cnt-exec-terreno">${cnt}</span>)`
+        : `🙈 Ocultas (<span id="cnt-exec-terreno">${cnt}</span>)`;
     }
 
     function iniciarRastreoGPS() {
@@ -1553,12 +1562,7 @@
       document.getElementById('loginOverlay').classList.remove('hidden');
     }
 
-    function toggleEjecutadasEnMapa() {
-      mostrarEjecEnMapa = !mostrarEjecEnMapa;
-      const btn = document.getElementById('btnToggleExecMapa');
-      btn.classList.toggle('on', mostrarEjecEnMapa);
-      renderAll();
-    }
+
 
     const COORD_BARRIOS_CALI = {
       'PROMOCIONES POPULARES': [3.4285, -76.4795],
@@ -1611,10 +1615,10 @@
       return String(dir || '')
         .toUpperCase()
         .replace(/APTO.*|BLOQUE.*|PISO.*/g, '')
-        .replace(/^CL |^CLL /g, 'CALLE')
-        .replace(/^CR |^KR /g, 'CARRERA')
-        .replace(/^DG /g, 'DIAGONAL')
-        .replace(/^TV |^TR /g, 'TRANSVERSAL')
+        .replace(/^CL|^CLL/g, 'CALLE')
+        .replace(/^CR|^KR/g, 'CARRERA')
+        .replace(/^DG/g, 'DIAGONAL')
+        .replace(/^TV|^TR/g, 'TRANSVERSAL')
         .replace(/\s+/g, ' ')
         .trim();
     }
@@ -2266,6 +2270,7 @@
         return { cls: 't-next', rowCls: '', texto: '⏳ Sin hora fija' };
       }
 
+      // Si la cita es para un día futuro, no debe marcar retraso del día de hoy
       if (fechaCita > hoyStr) {
         return {
           cls: 't-next',
@@ -2274,6 +2279,7 @@
         };
       }
 
+      // Si es de un día anterior y quedó sin cerrar
       if (fechaCita < hoyStr) {
         return {
           cls: 't-late',
@@ -2282,6 +2288,8 @@
         };
       }
 
+      // Lógica secuencial para las citas de HOY por cada gestor:
+      // Calcula cuándo debe iniciar realmente según la secuencia consecutiva del gestor
       const minsAgendados = horaAMinutos(horaCita);
       let minsInicioSecuencial = minsAgendados;
       let notaSecuencia = '';
@@ -2310,6 +2318,7 @@
       const ahoraMins = ahora.getHours() * 60 + ahora.getMinutes();
       const minsFinVentana = minsInicioSecuencial + durMin;
 
+      // 1. Aún no llega la hora consecutiva de inicio
       if (ahoraMins < minsInicioSecuencial) {
         const faltan = minsInicioSecuencial - ahoraMins;
         const hrs = Math.floor(faltan / 60);
@@ -2322,6 +2331,7 @@
         };
       }
 
+      // 2. Está dentro de su ventana activa de ejecución (45m / 60m / 75m)
       if (ahoraMins <= minsFinVentana) {
         const restantes = minsFinVentana - ahoraMins;
         return {
@@ -2331,6 +2341,7 @@
         };
       }
 
+      // 3. Superó el tiempo consecutivo asignado para esta visita
       const diffMins = ahoraMins - minsFinVentana;
       const hrs = Math.floor(diffMins / 60);
       const mins = diffMins % 60;
@@ -2355,6 +2366,7 @@
         return;
       }
 
+      // Agrupar cronológicamente por gestor + fecha para evaluar la secuencia consecutiva real de cada gestor
       const ultimoPorGestorDia = {};
 
       tbody.innerHTML = ultimosAgendadosCrono.map((c, idx) => {
@@ -2408,22 +2420,25 @@
       const todasEjec = base.filter(c => c['Estado Gestion'] === 'Ejecutado');
 
       const fEjec = document.getElementById('fechaEjecutadas').value;
-      const ejecFiltradas = todasEjec
-        .filter(c => !fEjec || c['Fecha Cita'] === fEjec)
-        .sort((a, b) => `${a['Fecha Cita'] || ''} ${a['Hora Cita'] || ''}`.localeCompare(`${b['Fecha Cita'] || ''} ${b['Hora Cita'] || ''}`));
+      const ejecFiltradas = !fEjec
+        ? []
+        : todasEjec
+            .filter(c => c['Fecha Cita'] === fEjec)
+            .sort((a, b) => `${a['Fecha Cita'] || ''} ${a['Hora Cita'] || ''}`.localeCompare(`${b['Fecha Cita'] || ''} ${b['Hora Cita'] || ''}`));
 
       const pct = Math.round(((agend.length + todasEjec.length) / tot) * 100);
 
       document.getElementById('k-pend').textContent = pend.length;
       document.getElementById('k-agend').textContent = agend.length;
       document.getElementById('k-reag').textContent = reag.length;
-      document.getElementById('k-ejec').textContent = ejecFiltradas.length;
+      const kpiEjecCount = modoFiltroEjecutadas === 'NINGUNO' ? todasEjec.length : ejecFiltradas.length;
+      document.getElementById('k-ejec').textContent = kpiEjecCount;
       document.getElementById('k-pct').textContent = `${pct}%`;
 
       document.getElementById('b-pend').style.width = `${Math.round((pend.length / tot) * 100)}%`;
       document.getElementById('b-agend').style.width = `${Math.round((agend.length / tot) * 100)}%`;
       document.getElementById('b-reag').style.width = `${Math.round((reag.length / tot) * 100)}%`;
-      document.getElementById('b-ejec').style.width = `${Math.round((ejecFiltradas.length / tot) * 100)}%`;
+      document.getElementById('b-ejec').style.width = `${Math.round((kpiEjecCount / tot) * 100)}%`;
       document.getElementById('b-pct').style.width = `${pct}%`;
 
       const q = document.getElementById('buscador').value.toLowerCase().trim();
@@ -2839,6 +2854,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       const bannerLock = document.getElementById('bannerBloqueoAgendado');
 
       if (esModificar) {
+        // Modo edición directa: mantiene la fecha y hora actuales desbloqueadas para corregir cualquier error
         bloqueoHorarioDrawer = false;
         inpFecha.disabled = false;
         bannerLock.classList.add('hidden');
@@ -2880,7 +2896,6 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
     }
 
     function cerrarDrawer() {
-      modoModificacionDirecta = false;
       document.getElementById('drawerBg').classList.add('hidden');
     }
 
@@ -2906,7 +2921,6 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       const totalFotos = contarTotalFotosCaso(current);
       const box = document.getElementById('boxEvidencia');
       const lbl = document.getElementById('lblEvidencia');
-      const desc = document.getElementById('descEvidencia');
       const badge = document.getElementById('contadorFotosBadge');
 
       badge.textContent = modoModificacionDirecta
@@ -2920,39 +2934,31 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
         lbl.textContent = '🚨 Máximo 4 fotos permitidas. Quita las sobrantes.';
         badge.style.background = '#dc2626';
       } else if (modoModificacionDirecta) {
-        box.classList.add('completa');
-        lbl.style.color = '#0369a1';
-        lbl.textContent = totalFotos > 0
-          ? `✏️ Modo Modificación: Evidencia opcional (${totalFotos}/4 fotos adjuntas)`
-          : '✏️ Modo Modificación: No exige agregar imágenes (Opcional hasta 4 fotos)';
-        if (desc) {
-          desc.innerHTML = 'En la opción <strong>Modificar</strong> no es obligatorio adjuntar fotos. Si lo deseas, puedes agregar imágenes adicionales (máx. 4 en total).';
+        if (totalFotos >= 1) {
+          box.classList.add('completa');
+          lbl.style.color = '#059669';
+          lbl.textContent = `✏️ Modo Modificar: ${totalFotos}/4 foto(s) (No exige fotos adicionales)`;
+          badge.style.background = '#059669';
+        } else {
+          lbl.style.color = '#0369a1';
+          lbl.textContent = '✏️ Modo Modificar: Evidencia fotográfica opcional (0 a 4 fotos)';
+          badge.style.background = '#0284c7';
         }
-        badge.style.background = '#0284c7';
       } else if (totalFotos >= 1 && totalFotos <= 4) {
         box.classList.add('completa');
         lbl.style.color = '#059669';
         lbl.textContent = totalFotos === 4
           ? '✅ Evidencia completa (4/4 fotos • Máximo alcanzado)'
           : `✅ Evidencia válida (${totalFotos}/4 fotos • Puedes agregar hasta ${4 - totalFotos} más)`;
-        if (desc) {
-          desc.innerHTML = 'Adjunta <strong>mínimo 1 foto y máximo 4 fotos</strong> (pantallazo de llamada, chat de WhatsApp o fachada/predio). El gestor las podrá descargar directamente desde su celular en terreno.';
-        }
         badge.style.background = '#059669';
       } else if (esAgendamiento) {
         box.classList.add('obligatoria');
         lbl.style.color = '#dc2626';
         lbl.textContent = '🚨 OBLIGATORIO: Adjunta mínimo 1 foto (máx. 4) para agendar';
-        if (desc) {
-          desc.innerHTML = 'Adjunta <strong>mínimo 1 foto y máximo 4 fotos</strong> (pantallazo de llamada, chat de WhatsApp o fachada/predio). El gestor las podrá descargar directamente desde su celular en terreno.';
-        }
         badge.style.background = '#dc2626';
       } else {
         lbl.style.color = '#92400e';
         lbl.textContent = '📎 Evidencia fotográfica (Mínimo 1 foto • Máximo 4 fotos al agendar)';
-        if (desc) {
-          desc.innerHTML = 'Adjunta <strong>mínimo 1 foto y máximo 4 fotos</strong> (pantallazo de llamada, chat de WhatsApp o fachada/predio). El gestor las podrá descargar directamente desde su celular en terreno.';
-        }
         badge.style.background = '#d97706';
       }
     }
@@ -3122,7 +3128,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       reader.readAsBinaryString(file);
     }
 
-    seleccionarDiaEjecutadas('HOY');
+    limpiarFechaEjecutadas();
 
     const sesionGuardada = localStorage.getItem('gestionpqr_sesion') || sessionStorage.getItem('gestionpqr_sesion');
     if (sesionGuardada) {
