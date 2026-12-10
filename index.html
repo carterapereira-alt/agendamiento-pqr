@@ -1542,7 +1542,7 @@
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            const MAX_DIM = 720;
+            const MAX_DIM = 600;
             let w = img.width;
             let h = img.height;
             if (w > MAX_DIM || h > MAX_DIM) {
@@ -1554,7 +1554,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.58);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.50);
             resolve(dataUrl);
           };
           img.onerror = () => resolve(ev.target.result);
@@ -3882,6 +3882,10 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
         hiddenHora.value = current['Hora Cita'] || '';
         document.getElementById('dr-estado').value = current['Estado Gestion'] || 'Agendado';
         document.getElementById('dr-obs').value = current['Observacion'] || '';
+        if (bloqueoTerreno) {
+          document.getElementById('dr-gestor').disabled = true;
+          document.getElementById('dr-contratos').disabled = true;
+        }
       } else if (modoReagendar) {
         bloqueoHorarioDrawer = false;
         inpFecha.disabled = false;
@@ -3918,6 +3922,8 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
     function cerrarDrawer() {
       document.getElementById('drawerBg').classList.add('hidden');
       document.getElementById('dr-hora').value = '';
+      document.getElementById('dr-gestor').disabled = false;
+      document.getElementById('dr-contratos').disabled = false;
       evidenciasNuevasLista = [];
       current = null;
     }
@@ -4102,12 +4108,21 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
 
       if (res.offline) {
         setSync('warn', `📴 Caso #${casoRef['Caso']} y sus fotos guardados localmente (se subirán al volver señal)`);
-      } else {
-        setSync('ok', `Caso #${casoRef['Caso']} guardado con ${totalFotos} foto(s) ✔`);
-        if (habiaFotosNuevas) {
-          setTimeout(() => cargarDatos(true), 3500);
-          setTimeout(() => cargarDatos(true), 7500);
+      } else if (habiaFotosNuevas) {
+        if (res.data && res.data.evidenciaUrl) {
+          setSync('ok', `✅ Caso #${casoRef['Caso']} guardado con ${totalFotos} foto(s) confirmadas en la nube ✔`);
+        } else {
+          setSync('warn', `⏳ Foto enviada en Caso #${casoRef['Caso']}. Verificando registro en hoja...`);
+          setTimeout(async () => {
+            await cargarDatos(false);
+            const verif = casos.find(x => String(x['Caso']) === String(casoRef['Caso']));
+            if (verif && obtenerUrlsEvidenciaExistentes(verif).length === 0) {
+              alert('⚠️ La cita se guardó, pero la foto NO quedó en la columna Evidencia_URL de la hoja.\n\nVerifica en Google Sheets → Extensiones → Apps Script que hayas pegado Codigo.gs_v6 y hecho clic en: Implementar → Administrar implementaciones → Editar (lápiz) → Versión: Nueva versión → Implementar.');
+            }
+          }, 3000);
         }
+      } else {
+        setSync('ok', `Caso #${casoRef['Caso']} guardado ✔`);
       }
     }
 
