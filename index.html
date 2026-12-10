@@ -563,6 +563,7 @@
 
       <button id="btnCredenciales" onclick="document.getElementById('modalCredenciales').classList.remove('hidden')" class="btn-nav">🔑 Usuarios</button>
       <button id="btnExportarExcel" onclick="exportarReporteExcel()" class="btn-nav">📤 Reporte Excel</button>
+      <button id="btnRecuperarDrive" onclick="recuperarFotosDesdeDrive()" class="btn-nav" title="Buscar fotos ya subidas en Google Drive y vincularlas a sus casos">🔗 Recuperar Fotos Drive</button>
       <button id="btnSubirExcel" onclick="document.getElementById('modalExcel').classList.remove('hidden')" class="btn-nav">📥 Cargar Base</button>
       <button onclick="sincronizarTodoAhora()" class="btn-nav sync-btn" title="Sincronizar cola local y descargar cambios">🔄 Sincronizar</button>
       <button onclick="cerrarSesion()" class="btn-nav logout-btn" title="Cambiar de usuario">Salir</button>
@@ -1212,6 +1213,22 @@
       }
     }
 
+    async function recuperarFotosDesdeDrive() {
+      if (!navigator.onLine) return alert('Necesitas conexión a internet para consultar Google Drive.');
+      setSync('warn', 'Buscando fotos en Google Drive y vinculándolas...');
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ accion: 'RECONCILIAR_FOTOS_DRIVE' })
+        });
+        setTimeout(() => cargarDatos(false), 2500);
+      } catch (e) {
+        setSync('err', 'No se pudo conectar con Google Drive');
+      }
+    }
+
     async function sincronizarTodoAhora() {
       await procesarColaOffline();
       await cargarDatos(false);
@@ -1672,6 +1689,7 @@
       if (ses.rol === 'TERRENO') {
         bloqueoTerreno = true;
         document.getElementById('btnSubirExcel').classList.add('hidden');
+        document.getElementById('btnRecuperarDrive').classList.add('hidden');
         document.getElementById('btnCredenciales').classList.add('hidden');
         document.getElementById('btnBajarFotosBD').classList.remove('hidden');
         document.getElementById('btnExportarExcel').classList.add('hidden');
@@ -1703,6 +1721,7 @@
         badgeFijo.style.borderColor = '#38bdf8';
         badgeFijo.classList.remove('hidden');
         document.getElementById('btnSubirExcel').classList.remove('hidden');
+        document.getElementById('btnRecuperarDrive').classList.remove('hidden');
         document.getElementById('btnCredenciales').classList.remove('hidden');
         document.getElementById('btnBajarFotosBD').classList.add('hidden');
         document.getElementById('btnExportarExcel').classList.remove('hidden');
