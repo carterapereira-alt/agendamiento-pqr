@@ -693,7 +693,7 @@
     <!-- COLUMNA IZQUIERDA (ESCRITORIO) -->
     <section id="panelEscritorio" class="panel">
       <div class="panel-head">
-        <h2>📞 Cola Pre-Agendamiento (Barrio + Dirección + Radicado) <span class="count-pill" id="cnt-llamadas">0</span></h2>
+        <h2>📞 Cola Pre-Agendamiento (Barrio → Recorrido Distancia/Dir. → Radicado) <span class="count-pill" id="cnt-llamadas">0</span></h2>
         <select id="filtroIzq" onchange="renderAll()" class="inp">
           <option value="POR_AGENDAR">Pendientes por Agendar</option>
           <option value="TODOS_ACTIVOS">Todos Activos (Sin Ejecutados)</option>
@@ -2571,17 +2571,154 @@
       return Math.ceil((dLim - new Date()) / (1000 * 60 * 60 * 24));
     }
 
+    function parsearDireccionNumerica(dirRaw) {
+      const dir = String(dirRaw || '').toUpperCase().replace(/#/g, ' ').trim();
+      const m = dir.match(/^(CL|CLL|CALLE|CR|KR|CARRERA|DG|DIAG|TV|TR)\s*(\d+)\s*[A-Z]*\s*(\d*)\s*-?\s*(\d*)/);
+      const tipo = m ? m[1].slice(0, 2) : 'ZZ';
+      const num1 = m ? parseInt(m[2], 10) : 9999;
+      const num2 = (m && m[3]) ? parseInt(m[3], 10) : 9999;
+      const num3 = (m && m[4]) ? parseInt(m[4], 10) : 9999;
+      return { tipo, num1, num2, num3, dir };
+    }
+
     function claveRutaPreAgendamiento(c) {
       const bar = String(c['Barrio'] || 'ZZZ').toUpperCase().trim();
-      const dir = String(c['Dirección'] || '').toUpperCase().replace(/#/g, ' ').trim();
-      const m = dir.match(/^(CL|CLL|CALLE|CR|KR|CARRERA|DG|DIAG|TV|TR)\s*(\d+)\s*[A-Z]*\s*(\d*)/);
-      const tipo = m ? m[1].slice(0, 2) : 'ZZ';
-      const num1 = m ? String(m[2]).padStart(4, '0') : '9999';
-      const num2 = (m && m[3]) ? String(m[3]).padStart(4, '0') : '9999';
+      const p = parsearDireccionNumerica(c['Dirección']);
       const fechaRad = String(c['Fecha Radicado'] || '9999-99-99').split('T')[0].slice(0, 10) || '9999-99-99';
+      return `${bar}|${p.tipo}|${String(p.num1).padStart(4, '0')}|${String(p.num2).padStart(4, '0')}|${String(p.num3).padStart(4, '0')}|${fechaRad}`;
+    }
 
-      // Orden solicitado: 1. Barrio -> 2. Dirección (vía, calle/carrera y placa) -> 3. Fecha de radicado (más antiguo primero)
-      return `${bar}|${tipo}|${num1}|${num2}|${dir}|${fechaRad}`;
+    // Ordenamiento inteligente de recorrido continuo:
+    // 1. Agrupa TODOS los casos del mismo barrio juntos (priorizando primero el barrio donde ya haya citas agendadas para la fecha activa o el más cercano al punto de partida).
+    // 2. Dentro de cada barrio y al saltar entre barrios vecinos, encadena por menor distancia geográfica real (vecino más cercano) + dirección y desempata por Fecha de Radicado más antigua.
+    function ordenarPorRecorridoBarrioDistanciaYRadicado(listaCasos) {
+      if (!Array.isArray(listaCasos) || listaCasos.length <= 1) return [...listaCasos];
+
+      // Detectar barrio ancla si ya hay citas agendadas para la fecha de ruta seleccionada
+      const fRuta = document.getElementById('fechaRuta') ? document.getElementById('fechaRuta').value : '';
+      const citasAncla = casos.filter(x => x['Estado Gestion'] === 'Agendado' && (!fRuta || x['Fecha Cita'] === fRuta));
+      const barriosConCita = new Set(citasAncla.map(x => String(x['Barrio'] || '').toUpperCase().trim()).filter(Boolean));
+
+      // Agrupar casos por barrio
+      const gruposPorBarrio = {};
+      listaCasos.forEach(c => {
+        const bar = String(c['Barrio'] || 'SIN BARRIO').toUpperCase().trim();
+        if (!gruposPorBarrio[bar]) gruposPorBarrio[bar] = [];
+        gruposPorBarrio[bar].push(c);
+      });
+
+      // Ordenar internamente cada barrio por recorrido continuo de distancia + dirección + fecha radicado
+      function ordenarInternoBarrio(items, puntoEntradaCoords) {
+        if (items.length <= 1) return items;
+        const pendientes = [...items];
+        // Elegir punto de inicio dentro del barrio: el más cercano al punto de entrada (si existe) o el de menor nomenclatura/radicado más antiguo
+        pendientes.sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
+
+        let actualIdx = 0;
+        if (puntoEntradaCoords) {
+          let minD = Infinity;
+          pendientes.forEach((it, idx) => {
+            const cIt = obtenerCoordsBaseRapido(it);
+            const d = calcularDistanciaMetros(puntoEntradaCoords[0], puntoEntradaCoords[1], cIt[0], cIt[1]);
+            if (d < minD) { minD = d; actualIdx = idx; }
+          });
+        }
+
+        const rutaBarrio = [pendientes.splice(actualIdx, 1)[0]];
+        while (pendientes.length > 0) {
+          const ultimo = rutaBarrio[rutaBarrio.length - 1];
+          const cUlt = obtenerCoordsBaseRapido(ultimo);
+          const pUlt = parsearDireccionNumerica(ultimo['Dirección']);
+
+          let mejorIdx = 0;
+          let mejorScore = Infinity;
+
+          pendientes.forEach((cand, idx) => {
+            const cCand = obtenerCoordsBaseRapido(cand);
+            const distM = calcularDistanciaMetros(cUlt[0], cUlt[1], cCand[0], cCand[1]);
+            const pCand = parsearDireccionNumerica(cand['Dirección']);
+            // Bonus si es la misma calle o carrera para mantener recorrido lineal por cuadras
+            const bonusMismaVia = (pUlt.tipo === pCand.tipo && pUlt.num1 === pCand.num1) ? -250 : 0;
+            // Desempate por fecha de radicado más antigua (segundos convertidos a metros equivalentes mínimos)
+            const fRad = String(cand['Fecha Radicado'] || '9999-99-99').slice(0, 10);
+            const fUlt = String(ultimo['Fecha Radicado'] || '9999-99-99').slice(0, 10);
+            const bonusAntiguedad = fRad < fUlt ? -35 : 0;
+
+            const score = distM + bonusMismaVia + bonusAntiguedad;
+            if (score < mejorScore) {
+              mejorScore = score;
+              mejorIdx = idx;
+            }
+          });
+
+          rutaBarrio.push(pendientes.splice(mejorIdx, 1)[0]);
+        }
+        return rutaBarrio;
+      }
+
+      // Calcular centroide de cada barrio para encadenar barrios vecinos cuando se agota un barrio
+      const nombresBarrios = Object.keys(gruposPorBarrio);
+      const centroidesBarrio = {};
+      nombresBarrios.forEach(bar => {
+        const pts = gruposPorBarrio[bar].map(obtenerCoordsBaseRapido);
+        const lat = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+        const lng = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+        centroidesBarrio[bar] = [lat, lng];
+      });
+
+      // Seleccionar barrio inicial: si hay cita agendada hoy, empezar por ese barrio; si no, por el barrio con caso más antiguo/alfabético
+      nombresBarrios.sort((a, b) => {
+        const aTiene = barriosConCita.has(a) ? 0 : 1;
+        const bTiene = barriosConCita.has(b) ? 0 : 1;
+        if (aTiene !== bTiene) return aTiene - bTiene;
+        return a.localeCompare(b);
+      });
+
+      const barriosPendientes = [...nombresBarrios];
+      const resultadoFinal = [];
+      let ultimoPuntoGlobal = citasAncla.length ? obtenerCoordsBaseRapido(citasAncla[citasAncla.length - 1]) : null;
+
+      while (barriosPendientes.length > 0) {
+        let idxBarrioElegido = 0;
+        if (ultimoPuntoGlobal) {
+          let minDistBarrio = Infinity;
+          barriosPendientes.forEach((bar, idx) => {
+            const cen = centroidesBarrio[bar];
+            const d = calcularDistanciaMetros(ultimoPuntoGlobal[0], ultimoPuntoGlobal[1], cen[0], cen[1]);
+            // Mantener prioridad si el barrio ya tiene citas agendadas hoy
+            const ajuste = barriosConCita.has(bar) ? -1500 : 0;
+            if (d + ajuste < minDistBarrio) {
+              minDistBarrio = d + ajuste;
+              idxBarrioElegido = idx;
+            }
+          });
+        }
+
+        const barrioActual = barriosPendientes.splice(idxBarrioElegido, 1)[0];
+        const casosOrdenadosBarrio = ordenarInternoBarrio(gruposPorBarrio[barrioActual], ultimoPuntoGlobal);
+        resultadoFinal.push(...casosOrdenadosBarrio);
+
+        const ultimoDelBarrio = casosOrdenadosBarrio[casosOrdenadosBarrio.length - 1];
+        if (ultimoDelBarrio) {
+          ultimoPuntoGlobal = obtenerCoordsBaseRapido(ultimoDelBarrio);
+        }
+      }
+
+      // Calcular distancia de continuidad respecto al punto anterior en la cola para mostrarla en la tarjeta
+      resultadoFinal.forEach((item, idx) => {
+        if (idx === 0) {
+          item._saltoDesdeAnterior = { mismoBarrio: true, distanciaM: 0, esInicio: true };
+        } else {
+          const prev = resultadoFinal[idx - 1];
+          const mismoBarrio = String(prev['Barrio'] || '').toUpperCase().trim() === String(item['Barrio'] || '').toUpperCase().trim();
+          const c1 = obtenerCoordsBaseRapido(prev);
+          const c2 = obtenerCoordsBaseRapido(item);
+          const distM = Math.round(calcularDistanciaMetros(c1[0], c1[1], c2[0], c2[1]) * 1.2);
+          item._saltoDesdeAnterior = { mismoBarrio, distanciaM: distM, esInicio: false };
+        }
+      });
+
+      return resultadoFinal;
     }
 
     function diasDesdePrimerIntento(c) {
@@ -2946,10 +3083,11 @@
         if (fIzq === 'REQUIERE_EVIDENCIA' && obtenerUrlsEvidenciaExistentes(c).length >= 1) return false;
         if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'TODOS_CON_EJECUTADOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
         return true;
-      }).sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
+      });
+      const colaOrdenada = ordenarPorRecorridoBarrioDistanciaYRadicado(cola);
 
-      document.getElementById('cnt-llamadas').textContent = cola.length;
-      document.getElementById('listaLlamadas').innerHTML = cola.map((c, i) => cardHtml(c, 'ESCRITORIO', i + 1)).join('') ||
+      document.getElementById('cnt-llamadas').textContent = colaOrdenada.length;
+      document.getElementById('listaLlamadas').innerHTML = colaOrdenada.map((c, i) => cardHtml(c, 'ESCRITORIO', i + 1)).join('') ||
         '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin casos en esta vista.</p>';
 
       const fFecha = document.getElementById('fechaRuta').value;
@@ -3224,7 +3362,15 @@
           </div>
 
           <div>
-            <div class="dir-title">📍 ${sanitizarTexto(c['Dirección'])} — <span style="color:#0284c7;">${sanitizarTexto(c['Barrio'])}</span> <span style="font-size:11.5px; color:#64748b;">(Comuna ${sanitizarTexto(c['Comuna'])})</span></div>
+            <div class="dir-title">
+              📍 ${sanitizarTexto(c['Dirección'])} — <span style="color:#0284c7;">${sanitizarTexto(c['Barrio'])}</span>
+              <span style="font-size:11.5px; color:#64748b;">(Comuna ${sanitizarTexto(c['Comuna'])})</span>
+              ${contexto === 'ESCRITORIO' && c._saltoDesdeAnterior && !c._saltoDesdeAnterior.esInicio ? (
+                c._saltoDesdeAnterior.mismoBarrio
+                  ? `<span style="background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; padding:1px 6px; border-radius:99px; font-size:10px; font-weight:800; margin-left:4px;">🏘️ Mismo barrio (+${c._saltoDesdeAnterior.distanciaM} m)</span>`
+                  : `<span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:1px 6px; border-radius:99px; font-size:10px; font-weight:800; margin-left:4px;">➡️ Siguiente barrio cercano (+${(c._saltoDesdeAnterior.distanciaM / 1000).toFixed(1)} km)</span>`
+              ) : ''}
+            </div>
             <div class="sub-info"><strong>${sanitizarTexto(c['Nombre del contacto'])}</strong> ${tels.length ? '• 📱 ' + tels.map(x => `${sanitizarTexto(x.limpio)} (${x.tipo})`).join(' / ') : ''}</div>
             <div class="motivo-txt">${sanitizarTexto(c['Proceso'])} • ${sanitizarTexto(c['Motivo 2'])} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + sanitizarTexto(String(c['FECHA LIMITE RADICADO']).slice(0,10)) : ''}</div>
           </div>
