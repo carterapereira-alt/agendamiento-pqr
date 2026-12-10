@@ -557,12 +557,14 @@
         <option value="ELIANA RUIZ">🟠 Eliana Ruiz</option>
         <option value="MARTHA BENITEZ">🩷 Martha Benítez</option>
         <option value="DEIVIS BALZA">🩵 Deivis Balza</option>
+        <option value="GESTOR PRUEBA">🧪 Gestor Prueba (QA)</option>
       </select>
 
       <span id="badgeInspectorFijo" class="sel-dark hidden"></span>
 
       <button id="btnCredenciales" onclick="document.getElementById('modalCredenciales').classList.remove('hidden')" class="btn-nav">🔑 Usuarios</button>
       <button id="btnExportarExcel" onclick="exportarReporteExcel()" class="btn-nav">📤 Reporte Excel</button>
+      <button id="btnCrearPrueba" onclick="crearCasoDePrueba()" class="btn-nav" style="background:rgba(124,58,237,0.28); border-color:#a78bfa; color:#ddd6fe;" title="Generar un caso de prueba aislado que no suma en estadísticas ni Excel">🧪 + Caso Prueba</button>
       <button id="btnRecuperarDrive" onclick="recuperarFotosDesdeDrive()" class="btn-nav" title="Buscar fotos ya subidas en Google Drive y vincularlas a sus casos">🔗 Recuperar Fotos Drive</button>
       <button id="btnSubirExcel" onclick="document.getElementById('modalExcel').classList.remove('hidden')" class="btn-nav">📥 Cargar Base</button>
       <button onclick="sincronizarTodoAhora()" class="btn-nav sync-btn" title="Sincronizar cola local y descargar cambios">🔄 Sincronizar</button>
@@ -774,6 +776,7 @@
               <option value="ELIANA RUIZ">ELIANA RUIZ</option>
               <option value="MARTHA BENITEZ">MARTHA BENITEZ</option>
               <option value="DEIVIS BALZA">DEIVIS BALZA</option>
+              <option value="GESTOR PRUEBA">GESTOR PRUEBA (QA)</option>
             </select>
           </div>
           <div class="fg">
@@ -882,6 +885,7 @@
           <tr><td><strong>🟠 Eliana Ruiz</strong></td><td><code>eliana</code></td><td><code>er2026</code></td><td>Solo su ruta + su GPS</td></tr>
           <tr><td><strong>🩷 Martha Benítez</strong></td><td><code>martha</code></td><td><code>mb2026</code></td><td>Solo su ruta + su GPS</td></tr>
           <tr><td><strong>🩵 Deivis Balza</strong></td><td><code>deivis</code></td><td><code>db2026</code></td><td>Solo su ruta + su GPS</td></tr>
+          <tr style="background:#f5f3ff;"><td><strong>🧪 Gestor Prueba (QA)</strong></td><td><code>prueba</code></td><td><code>test2026</code></td><td>Aislado (No suma KPIs/Excel)</td></tr>
         </tbody>
       </table>
       <div style="margin-top:12px; text-align:right;">
@@ -1253,7 +1257,8 @@
       'jeferson':   { pass: 'jt2026',      rol: 'TERRENO',    perfil: 'JEFERSON TOLOZA TOLOZA', nombreDisplay: 'Jeferson Toloza' },
       'eliana':     { pass: 'er2026',      rol: 'TERRENO',    perfil: 'ELIANA RUIZ', nombreDisplay: 'Eliana Ruiz' },
       'martha':     { pass: 'mb2026',      rol: 'TERRENO',    perfil: 'MARTHA BENITEZ', nombreDisplay: 'Martha Benítez' },
-      'deivis':     { pass: 'db2026',      rol: 'TERRENO',    perfil: 'DEIVIS BALZA', nombreDisplay: 'Deivis Balza' }
+      'deivis':     { pass: 'db2026',      rol: 'TERRENO',    perfil: 'DEIVIS BALZA', nombreDisplay: 'Deivis Balza' },
+      'prueba':     { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)' }
     };
 
     function generarOpcionesHorarias() {
@@ -1476,8 +1481,88 @@
       'JEFERSON TOLOZA TOLOZA': '#059669',
       'ELIANA RUIZ': '#ea580c',
       'MARTHA BENITEZ': '#db2777',
-      'DEIVIS BALZA': '#0891b2'
+      'DEIVIS BALZA': '#0891b2',
+      'GESTOR PRUEBA': '#7c3aed'
     };
+
+    function esCasoDePrueba(c) {
+      if (!c) return false;
+      const id = String(c['Caso'] || '').toUpperCase().trim();
+      const gestor = String(c['Funcionario Asignado'] || '').toUpperCase().trim();
+      return id.startsWith('PRUEBA') || gestor === 'GESTOR PRUEBA';
+    }
+
+    async function crearCasoDePrueba() {
+      if (!navigator.onLine) return alert('Necesitas conexión a internet para registrar el caso de prueba en la hoja.');
+      const sufijo = String(Math.floor(1000 + Math.random() * 9000));
+      const idPrueba = `PRUEBA-${sufijo}`;
+      const hoy = obtenerFechaLocalISO(0);
+
+      const dirInput = prompt(
+        `Crear Caso de Prueba aislado (${idPrueba}).\nNo sumará en estadísticas reales ni saldrá en el reporte Excel.\n\nDirección de prueba en Cali:`,
+        'CL 73 DG 19 - 76'
+      );
+      if (dirInput === null) return;
+      const direccion = (dirInput.trim() || 'CL 73 DG 19 - 76').replace(/[<>"']/g, '');
+
+      setSync('warn', `Creando ${idPrueba} para validación en terreno...`);
+      const filaNueva = [
+        idPrueba,
+        hoy,
+        'VALIDACIÓN PRUEBA QA',
+        'USUARIO DE PRUEBA (NO REAL)',
+        '3000000000',
+        direccion,
+        'CIUDAD CORDOBA',
+        '15',
+        '999999',
+        'prueba@veolia.com',
+        'Caso generado exclusivamente para pruebas de flujo y evidencias.',
+        'PRUEBA-QA',
+        hoy,
+        6,
+        6,
+        'PRUEBA QA',
+        'GESTOR PRUEBA',
+        '', '', '', 99, 'Por Llamar', 'Caso de prueba aislado (excluido de KPIs y Excel).', 0, '', '', '', 1
+      ];
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ accion: 'CARGAR_NUEVOS', filas: [filaNueva] })
+        });
+        document.getElementById('selGestor').value = 'GESTOR PRUEBA';
+        setSync('ok', `🧪 ${idPrueba} creado • Cambiado a vista Gestor Prueba (QA)`);
+        setTimeout(() => cargarDatos(false), 1800);
+      } catch (e) {
+        setSync('err', 'Error al crear caso de prueba');
+      }
+    }
+
+    async function eliminarCasoDePrueba(id) {
+      const c = casos.find(x => String(x['Caso']) === String(id));
+      if (!c || !esCasoDePrueba(c)) return;
+      if (!confirm(`¿Eliminar definitivamente el caso de prueba #${id} de la hoja?`)) return;
+
+      casos = casos.filter(x => String(x['Caso']) !== String(id));
+      guardarCacheLocalCasos();
+      renderAll();
+
+      if (navigator.onLine) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ accion: 'ELIMINAR_CASO_PRUEBA', Caso: id })
+          });
+          setSync('ok', `🗑️ Caso de prueba #${id} eliminado`);
+        } catch (e) {}
+      }
+    }
 
     function getColorGestor(nombre, estado) {
       if (estado === 'Ejecutado') return '#10b981';
@@ -1690,6 +1775,7 @@
         bloqueoTerreno = true;
         document.getElementById('btnSubirExcel').classList.add('hidden');
         document.getElementById('btnRecuperarDrive').classList.add('hidden');
+        document.getElementById('btnCrearPrueba').classList.add('hidden');
         document.getElementById('btnCredenciales').classList.add('hidden');
         document.getElementById('btnBajarFotosBD').classList.remove('hidden');
         document.getElementById('btnExportarExcel').classList.add('hidden');
@@ -1722,6 +1808,7 @@
         badgeFijo.classList.remove('hidden');
         document.getElementById('btnSubirExcel').classList.remove('hidden');
         document.getElementById('btnRecuperarDrive').classList.remove('hidden');
+        document.getElementById('btnCrearPrueba').classList.remove('hidden');
         document.getElementById('btnCredenciales').classList.remove('hidden');
         document.getElementById('btnBajarFotosBD').classList.add('hidden');
         document.getElementById('btnExportarExcel').classList.remove('hidden');
@@ -2686,7 +2773,11 @@
 
     function renderAll() {
       const g = document.getElementById('selGestor').value;
-      const base = g === 'TODOS' ? casos : casos.filter(c => String(c['Funcionario Asignado'] || '').toUpperCase().trim() === g);
+      const base = g === 'GESTOR PRUEBA'
+        ? casos.filter(c => esCasoDePrueba(c))
+        : (g === 'TODOS'
+            ? casos.filter(c => !esCasoDePrueba(c))
+            : casos.filter(c => !esCasoDePrueba(c) && String(c['Funcionario Asignado'] || '').toUpperCase().trim() === g));
 
       const tot = base.length || 1;
       const pend = base.filter(c => ['Por Llamar', 'Pendiente Validar'].includes(c['Estado Gestion']));
@@ -2873,6 +2964,7 @@
               ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
               ${c._pendienteSync ? `<span class="badge-offline-item">📴 Guardado sin señal</span>` : ''}
               <strong style="font-size:12px; color:#2563eb; margin-left:5px;">#${casoSafe}</strong>
+              ${esCasoDePrueba(c) ? `<span style="background:#7c3aed; color:#fff; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">🧪 PRUEBA QA (NO SUMA)</span>` : ''}
               ${radBadgeHtml}
               ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
             </div>
@@ -2931,6 +3023,7 @@
               ${contexto === 'ESCRITORIO' && (yaAgendado || esEjec) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
               ${contexto === 'ESCRITORIO' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
               ${contexto === 'ESCRITORIO' && !esEjec ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green" title="Marcar caso como ejecutado directamente desde escritorio">✅ Ejecutada</button>` : ''}
+              ${contexto === 'ESCRITORIO' && esCasoDePrueba(c) ? `<button onclick="eliminarCasoDePrueba('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#b91c1c;" title="Eliminar este caso de prueba">🗑️ Borrar Prueba</button>` : ''}
               ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && !yaAgendado && !esEjec ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
             </div>
           </div>
@@ -3030,8 +3123,9 @@
     }
 
     function exportarReporteExcel() {
-      if (!casos.length) return alert('No hay datos cargados para exportar.');
-      const datosExport = casos.map(c => {
+      const casosReales = casos.filter(c => !esCasoDePrueba(c));
+      if (!casosReales.length) return alert('No hay datos reales cargados para exportar.');
+      const datosExport = casosReales.map(c => {
         const nCont = extraerCantidadContratos(c);
         const dur = calcularDuracionPorContratos(nCont);
         return {
