@@ -751,7 +751,7 @@
 
         <div class="exec-filter-bar" style="background:#eef2ff; border-bottom-color:#c7d2fe;">
           <div class="day-chips">
-            <span style="font-size:11.5px; font-weight:800; color:#312e81;">🏁 Ejecutadas en vivo:</span>
+            <span style="font-size:11.5px; font-weight:800; color:#312e81;">✔ Ejecutadas en vivo:</span>
             <button type="button" id="btnExecHoy" onclick="activarEjecutadasHoy()" class="exec-chip-btn active" style="border-color:#a5b4fc;" title="Ver en el mapa las ejecutadas hoy con su hora de cierre">Hoy</button>
             <input type="date" id="fechaEjecutadas" onchange="seleccionarDiaEjecutadas()" class="inp" style="padding:4px 8px; font-size:12px;" title="Selecciona una fecha en el calendario para ver las ejecutadas de ese día" />
             <button type="button" id="btnLimpiarExec" onclick="limpiarFechaEjecutadas()" class="exec-chip-btn" style="border-color:#a5b4fc; color:#312e81;" title="Ocultar ejecutadas del mapa">🙈 Ocultar</button>
@@ -769,7 +769,7 @@
           <span class="legend-item"><span class="legend-dot" style="background:#ea580c;"></span> Eliana Ruiz</span>
           <span class="legend-item"><span class="legend-dot" style="background:#db2777;"></span> Martha Benítez</span>
           <span class="legend-item"><span class="legend-dot" style="background:#0891b2;"></span> Deivis Balza</span>
-          <span class="legend-item"><span class="legend-dot" style="background:#4f46e5; border-radius:4px;"></span> Ejecutada (🏁)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#4f46e5; border-radius:4px;"></span> Ejecutada (✔)</span>
         </div>
 
         <div id="mapaUnificado"></div>
@@ -2439,8 +2439,8 @@
           const iconoVerde = L.divIcon({
             className: '',
             html: `<div class="pin-ruta-wrap" title="Ejecución #${ordenRealEjec}${horaEjec ? ' a las ' + horaEjec : ''}">
-                     <div class="pin-hora-badge" style="background:#312e81; border-color:#a5b4fc; color:#eef2ff;">${horaEjec ? '🏁 ' + horaEjec : '🏁 Cerrada'}</div>
-                     <div class="pin-check-verde">🏁${ordenRealEjec}</div>
+                     <div class="pin-hora-badge" style="background:#312e81; border-color:#a5b4fc; color:#eef2ff;">${horaEjec ? '✔ ' + horaEjec : '✔ Cerrada'}</div>
+                     <div class="pin-check-verde">✔${ordenRealEjec}</div>
                    </div>`,
             iconSize: [80, 52],
             iconAnchor: [40, 36]
@@ -2448,7 +2448,7 @@
 
           const popupHtml = `
             <div style="font-family:Inter,sans-serif; min-width:205px;">
-              <span style="background:#4f46e5; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">🏁 EJECUCIÓN #${ordenRealEjec} (${nombreCorto})</span><br/>
+              <span style="background:#4f46e5; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">✔ EJECUCIÓN #${ordenRealEjec} (${nombreCorto})</span><br/>
               <strong style="display:inline-block; margin-top:4px;">#${sanitizarTexto(p['Caso'])}</strong> - ${sanitizarTexto(p['Nombre del contacto'])}<br/>
               <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
               <span style="font-size:11px; color:#475569;">📅 Fecha: ${sanitizarTexto(p['Fecha Cita'])} ${horaEjec ? '• ⏱️ Cierre real: <strong>' + horaEjec + '</strong>' : ''}</span>
@@ -2915,7 +2915,7 @@
         return {
           cls: 't-ok',
           rowCls: 'row-ejecutada',
-          texto: `🏁 Ejecutada ${sanitizarTexto(item['Hora_Ejecucion'] || '')}${diffStr}`
+          texto: `✔ Ejecutada ${sanitizarTexto(item['Hora_Ejecucion'] || '')}${diffStr}`
         };
       }
 
@@ -3362,7 +3362,7 @@
       const colorGestor = getColorGestor(gestorNombre, est);
       const borderStyle = esEjec ? '' : (esTerreno ? `border-left: 4px solid ${colorGestor};` : '');
 
-      const etiquetaOrden = esEjec ? `🏁 Ejecutada #${idx}` : (esTerreno ? `Parada #${idx}` : `Comuna ${sanitizarTexto(c['Comuna'])} • #${idx}`);
+      const etiquetaOrden = esEjec ? `✔ Ejecutada #${idx}` : (esTerreno ? `Parada #${idx}` : `Comuna ${sanitizarTexto(c['Comuna'])} • #${idx}`);
       const nCont = extraerCantidadContratos(c);
       const durInfo = calcularDuracionPorContratos(nCont);
       const ventanaTexto = formatearVentanaCita(c['Hora Cita'], nCont);
@@ -3396,7 +3396,7 @@
           <div class="card-top">
             <div>
               <span class="badge-seq" style="background:${esEjec ? '#4f46e5' : (esTerreno ? colorGestor : '#090e1a')};">${etiquetaOrden}</span>
-              ${esEjec && c['Hora_Ejecucion'] ? `<span class="badge-hora" style="background:#e0e7ff; color:#312e81; border:1px solid #a5b4fc;">🏁 Cerró: ${sanitizarTexto(c['Hora_Ejecucion'])}</span>` : ''}
+              ${esEjec && c['Hora_Ejecucion'] ? `<span class="badge-hora" style="background:#e0e7ff; color:#312e81; border:1px solid #a5b4fc;">✔ Cerró: ${sanitizarTexto(c['Hora_Ejecucion'])}</span>` : ''}
               ${ventanaTexto ? `<span class="badge-hora">⏰ ${sanitizarTexto(ventanaTexto)}</span>` : ''}
               ${nCont >= 2 ? `<span class="badge-multi">🏢 ${durInfo.etiqueta}</span>` : ''}
               ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
@@ -3406,7 +3406,7 @@
               ${radBadgeHtml}
               ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
             </div>
-            <span class="badge-st ${stCls}">${esEjec ? '🏁 EJECUTADA' : (yaAgendado ? '🗓️ AGENDADO' : sanitizarTexto(est))}</span>
+            <span class="badge-st ${stCls}">${esEjec ? '✔ EJECUTADA' : (yaAgendado ? '🗓️ AGENDADO' : sanitizarTexto(est))}</span>
           </div>
 
           <div>
