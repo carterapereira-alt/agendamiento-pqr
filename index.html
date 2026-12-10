@@ -629,7 +629,7 @@
         <div class="gps-status-bar">
           <span id="txtGpsBanner">📡 Iniciando antena GPS...</span>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <button type="button" onclick="sincronizarFotosBDMovilEnSegundoPlano(true)" class="btn b-dark" style="padding:4px 9px; font-size:11px; background:#0369a1;" title="Descargar todas las fotos de evidencia al celular">💾 Bajar Fotos BD</button>
+            <button type="button" id="btnBajarFotosBD" onclick="sincronizarFotosBDMovilEnSegundoPlano(true)" class="btn b-dark hidden" style="padding:4px 9px; font-size:11px; background:#0369a1;" title="Descargar todas las fotos de evidencia al celular">💾 Bajar Fotos BD</button>
             <a id="btnRutaGoogleMaps" href="#" target="_blank" rel="noopener noreferrer" class="btn b-map" style="padding:4px 9px; font-size:11px;">
               🧭 Ruta Google Maps
             </a>
@@ -1037,7 +1037,7 @@
     }
 
     async function sincronizarFotosBDMovilEnSegundoPlano(forzarAviso = false) {
-      if (!sesionActual || !navigator.onLine) return;
+      if (!sesionActual || sesionActual.rol !== 'TERRENO' || !navigator.onLine) return;
       const g = document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'TODOS';
       const relevantes = casos.filter(c => {
         if (!['Agendado', 'Ejecutado'].includes(c['Estado Gestion'])) return false;
@@ -1673,6 +1673,7 @@
         bloqueoTerreno = true;
         document.getElementById('btnSubirExcel').classList.add('hidden');
         document.getElementById('btnCredenciales').classList.add('hidden');
+        document.getElementById('btnBajarFotosBD').classList.remove('hidden');
         document.getElementById('btnExportarExcel').classList.add('hidden');
         document.getElementById('kpiCardPend').classList.add('hidden');
         document.getElementById('kpiCardReag').classList.add('hidden');
@@ -1703,6 +1704,7 @@
         badgeFijo.classList.remove('hidden');
         document.getElementById('btnSubirExcel').classList.remove('hidden');
         document.getElementById('btnCredenciales').classList.remove('hidden');
+        document.getElementById('btnBajarFotosBD').classList.add('hidden');
         document.getElementById('btnExportarExcel').classList.remove('hidden');
         document.getElementById('kpiCardPend').classList.remove('hidden');
         document.getElementById('kpiCardReag').classList.remove('hidden');
@@ -1712,7 +1714,9 @@
 
       seleccionarDiaRapido('HOY');
 
-      cargarTodasLasFotosDeBDMovil().then(() => renderAll());
+      if (ses.rol === 'TERRENO') {
+        cargarTodasLasFotosDeBDMovil().then(() => renderAll());
+      }
 
       if (cargarCacheLocalCasos()) {
         renderAll();
@@ -2864,12 +2868,16 @@
 
           ${c['Fecha Cita'] ? `<div style="font-size:12px; font-weight:700; color:${esEjec ? '#065f46' : '#0369a1'};">🗓️ Fecha: ${sanitizarTexto(c['Fecha Cita'])} ${ventanaTexto ? '• ' + sanitizarTexto(ventanaTexto) : ''} ${c['Hora_Ejecucion'] ? '• ✓ Cierre: ' + sanitizarTexto(c['Hora_Ejecucion']) : ''}</div>` : ''}
 
-          ${totalFotosMostrar > 0 ? `
-            <div class="evidencia-terreno-bar">
-              <span>📸 Evidencias en BD Móvil (${totalFotosMostrar} foto${totalFotosMostrar > 1 ? 's' : ''}):</span>
-              <div style="display:flex; gap:5px; flex-wrap:wrap;">${botonesDescargaFotosHtml}</div>
-            </div>
-          ` : (yaAgendado ? `
+          ${totalFotosMostrar > 0 ? (
+            sesionActual && sesionActual.rol === 'TERRENO'
+              ? `<div class="evidencia-terreno-bar">
+                   <span>📸 Evidencias en BD Móvil (${totalFotosMostrar} foto${totalFotosMostrar > 1 ? 's' : ''}):</span>
+                   <div style="display:flex; gap:5px; flex-wrap:wrap;">${botonesDescargaFotosHtml}</div>
+                 </div>`
+              : `<div class="evidencia-terreno-bar" style="background:#f0fdf4; border-color:#86efac; color:#166534;">
+                   <span>✅ ${totalFotosMostrar} foto${totalFotosMostrar > 1 ? 's' : ''} cargada${totalFotosMostrar > 1 ? 's' : ''} en Drive (Disponible para descarga en móvil de terreno)</span>
+                 </div>`
+          ) : (yaAgendado ? `
             <div class="alerta-evidencia" style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
               <span>⚠️ Caso agendado sin foto de evidencia en la hoja (verifica columna <code>Evidencia_URL</code>).</span>
               <button type="button" onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="padding:3px 8px; font-size:10.5px; background:#dc2626;">📎 Adjuntar Foto</button>
@@ -3123,9 +3131,12 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
 
       const urlsPrevias = obtenerUrlsEvidenciaExistentes(current);
       const casoSafe = sanitizarTexto(current['Caso']);
+      const esPerfilTerreno = sesionActual && sesionActual.rol === 'TERRENO';
       document.getElementById('evidenciaPreviasLinks').innerHTML = urlsPrevias.length
-        ? `<div style="font-weight:700; color:#059669; margin-bottom:4px;">✔ Fotos ya guardadas en Drive (${urlsPrevias.length}):</div>` +
-          urlsPrevias.map((u, i) => `<a href="${sanitizarTexto(convertirAEnlaceDescargaDirecta(u))}" target="_blank" rel="noopener noreferrer" download="Caso_${casoSafe}_Foto_${i + 1}.jpg" class="btn b-map" style="padding:3px 8px; font-size:11px; margin-right:4px;">📥 Descargar Foto ${i + 1}</a>`).join('')
+        ? (esPerfilTerreno
+            ? `<div style="font-weight:700; color:#059669; margin-bottom:4px;">✔ Fotos disponibles para descargar (${urlsPrevias.length}):</div>` +
+              urlsPrevias.map((u, i) => `<a href="${sanitizarTexto(convertirAEnlaceDescargaDirecta(u))}" target="_blank" rel="noopener noreferrer" download="Caso_${casoSafe}_Foto_${i + 1}.jpg" class="btn b-map" style="padding:3px 8px; font-size:11px; margin-right:4px;">📥 Descargar Foto ${i + 1}</a>`).join('')
+            : `<div style="font-weight:700; color:#059669; margin-bottom:4px;">✔ ${urlsPrevias.length} foto(s) ya cargada(s) en Drive para el gestor en terreno.</div>`)
         : '';
 
       const nCont = extraerCantidadContratos(current);
