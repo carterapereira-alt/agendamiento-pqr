@@ -2411,13 +2411,12 @@
         L.marker(coords, { icon: icono }).bindPopup(popupHtml).addTo(capaMarcadores);
       }
 
-      Object.values(rutasPorGestor).forEach(grupo => {
-        if (grupo.coords.length > 1) {
-          L.polyline(grupo.coords, { color: grupo.color, weight: 4.5, opacity: 0.85, dashArray: '8, 6' }).addTo(capaMarcadores);
-        }
-      });
+
 
       if (mostrarEjecEnMapa && paradasEjecutadas.length) {
+        const contadoresEjecGestor = {};
+        const rutasEjecPorGestor = {};
+
         for (let i = 0; i < paradasEjecutadas.length; i++) {
           const p = paradasEjecutadas[i];
           const coordsRaw = await geocodificarDireccion(p);
@@ -2425,30 +2424,40 @@
           puntosTotales.push(coords);
 
           const gestorKey = String(p['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
+          contadoresEjecGestor[gestorKey] = (contadoresEjecGestor[gestorKey] || 0) + 1;
+          const ordenRealEjec = contadoresEjecGestor[gestorKey];
+
+          if (!rutasEjecPorGestor[gestorKey]) {
+            rutasEjecPorGestor[gestorKey] = [];
+          }
+          rutasEjecPorGestor[gestorKey].push(coords);
+
           const nombreCorto = sanitizarTexto(gestorKey.split(' ').slice(0, 2).join(' '));
           const rawHE = p['Hora_Ejecucion'] || p['Hora Ejecucion'] || '';
           const horaEjec = rawHE ? sanitizarTexto(parseHora(rawHE)) : '';
 
           const iconoVerde = L.divIcon({
             className: '',
-            html: `<div class="pin-ruta-wrap" title="Ejecutada${horaEjec ? ' a las ' + horaEjec : ''}">
+            html: `<div class="pin-ruta-wrap" title="Ejecución #${ordenRealEjec}${horaEjec ? ' a las ' + horaEjec : ''}">
                      <div class="pin-hora-badge" style="background:#065f46; border-color:#6ee7b7; color:#ecfdf5;">${horaEjec ? '✓ ' + horaEjec : '✓ Cerrada'}</div>
-                     <div class="pin-check-verde">✓</div>
+                     <div class="pin-check-verde" style="font-size:12px;">✓${ordenRealEjec}</div>
                    </div>`,
-            iconSize: [74, 52],
-            iconAnchor: [37, 36]
+            iconSize: [76, 52],
+            iconAnchor: [38, 36]
           });
 
           const popupHtml = `
-            <div style="font-family:Inter,sans-serif; min-width:195px;">
-              <span style="background:#10b981; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">✓ EJECUTADA (${nombreCorto})</span><br/>
+            <div style="font-family:Inter,sans-serif; min-width:205px;">
+              <span style="background:#10b981; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">✓ EJECUCIÓN #${ordenRealEjec} (${nombreCorto})</span><br/>
               <strong style="display:inline-block; margin-top:4px;">#${sanitizarTexto(p['Caso'])}</strong> - ${sanitizarTexto(p['Nombre del contacto'])}<br/>
               <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
-              <span style="font-size:11px; color:#475569;">📅 Fecha: ${sanitizarTexto(p['Fecha Cita'])} ${horaEjec ? '• ⏱️ Cierre: <strong>' + horaEjec + '</strong>' : ''}</span>
+              <span style="font-size:11px; color:#475569;">📅 Fecha: ${sanitizarTexto(p['Fecha Cita'])} ${horaEjec ? '• ⏱️ Cierre real: <strong>' + horaEjec + '</strong>' : ''}</span>
             </div>
           `;
           L.marker(coords, { icon: iconoVerde }).bindPopup(popupHtml).addTo(capaMarcadores);
         }
+
+
       }
 
       const esGestorIndividual = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
@@ -3074,7 +3083,12 @@
         ? []
         : todasEjec
             .filter(c => c['Fecha Cita'] === fEjec)
-            .sort((a, b) => `${a['Fecha Cita'] || ''} ${a['Hora Cita'] || ''}`.localeCompare(`${b['Fecha Cita'] || ''} ${b['Hora Cita'] || ''}`));
+            .sort((a, b) => {
+              const heA = parseHora(a['Hora_Ejecucion'] || a['Hora Ejecucion'] || '') || '99:99';
+              const heB = parseHora(b['Hora_Ejecucion'] || b['Hora Ejecucion'] || '') || '99:99';
+              if (heA !== heB) return heA.localeCompare(heB);
+              return (a['Hora Cita'] || '99:99').localeCompare(b['Hora Cita'] || '99:99');
+            });
 
       const pct = Math.round(((agend.length + todasEjec.length) / tot) * 100);
 
@@ -3125,8 +3139,14 @@
       document.getElementById('cnt-exec-terreno').textContent = ejecFiltradas.length;
 
       ultimosAgendadosCrono = [...rutaActiva, ...(mostrarEjecEnMapa ? ejecFiltradas : [])].sort((a, b) => {
-        const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
-        const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
+        const hRealA = a['Estado Gestion'] === 'Ejecutado'
+          ? (parseHora(a['Hora_Ejecucion'] || a['Hora Ejecucion'] || '') || a['Hora Cita'] || '99:99')
+          : (a['Hora Cita'] || '99:99');
+        const hRealB = b['Estado Gestion'] === 'Ejecutado'
+          ? (parseHora(b['Hora_Ejecucion'] || b['Hora Ejecucion'] || '') || b['Hora Cita'] || '99:99')
+          : (b['Hora Cita'] || '99:99');
+        const dA = `${a['Fecha Cita'] || '9999'} ${hRealA}`;
+        const dB = `${b['Fecha Cita'] || '9999'} ${hRealB}`;
         return dA.localeCompare(dB);
       });
 
@@ -3140,8 +3160,13 @@
         return cardHtml(c, 'TERRENO', contadorTarjetasGestor[gKey]);
       }).join('');
 
+      const contadorEjecGestor = {};
       const tarjetasEjecHtml = mostrarEjecEnMapa
-        ? ejecFiltradas.map((c, i) => cardHtml(c, 'EJECUTADA_TERRENO', i + 1)).join('')
+        ? ejecFiltradas.map(c => {
+            const gKey = String(c['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
+            contadorEjecGestor[gKey] = (contadorEjecGestor[gKey] || 0) + 1;
+            return cardHtml(c, 'EJECUTADA_TERRENO', contadorEjecGestor[gKey]);
+          }).join('')
         : '';
 
       document.getElementById('listaRuta').innerHTML = (tarjetasActivasHtml + tarjetasEjecHtml) ||
