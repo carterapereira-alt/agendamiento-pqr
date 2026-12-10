@@ -880,7 +880,7 @@
           </div>
           <div class="fg">
             <label>Estado</label>
-            <select id="dr-estado" onchange="verificarReglaEvidencia()" class="fc" style="font-weight:700;">
+            <select id="dr-estado" onchange="alCambiarEstadoDrawer()" class="fc" style="font-weight:700;">
               <option value="Por Llamar">Por Llamar</option>
               <option value="Agendado">Agendado</option>
               <option value="Reagendar +3 días">Reagendar +3 días</option>
@@ -893,9 +893,12 @@
         <div class="fg">
           <div class="slots-header-row">
             <label style="margin:0;">⏰ Horarios Disponibles (Optimizados por sector)</label>
-            <button type="button" id="btnToggleOcupadas" onclick="toggleMostrarOcupadas()" class="btn-toggle-busy">
-              👁️ Mostrar ocupadas
-            </button>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <button type="button" onclick="reiniciarSeleccionHorario()" class="btn-toggle-busy" style="background:#dbeafe; color:#1d4ed8;" title="Liberar hora seleccionada y recalcular franjas disponibles">🔄 Reiniciar hora</button>
+              <button type="button" id="btnToggleOcupadas" onclick="toggleMostrarOcupadas()" class="btn-toggle-busy">
+                👁️ Mostrar ocupadas
+              </button>
+            </div>
           </div>
           <div class="slots-legend" style="margin-bottom:6px;">
             <span style="color:#059669;">✨ Óptima</span>
@@ -2130,6 +2133,13 @@
         .map(c => {
           const ini = horaAMinutos(c['Hora Cita']);
           const d = calcularDuracionPorContratos(extraerCantidadContratos(c)).minutos;
+          let finReal = ini + d;
+          if (c['Estado Gestion'] === 'Ejecutado' && c['Hora_Ejecucion']) {
+            const finEjec = horaAMinutos(c['Hora_Ejecucion']);
+            if (finEjec !== null && finEjec > ini) {
+              finReal = Math.min(finReal, finEjec);
+            }
+          }
           return {
             caso: sanitizarTexto(c['Caso']),
             dir: sanitizarTexto(c['Dirección']),
@@ -2137,8 +2147,8 @@
             comuna: c['Comuna'],
             horaStr: c['Hora Cita'],
             ini,
-            fin: ini + d,
-            duracion: d,
+            fin: finReal,
+            duracion: finReal - ini,
             coords: obtenerCoordsBaseRapido(c)
           };
         })
@@ -2290,6 +2300,14 @@
       const hh = Math.floor(mins / 60);
       const mm = mins % 60;
       return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
+    function reiniciarSeleccionHorario() {
+      bloqueoHorarioDrawer = false;
+      document.getElementById('dr-fecha').disabled = false;
+      document.getElementById('dr-hora').value = '';
+      document.getElementById('bannerBloqueoAgendado').classList.add('hidden');
+      actualizarDisponibilidadHoraria(false);
     }
 
     function seleccionarHoraGrilla(val) {
@@ -3557,6 +3575,9 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
 
     function cerrarDrawer() {
       document.getElementById('drawerBg').classList.add('hidden');
+      document.getElementById('dr-hora').value = '';
+      evidenciasNuevasLista = [];
+      current = null;
     }
 
     function registrarIntento() {
@@ -3572,6 +3593,27 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
     function actualizarTextoIntentos() {
       document.getElementById('dr-intentos-txt').textContent = current['Intentos_Llamada'] || 0;
       document.getElementById('dr-primer-txt').textContent = current['Fecha_Primer_Intento'] ? `(1.º: ${String(current['Fecha_Primer_Intento']).slice(0,10)})` : '';
+    }
+
+    function alCambiarEstadoDrawer() {
+      const est = document.getElementById('dr-estado').value;
+      if (['Reagendar +3 días', 'Por Llamar', 'Pendiente Validar'].includes(est)) {
+        bloqueoHorarioDrawer = false;
+        document.getElementById('dr-hora').value = '';
+        document.getElementById('dr-fecha').disabled = false;
+        if (est === 'Reagendar +3 días' && !document.getElementById('dr-fecha').value) {
+          document.getElementById('dr-fecha').value = obtenerFechaLocalISO(3);
+        } else if (est !== 'Reagendar +3 días') {
+          document.getElementById('dr-fecha').value = '';
+        }
+        actualizarDisponibilidadHoraria(false);
+      } else if (est === 'Agendado' && !document.getElementById('dr-hora').value) {
+        if (!document.getElementById('dr-fecha').value) {
+          document.getElementById('dr-fecha').value = obtenerFechaLocalISO(0);
+        }
+        actualizarDisponibilidadHoraria(true);
+      }
+      verificarReglaEvidencia();
     }
 
     function verificarReglaEvidencia() {
@@ -3629,10 +3671,11 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       if (['Reagendar +3 días', 'Pendiente Validar'].includes(estado)) {
         registrarIntento();
       }
-      if (estado === 'Reagendar +3 días') {
+      if (['Reagendar +3 días', 'Por Llamar', 'Pendiente Validar'].includes(estado)) {
         bloqueoHorarioDrawer = false;
-        document.getElementById('dr-fecha').value = obtenerFechaLocalISO(3);
+        document.getElementById('dr-hora').value = '';
         document.getElementById('dr-fecha').disabled = false;
+        document.getElementById('dr-fecha').value = estado === 'Reagendar +3 días' ? obtenerFechaLocalISO(3) : '';
       }
       verificarReglaEvidencia();
       actualizarDisponibilidadHoraria(false);
@@ -3679,16 +3722,18 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
         obsTexto = obsTexto ? `${obsTexto} (Agendado por: ${operadorNombre})` : `Agendado por: ${operadorNombre}`;
       }
 
+      const esEstadoConCita = ['Agendado', 'Ejecutado'].includes(est);
       const fechaFinal = est === 'Ejecutado' && !document.getElementById('dr-fecha').value
         ? obtenerFechaLocalISO(0)
-        : document.getElementById('dr-fecha').value;
+        : (esEstadoConCita || est === 'Reagendar +3 días' ? document.getElementById('dr-fecha').value : '');
+      const horaFinal = esEstadoConCita ? horaElegida : '';
 
       const payload = {
         accion: 'ACTUALIZAR',
         Caso: current['Caso'],
         'Funcionario Asignado': document.getElementById('dr-gestor').value,
         'Fecha Cita': fechaFinal,
-        'Hora Cita': horaElegida,
+        'Hora Cita': horaFinal,
         'Estado Gestion': est,
         'Orden Ruta': document.getElementById('dr-orden').value,
         'Observacion': obsTexto,
