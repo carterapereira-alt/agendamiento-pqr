@@ -940,7 +940,6 @@
       <button onclick="document.getElementById('modalExcel').classList.add('hidden')" class="btn b-call" style="margin-top:14px;">Cerrar</button>
     </div>
   </div>
-
   <script>
     function sanitizarTexto(str) {
       if (str === null || str === undefined) return '';
@@ -1315,3 +1314,1909 @@
 
     let current = null;
     let currentReagTerreno = null;
+    let sesionActual = null;
+    let modoActual = 'ESCRITORIO';
+    let bloqueoTerreno = false;
+    let bloqueoHorarioDrawer = false;
+    let mostrarOcupadasEnGrid = false;
+    let mostrarEjecEnMapa = true;
+    let modoFiltroEjecutadas = 'HOY';
+
+    let mapaUnificado = null;
+    let capaMarcadores = null;
+    const cacheGeo = JSON.parse(localStorage.getItem('geo_cali_v3') || '{}');
+    const coordsCasosMapa = {};
+
+    const COLORES_GESTOR = {
+      'JUAN CAMILO MORA RENGIFO': '#2563eb',
+      'JEFERSON TOLOZA TOLOZA': '#059669',
+      'ELIANA RUIZ': '#ea580c',
+      'MARTHA BENITEZ': '#db2777',
+      'DEIVIS BALZA': '#0891b2'
+    };
+
+    function getColorGestor(nombre, estado) {
+      if (estado === 'Ejecutado') return '#10b981';
+      const key = String(nombre || '').toUpperCase().trim();
+      return COLORES_GESTOR[key] || '#0f172a';
+    }
+
+    function calcularDistanciaMetros(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function estimarTrasladoEntrePuntos(coordsA, coordsB, barrioA, barrioB, comunaA, comunaB) {
+      const bA = String(barrioA || '').toUpperCase().trim();
+      const bB = String(barrioB || '').toUpperCase().trim();
+      const cA = String(comunaA || '').trim();
+      const cB = String(comunaB || '').trim();
+
+      if (!coordsA || !coordsB) {
+        if (bA && bA === bB) return { distanciaM: 500, minutosExtra: 0, etiquetaZona: 'Mismo barrio (Continuidad inmediata)' };
+        if (cA && cA === cB) return { distanciaM: 1800, minutosExtra: 15, etiquetaZona: `Misma comuna ${cA} (+15m)` };
+        return { distanciaM: 3500, minutosExtra: 15, etiquetaZona: 'Traslado sectorial (+15m)' };
+      }
+
+      const lineaRectaM = calcularDistanciaMetros(coordsA[0], coordsA[1], coordsB[0], coordsB[1]);
+      const distanciaVialM = Math.round(lineaRectaM * 1.25);
+
+      if (bA && bA === bB || distanciaVialM <= 1200) {
+        return { distanciaM: distanciaVialM, minutosExtra: 0, etiquetaZona: 'Mismo sector / ≤1.2 km (0m extra)' };
+      }
+      if (cA && cA === cB || distanciaVialM <= 3200) {
+        return { distanciaM: distanciaVialM, minutosExtra: 15, etiquetaZona: `Zona cercana (~${(distanciaVialM/1000).toFixed(1)} km • +15m)` };
+      }
+      return { distanciaM: distanciaVialM, minutosExtra: 30, etiquetaZona: `Sector distante (~${(distanciaVialM/1000).toFixed(1)} km • +30m)` };
+    }
+
+    function formatearDistancia(metros) {
+      if (metros === null || metros === undefined || isNaN(metros)) return null;
+      if (metros <= 100) return { texto: `🎯 EN EL PUNTO (${metros} m)`, enSitio: true };
+      if (metros < 1000) return { texto: `📍 A ${metros} m`, enSitio: false };
+      return { texto: `📍 A ${(metros / 1000).toFixed(1)} km`, enSitio: false };
+    }
+
+    function toggleMostrarOcupadas() {
+      mostrarOcupadasEnGrid = !mostrarOcupadasEnGrid;
+      const btn = document.getElementById('btnToggleOcupadas');
+      btn.textContent = mostrarOcupadasEnGrid ? '🙈 Ocultar ocupadas' : '👁️ Mostrar ocupadas';
+      actualizarDisponibilidadHoraria(false);
+    }
+
+    function seleccionarDiaEjecutadas(modo) {
+      modoFiltroEjecutadas = modo;
+      const inp = document.getElementById('fechaEjecutadas');
+      document.getElementById('btnExecHoy').classList.remove('active');
+      document.getElementById('btnExecAyer').classList.remove('active');
+      document.getElementById('btnExecTodas').classList.remove('active');
+
+      if (modo === 'HOY') {
+        inp.value = obtenerFechaLocalISO(0);
+        document.getElementById('btnExecHoy').classList.add('active');
+      } else if (modo === 'AYER') {
+        inp.value = obtenerFechaLocalISO(-1);
+        document.getElementById('btnExecAyer').classList.add('active');
+      } else if (modo === 'TODAS') {
+        inp.value = '';
+        document.getElementById('btnExecTodas').classList.add('active');
+      }
+      renderAll();
+    }
+
+    function iniciarRastreoGPS() {
+      if (!sesionActual) return;
+      const esGestorTerreno = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      const banner = document.getElementById('txtGpsBanner');
+
+      if (!esGestorTerreno) {
+        banner.textContent = '📡 Modo Monitoreo GPS: Visualizando ubicación en vivo de todos los gestores';
+        return;
+      }
+
+      if (!('geolocation' in navigator)) {
+        banner.textContent = '⚠️ Este navegador no soporta GPS en vivo.';
+        return;
+      }
+
+      banner.textContent = '📡 Conectando antena GPS del móvil (Funciona incluso sin señal móvil)...';
+      if (watchIdGps !== null) navigator.geolocation.clearWatch(watchIdGps);
+
+      watchIdGps = navigator.geolocation.watchPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy || 0);
+          miGpsLocal = { lat, lng, precision: acc };
+
+          const gestorNombre = sesionActual.perfil;
+          const horaAhora = new Date().toTimeString().slice(0, 5);
+          gpsGestores[gestorNombre] = { gestor: gestorNombre, lat, lng, precision: acc, actualizado: horaAhora };
+
+          banner.innerHTML = `🟢 <strong>GPS Satelital Activo</strong> (Precisión: ±${acc} m • ${horaAhora})`;
+
+          const ahoraMs = Date.now();
+          if (navigator.onLine && ahoraMs - ultimoEnvioGps > 30000) {
+            ultimoEnvioGps = ahoraMs;
+            fetch(API_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: JSON.stringify({
+                accion: 'ACTUALIZAR_GPS',
+                gestor: gestorNombre,
+                lat: lat,
+                lng: lng,
+                precision: `${acc}m`,
+                actualizado: horaAhora
+              })
+            }).catch(() => {});
+          }
+          renderAll();
+        },
+        (err) => {
+          banner.textContent = '⚠️ Activa el permiso de Ubicación (GPS) en tu celular para ver tu distancia a los predios.';
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+      );
+    }
+
+    function centrarEnMiGps() {
+      if (!mapaUnificado) return;
+      if (miGpsLocal) {
+        mapaUnificado.setView([miGpsLocal.lat, miGpsLocal.lng], 16);
+        return;
+      }
+      const listaGps = Object.values(gpsGestores);
+      if (listaGps.length) {
+        const bounds = L.latLngBounds(listaGps.map(g => [g.lat, g.lng]));
+        mapaUnificado.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+      }
+    }
+
+    function verificarCampoNombreOficina() {
+      const u = document.getElementById('inpUsuario').value.trim().toLowerCase();
+      const box = document.getElementById('boxNombreAgendador');
+      const inpNombre = document.getElementById('inpNombreAgendador');
+      if (u === 'oficina') {
+        box.classList.remove('hidden');
+        inpNombre.required = true;
+      } else {
+        box.classList.add('hidden');
+        inpNombre.required = false;
+      }
+    }
+
+    function procesarLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('inpUsuario').value.trim().toLowerCase();
+      const pass = document.getElementById('inpClave').value.trim();
+      const errBox = document.getElementById('loginError');
+      const cuenta = USUARIOS_SISTEMA[user];
+
+      if (!cuenta || cuenta.pass !== pass) {
+        errBox.textContent = 'Usuario o contraseña incorrectos.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      let nombreFinal = cuenta.nombreDisplay;
+      if (cuenta.rol === 'ESCRITORIO') {
+        const nombreIngresado = document.getElementById('inpNombreAgendador').value.trim().replace(/[<>"'&]/g, '').replace(/\s+/g, ' ');
+        if (!nombreIngresado || nombreIngresado.split(' ').length < 2 || nombreIngresado.length < 6) {
+          errBox.textContent = '⚠️ Debes ingresar tu nombre y apellido completo para continuar.';
+          errBox.classList.remove('hidden');
+          document.getElementById('inpNombreAgendador').focus();
+          return;
+        }
+        nombreFinal = nombreIngresado
+          .split(' ')
+          .map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())
+          .join(' ');
+      }
+
+      errBox.classList.add('hidden');
+      sesionActual = { user, rol: cuenta.rol, perfil: cuenta.perfil, nombreDisplay: nombreFinal };
+      localStorage.setItem('gestionpqr_sesion', JSON.stringify(sesionActual));
+      aplicarSesion(sesionActual);
+    }
+
+    function aplicarSesion(ses) {
+      document.getElementById('loginOverlay').classList.add('hidden');
+      const sel = document.getElementById('selGestor');
+      const badgeFijo = document.getElementById('badgeInspectorFijo');
+
+      if (ses.rol === 'TERRENO') {
+        bloqueoTerreno = true;
+        document.getElementById('btnSubirExcel').classList.add('hidden');
+        document.getElementById('btnCredenciales').classList.add('hidden');
+        document.getElementById('btnExportarExcel').classList.add('hidden');
+        document.getElementById('kpiCardPend').classList.add('hidden');
+        document.getElementById('kpiCardReag').classList.add('hidden');
+
+        if (ses.perfil === 'SUPERVISOR') {
+          sel.value = 'TODOS';
+          sel.classList.remove('hidden');
+          badgeFijo.classList.add('hidden');
+          document.getElementById('headerTitle').textContent = '🛡️ Supervisión General & GPS • GESTIONPQR';
+        } else {
+          sel.value = ses.perfil;
+          sel.classList.add('hidden');
+          const cGestor = COLORES_GESTOR[ses.perfil] || '#0284c7';
+          badgeFijo.textContent = `🛵 ${ses.perfil}`;
+          badgeFijo.style.background = cGestor;
+          badgeFijo.style.borderColor = '#fff';
+          badgeFijo.classList.remove('hidden');
+          document.getElementById('headerTitle').textContent = '🛵 Mi Ruta & GPS • GESTIONPQR';
+        }
+        cambiarModo('TERRENO');
+      } else {
+        bloqueoTerreno = false;
+        sel.value = 'TODOS';
+        sel.classList.remove('hidden');
+        badgeFijo.textContent = `🖥️ ${ses.nombreDisplay}`;
+        badgeFijo.style.background = '#1e293b';
+        badgeFijo.style.borderColor = '#38bdf8';
+        badgeFijo.classList.remove('hidden');
+        document.getElementById('btnSubirExcel').classList.remove('hidden');
+        document.getElementById('btnCredenciales').classList.remove('hidden');
+        document.getElementById('btnExportarExcel').classList.remove('hidden');
+        document.getElementById('kpiCardPend').classList.remove('hidden');
+        document.getElementById('kpiCardReag').classList.remove('hidden');
+        document.getElementById('headerTitle').textContent = '🖥️ Consola Despacho Inteligente • GESTIONPQR';
+        cambiarModo('ESCRITORIO');
+      }
+
+      if (cargarCacheLocalCasos()) {
+        renderAll();
+      }
+
+      actualizarIndicadorRedYCola();
+      iniciarRastreoGPS();
+      sincronizarTodoAhora();
+    }
+
+    function cerrarSesion() {
+      if (watchIdGps !== null) navigator.geolocation.clearWatch(watchIdGps);
+      localStorage.removeItem('gestionpqr_sesion');
+      sesionActual = null;
+      miGpsLocal = null;
+      document.getElementById('inpClave').value = '';
+      document.getElementById('inpNombreAgendador').value = '';
+      verificarCampoNombreOficina();
+      document.getElementById('loginOverlay').classList.remove('hidden');
+    }
+
+    function toggleEjecutadasEnMapa() {
+      mostrarEjecEnMapa = !mostrarEjecEnMapa;
+      const btn = document.getElementById('btnToggleExecMapa');
+      btn.classList.toggle('on', mostrarEjecEnMapa);
+      renderAll();
+    }
+
+    const COORD_BARRIOS_CALI = {
+      'PROMOCIONES POPULARES': [3.4285, -76.4795],
+      'LOS NARANJOS': [3.4310, -76.4820],
+      'MANUELA BELTRAN': [3.4235, -76.4775],
+      'LAS ORQUIDEAS': [3.4210, -76.4750],
+      'VALLADO': [3.4045, -76.4945],
+      'EL VALLADO': [3.4045, -76.4945],
+      'CIUDAD CORDOBA': [3.4060, -76.5045],
+      'MOJICA': [3.4125, -76.4895],
+      'EL RETIRO': [3.4095, -76.4970],
+      'COMUNEROS I': [3.4110, -76.4930],
+      'LOS COMUNEROS I': [3.4110, -76.4930],
+      'LOS COMUNEROS II': [3.4135, -76.4910],
+      'LAUREANO GOMEZ': [3.4080, -76.5015],
+      'EL MORICHAL': [3.4025, -76.5020],
+      'PIZAMOS I': [3.4360, -76.4715],
+      'PIZAMOS II': [3.4380, -76.4695],
+      'EL REMANSO': [3.4395, -76.4730],
+      'VALLEGRANDE': [3.4335, -76.4765],
+      'ALFONSO BARBERENA': [3.4295, -76.5060],
+      'NUEVA FLORESTA': [3.4325, -76.5015],
+      'LOS CONQUISTADORES': [3.4265, -76.5110],
+      'SAN CARLOS': [3.4230, -76.5140],
+      'VILLA DEL LAGO': [3.4185, -76.4935],
+      '12 DE OCTUBRE': [3.4275, -76.4985],
+      'AGUABLANCA': [3.4330, -76.5105],
+      'LOS LAGOS': [3.4165, -76.4890],
+      'CHARCO AZUL': [3.4210, -76.4885],
+      'ULPIANO LLOREDA': [3.4255, -76.4895],
+      'VILLACOLOMBIA': [3.4420, -76.5020],
+      'EL TRONCAL': [3.4450, -76.5050],
+      'PRIMAVERA': [3.4315, -76.5080],
+      'EL JARDIN': [3.4245, -76.5120],
+      'ALIRIO MORA BELTRAN': [3.4215, -76.4760],
+      'PRADOS DE ORIENTE': [3.4250, -76.5115]
+    };
+
+    const COORD_COMUNAS_CALI = {
+      '11': [3.4260, -76.5090],
+      '12': [3.4290, -76.5010],
+      '13': [3.4160, -76.4915],
+      '14': [3.4255, -76.4785],
+      '15': [3.4065, -76.4985],
+      '21': [3.4365, -76.4725],
+      'DEFAULT': [3.4216, -76.4920]
+    };
+
+    function normalizarDirParaMapa(dir) {
+      return String(dir || '')
+        .toUpperCase()
+        .replace(/APTO.*|BLOQUE.*|PISO.*/g, '')
+        .replace(/^CL\b|^CLL\b/g, 'CALLE')
+        .replace(/^CR\b|^KR\b/g, 'CARRERA')
+        .replace(/^DG\b/g, 'DIAGONAL')
+        .replace(/^TV\b|^TR\b/g, 'TRANSVERSAL')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function obtenerCoordsBaseRapido(c) {
+      const barrioKey = String(c['Barrio'] || '').toUpperCase().trim();
+      const clave = `${c['Dirección']}|${barrioKey}|Cali`;
+      if (cacheGeo[clave]) return cacheGeo[clave];
+      if (coordsCasosMapa[c['Caso']]) return coordsCasosMapa[c['Caso']];
+      const base = COORD_BARRIOS_CALI[barrioKey] || COORD_COMUNAS_CALI[String(c['Comuna'] || '').trim()] || COORD_COMUNAS_CALI.DEFAULT;
+      const seed = Number(String(c['Caso']).replace(/\D/g, '').slice(-3) || 10);
+      return [base[0] + ((seed % 14) - 7) * 0.00045, base[1] + (((seed * 7) % 14) - 7) * 0.00045];
+    }
+
+    function inicializarMapaUnificado() {
+      if (mapaUnificado) return;
+      if (typeof L === 'undefined') return;
+      const capaCalles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+      });
+      const capaSatelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '© Esri Satélite',
+        maxZoom: 19
+      });
+
+      mapaUnificado = L.map('mapaUnificado', {
+        center: [3.4216, -76.4920],
+        zoom: 13,
+        layers: [capaCalles]
+      });
+
+      L.control.layers({ '🗺️ Mapa Callejero': capaCalles, '🛰️ Satélite': capaSatelite }).addTo(mapaUnificado);
+      capaMarcadores = L.layerGroup().addTo(mapaUnificado);
+    }
+
+    async function geocodificarDireccion(c) {
+      const barrioKey = String(c['Barrio'] || '').toUpperCase().trim();
+      const clave = `${c['Dirección']}|${barrioKey}|Cali`;
+      if (cacheGeo[clave]) {
+        coordsCasosMapa[c['Caso']] = cacheGeo[clave];
+        return cacheGeo[clave];
+      }
+
+      if (!navigator.onLine) {
+        const fallbackOffline = obtenerCoordsBaseRapido(c);
+        coordsCasosMapa[c['Caso']] = fallbackOffline;
+        return fallbackOffline;
+      }
+
+      const dirLimpia = normalizarDirParaMapa(c['Dirección']);
+      try {
+        const q = encodeURIComponent(`${dirLimpia}, ${barrioKey}, Cali, Colombia`);
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox=-76.535,3.465,-76.455,3.380&q=${q}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data[0]) {
+          const lat = parseFloat(data[0].lat);
+          const lon = parseFloat(data[0].lon);
+          if (lat >= 3.38 && lat <= 3.47 && lon >= -76.535 && lon <= -76.45) {
+            const coords = [lat, lon];
+            cacheGeo[clave] = coords;
+            coordsCasosMapa[c['Caso']] = coords;
+            localStorage.setItem('geo_cali_v3', JSON.stringify(cacheGeo));
+            return coords;
+          }
+        }
+      } catch (e) {}
+
+      const fallback = obtenerCoordsBaseRapido(c);
+      coordsCasosMapa[c['Caso']] = fallback;
+      return fallback;
+    }
+
+    function obtenerDistanciaGestorAPredio(c) {
+      const destCoords = obtenerCoordsBaseRapido(c);
+      if (!destCoords) return null;
+
+      if (sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR' && miGpsLocal) {
+        return calcularDistanciaMetros(miGpsLocal.lat, miGpsLocal.lng, destCoords[0], destCoords[1]);
+      }
+
+      const gKey = String(c['Funcionario Asignado'] || '').toUpperCase().trim();
+      const gpsG = gpsGestores[gKey];
+      if (gpsG && gpsG.lat && gpsG.lng) {
+        return calcularDistanciaMetros(gpsG.lat, gpsG.lng, destCoords[0], destCoords[1]);
+      }
+      return null;
+    }
+
+    function actualizarDisponibilidadHoraria(autoSeleccionarSugerida = false) {
+      if (!current) return;
+      const gestor = document.getElementById('dr-gestor').value;
+      const fecha = document.getElementById('dr-fecha').value;
+      const numContratos = Math.max(1, parseInt(document.getElementById('dr-contratos').value || '1', 10));
+      const durActual = calcularDuracionPorContratos(numContratos);
+      const coordsNuevo = obtenerCoordsBaseRapido(current);
+
+      const grid = document.getElementById('gridHorasInteligente');
+      const hiddenHora = document.getElementById('dr-hora');
+      const box = document.getElementById('panelInteligenteAgendamiento');
+      const divDur = document.getElementById('smart-duracion');
+      const divTraslado = document.getElementById('smart-traslado');
+
+      const citasExistentes = casos
+        .filter(x =>
+          String(x['Caso']) !== String(current['Caso']) &&
+          String(x['Funcionario Asignado'] || '').toUpperCase().trim() === gestor &&
+          x['Fecha Cita'] === fecha &&
+          x['Hora Cita'] &&
+          ['Agendado', 'Ejecutado'].includes(x['Estado Gestion'])
+        )
+        .map(c => {
+          const ini = horaAMinutos(c['Hora Cita']);
+          const d = calcularDuracionPorContratos(extraerCantidadContratos(c)).minutos;
+          return {
+            caso: sanitizarTexto(c['Caso']),
+            dir: sanitizarTexto(c['Dirección']),
+            barrio: c['Barrio'],
+            comuna: c['Comuna'],
+            horaStr: c['Hora Cita'],
+            ini,
+            fin: ini + d,
+            duracion: d,
+            coords: obtenerCoordsBaseRapido(c)
+          };
+        })
+        .filter(x => x.ini !== null)
+        .sort((a, b) => a.ini - b.ini);
+
+      const evaluaciones = HORAS_DISPONIBLES.map(slot => {
+        const sIni = slot.mins;
+        const sFin = sIni + durActual.minutos;
+
+        if (sIni >= ALMUERZO_INICIO_MIN && sIni < ALMUERZO_FIN_MIN) {
+          return { ...slot, estado: 'LUNCH', tag: '🍽️ Almuerzo' };
+        }
+        if (sIni < ALMUERZO_INICIO_MIN && sFin > ALMUERZO_TOPE_SALIDA_MIN) {
+          return { ...slot, estado: 'LUNCH', tag: '🍽️ Cruza almuerzo' };
+        }
+
+        let bloqueadaPor = null;
+        let paradaAnt = null;
+        let paradaSig = null;
+
+        for (const c of citasExistentes) {
+          if (c.ini <= sIni) paradaAnt = c;
+          else if (!paradaSig) paradaSig = c;
+
+          if (sIni < c.fin && sFin > c.ini) {
+            bloqueadaPor = `Ocupada (#${c.caso})`;
+            break;
+          }
+        }
+
+        let trasladoInfo = { distanciaM: 0, minutosExtra: 0, etiquetaZona: '' };
+        let vieneDespuesDeAlmuerzo = false;
+
+        if (!bloqueadaPor && paradaAnt) {
+          trasladoInfo = estimarTrasladoEntrePuntos(
+            paradaAnt.coords, coordsNuevo,
+            paradaAnt.barrio, current['Barrio'],
+            paradaAnt.comuna, current['Comuna']
+          );
+
+          if (paradaAnt.fin <= ALMUERZO_TOPE_SALIDA_MIN && sIni >= ALMUERZO_FIN_MIN) {
+            vieneDespuesDeAlmuerzo = true;
+            const llegadaTardeMinima = ALMUERZO_FIN_MIN + trasladoInfo.minutosExtra;
+            if (sIni < llegadaTardeMinima) {
+              bloqueadaPor = `Traslado (+${trasladoInfo.minutosExtra}m)`;
+            }
+          } else {
+            const llegadaMinima = paradaAnt.fin + trasladoInfo.minutosExtra;
+            if (sIni < llegadaMinima) {
+              bloqueadaPor = `Traslado (+${trasladoInfo.minutosExtra}m)`;
+            }
+          }
+        }
+
+        if (!bloqueadaPor && paradaSig) {
+          const trSig = estimarTrasladoEntrePuntos(
+            coordsNuevo, paradaSig.coords,
+            current['Barrio'], paradaSig.barrio,
+            current['Comuna'], paradaSig.comuna
+          );
+          const mismaJornada = (sIni < ALMUERZO_INICIO_MIN && paradaSig.ini < ALMUERZO_INICIO_MIN) ||
+                               (sIni >= ALMUERZO_FIN_MIN && paradaSig.ini >= ALMUERZO_FIN_MIN);
+          if (mismaJornada && sFin + trSig.minutosExtra > paradaSig.ini) {
+            bloqueadaPor = `Cruza ${paradaSig.horaStr}`;
+          }
+        }
+
+        if (bloqueadaPor) {
+          return { ...slot, estado: 'BUSY', tag: `🔒 ${bloqueadaPor}`, paradaAnt, trasladoInfo };
+        }
+
+        if (!citasExistentes.length && slot.val === '08:00') {
+          return { ...slot, estado: 'REC', tag: '✨ Óptima 8:00a', paradaAnt, trasladoInfo };
+        }
+
+        if (vieneDespuesDeAlmuerzo) {
+          const llegadaTardeMinima = ALMUERZO_FIN_MIN + trasladoInfo.minutosExtra;
+          const esperaTarde = sIni - llegadaTardeMinima;
+          if (esperaTarde >= 0 && esperaTarde <= 15) {
+            return { ...slot, estado: 'REC', tag: '✨ Óptima Tarde', paradaAnt, trasladoInfo, vieneDespuesDeAlmuerzo };
+          }
+        } else if (paradaAnt) {
+          const llegadaMinima = paradaAnt.fin + trasladoInfo.minutosExtra;
+          const espera = sIni - llegadaMinima;
+          if (espera >= 0 && espera <= 15) {
+            const tagOptima = trasladoInfo.minutosExtra === 0 ? '✨ Óptima (Mismo sector)' : '✨ Óptima Continua';
+            return { ...slot, estado: 'REC', tag: tagOptima, paradaAnt, trasladoInfo };
+          }
+        }
+
+        return { ...slot, estado: 'OK', tag: '✅ Disponible', paradaAnt, trasladoInfo, vieneDespuesDeAlmuerzo };
+      });
+
+      const horaActualVal = hiddenHora.value;
+      const evalActual = evaluaciones.find(e => e.val === horaActualVal);
+
+      if (!bloqueoHorarioDrawer && (autoSeleccionarSugerida || !horaActualVal || (evalActual && (evalActual.estado === 'BUSY' || evalActual.estado === 'LUNCH')))) {
+        const mejorOpcion = evaluaciones.find(e => e.estado === 'REC') || evaluaciones.find(e => e.estado === 'OK');
+        if (mejorOpcion) {
+          hiddenHora.value = mejorOpcion.val;
+        }
+      }
+
+      const seleccionadaFinal = evaluaciones.find(e => e.val === hiddenHora.value);
+      const horaFin = hiddenHora.value ? sumarMinutosAHora(hiddenHora.value, durActual.minutos) : '';
+      const totalLibres = evaluaciones.filter(e => e.estado === 'REC' || e.estado === 'OK').length;
+
+      divDur.innerHTML = `⏱️ <strong>Duración:</strong> ${durActual.etiqueta}` +
+        (hiddenHora.value ? ` &rarr; Ventana: <strong>${hiddenHora.value} a ${horaFin}</strong> (${totalLibres} franjas libres)` : '');
+
+      box.classList.remove('alerta-traslado', 'ok-traslado');
+      box.classList.add('ok-traslado');
+
+      if (!citasExistentes.length) {
+        divTraslado.innerHTML = `✅ <strong>Ruta optimizada:</strong> ${sanitizarTexto(gestor.split(' ')[0])} inicia a las <strong>08:00</strong>. Almuerzo protegido (01:00 - 02:20 p. m.).`;
+      } else if (seleccionadaFinal) {
+        if (seleccionadaFinal.vieneDespuesDeAlmuerzo) {
+          divTraslado.innerHTML = `🍽️ <strong>Turno tarde (post-almuerzo 02:20 p. m.):</strong> ${seleccionadaFinal.trasladoInfo.etiquetaZona} desde <u>${seleccionadaFinal.paradaAnt.dir}</u>.`;
+        } else if (seleccionadaFinal.paradaAnt) {
+          divTraslado.innerHTML = `🛵 <strong>Continuidad óptima:</strong> Viene de <u>${seleccionadaFinal.paradaAnt.dir}</u> (fin ${minutesToHHMM(seleccionadaFinal.paradaAnt.fin)}) • <strong>${seleccionadaFinal.trasladoInfo.etiquetaZona}</strong>.`;
+        } else {
+          divTraslado.innerHTML = `✅ <strong>Franja libre óptima</strong> antes de las ${citasExistentes.length} paradas agendadas del día.`;
+        }
+      }
+
+      const listaRender = mostrarOcupadasEnGrid
+        ? evaluaciones
+        : evaluaciones.filter(ev => ev.estado !== 'BUSY' || ev.val === hiddenHora.value);
+
+      grid.innerHTML = listaRender.map(ev => {
+        const isSel = ev.val === hiddenHora.value;
+        let clsEstado = 'slot-ok';
+        if (ev.estado === 'BUSY') clsEstado = 'slot-busy';
+        else if (ev.estado === 'LUNCH') clsEstado = 'slot-lunch';
+        else if (ev.estado === 'REC') clsEstado = 'slot-rec';
+
+        const disabledAttr = (ev.estado === 'BUSY' || ev.estado === 'LUNCH' || bloqueoHorarioDrawer) ? 'disabled' : '';
+        return `
+          <button type="button" ${disabledAttr} onclick="seleccionarHoraGrilla('${ev.val}')" class="slot-btn ${clsEstado} ${isSel ? 'slot-selected' : ''}">
+            <span class="slot-time">${ev.label}</span>
+            <span class="slot-tag">${isSel ? '✔ Elegida' : ev.tag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function minutesToHHMM(mins) {
+      const hh = Math.floor(mins / 60);
+      const mm = mins % 60;
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
+    function seleccionarHoraGrilla(val) {
+      if (bloqueoHorarioDrawer) return;
+      document.getElementById('dr-hora').value = val;
+      actualizarDisponibilidadHoraria(false);
+    }
+
+    async function dibujarMapaUnificado(paradasActivas, paradasEjecutadas) {
+      inicializarMapaUnificado();
+      if (!mapaUnificado || !capaMarcadores) return;
+      setTimeout(() => mapaUnificado.invalidateSize(), 150);
+      capaMarcadores.clearLayers();
+
+      const puntosTotales = [];
+      const rutasPorGestor = {};
+      const contadoresPorGestor = {};
+
+      for (let i = 0; i < paradasActivas.length; i++) {
+        const p = paradasActivas[i];
+        const coords = await geocodificarDireccion(p);
+        puntosTotales.push(coords);
+
+        const gestorKey = String(p['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
+        contadoresPorGestor[gestorKey] = (contadoresPorGestor[gestorKey] || 0) + 1;
+        const numParadaGestor = contadoresPorGestor[gestorKey];
+
+        if (!rutasPorGestor[gestorKey]) {
+          rutasPorGestor[gestorKey] = { color: COLORES_GESTOR[gestorKey] || '#0f172a', coords: [] };
+        }
+        rutasPorGestor[gestorKey].coords.push(coords);
+
+        const pinColor = getColorGestor(gestorKey, 'Agendado');
+        const nombreCorto = sanitizarTexto(gestorKey.split(' ').slice(0, 2).join(' '));
+        const distM = obtenerDistanciaGestorAPredio(p);
+        const distFmt = formatearDistancia(distM);
+        const nCont = extraerCantidadContratos(p);
+        const ventana = formatearVentanaCita(p['Hora Cita'], nCont);
+        const casoSafe = sanitizarTexto(p['Caso']);
+
+        const icono = L.divIcon({
+          className: '',
+          html: `<div class="pin-numero" style="background:${pinColor};">${numParadaGestor}</div>`,
+          iconSize: [29, 29],
+          iconAnchor: [14, 14]
+        });
+
+        const popupHtml = `
+          <div style="font-family:Inter,sans-serif; min-width:225px;">
+            <span style="background:${pinColor}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">👤 ${nombreCorto}</span>
+            ${distFmt ? `<span style="background:#f1f5f9; color:#0f172a; padding:2px 7px; border-radius:99px; font-size:10.5px; font-weight:800; margin-left:4px;">${distFmt.texto}</span>` : ''}<br/>
+            <strong style="color:${pinColor}; display:inline-block; margin-top:4px;">Parada #${numParadaGestor} ${ventana ? '• ⏰ ' + ventana : ''}</strong><br/>
+            <strong>#${casoSafe}</strong> - ${sanitizarTexto(p['Nombre del contacto'])} ${nCont > 1 ? `<strong>(${nCont} contratos)</strong>` : ''}<br/>
+            <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
+            <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
+              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p['Dirección'] + ', ' + p['Barrio'] + ', Cali, Colombia')}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 8px; border-radius:6px; text-decoration:none; font-size:11px; font-weight:700;">🗺️ Ir</a>
+              <button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" style="background:#0f172a; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">✏️ Modificar</button>
+              <button onclick="abrirDrawer('${casoSafe}', true)" style="background:#f59e0b; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🔄 Reagendar</button>
+              <button onclick="marcarEjecutadaRapido('${casoSafe}')" style="background:#10b981; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">✅ Ejecutada</button>
+            </div>
+          </div>
+        `;
+
+        L.marker(coords, { icon: icono }).bindPopup(popupHtml).addTo(capaMarcadores);
+      }
+
+      Object.values(rutasPorGestor).forEach(grupo => {
+        if (grupo.coords.length > 1) {
+          L.polyline(grupo.coords, { color: grupo.color, weight: 4.5, opacity: 0.85, dashArray: '8, 6' }).addTo(capaMarcadores);
+        }
+      });
+
+      if (mostrarEjecEnMapa && paradasEjecutadas.length) {
+        for (let i = 0; i < paradasEjecutadas.length; i++) {
+          const p = paradasEjecutadas[i];
+          const coords = await geocodificarDireccion(p);
+          puntosTotales.push(coords);
+
+          const gestorKey = String(p['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
+          const nombreCorto = sanitizarTexto(gestorKey.split(' ').slice(0, 2).join(' '));
+
+          const iconoVerde = L.divIcon({
+            className: '',
+            html: `<div class="pin-check-verde" title="Ejecutada">✓</div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+          });
+
+          const popupHtml = `
+            <div style="font-family:Inter,sans-serif; min-width:195px;">
+              <span style="background:#10b981; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">✓ EJECUTADA (${nombreCorto})</span><br/>
+              <strong style="display:inline-block; margin-top:4px;">#${sanitizarTexto(p['Caso'])}</strong> - ${sanitizarTexto(p['Nombre del contacto'])}<br/>
+              <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
+              <span style="font-size:11px; color:#475569;">📅 Fecha: ${sanitizarTexto(p['Fecha Cita'])} ${p['Hora_Ejecucion'] ? '• ⏱️ Cierre: ' + sanitizarTexto(p['Hora_Ejecucion']) : ''}</span>
+            </div>
+          `;
+          L.marker(coords, { icon: iconoVerde }).bindPopup(popupHtml).addTo(capaMarcadores);
+        }
+      }
+
+      const esGestorIndividual = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      const filtroG = document.getElementById('selGestor').value;
+
+      Object.values(gpsGestores).forEach(g => {
+        if (!g || !g.lat || !g.lng) return;
+        const gKey = String(g.gestor || '').toUpperCase().trim();
+
+        if (esGestorIndividual && gKey !== sesionActual.perfil) return;
+        if (!esGestorIndividual && filtroG !== 'TODOS' && gKey !== filtroG) return;
+
+        const gCoords = [g.lat, g.lng];
+        puntosTotales.push(gCoords);
+        const colorMoto = COLORES_GESTOR[gKey] || '#0f172a';
+        const nombreCorto = sanitizarTexto(gKey.split(' ').slice(0, 2).join(' '));
+
+        const iconoMoto = L.divIcon({
+          className: '',
+          html: `<div class="pin-gps-moto" style="background:${colorMoto}; color:${colorMoto};">🛵</div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+
+        const popupGps = `
+          <div style="font-family:Inter,sans-serif; min-width:185px;">
+            <span style="background:${colorMoto}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">📡 GPS EN VIVO</span><br/>
+            <strong style="display:inline-block; margin-top:4px; font-size:13px;">${esGestorIndividual ? 'Tu Ubicación Actual' : nombreCorto}</strong><br/>
+            <span style="font-size:11.5px; color:#475569;">🕒 Último reporte: ${sanitizarTexto(g.actualizado || 'Ahora')}</span>
+          </div>
+        `;
+        L.marker(gCoords, { icon: iconoMoto, zIndexOffset: 1000 }).bindPopup(popupGps).addTo(capaMarcadores);
+      });
+
+      if (puntosTotales.length) {
+        const bounds = L.latLngBounds(puntosTotales);
+        mapaUnificado.fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
+      }
+      actualizarCronometroEnVivo();
+    }
+
+    function seleccionarDiaRapido(opcion) {
+      const inp = document.getElementById('fechaRuta');
+      document.getElementById('btnDiaHoy').classList.remove('active');
+      document.getElementById('btnDiaManana').classList.remove('active');
+      document.getElementById('btnDiaTodos').classList.remove('active');
+
+      if (opcion === 'HOY') {
+        inp.value = obtenerFechaLocalISO(0);
+        document.getElementById('btnDiaHoy').classList.add('active');
+      } else if (opcion === 'MANANA') {
+        inp.value = obtenerFechaLocalISO(1);
+        document.getElementById('btnDiaManana').classList.add('active');
+      } else {
+        inp.value = '';
+        document.getElementById('btnDiaTodos').classList.add('active');
+      }
+      renderAll();
+    }
+
+    function marcarBotonFechaRutaCustom() {
+      document.getElementById('btnDiaHoy').classList.remove('active');
+      document.getElementById('btnDiaManana').classList.remove('active');
+      document.getElementById('btnDiaTodos').classList.remove('active');
+      renderAll();
+    }
+
+    function cambiarModo(modo) {
+      if (bloqueoTerreno && modo === 'ESCRITORIO') return;
+      modoActual = modo;
+      const ws = document.getElementById('workspace');
+      const pEsc = document.getElementById('panelEscritorio');
+      if (modo === 'TERRENO') {
+        pEsc.classList.add('hidden');
+        ws.classList.add('solo-terreno');
+      } else {
+        pEsc.classList.remove('hidden');
+        ws.classList.remove('solo-terreno');
+      }
+      renderAll();
+    }
+
+    function setSync(st, txt) {
+      document.getElementById('dotSync').className = 'dot ' + (st === 'ok' ? '' : st);
+      document.getElementById('txtSync').textContent = txt;
+    }
+
+    function calcularDiasANS(c) {
+      const lim = String(c['FECHA LIMITE RADICADO'] || '').split('T')[0];
+      if (!lim || lim.length < 10) return 99;
+      const dLim = new Date(lim + 'T23:59:59');
+      if (isNaN(dLim)) return 99;
+      return Math.ceil((dLim - new Date()) / (1000 * 60 * 60 * 24));
+    }
+
+    function claveRutaPreAgendamiento(c) {
+      const diasAns = calcularDiasANS(c);
+      const grupoUrgencia = diasAns <= 1 ? '0' : '1';
+      const scoreVencimiento = String(Math.max(0, Math.min(999, diasAns + 500))).padStart(4, '0');
+      const fechaRad = String(c['Fecha Radicado'] || '9999-99-99').slice(0, 10);
+
+      const com = String(c['Comuna'] || '99').padStart(2, '0');
+      const bar = String(c['Barrio'] || 'ZZZ').toUpperCase().trim();
+      const dir = String(c['Dirección'] || '').toUpperCase().replace(/#/g, ' ').trim();
+      const m = dir.match(/^(CL|CLL|CALLE|CR|KR|CARRERA|DG|DIAG|TV|TR)\s*(\d+)\s*[A-Z]*\s*(\d*)/);
+      const tipo = m ? m[1].slice(0, 2) : 'ZZ';
+      const num1 = m ? String(m[2]).padStart(4, '0') : '9999';
+      const num2 = (m && m[3]) ? String(m[3]).padStart(4, '0') : '9999';
+      return `${grupoUrgencia}|${scoreVencimiento}|${fechaRad}|${com}|${bar}|${tipo}|${num1}|${num2}|${dir}`;
+    }
+
+    function diasDesdePrimerIntento(c) {
+      const f = c['Fecha_Primer_Intento'];
+      if (!f) return 0;
+      const inicio = new Date(f);
+      if (isNaN(inicio)) return 0;
+      return Math.floor((new Date() - inicio) / (1000 * 60 * 60 * 24));
+    }
+
+    function requiereEvidenciaObligatoria(c) {
+      return contarTotalFotosCaso(c) < 3;
+    }
+
+    async function cargarDatos(silencioso = false) {
+      if (!sesionActual) return;
+      if (silencioso && (!document.getElementById('drawerBg').classList.contains('hidden') || !document.getElementById('modalReagendarTerreno').classList.contains('hidden'))) return;
+
+      if (!navigator.onLine) {
+        cargarCacheLocalCasos();
+        actualizarIndicadorRedYCola();
+        renderAll();
+        return;
+      }
+
+      if (!silencioso) setSync('warn', 'Sincronizando en vivo...');
+      try {
+        const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
+        const rawData = await res.json();
+
+        const listaCasos = Array.isArray(rawData) ? rawData : (rawData.casos || []);
+        const listaGps = Array.isArray(rawData) ? [] : (rawData.gps || []);
+
+        listaGps.forEach(item => {
+          const gKey = String(item.gestor || '').toUpperCase().trim();
+          if (gKey && item.lat && item.lng) {
+            if (sesionActual.rol === 'TERRENO' && sesionActual.perfil === gKey && miGpsLocal) return;
+            gpsGestores[gKey] = item;
+          }
+        });
+
+        const colaPendiente = obtenerColaOffline();
+        const mapaPendientes = {};
+        colaPendiente.forEach(p => { mapaPendientes[String(p.Caso)] = p; });
+
+        casos = listaCasos.map(c => {
+          const id = String(c['Caso'] || c['Caso '] || '').trim();
+          const baseObj = {
+            ...c,
+            'Caso': id,
+            'Fecha Cita': String(c['Fecha Cita'] || '').split('T')[0].slice(0, 10),
+            'Hora Cita': parseHora(c['Hora Cita']),
+            'Estado Gestion': c['Estado Gestion'] || 'Por Llamar',
+            'Intentos_Llamada': Number(c['Intentos_Llamada'] || 0),
+            'Multicontrato': extraerCantidadContratos(c)
+          };
+          if (mapaPendientes[id]) {
+            Object.assign(baseObj, mapaPendientes[id], { _pendienteSync: true });
+          }
+          return baseObj;
+        });
+
+        const ord = [...casos].sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
+        ord.forEach((x, i) => x._seq = i + 1);
+        guardarCacheLocalCasos();
+
+        const horaAhora = new Date().toTimeString().slice(0, 5);
+        setSync('ok', `En línea • ${casos.length} casos (${horaAhora})`);
+        actualizarIndicadorRedYCola();
+        renderAll();
+      } catch (e) {
+        cargarCacheLocalCasos();
+        actualizarIndicadorRedYCola();
+        renderAll();
+      }
+    }
+    function parseHora(v) {
+      if (!v) return '';
+      const s = String(v).trim();
+      const matchDirecto = s.match(/^(\d{1,2}):(\d{2})/);
+      if (matchDirecto) {
+        return `${matchDirecto[1].padStart(2, '0')}:${matchDirecto[2]}`;
+      }
+      if (s.includes('T')) {
+        const d = new Date(s);
+        if (!isNaN(d)) {
+          if (d.getUTCFullYear() <= 1900) {
+            const colombiaMs = d.getTime() - (5 * 60 * 60 * 1000);
+            const dc = new Date(colombiaMs);
+            return `${String(dc.getUTCHours()).padStart(2, '0')}:${String(dc.getUTCMinutes()).padStart(2, '0')}`;
+          }
+          return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+      }
+      return s.slice(0, 5);
+    }
+
+    function extraerTelefonos(raw) {
+      if (!raw) return [];
+      const vistos = new Set();
+      return String(raw)
+        .split(/[-/,;\s]+/)
+        .map(n => n.replace(/\D/g, ''))
+        .filter(n => n.length >= 7)
+        .map(n => {
+          if (n.startsWith('57') && n.length >= 12) n = n.slice(2);
+          if (n.length === 11 && n.startsWith('3')) n = n.slice(0, 10);
+          if (n.length === 10 && n.startsWith('3')) {
+            return {
+              limpio: n,
+              tipo: 'Celular',
+              telUri: `tel:+57${n}`,
+              wifiUri: `whatsapp://send?phone=57${n}`,
+              waUri: `https://api.whatsapp.com/send?phone=57${n}`
+            };
+          }
+          if (n.length === 10 && n.startsWith('602')) {
+            return { limpio: `602 ${n.slice(3)}`, tipo: 'Fijo Cali', telUri: `tel:+57${n}`, wifiUri: null, waUri: null };
+          }
+          if (n.length === 8 && n.startsWith('2')) {
+            const fijo7 = n.slice(1);
+            return { limpio: `602 ${fijo7}`, tipo: 'Fijo Cali', telUri: `tel:+57602${fijo7}`, wifiUri: null, waUri: null };
+          }
+          const fijo7 = n.slice(-7);
+          return { limpio: `602 ${fijo7}`, tipo: 'Fijo Cali', telUri: `tel:+57602${fijo7}`, wifiUri: null, waUri: null };
+        })
+        .filter(item => {
+          if (vistos.has(item.limpio)) return false;
+          vistos.add(item.limpio);
+          return true;
+        });
+    }
+
+    function copiarTexto(txt, msg) {
+      navigator.clipboard.writeText(txt);
+      setSync('ok', msg);
+    }
+
+    let ultimosAgendadosCrono = [];
+
+    function calcularEstadoCronometro(item, prevMismoGestorDia, ahora) {
+      const hoyStr = obtenerFechaLocalISO(0);
+      const fechaCita = item['Fecha Cita'] || hoyStr;
+      const horaCita = item['Hora Cita'];
+      const nCont = extraerCantidadContratos(item);
+      const durMin = calcularDuracionPorContratos(nCont).minutos;
+
+      if (item['Estado Gestion'] === 'Ejecutado') {
+        let diffStr = '';
+        if (prevMismoGestorDia && prevMismoGestorDia['Hora_Ejecucion'] && item['Hora_Ejecucion']) {
+          const [h1, m1] = prevMismoGestorDia['Hora_Ejecucion'].split(':').map(Number);
+          const [h2, m2] = item['Hora_Ejecucion'].split(':').map(Number);
+          if (!isNaN(h1) && !isNaN(h2)) {
+            const mins = (h2 * 60 + m2) - (h1 * 60 + m1);
+            if (mins >= 0) diffStr = ` (+${mins}m desde ant.)`;
+          }
+        }
+        return {
+          cls: 't-ok',
+          rowCls: 'row-ejecutada',
+          texto: `✓ Ejecutada ${sanitizarTexto(item['Hora_Ejecucion'] || '')}${diffStr}`
+        };
+      }
+
+      if (!horaCita) {
+        return { cls: 't-next', rowCls: '', texto: '⏳ Sin hora fija' };
+      }
+
+      // Si la cita es para un día futuro, no debe marcar retraso del día de hoy
+      if (fechaCita > hoyStr) {
+        return {
+          cls: 't-next',
+          rowCls: '',
+          texto: `📅 Programada (${fechaCita} • ${sanitizarTexto(horaCita)})`
+        };
+      }
+
+      // Si es de un día anterior y quedó sin cerrar
+      if (fechaCita < hoyStr) {
+        return {
+          cls: 't-late',
+          rowCls: 'row-retraso',
+          texto: `⚠️ Sin cierre (${fechaCita})`
+        };
+      }
+
+      // Lógica secuencial para las citas de HOY por cada gestor:
+      // Calcula cuándo debe iniciar realmente según la secuencia consecutiva del gestor
+      const minsAgendados = horaAMinutos(horaCita);
+      let minsInicioSecuencial = minsAgendados;
+      let notaSecuencia = '';
+
+      if (prevMismoGestorDia) {
+        const traslado = estimarTrasladoEntrePuntos(
+          obtenerCoordsBaseRapido(prevMismoGestorDia),
+          obtenerCoordsBaseRapido(item),
+          prevMismoGestorDia['Barrio'], item['Barrio'],
+          prevMismoGestorDia['Comuna'], item['Comuna']
+        );
+
+        if (prevMismoGestorDia['Estado Gestion'] === 'Ejecutado' && prevMismoGestorDia['Hora_Ejecucion']) {
+          const minsFinRealPrev = horaAMinutos(prevMismoGestorDia['Hora_Ejecucion']);
+          if (minsFinRealPrev !== null) {
+            minsInicioSecuencial = Math.max(minsAgendados, minsFinRealPrev + traslado.minutosExtra);
+            notaSecuencia = `Tras cierre ${prevMismoGestorDia['Hora_Ejecucion']}`;
+          }
+        } else if (prevMismoGestorDia['Hora Cita']) {
+          const durPrev = calcularDuracionPorContratos(extraerCantidadContratos(prevMismoGestorDia)).minutos;
+          const minsFinProjPrev = horaAMinutos(prevMismoGestorDia['Hora Cita']) + durPrev;
+          minsInicioSecuencial = Math.max(minsAgendados, minsFinProjPrev + traslado.minutosExtra);
+        }
+      }
+
+      const ahoraMins = ahora.getHours() * 60 + ahora.getMinutes();
+      const minsFinVentana = minsInicioSecuencial + durMin;
+
+      // 1. Aún no llega la hora consecutiva de inicio
+      if (ahoraMins < minsInicioSecuencial) {
+        const faltan = minsInicioSecuencial - ahoraMins;
+        const hrs = Math.floor(faltan / 60);
+        const mins = faltan % 60;
+        const fmtFalta = hrs > 0 ? `en ${hrs}h ${mins}m` : `en ${mins} min`;
+        return {
+          cls: 't-next',
+          rowCls: '',
+          texto: `⏳ Siguiente ${fmtFalta}${notaSecuencia ? ' (' + notaSecuencia + ')' : ''}`
+        };
+      }
+
+      // 2. Está dentro de su ventana activa de ejecución (45m / 60m / 75m)
+      if (ahoraMins <= minsFinVentana) {
+        const restantes = minsFinVentana - ahoraMins;
+        return {
+          cls: 't-ok',
+          rowCls: '',
+          texto: `🟢 En curso (${restantes}m rest. de ${durMin}m)`
+        };
+      }
+
+      // 3. Superó el tiempo consecutivo asignado para esta visita
+      const diffMins = ahoraMins - minsFinVentana;
+      const hrs = Math.floor(diffMins / 60);
+      const mins = diffMins % 60;
+      const fmtRetraso = hrs > 0 ? `${hrs}h ${mins}m` : `${mins} min`;
+      return {
+        cls: 't-late',
+        rowCls: 'row-retraso',
+        texto: `🚨 EXCEDIDO: +${fmtRetraso} (Fin est. ${minutesToHHMM(minsFinVentana)})`
+      };
+    }
+
+    function actualizarCronometroEnVivo() {
+      const ahora = new Date();
+      const relojEl = document.getElementById('relojVivo');
+      if (relojEl) relojEl.textContent = `🕒 ${ahora.toTimeString().slice(0, 8)}`;
+
+      const tbody = document.getElementById('tablaCronometroBody');
+      if (!tbody) return;
+
+      if (!ultimosAgendadosCrono.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b; padding:14px;">Sin inspecciones agendadas o ejecutadas para el filtro seleccionado.</td></tr>';
+        return;
+      }
+
+      // Agrupar cronológicamente por gestor + fecha para evaluar la secuencia consecutiva real de cada gestor
+      const ultimoPorGestorDia = {};
+
+      tbody.innerHTML = ultimosAgendadosCrono.map((c, idx) => {
+        const gKey = String(c['Funcionario Asignado'] || '').toUpperCase().trim();
+        const fKey = c['Fecha Cita'] || obtenerFechaLocalISO(0);
+        const claveSecuencia = `${gKey}|${fKey}`;
+        const prevMismoGestorDia = ultimoPorGestorDia[claveSecuencia] || null;
+        ultimoPorGestorDia[claveSecuencia] = c;
+
+        const st = calcularEstadoCronometro(c, prevMismoGestorDia, ahora);
+        const gColor = getColorGestor(gKey, c['Estado Gestion']);
+        const gNombre = sanitizarTexto(gKey.split(' ').slice(0, 2).join(' '));
+        const nCont = extraerCantidadContratos(c);
+        const dur = calcularDuracionPorContratos(nCont);
+        const ventana = formatearVentanaCita(c['Hora Cita'], nCont);
+
+        const distM = c['Estado Gestion'] === 'Agendado' ? obtenerDistanciaGestorAPredio(c) : null;
+        const distFmt = formatearDistancia(distM);
+        const distHtml = distFmt
+          ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>`
+          : `<span style="font-size:11px; color:#94a3b8;">${c['Estado Gestion'] === 'Ejecutado' ? 'Completada' : 'Sin GPS'}</span>`;
+
+        return `
+          <tr class="${st.rowCls}">
+            <td>
+              <strong>#${idx + 1}</strong> • <span style="font-weight:800; color:#0f172a;">${sanitizarTexto(ventana || '--:--')}</span><br/>
+              <span style="font-size:10.5px; color:#64748b;">${sanitizarTexto(c['Fecha Cita'] || '')}</span>
+            </td>
+            <td>
+              <strong style="color:#0f172a;">${sanitizarTexto(c['Dirección'])}</strong>
+              ${nCont > 1 ? `<span class="badge-multi" style="margin-left:4px;">🏢 ${nCont} cont. (${dur.minutos}m)</span>` : ''}
+              ${c._pendienteSync ? `<span class="badge-offline-item" style="margin-left:4px;">📴 Cola local</span>` : ''}<br/>
+              <span class="gestor-pill" style="background:${gColor}; font-size:9.5px; padding:1px 6px;">${gNombre}</span>
+              <span style="font-size:11px; color:#64748b;"> • ${sanitizarTexto(c['Barrio'])}</span>
+            </td>
+            <td>${distHtml}</td>
+            <td><span class="badge-timer ${st.cls}">${st.texto}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      const g = document.getElementById('selGestor').value;
+      const base = g === 'TODOS' ? casos : casos.filter(c => String(c['Funcionario Asignado'] || '').toUpperCase().trim() === g);
+
+      const tot = base.length || 1;
+      const pend = base.filter(c => ['Por Llamar', 'Pendiente Validar'].includes(c['Estado Gestion']));
+      const agend = base.filter(c => c['Estado Gestion'] === 'Agendado');
+      const reag = base.filter(c => c['Estado Gestion'] === 'Reagendar +3 días');
+      const todasEjec = base.filter(c => c['Estado Gestion'] === 'Ejecutado');
+
+      const fEjec = document.getElementById('fechaEjecutadas').value;
+      const ejecFiltradas = todasEjec
+        .filter(c => !fEjec || c['Fecha Cita'] === fEjec)
+        .sort((a, b) => `${a['Fecha Cita'] || ''} ${a['Hora Cita'] || ''}`.localeCompare(`${b['Fecha Cita'] || ''} ${b['Hora Cita'] || ''}`));
+
+      const pct = Math.round(((agend.length + todasEjec.length) / tot) * 100);
+
+      document.getElementById('k-pend').textContent = pend.length;
+      document.getElementById('k-agend').textContent = agend.length;
+      document.getElementById('k-reag').textContent = reag.length;
+      document.getElementById('k-ejec').textContent = ejecFiltradas.length;
+      document.getElementById('k-pct').textContent = `${pct}%`;
+
+      document.getElementById('b-pend').style.width = `${Math.round((pend.length / tot) * 100)}%`;
+      document.getElementById('b-agend').style.width = `${Math.round((agend.length / tot) * 100)}%`;
+      document.getElementById('b-reag').style.width = `${Math.round((reag.length / tot) * 100)}%`;
+      document.getElementById('b-ejec').style.width = `${Math.round((ejecFiltradas.length / tot) * 100)}%`;
+      document.getElementById('b-pct').style.width = `${pct}%`;
+
+      const q = document.getElementById('buscador').value.toLowerCase().trim();
+      const fIzq = document.getElementById('filtroIzq').value;
+
+      const cola = base.filter(c => {
+        if (fIzq === 'POR_AGENDAR' && !['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])) return false;
+        if (fIzq === 'TODOS_ACTIVOS' && c['Estado Gestion'] === 'Ejecutado') return false;
+        if (fIzq === 'VENCE_PRONTO' && (c['Estado Gestion'] === 'Ejecutado' || calcularDiasANS(c) > 1)) return false;
+        if (fIzq === 'MULTICONTRATO' && extraerCantidadContratos(c) < 3) return false;
+        if (fIzq === 'REQUIERE_EVIDENCIA' && obtenerUrlsEvidenciaExistentes(c).length >= 3) return false;
+        if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
+        if (!q) return true;
+        return [c['Caso'], c['Comuna'], c['Nombre del contacto'], c['Dirección'], c['Barrio'], c['Teléfono móvil']].some(v => String(v || '').toLowerCase().includes(q));
+      }).sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
+
+      document.getElementById('cnt-llamadas').textContent = cola.length;
+      document.getElementById('listaLlamadas').innerHTML = cola.map((c, i) => cardHtml(c, 'ESCRITORIO', i + 1)).join('') ||
+        '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin casos en esta vista.</p>';
+
+      const fFecha = document.getElementById('fechaRuta').value;
+      const rutaActiva = agend
+        .filter(c => !fFecha || c['Fecha Cita'] === fFecha)
+        .sort((a, b) => {
+          const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
+          const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
+          return dA !== dB ? dA.localeCompare(dB) : claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b));
+        });
+
+      document.getElementById('cnt-ruta').textContent = rutaActiva.length;
+      document.getElementById('cnt-exec-terreno').textContent = ejecFiltradas.length;
+
+      ultimosAgendadosCrono = [...rutaActiva, ...(mostrarEjecEnMapa ? ejecFiltradas : [])].sort((a, b) => {
+        const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
+        const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
+        return dA.localeCompare(dB);
+      });
+
+      actualizarEnlaceMapaRuta(rutaActiva);
+      dibujarMapaUnificado(rutaActiva, ejecFiltradas);
+
+      const contadorTarjetasGestor = {};
+      const tarjetasActivasHtml = rutaActiva.map(c => {
+        const gKey = String(c['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
+        contadorTarjetasGestor[gKey] = (contadorTarjetasGestor[gKey] || 0) + 1;
+        return cardHtml(c, 'TERRENO', contadorTarjetasGestor[gKey]);
+      }).join('');
+
+      const tarjetasEjecHtml = mostrarEjecEnMapa
+        ? ejecFiltradas.map((c, i) => cardHtml(c, 'EJECUTADA_TERRENO', i + 1)).join('')
+        : '';
+
+      document.getElementById('listaRuta').innerHTML = (tarjetasActivasHtml + tarjetasEjecHtml) ||
+        '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin inspecciones agendadas o ejecutadas para los filtros seleccionados.</p>';
+    }
+
+    function actualizarEnlaceMapaRuta(paradas) {
+      const btn = document.getElementById('btnRutaGoogleMaps');
+      if (!paradas.length) {
+        btn.href = 'https://www.google.com/maps';
+        return;
+      }
+      const dirs = paradas.slice(0, 10).map(p => encodeURIComponent(`${p['Dirección']}, ${p['Barrio']}, Cali, Colombia`));
+      if (dirs.length === 1) {
+        btn.href = `https://www.google.com/maps/search/?api=1&query=${dirs[0]}`;
+      } else {
+        const destino = dirs[dirs.length - 1];
+        const waypoints = dirs.slice(0, -1).join('|');
+        btn.href = `https://www.google.com/maps/dir/?api=1&destination=${destino}&waypoints=${waypoints}&travelmode=driving`;
+      }
+    }
+
+    function construirMensajeCorporativo(c) {
+      const nombreRemitente = sesionActual ? sesionActual.nombreDisplay : 'Asesor de Atención';
+      const motivo = c['Motivo 2'] || c['Proceso'] || 'revisión técnica';
+      const texto = `Mucho gusto, le escribo de la empresa de ASEO VEOLIA DE CALI. Mi nombre es ${nombreRemitente}, y me comunico con respecto a su caso #${c['Caso']} por motivo de ${motivo} en la dirección ${c['Dirección']}, para poder acordar su respectiva revisión en terreno. Quedamos atentos a su pronta respuesta.`;
+      return encodeURIComponent(texto);
+    }
+
+    function cardHtml(c, contexto, idx) {
+      const esTerreno = contexto === 'TERRENO';
+      const esEjec = contexto === 'EJECUTADA_TERRENO' || c['Estado Gestion'] === 'Ejecutado';
+      const yaAgendado = c['Estado Gestion'] === 'Agendado';
+
+      const tels = extraerTelefonos(c['Teléfono móvil']);
+      const t1 = tels[0];
+      const t2 = tels[1];
+      const telCels = tels.filter(x => x.wifiUri);
+      const est = c['Estado Gestion'] || 'Por Llamar';
+      const stCls = 'st-' + sanitizarTexto(est).split(' ')[0];
+      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c['Dirección'] + ', ' + c['Barrio'] + ', Cali, Colombia')}`;
+      const waMsg = construirMensajeCorporativo(c);
+
+      const diasAns = calcularDiasANS(c);
+      const vencePronto = !esEjec && diasAns <= 1;
+      const ansTexto = diasAns < 0 ? `🚨 VENCIDO (${Math.abs(diasAns)}d)` : (diasAns === 0 ? '🚨 VENCE HOY (ANS)' : '⏰ VENCE MAÑANA');
+
+      const gestorNombre = String(c['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
+      const colorGestor = getColorGestor(gestorNombre, est);
+      const borderStyle = esEjec ? '' : (esTerreno ? `border-left: 4px solid ${colorGestor};` : '');
+
+      const etiquetaOrden = esEjec ? `✓ Ejecutada #${idx}` : (esTerreno ? `Parada #${idx}` : `Comuna ${sanitizarTexto(c['Comuna'])} • #${idx}`);
+      const nCont = extraerCantidadContratos(c);
+      const durInfo = calcularDuracionPorContratos(nCont);
+      const ventanaTexto = formatearVentanaCita(c['Hora Cita'], nCont);
+      const casoSafe = sanitizarTexto(c['Caso']);
+
+      const distM = est === 'Agendado' ? obtenerDistanciaGestorAPredio(c) : null;
+      const distFmt = formatearDistancia(distM);
+
+      const urlsFotos = obtenerUrlsEvidenciaExistentes(c);
+      const botonesDescargaFotosHtml = urlsFotos.map((u, i) => {
+        const dlUrl = sanitizarTexto(convertirAEnlaceDescargaDirecta(u));
+        return `<a href="${dlUrl}" target="_blank" rel="noopener noreferrer" download="Caso_${casoSafe}_Foto_${i + 1}.jpg" class="btn b-map" style="padding:4px 9px; font-size:11px;">📥 Foto ${i + 1}</a>`;
+      }).join('');
+
+      return `
+        <div class="card ${esEjec ? 'ejecutada' : (yaAgendado && !esTerreno ? 'agendada-card' : (!esTerreno && vencePronto ? 'prio-alta' : ''))}" style="${borderStyle}">
+          <div class="card-top">
+            <div>
+              <span class="badge-seq" style="background:${esEjec ? '#10b981' : (esTerreno ? colorGestor : '#090e1a')};">${etiquetaOrden}</span>
+              ${ventanaTexto ? `<span class="badge-hora">⏰ ${sanitizarTexto(ventanaTexto)}</span>` : ''}
+              ${nCont >= 2 ? `<span class="badge-multi">🏢 ${durInfo.etiqueta}</span>` : ''}
+              ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
+              ${c._pendienteSync ? `<span class="badge-offline-item">📴 Guardado sin señal</span>` : ''}
+              <strong style="font-size:12px; color:#2563eb; margin-left:5px;">#${casoSafe}</strong>
+              ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
+            </div>
+            <span class="badge-st ${stCls}">${esEjec ? '✓ EJECUTADA' : (yaAgendado ? '🗓️ AGENDADO' : sanitizarTexto(est))}</span>
+          </div>
+
+          <div>
+            <div class="dir-title">📍 ${sanitizarTexto(c['Dirección'])} — <span style="color:#0284c7;">${sanitizarTexto(c['Barrio'])}</span> <span style="font-size:11.5px; color:#64748b;">(Comuna ${sanitizarTexto(c['Comuna'])})</span></div>
+            <div class="sub-info"><strong>${sanitizarTexto(c['Nombre del contacto'])}</strong> ${tels.length ? '• 📱 ' + tels.map(x => `${sanitizarTexto(x.limpio)} (${x.tipo})`).join(' / ') : ''}</div>
+            <div class="motivo-txt">${sanitizarTexto(c['Proceso'])} • ${sanitizarTexto(c['Motivo 2'])} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + sanitizarTexto(String(c['FECHA LIMITE RADICADO']).slice(0,10)) : ''}</div>
+          </div>
+
+          ${c['Fecha Cita'] ? `<div style="font-size:12px; font-weight:700; color:${esEjec ? '#065f46' : '#0369a1'};">🗓️ Fecha: ${sanitizarTexto(c['Fecha Cita'])} ${ventanaTexto ? '• ' + sanitizarTexto(ventanaTexto) : ''} ${c['Hora_Ejecucion'] ? '• ✓ Cierre: ' + sanitizarTexto(c['Hora_Ejecucion']) : ''}</div>` : ''}
+
+          ${urlsFotos.length > 0 ? `
+            <div class="evidencia-terreno-bar">
+              <span>📸 Evidencias enviadas por escritorio (${urlsFotos.length} foto${urlsFotos.length > 1 ? 's' : ''}):</span>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">${botonesDescargaFotosHtml}</div>
+            </div>
+          ` : (yaAgendado ? `<div class="alerta-evidencia">⚠️ Caso agendado sin las 3 fotos de evidencia descargables.</div>` : '')}
+
+          ${contexto === 'ESCRITORIO' ? `
+            <div class="intentos-bar">
+              <span>📞 Intentos: <strong>${Number(c['Intentos_Llamada'] || 0)}</strong></span>
+              ${c['Fecha_Primer_Intento'] ? `<span>• 1.er contacto: ${sanitizarTexto(String(c['Fecha_Primer_Intento']).slice(0,10))}</span>` : ''}
+              <span>• 📸 Fotos adjuntas: <strong>${urlsFotos.length} / 3</strong></span>
+            </div>
+          ` : ''}
+
+          ${c['Observacion'] ? `<div style="font-size:12px; background:#f8fafc; padding:6px 9px; border-radius:7px; border:1px solid #e2e8f0;">💬 ${sanitizarTexto(c['Observacion'])}</div>` : ''}
+
+          <div class="actions">
+            <span class="gestor-pill" style="background:${colorGestor};">👤 ${sanitizarTexto(gestorNombre.split(' ').slice(0,2).join(' '))}</span>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${t1 ? `<a href="${t1.telUri}" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-call">📞 ${t2 ? 'Tel 1' : 'Llamar'}</a>` : ''}
+              ${t2 ? `<a href="${t2.telUri}" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-call">📞 Tel 2</a>` : ''}
+              ${contexto === 'ESCRITORIO' && telCels[0] ? `<a href="${telCels[0].wifiUri}&text=${waMsg}" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-wifi">📶 Wi-Fi</a>` : ''}
+              ${telCels.map((tc, i) => `<a href="${tc.waUri}&text=${waMsg}" target="_blank" rel="noopener noreferrer" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-wa">💬 ${telCels.length > 1 ? 'Chat ' + (i + 1) : 'Chat'}</a>`).join('')}
+              <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn b-map">🗺️ Mapa</a>
+
+              ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir fecha, hora, gestor o datos de esta cita">✏️ Modificar</button>` : ''}
+              ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
+              ${esTerreno && est === 'Agendado' ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green">✅ Ya Ejecutada</button>` : ''}
+              ${contexto === 'EJECUTADA_TERRENO' && !bloqueoTerreno ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;">✏️ Modificar</button>` : ''}
+
+              ${contexto === 'ESCRITORIO' ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
+              ${contexto === 'ESCRITORIO' && (yaAgendado || esEjec) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
+              ${contexto === 'ESCRITORIO' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
+              ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && !yaAgendado && !esEjec ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // === BITÁCORA RÁPIDA DE LLAMADAS / NO CONTESTA ===
+    let currentBitacora = null;
+
+    function abrirModalBitacora(id) {
+      currentBitacora = casos.find(c => String(c['Caso']) === String(id));
+      if (!currentBitacora) return;
+
+      const tels = extraerTelefonos(currentBitacora['Teléfono móvil']);
+      const telsTxt = tels.length ? tels.map(t => `${t.limpio} (${t.tipo})`).join(' / ') : 'Sin teléfono';
+      document.getElementById('bit-caso-badge').textContent = `Caso #${currentBitacora['Caso']} • Intento #${Number(currentBitacora['Intentos_Llamada'] || 0) + 1}`;
+      document.getElementById('bit-cliente-info').textContent = `${currentBitacora['Nombre del contacto']} • 📱 ${telsTxt}`;
+      document.getElementById('bit-obs').value = '';
+
+      const histEl = document.getElementById('bit-historial-previo');
+      histEl.innerHTML = currentBitacora['Observacion']
+        ? `<strong>📋 Historial registrado en este caso:</strong><br/>${sanitizarTexto(currentBitacora['Observacion'])}`
+        : `<span style="color:#64748b;">Sin observaciones previas registradas para esta línea.</span>`;
+
+      document.getElementById('modalBitacoraLlamada').classList.remove('hidden');
+    }
+
+    function cerrarModalBitacora() {
+      document.getElementById('modalBitacoraLlamada').classList.add('hidden');
+      currentBitacora = null;
+    }
+
+    function seleccionarNovedadLinea(texto) {
+      document.getElementById('bit-obs').value = texto;
+    }
+
+    async function guardarBitacoraLlamada() {
+      if (!currentBitacora) return;
+      const notaRaw = document.getElementById('bit-obs').value.trim().replace(/[<>"']/g, '');
+      if (!notaRaw) {
+        alert('Por favor selecciona o escribe qué ocurrió al llamar a la línea.');
+        return;
+      }
+
+      const btn = document.getElementById('btnGuardarBitacora');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      const nuevoIntento = Number(currentBitacora['Intentos_Llamada'] || 0) + 1;
+      const fechaHoy = obtenerFechaLocalISO(0);
+      const horaAhora = new Date().toTimeString().slice(0, 5);
+      const operador = sesionActual ? sesionActual.nombreDisplay.split(' ')[0] : 'Oficina';
+
+      const entradaBitacora = `[Intento ${nuevoIntento} • ${fechaHoy} ${horaAhora} - ${operador}]: ${notaRaw}`;
+      const obsPrev = String(currentBitacora['Observacion'] || '').trim();
+      const obsFinal = obsPrev ? `${obsPrev} | ${entradaBitacora}` : entradaBitacora;
+
+      const estadoActual = currentBitacora['Estado Gestion'] || 'Por Llamar';
+      const estadoNuevo = estadoActual === 'Por Llamar' ? 'Pendiente Validar' : estadoActual;
+
+      const payload = {
+        accion: 'ACTUALIZAR',
+        Caso: currentBitacora['Caso'],
+        'Funcionario Asignado': currentBitacora['Funcionario Asignado'],
+        'Fecha Cita': currentBitacora['Fecha Cita'] || '',
+        'Hora Cita': currentBitacora['Hora Cita'] || '',
+        'Estado Gestion': estadoNuevo,
+        'Orden Ruta': currentBitacora['Orden Ruta'] || '',
+        'Observacion': obsFinal,
+        'Intentos_Llamada': nuevoIntento,
+        'Fecha_Primer_Intento': currentBitacora['Fecha_Primer_Intento'] || fechaHoy,
+        'Hora_Ejecucion': currentBitacora['Hora_Ejecucion'] || ''
+      };
+
+      const casoRef = currentBitacora;
+      const res = await enviarPayloadConRespaldoOffline(payload, casoRef);
+      cerrarModalBitacora();
+      btn.disabled = false;
+      btn.textContent = '💾 Guardar Intento y Nota';
+
+      if (res.offline) {
+        setSync('warn', `📴 Intento #${nuevoIntento} del Caso #${casoRef['Caso']} guardado en teléfono`);
+      } else {
+        setSync('ok', `📞 Intento #${nuevoIntento} registrado en Caso #${casoRef['Caso']} ✔`);
+      }
+    }
+
+    function anexarNotaRapidaDrawer(texto) {
+      const obsEl = document.getElementById('dr-obs');
+      const horaAhora = new Date().toTimeString().slice(0, 5);
+      const prefijo = `[${horaAhora}] ${texto}`;
+      obsEl.value = obsEl.value.trim() ? `${obsEl.value.trim()} | ${prefijo}` : prefijo;
+      if (texto.includes('No contesta') || texto.includes('Apagado') || texto.includes('equivocado')) {
+        registrarIntento();
+      }
+    }
+
+    function abrirModalReagendarTerreno(id) {
+      currentReagTerreno = casos.find(c => String(c['Caso']) === String(id));
+      if (!currentReagTerreno) return;
+
+      document.getElementById('rt-caso-badge').textContent = `Caso #${currentReagTerreno['Caso']}`;
+      document.getElementById('rt-dir').textContent = `${currentReagTerreno['Dirección']} — ${currentReagTerreno['Barrio']} (${currentReagTerreno['Nombre del contacto']})`;
+      document.getElementById('rt-fecha').value = '';
+      document.getElementById('rt-hora').value = '';
+      document.getElementById('rt-obs').value = '';
+      document.getElementById('modalReagendarTerreno').classList.remove('hidden');
+    }
+
+    function cerrarModalReagendarTerreno() {
+      document.getElementById('modalReagendarTerreno').classList.add('hidden');
+      currentReagTerreno = null;
+    }
+
+    function seleccionarMotivoTerreno(texto) {
+      document.getElementById('rt-obs').value = texto;
+    }
+
+    async function confirmarReagendamientoTerreno() {
+      if (!currentReagTerreno) return;
+      const obsInput = document.getElementById('rt-obs').value.trim().replace(/[<>"']/g, '');
+      if (!obsInput) {
+        alert('Por favor selecciona o escribe el motivo por el cual se reagenda la visita.');
+        return;
+      }
+
+      const nuevaFecha = document.getElementById('rt-fecha').value;
+      const nuevaHora = document.getElementById('rt-hora').value;
+      const btn = document.getElementById('btnConfirmarRT');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      let estadoFinal = 'Reagendar +3 días';
+      let fechaFinal = nuevaFecha;
+      if (!fechaFinal) {
+        fechaFinal = obtenerFechaLocalISO(3);
+      } else {
+        estadoFinal = 'Agendado';
+      }
+
+      const selloHora = new Date().toTimeString().slice(0, 5);
+      const obsCompleta = `[Terreno ${selloHora} - Reagendado]: ${obsInput}`;
+
+      const payload = {
+        accion: 'ACTUALIZAR',
+        Caso: currentReagTerreno['Caso'],
+        'Funcionario Asignado': currentReagTerreno['Funcionario Asignado'],
+        'Fecha Cita': fechaFinal,
+        'Hora Cita': nuevaHora || '',
+        'Estado Gestion': estadoFinal,
+        'Orden Ruta': currentReagTerreno['Orden Ruta'] || '',
+        'Observacion': obsCompleta,
+        'Intentos_Llamada': currentReagTerreno['Intentos_Llamada'] || 0,
+        'Fecha_Primer_Intento': currentReagTerreno['Fecha_Primer_Intento'] || '',
+        'Hora_Ejecucion': ''
+      };
+
+      const casoRef = currentReagTerreno;
+      const res = await enviarPayloadConRespaldoOffline(payload, casoRef);
+      cerrarModalReagendarTerreno();
+      btn.disabled = false;
+      btn.textContent = '🔄 Confirmar Reagendamiento';
+
+      if (res.offline) {
+        setSync('warn', `📴 Caso #${casoRef['Caso']} guardado en teléfono (se subirá al volver señal)`);
+      } else {
+        setSync('ok', `🔄 Caso #${casoRef['Caso']} reagendado correctamente`);
+      }
+    }
+
+    function exportarReporteExcel() {
+      if (!casos.length) return alert('No hay datos cargados para exportar.');
+      const datosExport = casos.map(c => {
+        const nCont = extraerCantidadContratos(c);
+        const dur = calcularDuracionPorContratos(nCont);
+        return {
+          'Caso': c['Caso'],
+          'Proceso': c['Proceso'],
+          'Cliente': c['Nombre del contacto'],
+          'Telefono': c['Teléfono móvil'],
+          'Direccion': c['Dirección'],
+          'Barrio': c['Barrio'],
+          'Comuna': c['Comuna'],
+          'Multicontrato': nCont,
+          'Duracion_Estimada_Min': dur.minutos,
+          'Motivo': c['Motivo 2'],
+          'Fecha_Limite_ANS': String(c['FECHA LIMITE RADICADO'] || '').slice(0, 10),
+          'Gestor_Asignado': c['Funcionario Asignado'],
+          'Fecha_Cita': c['Fecha Cita'],
+          'Ventana_Horaria': formatearVentanaCita(c['Hora Cita'], nCont),
+          'Orden_Ruta': c['Orden Ruta'],
+          'Estado_Gestion': c['Estado Gestion'],
+          'Hora_Ejecucion_Terreno': c['Hora_Ejecucion'] || '',
+          'Intentos_Llamada': c['Intentos_Llamada'] || 0,
+          'Cantidad_Fotos_Evidencia': obtenerUrlsEvidenciaExistentes(c).length,
+          'Evidencia_Llamada_URL': c['Evidencia_URL'] || '',
+          'Observacion': c['Observacion'] || ''
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(datosExport);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'CIERRE_GESTIONPQR');
+      const fechaHoy = obtenerFechaLocalISO(0);
+      XLSX.writeFile(wb, `Reporte_GESTIONPQR_${fechaHoy}.xlsx`);
+      setSync('ok', `📤 Reporte Excel descargado (${datosExport.length} registros)`);
+    }
+
+    function sumarIntentoSilencioso(id) {
+      const c = casos.find(x => String(x['Caso']) === String(id));
+      if (!c) return;
+      c['Intentos_Llamada'] = Number(c['Intentos_Llamada'] || 0) + 1;
+      if (!c['Fecha_Primer_Intento']) {
+        c['Fecha_Primer_Intento'] = obtenerFechaLocalISO(0);
+      }
+      guardarCacheLocalCasos();
+      renderAll();
+    }
+
+    async function marcarEjecutadaRapido(id) {
+      const c = casos.find(x => String(x['Caso']) === String(id));
+      if (!c) return;
+      const obsRaw = prompt(`Confirmar ejecución del Caso #${c['Caso']} (${c['Dirección']}).\nEscribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecutada en terreno.');
+      if (obsRaw === null) return;
+      const obs = String(obsRaw).replace(/[<>"']/g, '').trim();
+
+      const ahora = new Date().toTimeString().slice(0, 5);
+      const hoy = obtenerFechaLocalISO(0);
+      const payload = {
+        accion: 'ACTUALIZAR',
+        Caso: c['Caso'],
+        'Funcionario Asignado': c['Funcionario Asignado'],
+        'Fecha Cita': hoy,
+        'Hora Cita': c['Hora Cita'],
+        'Estado Gestion': 'Ejecutado',
+        'Orden Ruta': c['Orden Ruta'] || '',
+        'Observacion': obs,
+        'Intentos_Llamada': c['Intentos_Llamada'] || 0,
+        'Fecha_Primer_Intento': c['Fecha_Primer_Intento'] || '',
+        'Hora_Ejecucion': ahora
+      };
+
+      const res = await enviarPayloadConRespaldoOffline(payload, c);
+      if (res.offline) {
+        setSync('warn', `📴 Ejecución Caso #${c['Caso']} guardada localmente (se subirá al volver señal)`);
+      } else {
+        setSync('ok', `✓ Caso #${c['Caso']} ejecutado hoy a las ${ahora}`);
+      }
+    }
+
+    function desbloquearParaModificar() {
+      bloqueoHorarioDrawer = false;
+      document.getElementById('dr-fecha').disabled = false;
+      document.getElementById('bannerBloqueoAgendado').classList.add('hidden');
+      if (current) {
+        document.getElementById('dr-id').textContent = `✏️ Modificar #${current['Caso']}`;
+      }
+      actualizarDisponibilidadHoraria(false);
+    }
+
+    function desbloquearParaReagendar() {
+      bloqueoHorarioDrawer = false;
+      document.getElementById('dr-fecha').disabled = false;
+      document.getElementById('bannerBloqueoAgendado').classList.add('hidden');
+      const obsEl = document.getElementById('dr-obs');
+      if (!obsEl.value.includes('Reagendado:')) {
+        obsEl.value = obsEl.value ? `${obsEl.value} | Reagendado: ` : 'Reagendado: ';
+      }
+      actualizarDisponibilidadHoraria(true);
+    }
+
+    function abrirDrawer(id, modo = false) {
+      current = casos.find(c => String(c['Caso']) === String(id));
+      if (!current) return;
+      const esModificar = modo === 'MODIFICAR';
+      const modoReagendar = modo === true;
+
+      evidenciasNuevasLista = [];
+      document.getElementById('fileEvidencia').value = '';
+      renderPreviewEvidencias();
+
+      const urlsPrevias = obtenerUrlsEvidenciaExistentes(current);
+      const casoSafe = sanitizarTexto(current['Caso']);
+      document.getElementById('evidenciaPreviasLinks').innerHTML = urlsPrevias.length
+        ? `<div style="font-weight:700; color:#059669; margin-bottom:4px;">✔ Fotos ya guardadas en Drive (${urlsPrevias.length}):</div>` +
+          urlsPrevias.map((u, i) => `<a href="${sanitizarTexto(convertirAEnlaceDescargaDirecta(u))}" target="_blank" rel="noopener noreferrer" download="Caso_${casoSafe}_Foto_${i + 1}.jpg" class="btn b-map" style="padding:3px 8px; font-size:11px; margin-right:4px;">📥 Descargar Foto ${i + 1}</a>`).join('')
+        : '';
+
+      const nCont = extraerCantidadContratos(current);
+      const durInfo = calcularDuracionPorContratos(nCont);
+
+      document.getElementById('dr-id').textContent = esModificar
+        ? `✏️ Modificar #${current['Caso']}`
+        : (modoReagendar ? `🔄 Reagendar #${current['Caso']}` : `Caso #${current['Caso']}`);
+      document.getElementById('dr-multi-badge').textContent = `🏢 ${durInfo.etiqueta}`;
+      document.getElementById('dr-prio').textContent = current['ALERTA PROGRAMACION'] || '';
+      document.getElementById('dr-nombre').textContent = current['Nombre del contacto'];
+      document.getElementById('dr-dir').textContent = `${current['Dirección']} — ${current['Barrio']} (Comuna ${current['Comuna']})`;
+
+      document.getElementById('dr-gestor').value = current['Funcionario Asignado'] || 'JUAN CAMILO MORA RENGIFO';
+      document.getElementById('dr-contratos').value = nCont;
+
+      const yaEstabaAgendado = current['Estado Gestion'] === 'Agendado';
+      const inpFecha = document.getElementById('dr-fecha');
+      const hiddenHora = document.getElementById('dr-hora');
+      const bannerLock = document.getElementById('bannerBloqueoAgendado');
+
+      if (esModificar) {
+        // Modo edición directa: mantiene la fecha y hora actuales desbloqueadas para corregir cualquier error
+        bloqueoHorarioDrawer = false;
+        inpFecha.disabled = false;
+        bannerLock.classList.add('hidden');
+        inpFecha.value = current['Fecha Cita'] || obtenerFechaLocalISO(0);
+        hiddenHora.value = current['Hora Cita'] || '';
+        document.getElementById('dr-estado').value = current['Estado Gestion'] || 'Agendado';
+        document.getElementById('dr-obs').value = current['Observacion'] || '';
+      } else if (modoReagendar) {
+        bloqueoHorarioDrawer = false;
+        inpFecha.disabled = false;
+        bannerLock.classList.add('hidden');
+        inpFecha.value = obtenerFechaLocalISO(1);
+        hiddenHora.value = '';
+        document.getElementById('dr-estado').value = 'Agendado';
+        document.getElementById('dr-obs').value = current['Observacion'] ? `${current['Observacion']} | Reagendado: ` : 'Reagendado: ';
+      } else {
+        inpFecha.value = current['Fecha Cita'] || obtenerFechaLocalISO(0);
+        hiddenHora.value = current['Hora Cita'] || '';
+        document.getElementById('dr-estado').value = yaEstabaAgendado ? 'Agendado' : (current['Estado Gestion'] === 'Por Llamar' ? 'Agendado' : current['Estado Gestion']);
+        document.getElementById('dr-obs').value = current['Observacion'] || '';
+
+        if (yaEstabaAgendado) {
+          bloqueoHorarioDrawer = true;
+          inpFecha.disabled = true;
+          bannerLock.classList.remove('hidden');
+        } else {
+          bloqueoHorarioDrawer = false;
+          inpFecha.disabled = false;
+          bannerLock.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('dr-orden').value = current['Orden Ruta'] || current._seq || '';
+
+      actualizarTextoIntentos();
+      verificarReglaEvidencia();
+      actualizarDisponibilidadHoraria(!yaEstabaAgendado || modoReagendar);
+      document.getElementById('drawerBg').classList.remove('hidden');
+    }
+
+    function cerrarDrawer() {
+      document.getElementById('drawerBg').classList.add('hidden');
+    }
+
+    function registrarIntento() {
+      if (!current) return;
+      current['Intentos_Llamada'] = Number(current['Intentos_Llamada'] || 0) + 1;
+      if (!current['Fecha_Primer_Intento']) {
+        current['Fecha_Primer_Intento'] = obtenerFechaLocalISO(0);
+      }
+      actualizarTextoIntentos();
+      verificarReglaEvidencia();
+    }
+
+    function actualizarTextoIntentos() {
+      document.getElementById('dr-intentos-txt').textContent = current['Intentos_Llamada'] || 0;
+      document.getElementById('dr-primer-txt').textContent = current['Fecha_Primer_Intento'] ? `(1.º: ${String(current['Fecha_Primer_Intento']).slice(0,10)})` : '';
+    }
+
+    function verificarReglaEvidencia() {
+      if (!current) return;
+      const est = document.getElementById('dr-estado').value;
+      const esAgendamiento = est === 'Agendado';
+      const totalFotos = contarTotalFotosCaso(current);
+      const box = document.getElementById('boxEvidencia');
+      const lbl = document.getElementById('lblEvidencia');
+      const badge = document.getElementById('contadorFotosBadge');
+
+      badge.textContent = `${totalFotos} / 3 fotos`;
+      box.classList.remove('obligatoria', 'completa');
+
+      if (totalFotos >= 3) {
+        box.classList.add('completa');
+        lbl.style.color = '#059669';
+        lbl.textContent = '✅ Evidencia fotográfica completa (Listo para descargar por el gestor)';
+        badge.style.background = '#059669';
+      } else if (esAgendamiento) {
+        box.classList.add('obligatoria');
+        lbl.style.color = '#dc2626';
+        lbl.textContent = `🚨 OBLIGATORIO: Faltan ${3 - totalFotos} foto(s) para poder agendar`;
+        badge.style.background = '#dc2626';
+      } else {
+        lbl.style.color = '#92400e';
+        lbl.textContent = '📎 Evidencia fotográfica (Se exigirán mínimo 3 fotos al agendar)';
+        badge.style.background = '#d97706';
+      }
+    }
+
+    function quickAction(estado, obs) {
+      document.getElementById('dr-estado').value = estado;
+      if (!document.getElementById('dr-obs').value.trim()) document.getElementById('dr-obs').value = obs;
+      if (['Reagendar +3 días', 'Pendiente Validar'].includes(estado)) {
+        registrarIntento();
+      }
+      if (estado === 'Reagendar +3 días') {
+        bloqueoHorarioDrawer = false;
+        document.getElementById('dr-fecha').value = obtenerFechaLocalISO(3);
+        document.getElementById('dr-fecha').disabled = false;
+      }
+      verificarReglaEvidencia();
+      actualizarDisponibilidadHoraria(false);
+    }
+
+    async function guardarCaso() {
+      if (!current) return;
+      const est = document.getElementById('dr-estado').value;
+      const horaElegida = document.getElementById('dr-hora').value;
+
+      if (est === 'Agendado' && !horaElegida) {
+        alert('⚠️ Selecciona una franja horaria disponible en la grilla antes de confirmar el agendamiento.');
+        return;
+      }
+
+      const totalFotos = contarTotalFotosCaso(current);
+      if (est === 'Agendado' && totalFotos < 3) {
+        alert(`🚨 EVIDENCIA FOTOGRÁFICA INCOMPLETA (${totalFotos} de 3 fotos).\n\nPara realizar cualquier agendamiento es obligatorio adjuntar mínimo 3 fotos (pantallazos de llamada, WhatsApp o predio) para que el gestor pueda descargarlas en terreno.`);
+        document.getElementById('fileEvidencia').focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnGuardar');
+      btn.disabled = true;
+      btn.textContent = evidenciasNuevasLista.length ? `Subiendo ${evidenciasNuevasLista.length} foto(s) a Drive...` : 'Guardando...';
+
+      const numContratos = Math.max(1, parseInt(document.getElementById('dr-contratos').value || '1', 10));
+      const dur = calcularDuracionPorContratos(numContratos);
+
+      let obsTexto = document.getElementById('dr-obs').value.trim().replace(/[<>"']/g, '');
+      const operadorNombre = sesionActual ? sesionActual.nombreDisplay : '';
+      if (numContratos >= 3 && !obsTexto.includes('contratos')) {
+        obsTexto = `[Multicontrato: ${numContratos} cont. / ${dur.minutos}m] ${obsTexto}`;
+      }
+      if (operadorNombre && !obsTexto.includes(operadorNombre)) {
+        obsTexto = obsTexto ? `${obsTexto} (Agendado por: ${operadorNombre})` : `Agendado por: ${operadorNombre}`;
+      }
+
+      const fechaFinal = est === 'Ejecutado' && !document.getElementById('dr-fecha').value
+        ? obtenerFechaLocalISO(0)
+        : document.getElementById('dr-fecha').value;
+
+      const payload = {
+        accion: 'ACTUALIZAR',
+        Caso: current['Caso'],
+        'Funcionario Asignado': document.getElementById('dr-gestor').value,
+        'Fecha Cita': fechaFinal,
+        'Hora Cita': horaElegida,
+        'Estado Gestion': est,
+        'Orden Ruta': document.getElementById('dr-orden').value,
+        'Observacion': obsTexto,
+        'Multicontrato': numContratos,
+        'Intentos_Llamada': current['Intentos_Llamada'] || 0,
+        'Fecha_Primer_Intento': current['Fecha_Primer_Intento'] || '',
+        'Hora_Ejecucion': est === 'Ejecutado' ? new Date().toTimeString().slice(0, 5) : (current['Hora_Ejecucion'] || ''),
+        Evidencias_Lista: evidenciasNuevasLista
+      };
+
+      const casoRef = current;
+      const habiaFotosNuevas = evidenciasNuevasLista.length > 0;
+      const res = await enviarPayloadConRespaldoOffline(payload, casoRef);
+
+      cerrarDrawer();
+      btn.disabled = false;
+      btn.textContent = '💾 Guardar y Enviar Fotos';
+
+      if (res.offline) {
+        setSync('warn', `📴 Caso #${casoRef['Caso']} y sus fotos guardados localmente (se subirán al volver señal)`);
+      } else {
+        setSync('ok', `Caso #${casoRef['Caso']} guardado con ${totalFotos} foto(s) ✔`);
+        if (habiaFotosNuevas) setTimeout(() => cargarDatos(true), 2800);
+      }
+    }
+
+    async function procesarExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const extValida = /\.(xlsx|xls|csv)$/i.test(file.name);
+      if (!extValida) {
+        alert('🛡️ Archivo bloqueado por seguridad: Solo se permiten hojas de cálculo (.xlsx, .xls, .csv).');
+        event.target.value = '';
+        return;
+      }
+
+      if (!navigator.onLine) {
+        alert('📴 Estás sin conexión a internet. Conéctate para cargar la base masiva de Excel hacia Google Drive.');
+        return;
+      }
+
+      const msg = document.getElementById('msgExcel');
+      msg.textContent = '⏳ Analizando, sanitizando y calculando tiempos por Multicontrato...';
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const wb = XLSX.read(e.target.result, { type: 'binary' });
+        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+        const existentes = new Set(casos.map(c => String(c['Caso']).trim()));
+        const nuevos = [];
+
+        const limpiarCelda = (val) => String(val || '').replace(/^[=+\-@]+/, '').replace(/[<>]/g, '').trim();
+
+        rawRows.forEach(raw => {
+          const r = {};
+          Object.keys(raw).forEach(k => { r[k.trim()] = raw[k]; });
+
+          const id = limpiarCelda(r['Caso']).replace(/\D/g, '');
+          if (!id || existentes.has(id)) return;
+          existentes.add(id);
+
+          const comuna = limpiarCelda(r['Comuna']);
+          const gestorExcel = limpiarCelda(r['Funcionario Asignado']).toUpperCase();
+          const gestor = gestorExcel || (['11', '12', '13'].includes(comuna) ? 'JUAN CAMILO MORA RENGIFO' : 'JEFERSON TOLOZA TOLOZA');
+
+          const fRadicado = normalizarFechaExcel(r['Fecha Radicado']) || normalizarFechaExcel(r['Fecha Recibo']);
+          const fLimite = normalizarFechaExcel(r['FECHA LIMITE RADICADO']);
+          const nContratos = extraerCantidadContratos(r);
+
+          nuevos.push([
+            id,
+            fRadicado,
+            limpiarCelda(r['Motivo 2']),
+            limpiarCelda(r['Nombre del contacto']),
+            limpiarCelda(r['Teléfono móvil']),
+            limpiarCelda(r['Dirección']),
+            limpiarCelda(r['Barrio']),
+            comuna,
+            limpiarCelda(r['Contrato']),
+            limpiarCelda(r['Correo']),
+            limpiarCelda(r['Descripción']),
+            limpiarCelda(r['Proceso']) || 'PQR',
+            fLimite,
+            r['Dias restantes RADICADO'] || '',
+            r['Dias restantes RECIBIDO'] || '',
+            limpiarCelda(r['ALERTA PROGRAMACION']),
+            gestor,
+            '', '', '', 99, 'Por Llamar', '', 0, '', '', '', nContratos
+          ]);
+        });
+
+        if (nuevos.length === 0) {
+          msg.innerHTML = '<span style="color:#d97706; font-weight:700;">No hay casos nuevos en el archivo (ya están cargados o el archivo está vacío).</span>';
+          return;
+        }
+
+        await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accion: 'CARGAR_NUEVOS', filas: nuevos }) });
+        msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} casos nuevos cargados y blindados correctamente.</span>`;
+        setTimeout(() => cargarDatos(false), 1500);
+      };
+      reader.readAsBinaryString(file);
+    }
+
+    poblarSelectoresFranjas();
+    seleccionarDiaEjecutadas('HOY');
+
+    const sesionGuardada = localStorage.getItem('gestionpqr_sesion') || sessionStorage.getItem('gestionpqr_sesion');
+    if (sesionGuardada) {
+      try {
+        sesionActual = JSON.parse(sesionGuardada);
+        aplicarSesion(sesionActual);
+      } catch (e) {}
+    }
+
+    setInterval(() => {
+      procesarColaOffline();
+      cargarDatos(true);
+    }, 30000);
+    setInterval(actualizarCronometroEnVivo, 1000);
+  </script>
+</body>
+</html>
