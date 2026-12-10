@@ -2709,16 +2709,16 @@
 
           const nombreCorto = sanitizarTexto(gestorKey.split(' ').slice(0, 2).join(' '));
           const rawHE = p['Hora_Ejecucion'] || p['Hora Ejecucion'] || '';
-          const horaEjec = rawHE ? sanitizarTexto(parseHora(rawHE)) : '';
+          const horaEjec = rawHE ? sanitizarTexto(parseHora(rawHE)) : (p['Hora Cita'] ? sanitizarTexto(parseHora(p['Hora Cita'])) : '--:--');
 
           const iconoVerde = L.divIcon({
             className: '',
-            html: `<div class="pin-ruta-wrap" style="opacity:0.72;" title="Ejecución #${ordenRealEjec}${horaEjec ? ' a las ' + horaEjec : ''}">
-                     <div class="pin-hora-badge" style="background:rgba(238,242,255,0.88); border:1px solid rgba(99,102,241,0.45); color:#3730a3; font-size:9.5px; box-shadow:0 1px 3px rgba(0,0,0,0.18);">${horaEjec ? horaEjec : 'Cerrada'}</div>
-                     <div class="pin-check-verde">✔<span style="font-size:11px; margin-left:1px;">${ordenRealEjec}</span></div>
+            html: `<div class="pin-ruta-wrap" title="Ejecución #${ordenRealEjec} • Cerrada a las ${horaEjec}">
+                     <div class="pin-hora-badge" style="background:rgba(255,255,255,0.92); border:1px solid rgba(15,23,42,0.35); color:#0f172a; font-size:10px; font-weight:800; box-shadow:0 1px 4px rgba(0,0,0,0.22);">${horaEjec}</div>
+                     <div class="pin-check-verde"><span style="opacity:0.62;">✔</span><strong style="color:#000000; font-size:13.5px; font-weight:900; margin-left:1px; text-shadow:0 0 3px #fff, 0 0 5px #fff;">${ordenRealEjec}</strong></div>
                    </div>`,
-            iconSize: [72, 48],
-            iconAnchor: [36, 34]
+            iconSize: [76, 50],
+            iconAnchor: [38, 35]
           });
 
           const popupHtml = `
