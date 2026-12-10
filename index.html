@@ -819,7 +819,7 @@
               0 / 4 fotos (Mín. 1)
             </span>
           </div>
-          <p style="font-size:11px; color:#475569; margin-bottom:7px;">
+          <p id="descEvidencia" style="font-size:11px; color:#475569; margin-bottom:7px;">
             Adjunta <strong>mínimo 1 foto y máximo 4 fotos</strong> (pantallazo de llamada, chat de WhatsApp o fachada/predio). El gestor las podrá descargar directamente desde su celular en terreno.
           </p>
           <input type="file" id="fileEvidencia" accept="image/jpeg,image/png,image/webp" multiple onchange="cargarImagenesEvidencia(event)" style="font-size:12px; width:100%;" />
@@ -1094,7 +1094,8 @@
           .filter(f => f.mins < ALMUERZO_INICIO_MIN || f.mins >= ALMUERZO_FIN_MIN)
           .map(f => `<option value="${f.val}">${f.label}</option>`)
           .join('');
-      document.getElementById('rt-hora').innerHTML = opts;
+      const elRt = document.getElementById('rt-hora');
+      if (elRt) elRt.innerHTML = opts;
     }
 
     function extraerCantidadContratos(c) {
@@ -1278,6 +1279,7 @@
     let modoActual = 'ESCRITORIO';
     let bloqueoTerreno = false;
     let bloqueoHorarioDrawer = false;
+    let modoModificacionDirecta = false;
     let mostrarOcupadasEnGrid = false;
     let mostrarEjecEnMapa = true;
     let modoFiltroEjecutadas = 'HOY';
@@ -1609,10 +1611,10 @@
       return String(dir || '')
         .toUpperCase()
         .replace(/APTO.*|BLOQUE.*|PISO.*/g, '')
-        .replace(/^CL|^CLL/g, 'CALLE')
-        .replace(/^CR|^KR/g, 'CARRERA')
-        .replace(/^DG/g, 'DIAGONAL')
-        .replace(/^TV|^TR/g, 'TRANSVERSAL')
+        .replace(/^CL |^CLL /g, 'CALLE')
+        .replace(/^CR |^KR /g, 'CARRERA')
+        .replace(/^DG /g, 'DIAGONAL')
+        .replace(/^TV |^TR /g, 'TRANSVERSAL')
         .replace(/\s+/g, ' ')
         .trim();
     }
@@ -2264,7 +2266,6 @@
         return { cls: 't-next', rowCls: '', texto: '⏳ Sin hora fija' };
       }
 
-      // Si la cita es para un día futuro, no debe marcar retraso del día de hoy
       if (fechaCita > hoyStr) {
         return {
           cls: 't-next',
@@ -2273,7 +2274,6 @@
         };
       }
 
-      // Si es de un día anterior y quedó sin cerrar
       if (fechaCita < hoyStr) {
         return {
           cls: 't-late',
@@ -2282,8 +2282,6 @@
         };
       }
 
-      // Lógica secuencial para las citas de HOY por cada gestor:
-      // Calcula cuándo debe iniciar realmente según la secuencia consecutiva del gestor
       const minsAgendados = horaAMinutos(horaCita);
       let minsInicioSecuencial = minsAgendados;
       let notaSecuencia = '';
@@ -2312,7 +2310,6 @@
       const ahoraMins = ahora.getHours() * 60 + ahora.getMinutes();
       const minsFinVentana = minsInicioSecuencial + durMin;
 
-      // 1. Aún no llega la hora consecutiva de inicio
       if (ahoraMins < minsInicioSecuencial) {
         const faltan = minsInicioSecuencial - ahoraMins;
         const hrs = Math.floor(faltan / 60);
@@ -2325,7 +2322,6 @@
         };
       }
 
-      // 2. Está dentro de su ventana activa de ejecución (45m / 60m / 75m)
       if (ahoraMins <= minsFinVentana) {
         const restantes = minsFinVentana - ahoraMins;
         return {
@@ -2335,7 +2331,6 @@
         };
       }
 
-      // 3. Superó el tiempo consecutivo asignado para esta visita
       const diffMins = ahoraMins - minsFinVentana;
       const hrs = Math.floor(diffMins / 60);
       const mins = diffMins % 60;
@@ -2360,7 +2355,6 @@
         return;
       }
 
-      // Agrupar cronológicamente por gestor + fecha para evaluar la secuencia consecutiva real de cada gestor
       const ultimoPorGestorDia = {};
 
       tbody.innerHTML = ultimosAgendadosCrono.map((c, idx) => {
@@ -2784,22 +2778,26 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
 
     function desbloquearParaModificar() {
       bloqueoHorarioDrawer = false;
+      modoModificacionDirecta = true;
       document.getElementById('dr-fecha').disabled = false;
       document.getElementById('bannerBloqueoAgendado').classList.add('hidden');
       if (current) {
         document.getElementById('dr-id').textContent = `✏️ Modificar #${current['Caso']}`;
       }
+      verificarReglaEvidencia();
       actualizarDisponibilidadHoraria(false);
     }
 
     function desbloquearParaReagendar() {
       bloqueoHorarioDrawer = false;
+      modoModificacionDirecta = false;
       document.getElementById('dr-fecha').disabled = false;
       document.getElementById('bannerBloqueoAgendado').classList.add('hidden');
       const obsEl = document.getElementById('dr-obs');
       if (!obsEl.value.includes('Reagendado:')) {
         obsEl.value = obsEl.value ? `${obsEl.value} | Reagendado: ` : 'Reagendado: ';
       }
+      verificarReglaEvidencia();
       actualizarDisponibilidadHoraria(true);
     }
 
@@ -2808,6 +2806,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       if (!current) return;
       const esModificar = modo === 'MODIFICAR';
       const modoReagendar = modo === true;
+      modoModificacionDirecta = esModificar;
 
       evidenciasNuevasLista = [];
       document.getElementById('fileEvidencia').value = '';
@@ -2840,7 +2839,6 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       const bannerLock = document.getElementById('bannerBloqueoAgendado');
 
       if (esModificar) {
-        // Modo edición directa: mantiene la fecha y hora actuales desbloqueadas para corregir cualquier error
         bloqueoHorarioDrawer = false;
         inpFecha.disabled = false;
         bannerLock.classList.add('hidden');
@@ -2882,6 +2880,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
     }
 
     function cerrarDrawer() {
+      modoModificacionDirecta = false;
       document.getElementById('drawerBg').classList.add('hidden');
     }
 
@@ -2903,35 +2902,57 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
     function verificarReglaEvidencia() {
       if (!current) return;
       const est = document.getElementById('dr-estado').value;
-      const esAgendamiento = est === 'Agendado';
+      const esAgendamiento = est === 'Agendado' && !modoModificacionDirecta;
       const totalFotos = contarTotalFotosCaso(current);
       const box = document.getElementById('boxEvidencia');
       const lbl = document.getElementById('lblEvidencia');
+      const desc = document.getElementById('descEvidencia');
       const badge = document.getElementById('contadorFotosBadge');
 
-      badge.textContent = `${totalFotos} / 4 fotos (Mín. 1)`;
+      badge.textContent = modoModificacionDirecta
+        ? `${totalFotos} / 4 fotos (Opcional)`
+        : `${totalFotos} / 4 fotos (Mín. 1)`;
       box.classList.remove('obligatoria', 'completa');
 
-      if (totalFotos >= 1 && totalFotos <= 4) {
+      if (totalFotos > 4) {
+        box.classList.add('obligatoria');
+        lbl.style.color = '#dc2626';
+        lbl.textContent = '🚨 Máximo 4 fotos permitidas. Quita las sobrantes.';
+        badge.style.background = '#dc2626';
+      } else if (modoModificacionDirecta) {
+        box.classList.add('completa');
+        lbl.style.color = '#0369a1';
+        lbl.textContent = totalFotos > 0
+          ? `✏️ Modo Modificación: Evidencia opcional (${totalFotos}/4 fotos adjuntas)`
+          : '✏️ Modo Modificación: No exige agregar imágenes (Opcional hasta 4 fotos)';
+        if (desc) {
+          desc.innerHTML = 'En la opción <strong>Modificar</strong> no es obligatorio adjuntar fotos. Si lo deseas, puedes agregar imágenes adicionales (máx. 4 en total).';
+        }
+        badge.style.background = '#0284c7';
+      } else if (totalFotos >= 1 && totalFotos <= 4) {
         box.classList.add('completa');
         lbl.style.color = '#059669';
         lbl.textContent = totalFotos === 4
           ? '✅ Evidencia completa (4/4 fotos • Máximo alcanzado)'
           : `✅ Evidencia válida (${totalFotos}/4 fotos • Puedes agregar hasta ${4 - totalFotos} más)`;
+        if (desc) {
+          desc.innerHTML = 'Adjunta <strong>mínimo 1 foto y máximo 4 fotos</strong> (pantallazo de llamada, chat de WhatsApp o fachada/predio). El gestor las podrá descargar directamente desde su celular en terreno.';
+        }
         badge.style.background = '#059669';
-      } else if (totalFotos > 4) {
-        box.classList.add('obligatoria');
-        lbl.style.color = '#dc2626';
-        lbl.textContent = '🚨 Máximo 4 fotos permitidas. Quita las sobrantes.';
-        badge.style.background = '#dc2626';
       } else if (esAgendamiento) {
         box.classList.add('obligatoria');
         lbl.style.color = '#dc2626';
         lbl.textContent = '🚨 OBLIGATORIO: Adjunta mínimo 1 foto (máx. 4) para agendar';
+        if (desc) {
+          desc.innerHTML = 'Adjunta <strong>mínimo 1 foto y máximo 4 fotos</strong> (pantallazo de llamada, chat de WhatsApp o fachada/predio). El gestor las podrá descargar directamente desde su celular en terreno.';
+        }
         badge.style.background = '#dc2626';
       } else {
         lbl.style.color = '#92400e';
         lbl.textContent = '📎 Evidencia fotográfica (Mínimo 1 foto • Máximo 4 fotos al agendar)';
+        if (desc) {
+          desc.innerHTML = 'Adjunta <strong>mínimo 1 foto y máximo 4 fotos</strong> (pantallazo de llamada, chat de WhatsApp o fachada/predio). El gestor las podrá descargar directamente desde su celular en terreno.';
+        }
         badge.style.background = '#d97706';
       }
     }
@@ -2962,7 +2983,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       }
 
       const totalFotos = contarTotalFotosCaso(current);
-      if (est === 'Agendado' && totalFotos < 1) {
+      if (est === 'Agendado' && !modoModificacionDirecta && totalFotos < 1) {
         alert('🚨 EVIDENCIA FOTOGRÁFICA REQUERIDA (0 fotos).\n\nPara realizar cualquier agendamiento es obligatorio adjuntar mínimo 1 foto (máximo 4 fotos) para que el gestor pueda descargarla en terreno.');
         document.getElementById('fileEvidencia').focus();
         return;
