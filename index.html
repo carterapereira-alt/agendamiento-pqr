@@ -263,6 +263,12 @@
       display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 11.5px; box-shadow: 0 4px 12px rgba(67, 56, 202, 0.5);
     }
+    .pin-x-roja {
+      background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff; border: 2.5px solid #fff;
+      border-radius: 9px; width: 30px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; box-shadow: 0 4px 12px rgba(185, 28, 28, 0.5);
+    }
     .pin-gps-moto {
       position: relative;
       width: 34px; height: 34px;
@@ -342,6 +348,7 @@
     .card.prio-alta { border-left: 4px solid var(--danger); }
     .card.agendada-card { border-left: 4px solid var(--brand); background: #f8fafc; }
     .card.ejecutada { border-left: 4px solid #4f46e5; background: #eef2ff; }
+    .card.desistida { border-left: 4px solid #dc2626; background: #fef2f2; opacity: 0.94; }
 
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .badge-seq { background: var(--dark); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
@@ -353,6 +360,7 @@
     .st-Reagendar { background: var(--amber-soft); color: #b45309; }
     .st-Agendado { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; font-weight: 800; }
     .st-Ejecutado { background: #e0e7ff; color: #312e81; border: 1px solid #a5b4fc; font-weight: 800; }
+    .st-Cliente { background: #fee2e2; color: #991b1b; border: 1.5px solid #f87171; font-weight: 900; }
 
     .gestor-pill {
       display: inline-flex; align-items: center; gap: 5px;
@@ -643,6 +651,11 @@
       <div class="kpi-val" id="k-ejec" style="color:#10b981;">0</div>
       <div class="prog"><div id="b-ejec" style="background:#10b981; width:0%"></div></div>
     </div>
+    <div class="kpi" id="kpiCardDesiste">
+      <div class="kpi-lbl"><span>Cliente Desiste</span><span style="color:#dc2626; font-weight:900;">✖</span></div>
+      <div class="kpi-val" id="k-desiste" style="color:#dc2626;">0</div>
+      <div class="prog"><div id="b-desiste" style="background:#dc2626; width:0%"></div></div>
+    </div>
     <div class="kpi">
       <div class="kpi-lbl"><span>% Avance Ruta</span><span>📈</span></div>
       <div class="kpi-val" id="k-pct">0%</div>
@@ -706,9 +719,10 @@
         <h2>📞 Cola Pre-Agendamiento (Barrio → Recorrido Distancia/Dir. → Radicado) <span class="count-pill" id="cnt-llamadas">0</span></h2>
         <select id="filtroIzq" onchange="renderAll()" class="inp">
           <option value="POR_AGENDAR">Pendientes por Agendar</option>
-          <option value="TODOS_ACTIVOS">Todos Activos (Sin Ejecutados)</option>
-          <option value="TODOS_CON_EJECUTADOS">🌐 Todos (Incluye Ejecutados)</option>
-          <option value="Ejecutado">✓ Solo Ejecutados</option>
+          <option value="TODOS_ACTIVOS">Todos Activos (Sin Ejec./Desiste)</option>
+          <option value="TODOS_CON_EJECUTADOS">🌐 Todos (Incluye Ejec. y Desiste)</option>
+          <option value="Ejecutado">✔ Solo Ejecutados</option>
+          <option value="Cliente Desiste">✖ Cliente Desiste (Veolia)</option>
           <option value="Agendado">✅ Ya Agendados (Bloqueados)</option>
           <option value="VENCE_PRONTO">🚨 Vencen Hoy / Mañana (ANS)</option>
           <option value="MULTICONTRATO">🏢 Multicontratos (3+ contratos)</option>
@@ -770,6 +784,7 @@
           <span class="legend-item"><span class="legend-dot" style="background:#db2777;"></span> Martha Benítez</span>
           <span class="legend-item"><span class="legend-dot" style="background:#0891b2;"></span> Deivis Balza</span>
           <span class="legend-item"><span class="legend-dot" style="background:#4f46e5; border-radius:4px;"></span> Ejecutada (✔)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#dc2626; border-radius:4px;"></span> Cliente Desiste (<strong style="color:#dc2626;">✖</strong>)</span>
         </div>
 
         <div id="mapaUnificado"></div>
@@ -897,6 +912,7 @@
               <option value="Reagendar +3 días">Reagendar +3 días</option>
               <option value="Pendiente Validar">Pendiente Validar</option>
               <option value="Ejecutado">Ejecutado</option>
+              <option value="Cliente Desiste">✖ Cliente Desiste</option>
             </select>
           </div>
         </div>
@@ -943,6 +959,7 @@
             <button type="button" onclick="registrarIntento()" class="btn b-call" style="padding:4px 8px; font-size:11px;">+1 Intento</button>
             <button type="button" onclick="quickAction('Reagendar +3 días', 'No contesta / pendiente reagendar (+3 días).')" class="btn b-amber" style="padding:4px 8px; font-size:11px;">🔄 +3d</button>
             <button type="button" onclick="quickAction('Pendiente Validar', 'Se envía WhatsApp ASEO VEOLIA DE CALI, pendiente respuesta.')" class="btn b-wa" style="padding:4px 8px; font-size:11px;">💬 WA</button>
+            <button type="button" onclick="quickAction('Cliente Desiste', 'Veolia informa que el cliente desiste del proceso. No gestionar.')" class="btn b-call" style="padding:4px 8px; font-size:11px; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;">✖ Desiste</button>
           </div>
         </div>
 
@@ -1205,6 +1222,22 @@
       modal.classList.remove('hidden');
     }
 
+    async function forzarDescargaYAbrirFoto(fileId, casoId, numFoto, fallbackUrl) {
+      if (!fileId) {
+        if (fallbackUrl) window.open(fallbackUrl, '_blank');
+        return;
+      }
+      setSync('warn', `📥 Descargando Foto ${numFoto} al móvil...`);
+      const ok = await descargarFotoDesdeNubeABDMovil(fileId, casoId);
+      if (ok && memoriaFotosLocal[fileId]) {
+        setSync('ok', `✅ Foto ${numFoto} guardada en el teléfono`);
+        renderAll();
+        verFotoEnPantallaCompleta(fileId, `Caso_${casoId}_Foto_${numFoto}`);
+      } else if (fallbackUrl) {
+        window.open(fallbackUrl, '_blank');
+      }
+    }
+
     function guardarCacheLocalCasos() {
       try {
         const ligeros = casos.map(c => {
@@ -1305,18 +1338,41 @@
       }
 
       try {
-        await fetch(API_URL, {
+        const res = await fetch(API_URL, {
           method: 'POST',
-          mode: 'no-cors',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        if (casoObj) delete casoObj._pendienteSync;
+        let respJson = null;
+        try { respJson = await res.json(); } catch (eJson) {}
+
+        if (casoObj) {
+          delete casoObj._pendienteSync;
+          if (respJson && respJson.evidenciaUrl) {
+            casoObj['Evidencia_URL'] = respJson.evidenciaUrl;
+            delete casoObj._fotosLocalesTemp;
+          }
+        }
         guardarCacheLocalCasos();
-        return { offline: false };
+        renderAll();
+        return { offline: false, data: respJson };
       } catch (e) {
-        encolarOperacionOffline(payload);
-        return { offline: true };
+        // Fallback con no-cors por si algún proxy bloquea la lectura de respuesta
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          if (casoObj) delete casoObj._pendienteSync;
+          guardarCacheLocalCasos();
+          return { offline: false };
+        } catch (e2) {
+          encolarOperacionOffline(payload);
+          return { offline: true };
+        }
       }
     }
 
@@ -1463,12 +1519,12 @@
     let evidenciasNuevasLista = [];
 
     function obtenerUrlsEvidenciaExistentes(c) {
-      const raw = String(c['Evidencia_URL'] || '').trim();
+      const raw = String(c['Evidencia_URL'] || c['Evidencia_Base64'] || '').trim();
       if (!raw || raw === '#') return [];
       return raw
         .split('|')
         .map(u => u.trim())
-        .filter(u => u.startsWith('http'));
+        .filter(u => u.startsWith('http') || u.startsWith('data:image/'));
     }
 
     function convertirAEnlaceDescargaDirecta(url) {
@@ -1486,7 +1542,7 @@
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            const MAX_DIM = 960;
+            const MAX_DIM = 720;
             let w = img.width;
             let h = img.height;
             if (w > MAX_DIM || h > MAX_DIM) {
@@ -1498,7 +1554,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.58);
             resolve(dataUrl);
           };
           img.onerror = () => resolve(ev.target.result);
@@ -1670,6 +1726,7 @@
 
     function getColorGestor(nombre, estado) {
       if (estado === 'Ejecutado') return '#4f46e5';
+      if (estado === 'Cliente Desiste') return '#dc2626';
       const key = String(nombre || '').toUpperCase().trim();
       return COLORES_GESTOR[key] || '#0f172a';
     }
@@ -1895,6 +1952,7 @@
         document.getElementById('btnExportarExcel').classList.add('hidden');
         document.getElementById('kpiCardPend').classList.add('hidden');
         document.getElementById('kpiCardReag').classList.add('hidden');
+        document.getElementById('kpiCardDesiste').classList.add('hidden');
 
         if (ses.perfil === 'SUPERVISOR') {
           sel.value = 'TODOS';
@@ -1929,6 +1987,7 @@
         document.getElementById('btnExportarExcel').classList.remove('hidden');
         document.getElementById('kpiCardPend').classList.remove('hidden');
         document.getElementById('kpiCardReag').classList.remove('hidden');
+        document.getElementById('kpiCardDesiste').classList.remove('hidden');
         document.getElementById('headerTitle').textContent = '🔍 Consola de Auditoría Integral & Control • GESTIONPQR';
         cambiarModo('ESCRITORIO');
       } else {
@@ -1948,6 +2007,7 @@
         document.getElementById('btnExportarExcel').classList.remove('hidden');
         document.getElementById('kpiCardPend').classList.remove('hidden');
         document.getElementById('kpiCardReag').classList.remove('hidden');
+        document.getElementById('kpiCardDesiste').classList.remove('hidden');
         document.getElementById('headerTitle').textContent = '🖥️ Consola Despacho Inteligente • GESTIONPQR';
         cambiarModo('ESCRITORIO');
       }
@@ -2329,7 +2389,7 @@
       actualizarDisponibilidadHoraria(false);
     }
 
-    async function dibujarMapaUnificado(paradasActivas, paradasEjecutadas) {
+    async function dibujarMapaUnificado(paradasActivas, paradasEjecutadas, paradasDesistidas = []) {
       inicializarMapaUnificado();
       if (!mapaUnificado || !capaMarcadores) return;
       setTimeout(() => mapaUnificado.invalidateSize(), 150);
@@ -2458,6 +2518,39 @@
         }
 
 
+      }
+
+      if (Array.isArray(paradasDesistidas) && paradasDesistidas.length) {
+        for (let i = 0; i < paradasDesistidas.length; i++) {
+          const p = paradasDesistidas[i];
+          const coordsRaw = await geocodificarDireccion(p);
+          const coords = separarSiEstaApilado(coordsRaw);
+          puntosTotales.push(coords);
+
+          const gestorKey = String(p['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
+          const nombreCorto = sanitizarTexto(gestorKey.split(' ').slice(0, 2).join(' '));
+          const casoSafe = sanitizarTexto(p['Caso']);
+
+          const iconoXRoja = L.divIcon({
+            className: '',
+            html: `<div class="pin-ruta-wrap" title="Cliente Desiste (#${casoSafe})">
+                     <div class="pin-hora-badge" style="background:#991b1b; border-color:#fca5a5; color:#fef2f2;">✖ DESISTE</div>
+                     <div class="pin-x-roja">✖</div>
+                   </div>`,
+            iconSize: [78, 52],
+            iconAnchor: [39, 36]
+          });
+
+          const popupDesiste = `
+            <div style="font-family:Inter,sans-serif; min-width:205px;">
+              <span style="background:#dc2626; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">✖ CLIENTE DESISTE (${nombreCorto})</span><br/>
+              <strong style="display:inline-block; margin-top:4px; color:#991b1b;">#${casoSafe}</strong> - ${sanitizarTexto(p['Nombre del contacto'])}<br/>
+              <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
+              <span style="font-size:11px; color:#991b1b; font-weight:700;">🚫 Veolia informó desistimiento del proceso. No gestionar.</span>
+            </div>
+          `;
+          L.marker(coords, { icon: iconoXRoja }).bindPopup(popupDesiste).addTo(capaMarcadores);
+        }
       }
 
       const esGestorIndividual = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
@@ -3077,6 +3170,7 @@
       const agend = base.filter(c => c['Estado Gestion'] === 'Agendado');
       const reag = base.filter(c => c['Estado Gestion'] === 'Reagendar +3 días');
       const todasEjec = base.filter(c => c['Estado Gestion'] === 'Ejecutado');
+      const desistidos = base.filter(c => c['Estado Gestion'] === 'Cliente Desiste');
 
       const fEjec = document.getElementById('fechaEjecutadas').value;
       const ejecFiltradas = !fEjec
@@ -3090,19 +3184,21 @@
               return (a['Hora Cita'] || '99:99').localeCompare(b['Hora Cita'] || '99:99');
             });
 
-      const pct = Math.round(((agend.length + todasEjec.length) / tot) * 100);
+      const pct = Math.round(((agend.length + todasEjec.length + desistidos.length) / tot) * 100);
 
       document.getElementById('k-pend').textContent = pend.length;
       document.getElementById('k-agend').textContent = agend.length;
       document.getElementById('k-reag').textContent = reag.length;
       const kpiEjecCount = modoFiltroEjecutadas === 'NINGUNO' ? todasEjec.length : ejecFiltradas.length;
       document.getElementById('k-ejec').textContent = kpiEjecCount;
+      document.getElementById('k-desiste').textContent = desistidos.length;
       document.getElementById('k-pct').textContent = `${pct}%`;
 
       document.getElementById('b-pend').style.width = `${Math.round((pend.length / tot) * 100)}%`;
       document.getElementById('b-agend').style.width = `${Math.round((agend.length / tot) * 100)}%`;
       document.getElementById('b-reag').style.width = `${Math.round((reag.length / tot) * 100)}%`;
       document.getElementById('b-ejec').style.width = `${Math.round((kpiEjecCount / tot) * 100)}%`;
+      document.getElementById('b-desiste').style.width = `${Math.round((desistidos.length / tot) * 100)}%`;
       document.getElementById('b-pct').style.width = `${pct}%`;
 
       const q = document.getElementById('buscador').value.toLowerCase().trim();
@@ -3113,10 +3209,10 @@
           return [c['Caso'], c['Comuna'], c['Nombre del contacto'], c['Dirección'], c['Barrio'], c['Teléfono móvil'], c['Estado Gestion']].some(v => String(v || '').toLowerCase().includes(q));
         }
         if (fIzq === 'POR_AGENDAR' && !['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])) return false;
-        if (fIzq === 'TODOS_ACTIVOS' && c['Estado Gestion'] === 'Ejecutado') return false;
-        if (fIzq === 'VENCE_PRONTO' && (c['Estado Gestion'] === 'Ejecutado' || (calcularDiasANS(c) > 1 && (calcularDiasDesdeRadicado(c) === null || calcularDiasDesdeRadicado(c) < 5)))) return false;
+        if (fIzq === 'TODOS_ACTIVOS' && ['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion'])) return false;
+        if (fIzq === 'VENCE_PRONTO' && (['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion']) || (calcularDiasANS(c) > 1 && (calcularDiasDesdeRadicado(c) === null || calcularDiasDesdeRadicado(c) < 5)))) return false;
         if (fIzq === 'MULTICONTRATO' && extraerCantidadContratos(c) < 3) return false;
-        if (fIzq === 'REQUIERE_EVIDENCIA' && obtenerUrlsEvidenciaExistentes(c).length >= 1) return false;
+        if (fIzq === 'REQUIERE_EVIDENCIA' && (c['Estado Gestion'] === 'Cliente Desiste' || obtenerUrlsEvidenciaExistentes(c).length >= 1)) return false;
         if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'TODOS_CON_EJECUTADOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
         return true;
       });
@@ -3150,8 +3246,11 @@
         return dA.localeCompare(dB);
       });
 
+      const desistidosParaMapa = (fIzq === 'Cliente Desiste' || (q && colaOrdenada.some(x => x['Estado Gestion'] === 'Cliente Desiste')))
+        ? colaOrdenada.filter(x => x['Estado Gestion'] === 'Cliente Desiste')
+        : [];
       actualizarEnlaceMapaRuta(rutaActiva);
-      dibujarMapaUnificado(rutaActiva, ejecFiltradas);
+      dibujarMapaUnificado(rutaActiva, ejecFiltradas, desistidosParaMapa);
 
       const contadorTarjetasGestor = {};
       const tarjetasActivasHtml = rutaActiva.map(c => {
@@ -3217,7 +3316,7 @@
 
       // A. Casos con 6 o más días hábiles desde radicado sin ejecutar
       reales.forEach(c => {
-        if (c['Estado Gestion'] === 'Ejecutado') return;
+        if (['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion'])) return;
         const dRad = calcularDiasDesdeRadicado(c);
         if (dRad !== null && dRad >= 6) {
           hallazgos.push({
@@ -3324,6 +3423,7 @@
     function cardHtml(c, contexto, idx) {
       const esTerreno = contexto === 'TERRENO';
       const esEjec = contexto === 'EJECUTADA_TERRENO' || c['Estado Gestion'] === 'Ejecutado';
+      const esDesiste = c['Estado Gestion'] === 'Cliente Desiste';
       const yaAgendado = c['Estado Gestion'] === 'Agendado';
 
       const tels = extraerTelefonos(c['Teléfono móvil']);
@@ -3337,7 +3437,7 @@
 
       const fechaRadStr = String(c['Fecha Radicado'] || '').split('T')[0].slice(0, 10);
       const diasRad = calcularDiasDesdeRadicado(c);
-      const radCritico = !esEjec && diasRad !== null && diasRad >= 5;
+      const radCritico = !esEjec && !esDesiste && diasRad !== null && diasRad >= 5;
       const radBadgeHtml = fechaRadStr
         ? `<span style="display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:6px; font-size:10.5px; font-weight:800; margin-left:4px; ${
             !esEjec && diasRad !== null && diasRad > 6
@@ -3349,7 +3449,7 @@
         : '';
 
       const diasAns = calcularDiasANS(c);
-      const vencePronto = !esEjec && (diasAns <= 1 || radCritico);
+      const vencePronto = !esEjec && !esDesiste && (diasAns <= 1 || radCritico);
       const ansTexto = (diasRad !== null && diasRad > 6)
         ? `🚨 SUPERA 6 DÍAS HÁB. RAD. (${diasRad}d)`
         : (diasRad !== null && diasRad === 6
@@ -3362,7 +3462,7 @@
       const colorGestor = getColorGestor(gestorNombre, est);
       const borderStyle = esEjec ? '' : (esTerreno ? `border-left: 4px solid ${colorGestor};` : '');
 
-      const etiquetaOrden = esEjec ? `✔ Ejecutada #${idx}` : (esTerreno ? `Parada #${idx}` : `Comuna ${sanitizarTexto(c['Comuna'])} • #${idx}`);
+      const etiquetaOrden = esDesiste ? `✖ Desiste #${idx}` : (esEjec ? `✔ Ejecutada #${idx}` : (esTerreno ? `Parada #${idx}` : `Comuna ${sanitizarTexto(c['Comuna'])} • #${idx}`));
       const nCont = extraerCantidadContratos(c);
       const durInfo = calcularDuracionPorContratos(nCont);
       const ventanaTexto = formatearVentanaCita(c['Hora Cita'], nCont);
@@ -3375,6 +3475,16 @@
       const fotosTemp = (!urlsFotos.length && Array.isArray(c._fotosLocalesTemp)) ? c._fotosLocalesTemp : [];
       const botonesDescargaFotosHtml = urlsFotos.length > 0
         ? urlsFotos.map((u, i) => {
+            if (u.startsWith('data:image/')) {
+              const localId = `celda_${casoSafe}_${i}`;
+              memoriaFotosLocal[localId] = u;
+              return `
+                <div style="display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid #93c5fd; border-radius:8px; padding:3px 6px;">
+                  <img src="${u}" onclick="verFotoEnPantallaCompleta('${localId}', 'Caso_${casoSafe}_Foto_${i + 1}')" style="width:28px; height:28px; object-fit:cover; border-radius:5px; cursor:pointer;" title="Toca para ampliar" />
+                  <button type="button" onclick="verFotoEnPantallaCompleta('${localId}', 'Caso_${casoSafe}_Foto_${i + 1}')" class="btn b-call" style="padding:3px 6px; font-size:10.5px;">👁️ Ver ${i + 1}</button>
+                  <button type="button" onclick="descargarFotoLocalAlTelefono('${localId}', 'Caso_${casoSafe}_Foto_${i + 1}.jpg')" class="btn b-green" style="padding:3px 7px; font-size:10.5px;">📥 Guardar</button>
+                </div>`;
+            }
             const fid = extraerDriveFileId(u);
             const enBDLocal = fid && memoriaFotosLocal[fid];
             const dlUrl = sanitizarTexto(convertirAEnlaceDescargaDirecta(u));
@@ -3386,16 +3496,20 @@
                   <button type="button" onclick="descargarFotoLocalAlTelefono('${fid}', 'Caso_${casoSafe}_Foto_${i + 1}.jpg')" class="btn b-green" style="padding:3px 7px; font-size:10.5px;">📥 Guardar</button>
                 </div>`;
             }
-            return `<a href="${dlUrl}" target="_blank" rel="noopener noreferrer" download="Caso_${casoSafe}_Foto_${i + 1}.jpg" class="btn b-map" style="padding:4px 9px; font-size:11px;">☁️ Foto ${i + 1} (Bajando a BD...)</a>`;
+            return `
+              <div style="display:inline-flex; align-items:center; gap:4px;">
+                <button type="button" onclick="forzarDescargaYAbrirFoto('${fid}', '${casoSafe}', ${i + 1}, '${dlUrl}')" class="btn b-green" style="padding:4px 8px; font-size:11px;">📥 Descargar Foto ${i + 1}</button>
+                <a href="${dlUrl}" target="_blank" rel="noopener noreferrer" class="btn b-map" style="padding:4px 7px; font-size:10.5px;">🌐 Abrir</a>
+              </div>`;
           }).join('')
         : fotosTemp.map((b64, i) => `<a href="${b64}" download="Caso_${casoSafe}_Foto_${i + 1}.jpg" class="btn b-map" style="padding:4px 9px; font-size:11px;">⏳ Foto ${i + 1} (Subiendo...)</a>`).join('');
       const totalFotosMostrar = urlsFotos.length || fotosTemp.length;
 
       return `
-        <div class="card ${esEjec ? 'ejecutada' : (yaAgendado && !esTerreno ? 'agendada-card' : (!esTerreno && vencePronto ? 'prio-alta' : ''))}" style="${borderStyle}">
+        <div class="card ${esDesiste ? 'desistida' : (esEjec ? 'ejecutada' : (yaAgendado && !esTerreno ? 'agendada-card' : (!esTerreno && vencePronto ? 'prio-alta' : '')))}" style="${borderStyle}">
           <div class="card-top">
             <div>
-              <span class="badge-seq" style="background:${esEjec ? '#4f46e5' : (esTerreno ? colorGestor : '#090e1a')};">${etiquetaOrden}</span>
+              <span class="badge-seq" style="background:${esDesiste ? '#dc2626' : (esEjec ? '#4f46e5' : (esTerreno ? colorGestor : '#090e1a'))};">${etiquetaOrden}</span>
               ${esEjec && c['Hora_Ejecucion'] ? `<span class="badge-hora" style="background:#e0e7ff; color:#312e81; border:1px solid #a5b4fc;">✔ Cerró: ${sanitizarTexto(c['Hora_Ejecucion'])}</span>` : ''}
               ${ventanaTexto ? `<span class="badge-hora">⏰ ${sanitizarTexto(ventanaTexto)}</span>` : ''}
               ${nCont >= 2 ? `<span class="badge-multi">🏢 ${durInfo.etiqueta}</span>` : ''}
@@ -3406,7 +3520,7 @@
               ${radBadgeHtml}
               ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
             </div>
-            <span class="badge-st ${stCls}">${esEjec ? '✔ EJECUTADA' : (yaAgendado ? '🗓️ AGENDADO' : sanitizarTexto(est))}</span>
+            <span class="badge-st ${stCls}">${esDesiste ? '✖ CLIENTE DESISTE' : (esEjec ? '✔ EJECUTADA' : (yaAgendado ? '🗓️ AGENDADO' : sanitizarTexto(est)))}</span>
           </div>
 
           <div>
@@ -3432,7 +3546,8 @@
                    <div style="display:flex; gap:5px; flex-wrap:wrap;">${botonesDescargaFotosHtml}</div>
                  </div>`
               : `<div class="evidencia-terreno-bar" style="background:#f0fdf4; border-color:#86efac; color:#166534;">
-                   <span>✅ ${totalFotosMostrar} foto${totalFotosMostrar > 1 ? 's' : ''} cargada${totalFotosMostrar > 1 ? 's' : ''} en Drive (Disponible para descarga en móvil de terreno)</span>
+                   <span>✅ ${totalFotosMostrar} foto${totalFotosMostrar > 1 ? 's' : ''} guardada${totalFotosMostrar > 1 ? 's' : ''} y lista${totalFotosMostrar > 1 ? 's' : ''} para terreno</span>
+                   <div style="display:flex; gap:5px; flex-wrap:wrap;">${botonesDescargaFotosHtml}</div>
                  </div>`
           ) : (yaAgendado ? `
             <div class="alerta-evidencia" style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -3449,6 +3564,7 @@
             </div>
           ` : ''}
 
+          ${esDesiste ? `<div class="alerta-evidencia" style="background:#fee2e2; border:1.5px solid #f87171; color:#991b1b;">✖ <strong>NO GESTIONAR:</strong> Veolia informó que el cliente desistió del proceso.</div>` : ''}
           ${c['Observacion'] ? `<div style="font-size:12px; background:#f8fafc; padding:6px 9px; border-radius:7px; border:1px solid #e2e8f0;">💬 ${sanitizarTexto(c['Observacion'])}</div>` : ''}
 
           <div class="actions">
@@ -3469,11 +3585,12 @@
                 ${contexto === 'EJECUTADA_TERRENO' && !bloqueoTerreno ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;">✏️ Modificar</button>` : ''}
 
                 ${contexto === 'ESCRITORIO' ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
-                ${contexto === 'ESCRITORIO' && (yaAgendado || esEjec) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
-                ${contexto === 'ESCRITORIO' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
-                ${contexto === 'ESCRITORIO' && !esEjec ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green" title="Marcar caso como ejecutado directamente desde escritorio">✅ Ejecutada</button>` : ''}
+                ${contexto === 'ESCRITORIO' && (yaAgendado || esEjec || esDesiste) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
+                ${contexto === 'ESCRITORIO' && !esDesiste ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
+                ${contexto === 'ESCRITORIO' && !esEjec && !esDesiste ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green" title="Marcar caso como ejecutado directamente desde escritorio">✅ Ejecutada</button>` : ''}
+                ${contexto === 'ESCRITORIO' && !esEjec && !esDesiste ? `<button onclick="marcarClienteDesisteRapido('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;" title="Marcar que Veolia informó que el cliente desiste del proceso">✖ Desiste</button>` : ''}
                 ${contexto === 'ESCRITORIO' && esCasoDePrueba(c) ? `<button onclick="eliminarCasoDePrueba('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#b91c1c;" title="Eliminar este caso de prueba">🗑️ Borrar Prueba</button>` : ''}
-                ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && !yaAgendado && !esEjec ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
+                ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && !yaAgendado && !esEjec && !esDesiste ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
               `}
             </div>
           </div>
@@ -3656,6 +3773,41 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       }
     }
 
+    async function marcarClienteDesisteRapido(id) {
+      const c = casos.find(x => String(x['Caso']) === String(id));
+      if (!c) return;
+      const obsRaw = prompt(
+        `Confirmar que el CLIENTE DESISTE del Caso #${c['Caso']} (${c['Dirección']}).\nEste caso quedará marcado con ✖ roja y NO se agendará ni ejecutará.\n\nMotivo / Nota de Veolia:`,
+        c['Observacion'] || 'Veolia informa que el cliente desiste del proceso.'
+      );
+      if (obsRaw === null) return;
+      const obs = String(obsRaw).replace(/[<>"']/g, '').trim() || 'Veolia informa que el cliente desiste del proceso.';
+      const operador = sesionActual ? sesionActual.nombreDisplay : 'Oficina';
+      const fechaHoy = obtenerFechaLocalISO(0);
+      const obsFinal = obs.includes(operador) ? obs : `${obs} [Desistimiento registrado ${fechaHoy} por ${operador}]`;
+
+      const payload = {
+        accion: 'ACTUALIZAR',
+        Caso: c['Caso'],
+        'Funcionario Asignado': c['Funcionario Asignado'],
+        'Fecha Cita': '',
+        'Hora Cita': '',
+        'Estado Gestion': 'Cliente Desiste',
+        'Orden Ruta': c['Orden Ruta'] || '',
+        'Observacion': obsFinal,
+        'Intentos_Llamada': c['Intentos_Llamada'] || 0,
+        'Fecha_Primer_Intento': c['Fecha_Primer_Intento'] || '',
+        'Hora_Ejecucion': ''
+      };
+
+      const res = await enviarPayloadConRespaldoOffline(payload, c);
+      if (res.offline) {
+        setSync('warn', `📴 Desistimiento Caso #${c['Caso']} guardado localmente`);
+      } else {
+        setSync('ok', `✖ Caso #${c['Caso']} marcado como CLIENTE DESISTE`);
+      }
+    }
+
     function desbloquearParaModificar() {
       bloqueoHorarioDrawer = false;
       modoModificacionDirecta = true;
@@ -3787,7 +3939,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
 
     function alCambiarEstadoDrawer() {
       const est = document.getElementById('dr-estado').value;
-      if (['Reagendar +3 días', 'Por Llamar', 'Pendiente Validar'].includes(est)) {
+      if (['Reagendar +3 días', 'Por Llamar', 'Pendiente Validar', 'Cliente Desiste'].includes(est)) {
         bloqueoHorarioDrawer = false;
         document.getElementById('dr-hora').value = '';
         document.getElementById('dr-fecha').disabled = false;
@@ -3861,7 +4013,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       if (['Reagendar +3 días', 'Pendiente Validar'].includes(estado)) {
         registrarIntento();
       }
-      if (['Reagendar +3 días', 'Por Llamar', 'Pendiente Validar'].includes(estado)) {
+      if (['Reagendar +3 días', 'Por Llamar', 'Pendiente Validar', 'Cliente Desiste'].includes(estado)) {
         bloqueoHorarioDrawer = false;
         document.getElementById('dr-hora').value = '';
         document.getElementById('dr-fecha').disabled = false;
