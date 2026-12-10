@@ -493,6 +493,45 @@
     .cred-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
     .cred-table th, .cred-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     .cred-table th { background: #f8fafc; font-weight: 800; color: var(--muted); }
+    /* Panel Ejecutivo de Auditoría Integral (Solo lectura + Detección de Errores) */
+    .audit-dashboard {
+      max-width: 1500px; margin: 14px auto 0; padding: 0 16px;
+    }
+    .audit-banner {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+      color: #fff; border-radius: 16px; padding: 16px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: var(--shadow-sm); margin-bottom: 12px;
+    }
+    .audit-grid {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 14px;
+    }
+    @media (max-width: 1024px) { .audit-grid { grid-template-columns: 1fr; } }
+    .audit-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 15px;
+      box-shadow: var(--shadow-xs); overflow: hidden;
+    }
+    .audit-card-head {
+      padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .audit-card-head h3 { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .audit-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .audit-table th {
+      background: #f1f5f9; color: var(--muted); font-size: 10.5px; text-transform: uppercase;
+      padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .audit-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; }
+    .audit-alert-list {
+      max-height: 290px; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .audit-alert-item {
+      border-radius: 10px; padding: 9px 12px; font-size: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .audit-alert-crit { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .audit-alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .audit-alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -598,6 +637,53 @@
       <div class="kpi-lbl"><span>% Avance Ruta</span><span>📈</span></div>
       <div class="kpi-val" id="k-pct">0%</div>
       <div class="prog"><div id="b-pct" style="background:#0f172a; width:0%"></div></div>
+    </div>
+  </section>
+
+  <!-- PANEL EJECUTIVO DE AUDITORÍA INTEGRAL (SOLO VISIBLE PARA PERFIL AUDITORIA) -->
+  <section id="panelAuditoria" class="audit-dashboard hidden">
+    <div class="audit-banner">
+      <div>
+        <div style="font-size:15.5px; font-weight:900; letter-spacing:-0.2px;">🔍 Tablero Ejecutivo de Auditoría, Control de Calidad y Prevención de Errores</div>
+        <div style="font-size:12px; opacity:0.9; margin-top:2px;">Modo Solo Lectura • Supervisión global de cumplimiento (≤ 6 días hábiles), evidencias fotográficas, productividad por gestor y alertas operativas.</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span id="badgeAuditHealth" style="background:rgba(255,255,255,0.16); padding:6px 12px; border-radius:99px; font-size:12px; font-weight:800;">Analizando calidad...</span>
+      </div>
+    </div>
+
+    <div class="audit-grid">
+      <!-- Rendimiento por Gestor -->
+      <div class="audit-card">
+        <div class="audit-card-head">
+          <h3>📊 Rendimiento y Efectividad por Gestor en Terreno</h3>
+          <span style="font-size:11px; color:var(--muted); font-weight:700;">Base real (excluye QA)</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Gestor</th>
+                <th>Asignados</th>
+                <th>Agendados</th>
+                <th>Ejecutados</th>
+                <th>% Efectividad</th>
+                <th>Sin Foto</th>
+              </tr>
+            </thead>
+            <tbody id="auditGestoresBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detector Automático de Errores y Riesgos -->
+      <div class="audit-card">
+        <div class="audit-card-head">
+          <h3>🚨 Detector de Hallazgos, Riesgos ANS y Errores</h3>
+          <span id="auditAlertCount" class="count-pill" style="background:#dc2626;">0</span>
+        </div>
+        <div id="auditAlertsList" class="audit-alert-list"></div>
+      </div>
     </div>
   </section>
 
@@ -888,6 +974,7 @@
           <tr><td><strong>🩷 Martha Benítez</strong></td><td><code>martha</code></td><td><code>mb2026</code></td><td>Solo su ruta + su GPS</td></tr>
           <tr><td><strong>🩵 Deivis Balza</strong></td><td><code>deivis</code></td><td><code>db2026</code></td><td>Solo su ruta + su GPS</td></tr>
           <tr style="background:#f5f3ff;"><td><strong>🧪 Gestor Prueba (QA)</strong></td><td><code>prueba</code></td><td><code>test2026</code></td><td>Aislado (No suma KPIs/Excel)</td></tr>
+          <tr style="background:#eef2ff;"><td><strong>🔍 Auditoría Integral</strong></td><td><code>auditoria</code></td><td><code>audit2026</code></td><td>Solo lectura + Alertas y Estadísticas</td></tr>
         </tbody>
       </table>
       <div style="margin-top:12px; text-align:right;">
@@ -1260,7 +1347,8 @@
       'eliana':     { pass: 'er2026',      rol: 'TERRENO',    perfil: 'ELIANA RUIZ', nombreDisplay: 'Eliana Ruiz' },
       'martha':     { pass: 'mb2026',      rol: 'TERRENO',    perfil: 'MARTHA BENITEZ', nombreDisplay: 'Martha Benítez' },
       'deivis':     { pass: 'db2026',      rol: 'TERRENO',    perfil: 'DEIVIS BALZA', nombreDisplay: 'Deivis Balza' },
-      'prueba':     { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)' }
+      'prueba':     { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)' },
+      'auditoria':  { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Auditoría & Control Calidad' }
     };
 
     function generarOpcionesHorarias() {
@@ -1775,6 +1863,7 @@
 
       if (ses.rol === 'TERRENO') {
         bloqueoTerreno = true;
+        document.getElementById('panelAuditoria').classList.add('hidden');
         document.getElementById('btnSubirExcel').classList.add('hidden');
         document.getElementById('btnRecuperarDrive').classList.add('hidden');
         document.getElementById('btnCrearPrueba').classList.add('hidden');
@@ -1800,6 +1889,25 @@
           document.getElementById('headerTitle').textContent = '🛵 Mi Ruta & GPS • GESTIONPQR';
         }
         cambiarModo('TERRENO');
+      } else if (ses.rol === 'AUDITORIA') {
+        bloqueoTerreno = false;
+        sel.value = 'TODOS';
+        sel.classList.remove('hidden');
+        badgeFijo.textContent = `🔍 AUDITORÍA (SOLO LECTURA)`;
+        badgeFijo.style.background = '#312e81';
+        badgeFijo.style.borderColor = '#818cf8';
+        badgeFijo.classList.remove('hidden');
+        document.getElementById('panelAuditoria').classList.remove('hidden');
+        document.getElementById('btnSubirExcel').classList.add('hidden');
+        document.getElementById('btnRecuperarDrive').classList.add('hidden');
+        document.getElementById('btnCrearPrueba').classList.add('hidden');
+        document.getElementById('btnCredenciales').classList.remove('hidden');
+        document.getElementById('btnBajarFotosBD').classList.add('hidden');
+        document.getElementById('btnExportarExcel').classList.remove('hidden');
+        document.getElementById('kpiCardPend').classList.remove('hidden');
+        document.getElementById('kpiCardReag').classList.remove('hidden');
+        document.getElementById('headerTitle').textContent = '🔍 Consola de Auditoría Integral & Control • GESTIONPQR';
+        cambiarModo('ESCRITORIO');
       } else {
         bloqueoTerreno = false;
         sel.value = 'TODOS';
@@ -1808,6 +1916,7 @@
         badgeFijo.style.background = '#1e293b';
         badgeFijo.style.borderColor = '#38bdf8';
         badgeFijo.classList.remove('hidden');
+        document.getElementById('panelAuditoria').classList.add('hidden');
         document.getElementById('btnSubirExcel').classList.remove('hidden');
         document.getElementById('btnRecuperarDrive').classList.remove('hidden');
         document.getElementById('btnCrearPrueba').classList.remove('hidden');
@@ -2863,7 +2972,132 @@
 
       document.getElementById('listaRuta').innerHTML = (tarjetasActivasHtml + tarjetasEjecHtml) ||
         '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin inspecciones agendadas o ejecutadas para los filtros seleccionados.</p>';
+
+      renderPanelAuditoria();
     }
+
+    function renderPanelAuditoria() {
+      if (!sesionActual || sesionActual.rol !== 'AUDITORIA') return;
+      const reales = casos.filter(c => !esCasoDePrueba(c));
+      const hoyStr = obtenerFechaLocalISO(0);
+
+      // 1. Tabla de productividad por gestor
+      const gestoresLista = [
+        'JUAN CAMILO MORA RENGIFO',
+        'JEFERSON TOLOZA TOLOZA',
+        'ELIANA RUIZ',
+        'MARTHA BENITEZ',
+        'DEIVIS BALZA'
+      ];
+
+      const tbodyG = document.getElementById('auditGestoresBody');
+      if (tbodyG) {
+        tbodyG.innerHTML = gestoresLista.map(gName => {
+          const sub = reales.filter(c => String(c['Funcionario Asignado'] || '').toUpperCase().trim() === gName);
+          const ag = sub.filter(c => c['Estado Gestion'] === 'Agendado');
+          const ej = sub.filter(c => c['Estado Gestion'] === 'Ejecutado');
+          const sinFoto = ag.filter(c => obtenerUrlsEvidenciaExistentes(c).length === 0).length;
+          const pctEf = sub.length ? Math.round((ej.length / sub.length) * 100) : 0;
+          const colorG = COLORES_GESTOR[gName] || '#0f172a';
+          const nombreCorto = sanitizarTexto(gName.split(' ').slice(0, 2).join(' '));
+          return `
+            <tr>
+              <td><span class="gestor-pill" style="background:${colorG};">${nombreCorto}</span></td>
+              <td><strong>${sub.length}</strong></td>
+              <td style="color:#0284c7; font-weight:700;">${ag.length}</td>
+              <td style="color:#059669; font-weight:800;">${ej.length}</td>
+              <td><strong>${pctEf}%</strong></td>
+              <td>${sinFoto > 0 ? `<span style="background:#fee2e2; color:#b91c1c; padding:2px 7px; border-radius:99px; font-weight:800; font-size:11px;">⚠️ ${sinFoto}</span>` : '<span style="color:#059669; font-weight:700;">✔ 0</span>'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 2. Detector automático de errores y riesgos operativos
+      const hallazgos = [];
+
+      // A. Casos con 6 o más días hábiles desde radicado sin ejecutar
+      reales.forEach(c => {
+        if (c['Estado Gestion'] === 'Ejecutado') return;
+        const dRad = calcularDiasDesdeRadicado(c);
+        if (dRad !== null && dRad >= 6) {
+          hallazgos.push({
+            nivel: 'crit',
+            caso: c['Caso'],
+            msg: `🚨 <strong>Vencimiento Radicado (${dRad}d háb./6d):</strong> Caso #${sanitizarTexto(c['Caso'])} (${sanitizarTexto(c['Barrio'])}) sigue en estado <em>${sanitizarTexto(c['Estado Gestion'])}</em>.`
+          });
+        } else if (dRad === 5) {
+          hallazgos.push({
+            nivel: 'warn',
+            caso: c['Caso'],
+            msg: `⏰ <strong>Día 5 Hábil (Tope mañana):</strong> Caso #${sanitizarTexto(c['Caso'])} (${sanitizarTexto(c['Barrio'])}) requiere gestión prioritaria.`
+          });
+        }
+      });
+
+      // B. Agendados sin foto de evidencia
+      reales.filter(c => c['Estado Gestion'] === 'Agendado' && obtenerUrlsEvidenciaExistentes(c).length === 0).forEach(c => {
+        hallazgos.push({
+          nivel: 'crit',
+          caso: c['Caso'],
+          msg: `📸 <strong>Agendado sin evidencia:</strong> Caso #${sanitizarTexto(c['Caso'])} (${sanitizarTexto(String(c['Funcionario Asignado'] || '').split(' ')[0])}) no tiene foto cargada en Drive.`
+        });
+      });
+
+      // C. Citas vencidas de días anteriores que quedaron abiertas en "Agendado"
+      reales.filter(c => c['Estado Gestion'] === 'Agendado' && c['Fecha Cita'] && c['Fecha Cita'] < hoyStr).forEach(c => {
+        hallazgos.push({
+          nivel: 'crit',
+          caso: c['Caso'],
+          msg: `🗓️ <strong>Cita pasada sin cierre:</strong> Caso #${sanitizarTexto(c['Caso'])} quedó agendado el ${sanitizarTexto(c['Fecha Cita'])} y no fue marcado Ejecutado ni Reagendado.`
+        });
+      });
+
+      // D. Cruces horarios del mismo gestor el mismo día
+      const porGestorFecha = {};
+      reales.filter(c => c['Estado Gestion'] === 'Agendado' && c['Fecha Cita'] && c['Hora Cita']).forEach(c => {
+        const k = `${String(c['Funcionario Asignado'] || '').toUpperCase().trim()}|${c['Fecha Cita']}`;
+        if (!porGestorFecha[k]) porGestorFecha[k] = [];
+        porGestorFecha[k].push(c);
+      });
+      Object.entries(porGestorFecha).forEach(([k, lista]) => {
+        lista.sort((a, b) => (horaAMinutos(a['Hora Cita']) || 0) - (horaAMinutos(b['Hora Cita']) || 0));
+        for (let i = 1; i < lista.length; i++) {
+          const ant = lista[i - 1];
+          const act = lista[i];
+          const finAnt = (horaAMinutos(ant['Hora Cita']) || 0) + calcularDuracionPorContratos(extraerCantidadContratos(ant)).minutos;
+          const iniAct = horaAMinutos(act['Hora Cita']) || 0;
+          if (iniAct < finAnt) {
+            hallazgos.push({
+              nivel: 'warn',
+              caso: act['Caso'],
+              msg: `⚠️ <strong>Posible cruce horario (${sanitizarTexto(act['Fecha Cita'])}):</strong> #${sanitizarTexto(ant['Caso'])} (${sanitizarTexto(ant['Hora Cita'])}) y #${sanitizarTexto(act['Caso'])} (${sanitizarTexto(act['Hora Cita'])}) con ${sanitizarTexto(k.split('|')[0].split(' ')[0])}.`
+            });
+          }
+        }
+      });
+
+      document.getElementById('auditAlertCount').textContent = hallazgos.length;
+      const badgeHealth = document.getElementById('badgeAuditHealth');
+      if (badgeHealth) {
+        badgeHealth.textContent = hallazgos.length === 0
+          ? '✅ Operación sin novedades críticas'
+          : `⚠️ ${hallazgos.length} hallazgo(s) detectado(s)`;
+      }
+
+      const listEl = document.getElementById('auditAlertsList');
+      if (listEl) {
+        listEl.innerHTML = hallazgos.length
+          ? hallazgos.map(h => `
+              <div class="audit-alert-item audit-alert-${h.nivel}">
+                <div>${h.msg}</div>
+                <button type="button" onclick="document.getElementById('buscador').value='${sanitizarTexto(h.caso)}'; renderAll();" class="btn b-dark" style="padding:4px 8px; font-size:11px;">🔎 Ver Caso</button>
+              </div>
+            `).join('')
+          : '<div style="text-align:center; color:#059669; font-weight:700; padding:24px;">✅ Excelente: No hay casos vencidos, ni agendados sin foto, ni cruces horarios.</div>';
+      }
+    }
+
 
     function actualizarEnlaceMapaRuta(paradas) {
       const btn = document.getElementById('btnRutaGoogleMaps');
@@ -3018,17 +3252,21 @@
               ${telCels.map((tc, i) => `<a href="${tc.waUri}&text=${waMsg}" target="_blank" rel="noopener noreferrer" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-wa">💬 ${telCels.length > 1 ? 'Chat ' + (i + 1) : 'Chat'}</a>`).join('')}
               <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn b-map">🗺️ Mapa</a>
 
-              ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir fecha, hora, gestor o datos de esta cita">✏️ Modificar</button>` : ''}
-              ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
-              ${esTerreno && est === 'Agendado' ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green">✅ Ya Ejecutada</button>` : ''}
-              ${contexto === 'EJECUTADA_TERRENO' && !bloqueoTerreno ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;">✏️ Modificar</button>` : ''}
+              ${sesionActual && sesionActual.rol === 'AUDITORIA' ? `
+                <button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-call" style="background:#eef2ff; color:#312e81; border:1px solid #c7d2fe;">👁️ Auditar Detalle</button>
+              ` : `
+                ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir fecha, hora, gestor o datos de esta cita">✏️ Modificar</button>` : ''}
+                ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
+                ${esTerreno && est === 'Agendado' ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green">✅ Ya Ejecutada</button>` : ''}
+                ${contexto === 'EJECUTADA_TERRENO' && !bloqueoTerreno ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;">✏️ Modificar</button>` : ''}
 
-              ${contexto === 'ESCRITORIO' ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
-              ${contexto === 'ESCRITORIO' && (yaAgendado || esEjec) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
-              ${contexto === 'ESCRITORIO' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
-              ${contexto === 'ESCRITORIO' && !esEjec ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green" title="Marcar caso como ejecutado directamente desde escritorio">✅ Ejecutada</button>` : ''}
-              ${contexto === 'ESCRITORIO' && esCasoDePrueba(c) ? `<button onclick="eliminarCasoDePrueba('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#b91c1c;" title="Eliminar este caso de prueba">🗑️ Borrar Prueba</button>` : ''}
-              ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && !yaAgendado && !esEjec ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
+                ${contexto === 'ESCRITORIO' ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
+                ${contexto === 'ESCRITORIO' && (yaAgendado || esEjec) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
+                ${contexto === 'ESCRITORIO' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
+                ${contexto === 'ESCRITORIO' && !esEjec ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green" title="Marcar caso como ejecutado directamente desde escritorio">✅ Ejecutada</button>` : ''}
+                ${contexto === 'ESCRITORIO' && esCasoDePrueba(c) ? `<button onclick="eliminarCasoDePrueba('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#b91c1c;" title="Eliminar este caso de prueba">🗑️ Borrar Prueba</button>` : ''}
+                ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && !yaAgendado && !esEjec ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
+              `}
             </div>
           </div>
         </div>
@@ -3402,6 +3640,10 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
 
     async function guardarCaso() {
       if (!current) return;
+      if (sesionActual && sesionActual.rol === 'AUDITORIA') {
+        alert('🔍 Perfil de Auditoría en modo Solo Lectura: No se permiten modificaciones en la base operativa.');
+        return;
+      }
       const est = document.getElementById('dr-estado').value;
       const horaElegida = document.getElementById('dr-hora').value;
 
