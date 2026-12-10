@@ -223,14 +223,14 @@
       background: #fff; border: 1px solid #6ee7b7; color: #065f46;
       padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
-    .exec-chip-btn.active { background: #059669; color: #fff; border-color: #059669; }
+    .exec-chip-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
 
     .toggle-exec-btn {
       background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46;
       padding: 5px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
     }
-    .toggle-exec-btn.on { background: #10b981; border-color: #059669; color: #fff; }
+    .toggle-exec-btn.on { background: #4f46e5; border-color: #3730a3; color: #fff; }
 
     .legend-bar {
       padding: 8px 14px; background: #f8fafc; border-bottom: 1px solid var(--border);
@@ -258,10 +258,10 @@
       font-weight: 800; font-size: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.35);
     }
     .pin-check-verde {
-      background: #10b981; color: #fff; border: 2.5px solid #fff;
-      border-radius: 50%; width: 28px; height: 28px;
+      background: linear-gradient(135deg, #4338ca, #6366f1); color: #fff; border: 2.5px solid #fff;
+      border-radius: 9px; width: 32px; height: 28px;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 14px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.45);
+      font-weight: 900; font-size: 11.5px; box-shadow: 0 4px 12px rgba(67, 56, 202, 0.5);
     }
     .pin-gps-moto {
       position: relative;
@@ -307,7 +307,7 @@
     }
     .crono-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
     .crono-table tr.row-retraso { background: #fef2f2; }
-    .crono-table tr.row-ejecutada { background: #f0fdf4; }
+    .crono-table tr.row-ejecutada { background: #eef2ff; }
 
     .badge-timer {
       display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px;
@@ -341,7 +341,7 @@
     .card:hover { box-shadow: var(--shadow-sm); }
     .card.prio-alta { border-left: 4px solid var(--danger); }
     .card.agendada-card { border-left: 4px solid var(--brand); background: #f8fafc; }
-    .card.ejecutada { border-left: 4px solid var(--emerald); background: #f0fdf4; }
+    .card.ejecutada { border-left: 4px solid #4f46e5; background: #eef2ff; }
 
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .badge-seq { background: var(--dark); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
@@ -352,7 +352,7 @@
     .st-Pendiente { background: #fff7ed; color: #c2410c; }
     .st-Reagendar { background: var(--amber-soft); color: #b45309; }
     .st-Agendado { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; font-weight: 800; }
-    .st-Ejecutado { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; font-weight: 800; }
+    .st-Ejecutado { background: #e0e7ff; color: #312e81; border: 1px solid #a5b4fc; font-weight: 800; }
 
     .gestor-pill {
       display: inline-flex; align-items: center; gap: 5px;
@@ -749,15 +749,15 @@
           <span style="font-size:12px; font-weight:800; color:#0369a1;">Activas: <span id="cnt-ruta">0</span></span>
         </div>
 
-        <div class="exec-filter-bar">
+        <div class="exec-filter-bar" style="background:#eef2ff; border-bottom-color:#c7d2fe;">
           <div class="day-chips">
-            <span style="font-size:11.5px; font-weight:800; color:#065f46;">✅ Ejecutadas en vivo:</span>
-            <button type="button" id="btnExecHoy" onclick="activarEjecutadasHoy()" class="exec-chip-btn active" title="Ver en el mapa las ejecutadas hoy con su hora de cierre">Hoy</button>
+            <span style="font-size:11.5px; font-weight:800; color:#312e81;">🏁 Ejecutadas en vivo:</span>
+            <button type="button" id="btnExecHoy" onclick="activarEjecutadasHoy()" class="exec-chip-btn active" style="border-color:#a5b4fc;" title="Ver en el mapa las ejecutadas hoy con su hora de cierre">Hoy</button>
             <input type="date" id="fechaEjecutadas" onchange="seleccionarDiaEjecutadas()" class="inp" style="padding:4px 8px; font-size:12px;" title="Selecciona una fecha en el calendario para ver las ejecutadas de ese día" />
-            <button type="button" id="btnLimpiarExec" onclick="limpiarFechaEjecutadas()" class="exec-chip-btn" title="Ocultar ejecutadas del mapa">🙈 Ocultar</button>
+            <button type="button" id="btnLimpiarExec" onclick="limpiarFechaEjecutadas()" class="exec-chip-btn" style="border-color:#a5b4fc; color:#312e81;" title="Ocultar ejecutadas del mapa">🙈 Ocultar</button>
           </div>
 
-          <span id="badgeExecInfo" class="toggle-exec-btn on" style="cursor:default;">
+          <span id="badgeExecInfo" class="toggle-exec-btn on" style="cursor:default; background:#4f46e5; border-color:#3730a3;">
             👁️ Mostrando (<span id="cnt-exec-terreno">0</span>)
           </span>
         </div>
@@ -769,7 +769,7 @@
           <span class="legend-item"><span class="legend-dot" style="background:#ea580c;"></span> Eliana Ruiz</span>
           <span class="legend-item"><span class="legend-dot" style="background:#db2777;"></span> Martha Benítez</span>
           <span class="legend-item"><span class="legend-dot" style="background:#0891b2;"></span> Deivis Balza</span>
-          <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span> Ejecutada (✓)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#4f46e5; border-radius:4px;"></span> Ejecutada (🏁)</span>
         </div>
 
         <div id="mapaUnificado"></div>
@@ -1669,7 +1669,7 @@
     }
 
     function getColorGestor(nombre, estado) {
-      if (estado === 'Ejecutado') return '#10b981';
+      if (estado === 'Ejecutado') return '#4f46e5';
       const key = String(nombre || '').toUpperCase().trim();
       return COLORES_GESTOR[key] || '#0f172a';
     }
@@ -2439,16 +2439,16 @@
           const iconoVerde = L.divIcon({
             className: '',
             html: `<div class="pin-ruta-wrap" title="Ejecución #${ordenRealEjec}${horaEjec ? ' a las ' + horaEjec : ''}">
-                     <div class="pin-hora-badge" style="background:#065f46; border-color:#6ee7b7; color:#ecfdf5;">${horaEjec ? '✓ ' + horaEjec : '✓ Cerrada'}</div>
-                     <div class="pin-check-verde" style="font-size:12px;">✓${ordenRealEjec}</div>
+                     <div class="pin-hora-badge" style="background:#312e81; border-color:#a5b4fc; color:#eef2ff;">${horaEjec ? '🏁 ' + horaEjec : '🏁 Cerrada'}</div>
+                     <div class="pin-check-verde">🏁${ordenRealEjec}</div>
                    </div>`,
-            iconSize: [76, 52],
-            iconAnchor: [38, 36]
+            iconSize: [80, 52],
+            iconAnchor: [40, 36]
           });
 
           const popupHtml = `
             <div style="font-family:Inter,sans-serif; min-width:205px;">
-              <span style="background:#10b981; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">✓ EJECUCIÓN #${ordenRealEjec} (${nombreCorto})</span><br/>
+              <span style="background:#4f46e5; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">🏁 EJECUCIÓN #${ordenRealEjec} (${nombreCorto})</span><br/>
               <strong style="display:inline-block; margin-top:4px;">#${sanitizarTexto(p['Caso'])}</strong> - ${sanitizarTexto(p['Nombre del contacto'])}<br/>
               <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
               <span style="font-size:11px; color:#475569;">📅 Fecha: ${sanitizarTexto(p['Fecha Cita'])} ${horaEjec ? '• ⏱️ Cierre real: <strong>' + horaEjec + '</strong>' : ''}</span>
@@ -2915,7 +2915,7 @@
         return {
           cls: 't-ok',
           rowCls: 'row-ejecutada',
-          texto: `✓ Ejecutada ${sanitizarTexto(item['Hora_Ejecucion'] || '')}${diffStr}`
+          texto: `🏁 Ejecutada ${sanitizarTexto(item['Hora_Ejecucion'] || '')}${diffStr}`
         };
       }
 
@@ -3362,7 +3362,7 @@
       const colorGestor = getColorGestor(gestorNombre, est);
       const borderStyle = esEjec ? '' : (esTerreno ? `border-left: 4px solid ${colorGestor};` : '');
 
-      const etiquetaOrden = esEjec ? `✓ Ejecutada #${idx}` : (esTerreno ? `Parada #${idx}` : `Comuna ${sanitizarTexto(c['Comuna'])} • #${idx}`);
+      const etiquetaOrden = esEjec ? `🏁 Ejecutada #${idx}` : (esTerreno ? `Parada #${idx}` : `Comuna ${sanitizarTexto(c['Comuna'])} • #${idx}`);
       const nCont = extraerCantidadContratos(c);
       const durInfo = calcularDuracionPorContratos(nCont);
       const ventanaTexto = formatearVentanaCita(c['Hora Cita'], nCont);
@@ -3395,8 +3395,8 @@
         <div class="card ${esEjec ? 'ejecutada' : (yaAgendado && !esTerreno ? 'agendada-card' : (!esTerreno && vencePronto ? 'prio-alta' : ''))}" style="${borderStyle}">
           <div class="card-top">
             <div>
-              <span class="badge-seq" style="background:${esEjec ? '#10b981' : (esTerreno ? colorGestor : '#090e1a')};">${etiquetaOrden}</span>
-              ${esEjec && c['Hora_Ejecucion'] ? `<span class="badge-hora" style="background:#d1fae5; color:#065f46; border:1px solid #6ee7b7;">⏱️ Cerró: ${sanitizarTexto(c['Hora_Ejecucion'])}</span>` : ''}
+              <span class="badge-seq" style="background:${esEjec ? '#4f46e5' : (esTerreno ? colorGestor : '#090e1a')};">${etiquetaOrden}</span>
+              ${esEjec && c['Hora_Ejecucion'] ? `<span class="badge-hora" style="background:#e0e7ff; color:#312e81; border:1px solid #a5b4fc;">🏁 Cerró: ${sanitizarTexto(c['Hora_Ejecucion'])}</span>` : ''}
               ${ventanaTexto ? `<span class="badge-hora">⏰ ${sanitizarTexto(ventanaTexto)}</span>` : ''}
               ${nCont >= 2 ? `<span class="badge-multi">🏢 ${durInfo.etiqueta}</span>` : ''}
               ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
@@ -3406,7 +3406,7 @@
               ${radBadgeHtml}
               ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
             </div>
-            <span class="badge-st ${stCls}">${esEjec ? '✓ EJECUTADA' : (yaAgendado ? '🗓️ AGENDADO' : sanitizarTexto(est))}</span>
+            <span class="badge-st ${stCls}">${esEjec ? '🏁 EJECUTADA' : (yaAgendado ? '🗓️ AGENDADO' : sanitizarTexto(est))}</span>
           </div>
 
           <div>
@@ -3423,7 +3423,7 @@
             <div class="motivo-txt">${sanitizarTexto(c['Proceso'])} • ${sanitizarTexto(c['Motivo 2'])} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + sanitizarTexto(String(c['FECHA LIMITE RADICADO']).slice(0,10)) : ''}</div>
           </div>
 
-          ${c['Fecha Cita'] ? `<div style="font-size:12px; font-weight:700; color:${esEjec ? '#065f46' : '#0369a1'};">🗓️ Fecha: ${sanitizarTexto(c['Fecha Cita'])} ${ventanaTexto ? '• ' + sanitizarTexto(ventanaTexto) : ''} ${c['Hora_Ejecucion'] ? '• ✓ Cierre: ' + sanitizarTexto(c['Hora_Ejecucion']) : ''}</div>` : ''}
+          ${c['Fecha Cita'] ? `<div style="font-size:12px; font-weight:700; color:${esEjec ? '#312e81' : '#0369a1'};">🗓️ Fecha: ${sanitizarTexto(c['Fecha Cita'])} ${ventanaTexto ? '• ' + sanitizarTexto(ventanaTexto) : ''} ${c['Hora_Ejecucion'] ? '• ✓ Cierre: ' + sanitizarTexto(c['Hora_Ejecucion']) : ''}</div>` : ''}
 
           ${totalFotosMostrar > 0 ? (
             sesionActual && sesionActual.rol === 'TERRENO'
