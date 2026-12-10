@@ -751,13 +751,14 @@
 
         <div class="exec-filter-bar">
           <div class="day-chips">
-            <span style="font-size:11.5px; font-weight:800; color:#065f46;">✅ Ejecutadas:</span>
+            <span style="font-size:11.5px; font-weight:800; color:#065f46;">✅ Ejecutadas en vivo:</span>
+            <button type="button" id="btnExecHoy" onclick="activarEjecutadasHoy()" class="exec-chip-btn active" title="Ver en el mapa las ejecutadas hoy con su hora de cierre">Hoy</button>
             <input type="date" id="fechaEjecutadas" onchange="seleccionarDiaEjecutadas()" class="inp" style="padding:4px 8px; font-size:12px;" title="Selecciona una fecha en el calendario para ver las ejecutadas de ese día" />
-            <button type="button" id="btnLimpiarExec" onclick="limpiarFechaEjecutadas()" class="exec-chip-btn hidden" title="Quitar fecha y ocultar ejecutadas">✖ Ocultar</button>
+            <button type="button" id="btnLimpiarExec" onclick="limpiarFechaEjecutadas()" class="exec-chip-btn" title="Ocultar ejecutadas del mapa">🙈 Ocultar</button>
           </div>
 
-          <span id="badgeExecInfo" class="toggle-exec-btn" style="cursor:default;">
-            🙈 Ocultas (<span id="cnt-exec-terreno">0</span>)
+          <span id="badgeExecInfo" class="toggle-exec-btn on" style="cursor:default;">
+            👁️ Mostrando (<span id="cnt-exec-terreno">0</span>)
           </span>
         </div>
 
@@ -1720,17 +1721,27 @@
       actualizarDisponibilidadHoraria(false);
     }
 
+    function activarEjecutadasHoy() {
+      const inp = document.getElementById('fechaEjecutadas');
+      if (inp) inp.value = obtenerFechaLocalISO(0);
+      seleccionarDiaEjecutadas();
+    }
+
     function seleccionarDiaEjecutadas() {
       const inp = document.getElementById('fechaEjecutadas');
       const btnLimpiar = document.getElementById('btnLimpiarExec');
+      const btnHoy = document.getElementById('btnExecHoy');
+      const hoy = obtenerFechaLocalISO(0);
       if (inp && inp.value) {
         modoFiltroEjecutadas = 'CUSTOM';
         mostrarEjecEnMapa = true;
         if (btnLimpiar) btnLimpiar.classList.remove('hidden');
+        if (btnHoy) btnHoy.classList.toggle('active', inp.value === hoy);
       } else {
         modoFiltroEjecutadas = 'NINGUNO';
         mostrarEjecEnMapa = false;
         if (btnLimpiar) btnLimpiar.classList.add('hidden');
+        if (btnHoy) btnHoy.classList.remove('active');
       }
       actualizarBotonToggleExec();
       renderAll();
@@ -2415,16 +2426,17 @@
 
           const gestorKey = String(p['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
           const nombreCorto = sanitizarTexto(gestorKey.split(' ').slice(0, 2).join(' '));
-          const horaEjec = p['Hora_Ejecucion'] ? sanitizarTexto(parseHora(p['Hora_Ejecucion'])) : '';
+          const rawHE = p['Hora_Ejecucion'] || p['Hora Ejecucion'] || '';
+          const horaEjec = rawHE ? sanitizarTexto(parseHora(rawHE)) : '';
 
           const iconoVerde = L.divIcon({
             className: '',
             html: `<div class="pin-ruta-wrap" title="Ejecutada${horaEjec ? ' a las ' + horaEjec : ''}">
-                     ${horaEjec ? `<div class="pin-hora-badge" style="background:#065f46; border-color:#6ee7b7;">✓ ${horaEjec}</div>` : ''}
+                     <div class="pin-hora-badge" style="background:#065f46; border-color:#6ee7b7; color:#ecfdf5;">${horaEjec ? '✓ ' + horaEjec : '✓ Cerrada'}</div>
                      <div class="pin-check-verde">✓</div>
                    </div>`,
-            iconSize: [64, 50],
-            iconAnchor: [32, 35]
+            iconSize: [74, 52],
+            iconAnchor: [37, 36]
           });
 
           const popupHtml = `
@@ -2783,7 +2795,7 @@
             'Caso': id,
             'Fecha Cita': tieneCitaActiva || estLimpio === 'Reagendar +3 días' ? String(c['Fecha Cita'] || '').split('T')[0].slice(0, 10) : '',
             'Hora Cita': tieneCitaActiva ? parseHora(c['Hora Cita']) : '',
-            'Hora_Ejecucion': c['Hora_Ejecucion'] ? parseHora(c['Hora_Ejecucion']) : '',
+            'Hora_Ejecucion': (c['Hora_Ejecucion'] || c['Hora Ejecucion']) ? parseHora(c['Hora_Ejecucion'] || c['Hora Ejecucion']) : '',
             'Estado Gestion': estLimpio,
             'Intentos_Llamada': Number(c['Intentos_Llamada'] || 0),
             'Multicontrato': extraerCantidadContratos(c)
@@ -3359,6 +3371,7 @@
           <div class="card-top">
             <div>
               <span class="badge-seq" style="background:${esEjec ? '#10b981' : (esTerreno ? colorGestor : '#090e1a')};">${etiquetaOrden}</span>
+              ${esEjec && c['Hora_Ejecucion'] ? `<span class="badge-hora" style="background:#d1fae5; color:#065f46; border:1px solid #6ee7b7;">⏱️ Cerró: ${sanitizarTexto(c['Hora_Ejecucion'])}</span>` : ''}
               ${ventanaTexto ? `<span class="badge-hora">⏰ ${sanitizarTexto(ventanaTexto)}</span>` : ''}
               ${nCont >= 2 ? `<span class="badge-multi">🏢 ${durInfo.etiqueta}</span>` : ''}
               ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
@@ -3998,7 +4011,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       reader.readAsBinaryString(file);
     }
 
-    limpiarFechaEjecutadas();
+    activarEjecutadasHoy();
     seleccionarDiaRapido('HOY');
 
     const sesionGuardada = localStorage.getItem('gestionpqr_sesion') || sessionStorage.getItem('gestionpqr_sesion');
