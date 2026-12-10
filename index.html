@@ -1621,11 +1621,14 @@
     function normalizarDirParaMapa(dir) {
       return String(dir || '')
         .toUpperCase()
-        .replace(/APTO.*|BLOQUE.*|PISO.*/g, '')
-        .replace(/^CL|^CLL/g, 'CALLE')
-        .replace(/^CR|^KR/g, 'CARRERA')
-        .replace(/^DG/g, 'DIAGONAL')
-        .replace(/^TV|^TR/g, 'TRANSVERSAL')
+        .replace(/APTO.*|BLOQUE.*|PISO.*|CASA.*|LOCAL.*/g, '')
+        .replace(/^CL\s+|^CLL\s+/g, 'CALLE ')
+        .replace(/^CR\s+|^KR\s+|^KRA\s+/g, 'CARRERA ')
+        .replace(/^DG\s+|^DIAG\s+/g, 'DIAGONAL ')
+        .replace(/^TV\s+|^TR\s+|^TRANSV\s+/g, 'TRANSVERSAL ')
+        .replace(/\s+(CL|CLL)\s+/g, ' # ')
+        .replace(/\s+(CR|KR)\s+/g, ' # ')
+        .replace(/\s*-\s*/g, '-')
         .replace(/\s+/g, ' ')
         .trim();
     }
@@ -1918,10 +1921,30 @@
       const puntosTotales = [];
       const rutasPorGestor = {};
       const contadoresPorGestor = {};
+      const ubicacionesOcupadas = [];
+
+      function separarSiEstaApilado(coordsBase) {
+        let lat = coordsBase[0];
+        let lng = coordsBase[1];
+        let intentos = 0;
+        while (intentos < 24) {
+          const hayCercano = ubicacionesOcupadas.some(u => calcularDistanciaMetros(lat, lng, u[0], u[1]) < 32);
+          if (!hayCercano) break;
+          intentos++;
+          const angulo = (intentos * 137.5) * (Math.PI / 180);
+          const radio = 0.00036 * Math.ceil(intentos / 6);
+          lat = coordsBase[0] + Math.cos(angulo) * radio;
+          lng = coordsBase[1] + Math.sin(angulo) * radio;
+        }
+        const res = [lat, lng];
+        ubicacionesOcupadas.push(res);
+        return res;
+      }
 
       for (let i = 0; i < paradasActivas.length; i++) {
         const p = paradasActivas[i];
-        const coords = await geocodificarDireccion(p);
+        const coordsRaw = await geocodificarDireccion(p);
+        const coords = separarSiEstaApilado(coordsRaw);
         puntosTotales.push(coords);
 
         const gestorKey = String(p['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
@@ -2695,6 +2718,7 @@
               ${contexto === 'ESCRITORIO' ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
               ${contexto === 'ESCRITORIO' && (yaAgendado || esEjec) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
               ${contexto === 'ESCRITORIO' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
+              ${contexto === 'ESCRITORIO' && !esEjec ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green" title="Marcar caso como ejecutado directamente desde escritorio">✅ Ejecutada</button>` : ''}
               ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && !yaAgendado && !esEjec ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
             </div>
           </div>
