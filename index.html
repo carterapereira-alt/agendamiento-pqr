@@ -775,7 +775,7 @@
             <thead>
               <tr>
                 <th>Orden / Ventana</th>
-                <th>Dirección y Contratos</th>
+                <th>Caso, Dirección y Contratos</th>
                 <th>Distancia GPS</th>
                 <th>Cronómetro / Alerta</th>
               </tr>
@@ -1679,22 +1679,21 @@
       const cA = String(comunaA || '').trim();
       const cB = String(comunaB || '').trim();
 
+      if ((bA && bA === bB) || (cA && cA === cB)) {
+        return { distanciaM: 800, minutosExtra: 0, etiquetaZona: `Mismo sector / Comuna ${cB || cA} (Continuidad inmediata)` };
+      }
+
       if (!coordsA || !coordsB) {
-        if (bA && bA === bB) return { distanciaM: 500, minutosExtra: 0, etiquetaZona: 'Mismo barrio (Continuidad inmediata)' };
-        if (cA && cA === cB) return { distanciaM: 1800, minutosExtra: 15, etiquetaZona: `Misma comuna ${cA} (+15m)` };
-        return { distanciaM: 3500, minutosExtra: 15, etiquetaZona: 'Traslado sectorial (+15m)' };
+        return { distanciaM: 2500, minutosExtra: 15, etiquetaZona: 'Cambio de comuna (+15m)' };
       }
 
       const lineaRectaM = calcularDistanciaMetros(coordsA[0], coordsA[1], coordsB[0], coordsB[1]);
       const distanciaVialM = Math.round(lineaRectaM * 1.25);
 
-      if (bA && bA === bB || distanciaVialM <= 1200) {
-        return { distanciaM: distanciaVialM, minutosExtra: 0, etiquetaZona: 'Mismo sector / ≤1.2 km (0m extra)' };
+      if (distanciaVialM <= 2500) {
+        return { distanciaM: distanciaVialM, minutosExtra: 0, etiquetaZona: `Zona cercana (~${(distanciaVialM/1000).toFixed(1)} km • 0m extra)` };
       }
-      if (cA && cA === cB || distanciaVialM <= 3200) {
-        return { distanciaM: distanciaVialM, minutosExtra: 15, etiquetaZona: `Zona cercana (~${(distanciaVialM/1000).toFixed(1)} km • +15m)` };
-      }
-      return { distanciaM: distanciaVialM, minutosExtra: 30, etiquetaZona: `Sector distante (~${(distanciaVialM/1000).toFixed(1)} km • +30m)` };
+      return { distanciaM: distanciaVialM, minutosExtra: 15, etiquetaZona: `Otra comuna (~${(distanciaVialM/1000).toFixed(1)} km • +15m)` };
     }
 
     function formatearDistancia(metros) {
@@ -2128,18 +2127,11 @@
           String(x['Funcionario Asignado'] || '').toUpperCase().trim() === gestor &&
           x['Fecha Cita'] === fecha &&
           x['Hora Cita'] &&
-          ['Agendado', 'Ejecutado'].includes(x['Estado Gestion'])
+          x['Estado Gestion'] === 'Agendado'
         )
         .map(c => {
           const ini = horaAMinutos(c['Hora Cita']);
           const d = calcularDuracionPorContratos(extraerCantidadContratos(c)).minutos;
-          let finReal = ini + d;
-          if (c['Estado Gestion'] === 'Ejecutado' && c['Hora_Ejecucion']) {
-            const finEjec = horaAMinutos(c['Hora_Ejecucion']);
-            if (finEjec !== null && finEjec > ini) {
-              finReal = Math.min(finReal, finEjec);
-            }
-          }
           return {
             caso: sanitizarTexto(c['Caso']),
             dir: sanitizarTexto(c['Dirección']),
@@ -2147,8 +2139,8 @@
             comuna: c['Comuna'],
             horaStr: c['Hora Cita'],
             ini,
-            fin: finReal,
-            duracion: finReal - ini,
+            fin: ini + d,
+            duracion: d,
             coords: obtenerCoordsBaseRapido(c)
           };
         })
@@ -2638,12 +2630,14 @@
 
         casos = listaCasos.map(c => {
           const id = String(c['Caso'] || c['Caso '] || '').trim();
+          const estLimpio = c['Estado Gestion'] || 'Por Llamar';
+          const tieneCitaActiva = ['Agendado', 'Ejecutado'].includes(estLimpio);
           const baseObj = {
             ...c,
             'Caso': id,
-            'Fecha Cita': String(c['Fecha Cita'] || '').split('T')[0].slice(0, 10),
-            'Hora Cita': parseHora(c['Hora Cita']),
-            'Estado Gestion': c['Estado Gestion'] || 'Por Llamar',
+            'Fecha Cita': tieneCitaActiva || estLimpio === 'Reagendar +3 días' ? String(c['Fecha Cita'] || '').split('T')[0].slice(0, 10) : '',
+            'Hora Cita': tieneCitaActiva ? parseHora(c['Hora Cita']) : '',
+            'Estado Gestion': estLimpio,
             'Intentos_Llamada': Number(c['Intentos_Llamada'] || 0),
             'Multicontrato': extraerCantidadContratos(c)
           };
@@ -2880,6 +2874,7 @@
           ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>`
           : `<span style="font-size:11px; color:#94a3b8;">${c['Estado Gestion'] === 'Ejecutado' ? 'Completada' : 'Sin GPS'}</span>`;
 
+        const casoSafe = sanitizarTexto(c['Caso']);
         return `
           <tr class="${st.rowCls}">
             <td>
@@ -2887,6 +2882,7 @@
               <span style="font-size:10.5px; color:#64748b;">${sanitizarTexto(c['Fecha Cita'] || '')}</span>
             </td>
             <td>
+              <span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:1px 6px; border-radius:5px; font-size:10.5px; font-weight:800; margin-right:4px;">Caso #${casoSafe}</span>
               <strong style="color:#0f172a;">${sanitizarTexto(c['Dirección'])}</strong>
               ${nCont > 1 ? `<span class="badge-multi" style="margin-left:4px;">🏢 ${nCont} cont. (${dur.minutos}m)</span>` : ''}
               ${c._pendienteSync ? `<span class="badge-offline-item" style="margin-left:4px;">📴 Cola local</span>` : ''}<br/>
