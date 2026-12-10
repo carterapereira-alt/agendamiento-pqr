@@ -1337,15 +1337,38 @@
         return { offline: true };
       }
 
+      const fotosAdjuntas = Array.isArray(payload.Evidencias_Lista) ? [...payload.Evidencias_Lista] : [];
+      const payloadBase = { ...payload, Evidencias_Lista: fotosAdjuntas.length ? [fotosAdjuntas[0]] : [] };
+
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payloadBase)
         });
         let respJson = null;
         try { respJson = await res.json(); } catch (eJson) {}
+
+        // Si hay más de 1 foto, subir las adicionales una por una para evitar límites de tamaño
+        if (fotosAdjuntas.length > 1) {
+          for (let i = 1; i < fotosAdjuntas.length; i++) {
+            try {
+              const resExtra = await fetch(API_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  accion: 'ACTUALIZAR',
+                  Caso: payload.Caso,
+                  Evidencias_Lista: [fotosAdjuntas[i]]
+                })
+              });
+              const jsonExtra = await resExtra.json();
+              if (jsonExtra && jsonExtra.evidenciaUrl) respJson = jsonExtra;
+            } catch (eExtra) {}
+          }
+        }
 
         if (casoObj) {
           delete casoObj._pendienteSync;
@@ -1358,13 +1381,12 @@
         renderAll();
         return { offline: false, data: respJson };
       } catch (e) {
-        // Fallback con no-cors por si algún proxy bloquea la lectura de respuesta
         try {
           await fetch(API_URL, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payloadBase)
           });
           if (casoObj) delete casoObj._pendienteSync;
           guardarCacheLocalCasos();
@@ -4117,7 +4139,8 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
             await cargarDatos(false);
             const verif = casos.find(x => String(x['Caso']) === String(casoRef['Caso']));
             if (verif && obtenerUrlsEvidenciaExistentes(verif).length === 0) {
-              alert('⚠️ La cita se guardó, pero la foto NO quedó en la columna Evidencia_URL de la hoja.\n\nVerifica en Google Sheets → Extensiones → Apps Script que hayas pegado Codigo.gs_v6 y hecho clic en: Implementar → Administrar implementaciones → Editar (lápiz) → Versión: Nueva versión → Implementar.');
+              const detalleErr = (res.data && res.data.driveError) ? ('\n\nDetalle técnico: ' + res.data.driveError) : '';
+              alert('⚠️ La cita se guardó, pero la foto NO quedó en la columna Evidencia_URL de la hoja.' + detalleErr + '\n\nAsegúrate en Google Apps Script de:\n1. Ejecutar la función autorizarPermisosDrive() una vez y permitir acceso a Drive.\n2. Ir a Implementar → Administrar implementaciones → Editar (lápiz) → Versión: Nueva versión → Implementar.');
             }
           }, 3000);
         }
