@@ -1484,7 +1484,7 @@
 
     function generarOpcionesHorarias() {
       const opciones = [];
-      for (let mins = 8 * 60; mins <= 16 * 60 + 45; mins += 15) {
+      for (let mins = 7 * 60; mins <= 18 * 60; mins += 15) {
         const hh = Math.floor(mins / 60);
         const mm = mins % 60;
         const val = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
@@ -1527,17 +1527,19 @@
     }
 
     function calcularDuracionPorContratos(numContratos) {
-      const n = Number(numContratos || 1);
-      if (n >= 5) return { minutos: 75, extra: 30, etiqueta: `${n} contratos (+30m • 75 min)` };
-      if (n >= 3) return { minutos: 60, extra: 15, etiqueta: `${n} contratos (+15m • 60 min)` };
-      return { minutos: 45, extra: 0, etiqueta: n === 2 ? `2 contratos (Base • 45 min)` : `1 contrato (Base • 45 min)` };
+      const n = Math.max(1, Number(numContratos || 1));
+      if (n === 1) return { minutos: 30, extra: 0, etiqueta: `1 contrato (Base • 30 min)` };
+      if (n === 2 || n === 3) return { minutos: 45, extra: 15, etiqueta: `${n} contratos (+15m • 45 min)` };
+      const extraBloques = n - 4;
+      const minsTotal = 60 + (extraBloques * 15);
+      return { minutos: minsTotal, extra: minsTotal - 30, etiqueta: `${n} contratos (+${minsTotal - 30}m • ${minsTotal} min)` };
     }
 
     function sumarMinutosAHora(horaStr, minsASumar) {
       if (!horaStr || !horaStr.includes(':')) return '';
       const [hh, mm] = horaStr.split(':').map(Number);
       if (isNaN(hh) || isNaN(mm)) return horaStr;
-      const total = Math.min(18 * 60, hh * 60 + mm + minsASumar);
+      const total = Math.min(19 * 60 + 30, hh * 60 + mm + minsASumar);
       const fh = Math.floor(total / 60);
       const fm = total % 60;
       return `${String(fh).padStart(2, '0')}:${String(fm).padStart(2, '0')}`;
@@ -1812,21 +1814,33 @@
       const cA = String(comunaA || '').trim();
       const cB = String(comunaB || '').trim();
 
-      if ((bA && bA === bB) || (cA && cA === cB)) {
-        return { distanciaM: 800, minutosExtra: 0, etiquetaZona: `Mismo sector / Comuna ${cB || cA} (Continuidad inmediata)` };
+      const lineaRectaM = (coordsA && coordsB)
+        ? calcularDistanciaMetros(coordsA[0], coordsA[1], coordsB[0], coordsB[1])
+        : null;
+      const distanciaVialM = lineaRectaM !== null ? Math.round(lineaRectaM * 1.25) : null;
+
+      // Mismo barrio y distancia corta (< 1.2 km): 0 min de colchón adicional
+      if (bA && bA === bB && (distanciaVialM === null || distanciaVialM <= 1200)) {
+        const distTxt = distanciaVialM !== null ? `${distanciaVialM} m` : 'mismo barrio';
+        return { distanciaM: distanciaVialM || 600, minutosExtra: 0, tiempoViajeMin: 4, etiquetaZona: `Mismo barrio (${distTxt} • ~4m en moto • 0m colchón)` };
       }
 
-      if (!coordsA || !coordsB) {
-        return { distanciaM: 2500, minutosExtra: 15, etiquetaZona: 'Cambio de comuna (+15m)' };
+      if (distanciaVialM !== null) {
+        const kmTxt = (distanciaVialM / 1000).toFixed(1);
+        const minMoto = Math.max(5, Math.round((distanciaVialM / 1000) * 3.5)); // ~17-20 km/h promedio urbano en Cali
+        if (distanciaVialM <= 1800) {
+          return { distanciaM: distanciaVialM, minutosExtra: 0, tiempoViajeMin: minMoto, etiquetaZona: `Sector contiguo (${kmTxt} km • ~${minMoto}m en moto • 0m extra)` };
+        }
+        if (distanciaVialM <= 4200) {
+          return { distanciaM: distanciaVialM, minutosExtra: 15, tiempoViajeMin: minMoto, etiquetaZona: `Trayecto medio (${kmTxt} km • ~${minMoto}m en moto • +15m traslado)` };
+        }
+        return { distanciaM: distanciaVialM, minutosExtra: 30, tiempoViajeMin: minMoto, etiquetaZona: `Trayecto largo (${kmTxt} km • ~${minMoto}m en moto • +30m traslado)` };
       }
 
-      const lineaRectaM = calcularDistanciaMetros(coordsA[0], coordsA[1], coordsB[0], coordsB[1]);
-      const distanciaVialM = Math.round(lineaRectaM * 1.25);
-
-      if (distanciaVialM <= 2500) {
-        return { distanciaM: distanciaVialM, minutosExtra: 0, etiquetaZona: `Zona cercana (~${(distanciaVialM/1000).toFixed(1)} km • 0m extra)` };
+      if (cA && cA === cB) {
+        return { distanciaM: 1200, minutosExtra: 0, tiempoViajeMin: 6, etiquetaZona: `Misma Comuna ${cB} (0m extra)` };
       }
-      return { distanciaM: distanciaVialM, minutosExtra: 15, etiquetaZona: `Otra comuna (~${(distanciaVialM/1000).toFixed(1)} km • +15m)` };
+      return { distanciaM: 3000, minutosExtra: 15, tiempoViajeMin: 12, etiquetaZona: 'Cambio de comuna (+15m traslado)' };
     }
 
     function formatearDistancia(metros) {
@@ -2509,26 +2523,38 @@
           return { ...slot, estado: 'BUSY', tag: `🔒 ${bloqueadaPor}`, paradaAnt, trasladoInfo };
         }
 
-        if (!citasExistentes.length && slot.val === '08:00') {
-          return { ...slot, estado: 'REC', tag: '✨ Óptima 8:00a', paradaAnt, trasladoInfo };
+        if (!citasExistentes.length && (slot.val === '07:00' || slot.val === '08:00')) {
+          return { ...slot, estado: 'REC', tag: `✨ Óptima ${slot.val}`, paradaAnt, paradaSig, trasladoInfo };
         }
 
         if (vieneDespuesDeAlmuerzo) {
           const llegadaTardeMinima = ALMUERZO_FIN_MIN + trasladoInfo.minutosExtra;
           const esperaTarde = sIni - llegadaTardeMinima;
           if (esperaTarde >= 0 && esperaTarde <= 15) {
-            return { ...slot, estado: 'REC', tag: '✨ Óptima Tarde', paradaAnt, trasladoInfo, vieneDespuesDeAlmuerzo };
+            return { ...slot, estado: 'REC', tag: '✨ Óptima Tarde', paradaAnt, paradaSig, trasladoInfo, vieneDespuesDeAlmuerzo };
           }
         } else if (paradaAnt) {
           const llegadaMinima = paradaAnt.fin + trasladoInfo.minutosExtra;
           const espera = sIni - llegadaMinima;
           if (espera >= 0 && espera <= 15) {
-            const tagOptima = trasladoInfo.minutosExtra === 0 ? '✨ Óptima (Mismo sector)' : '✨ Óptima Continua';
-            return { ...slot, estado: 'REC', tag: tagOptima, paradaAnt, trasladoInfo };
+            const distKm = (trasladoInfo.distanciaM / 1000).toFixed(1);
+            const tagOptima = trasladoInfo.minutosExtra === 0 ? `✨ Óptima (${distKm} km)` : `✨ Óptima (+${trasladoInfo.minutosExtra}m)`;
+            return { ...slot, estado: 'REC', tag: tagOptima, paradaAnt, paradaSig, trasladoInfo };
+          }
+        } else if (paradaSig) {
+          // Si va justo antes de la primera cita del día, sugerir encadenarla justo antes
+          const trSig = estimarTrasladoEntrePuntos(
+            coordsNuevo, paradaSig.coords,
+            current['Barrio'], paradaSig.barrio,
+            current['Comuna'], paradaSig.comuna
+          );
+          const holguraAntes = paradaSig.ini - (sFin + trSig.minutosExtra);
+          if (holguraAntes >= 0 && holguraAntes <= 15) {
+            return { ...slot, estado: 'REC', tag: `✨ Encadena ${paradaSig.horaStr}`, paradaAnt, paradaSig, trasladoInfo: trSig };
           }
         }
 
-        return { ...slot, estado: 'OK', tag: '✅ Disponible', paradaAnt, trasladoInfo, vieneDespuesDeAlmuerzo };
+        return { ...slot, estado: 'OK', tag: '✅ Disponible', paradaAnt, paradaSig, trasladoInfo, vieneDespuesDeAlmuerzo };
       });
 
       const horaActualVal = hiddenHora.value;
@@ -2552,12 +2578,14 @@
       box.classList.add('ok-traslado');
 
       if (!citasExistentes.length) {
-        divTraslado.innerHTML = `✅ <strong>Ruta optimizada:</strong> ${sanitizarTexto(gestor.split(' ')[0])} inicia a las <strong>08:00</strong>. Almuerzo protegido (01:00 - 02:20 p. m.).`;
+        divTraslado.innerHTML = `✅ <strong>Ruta optimizada (7:00a - 6:00p):</strong> ${sanitizarTexto(gestor.split(' ')[0])} tiene agenda despejada. Inicia desde <strong>07:00</strong>. Almuerzo protegido (01:00 - 02:20 p. m.).`;
       } else if (seleccionadaFinal) {
         if (seleccionadaFinal.vieneDespuesDeAlmuerzo) {
           divTraslado.innerHTML = `🍽️ <strong>Turno tarde (post-almuerzo 02:20 p. m.):</strong> ${seleccionadaFinal.trasladoInfo.etiquetaZona} desde <u>${seleccionadaFinal.paradaAnt.dir}</u>.`;
         } else if (seleccionadaFinal.paradaAnt) {
           divTraslado.innerHTML = `🛵 <strong>Continuidad óptima:</strong> Viene de <u>${seleccionadaFinal.paradaAnt.dir}</u> (fin ${minutesToHHMM(seleccionadaFinal.paradaAnt.fin)}) • <strong>${seleccionadaFinal.trasladoInfo.etiquetaZona}</strong>.`;
+        } else if (seleccionadaFinal.paradaSig) {
+          divTraslado.innerHTML = `🔗 <strong>Encadenado antes de parada siguiente:</strong> Llega directo a <u>${seleccionadaFinal.paradaSig.dir}</u> (${seleccionadaFinal.paradaSig.horaStr}) • <strong>${seleccionadaFinal.trasladoInfo.etiquetaZona}</strong>.`;
         } else {
           divTraslado.innerHTML = `✅ <strong>Franja libre óptima</strong> antes de las ${citasExistentes.length} paradas agendadas del día.`;
         }
