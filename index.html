@@ -1999,6 +1999,7 @@
     let mostrarMapa2Oportunidades = false;
     let jornadaTerrenoSeleccionada = 'JORNADA MAÑANA';
     let idsAlertasTerrenoVistas = new Set(JSON.parse(localStorage.getItem('gestionpqr_alertas_terreno_vistas') || '[]'));
+    let gpsRetiradosAuditoria = JSON.parse(localStorage.getItem('gestionpqr_gps_retirados_auditoria') || '{}');
     const cacheGeo = JSON.parse(localStorage.getItem('geo_cali_v3') || '{}');
     const coordsCasosMapa = {};
 
@@ -3642,11 +3643,20 @@ Detalle de la novedad:`,
           iconAnchor: [17, 17]
         });
 
+        const esAuditoria = sesionActual && sesionActual.rol === 'AUDITORIA';
+        const gKeySafe = sanitizarTexto(gKey);
         const popupGps = `
-          <div style="font-family:Inter,sans-serif; min-width:185px;">
+          <div style="font-family:Inter,sans-serif; min-width:195px;">
             <span style="background:${colorMoto}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">📡 GPS EN VIVO</span><br/>
             <strong style="display:inline-block; margin-top:4px; font-size:13px;">${esGestorIndividual ? 'Tu Ubicación Actual' : nombreCorto}</strong><br/>
             <span style="font-size:11.5px; color:#475569;">🕒 Último reporte: ${sanitizarTexto(g.actualizado || 'Ahora')}</span>
+            ${esAuditoria ? `
+              <div style="margin-top:8px; padding-top:7px; border-top:1px solid #e2e8f0;">
+                <button type="button" onclick="retirarGpsUsuarioAuditoria('${gKeySafe}')" style="background:#dc2626; color:#fff; border:none; padding:5px 9px; border-radius:7px; font-size:11px; font-weight:800; cursor:pointer; width:100%;">
+                  🗑️ Retirar moto del GPS
+                </button>
+              </div>
+            ` : ''}
           </div>
         `;
         L.marker(gCoords, { icon: iconoMoto, zIndexOffset: 1000 }).bindPopup(popupGps).addTo(capaMarcadores);
@@ -4062,6 +4072,18 @@ Detalle de la novedad:`,
           const gKey = String(item.gestor || '').toUpperCase().trim();
           if (gKey && item.lat && item.lng) {
             if (sesionActual.rol === 'TERRENO' && sesionActual.perfil === gKey && miGpsLocal) return;
+            const retInfo = gpsRetiradosAuditoria[gKey];
+            if (retInfo) {
+              const mismaPos = Math.abs(Number(item.lat) - Number(retInfo.lat)) < 0.0005 && Math.abs(Number(item.lng) - Number(retInfo.lng)) < 0.0005;
+              if (mismaPos) {
+                delete gpsGestores[gKey];
+                return;
+              } else {
+                // El usuario real ya georreferenció en una ubicación nueva: reactivar automáticamente
+                delete gpsRetiradosAuditoria[gKey];
+                localStorage.setItem('gestionpqr_gps_retirados_auditoria', JSON.stringify(gpsRetiradosAuditoria));
+              }
+            }
             gpsGestores[gKey] = item;
           }
         });
@@ -4378,6 +4400,41 @@ Detalle de la novedad:`,
       const esIndividual = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
       actualizarChipsUsuarioMapa(gestorVal, esIndividual);
       renderAll();
+    }
+
+    async function retirarGpsUsuarioAuditoria(gKey) {
+      if (!sesionActual || sesionActual.rol !== 'AUDITORIA') return;
+      const keyNorm = String(gKey || '').toUpperCase().trim();
+      const gpsActual = gpsGestores[keyNorm];
+      if (!gpsActual) return;
+
+      const nombreCorto = keyNorm.split(' ').slice(0, 2).join(' ');
+      if (!confirm(`¿Retirar la moto GPS de ${nombreCorto} del mapa de Auditoría?
+
+Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cuando el gestor real georreferencie en su zona.`)) {
+        return;
+      }
+
+      gpsRetiradosAuditoria[keyNorm] = {
+        lat: gpsActual.lat,
+        lng: gpsActual.lng,
+        retiradoEn: Date.now()
+      };
+      localStorage.setItem('gestionpqr_gps_retirados_auditoria', JSON.stringify(gpsRetiradosAuditoria));
+      delete gpsGestores[keyNorm];
+      renderAll();
+      setSync('ok', `🗑️ GPS de ${nombreCorto} retirado de Auditoría (se reactivará al georreferenciar en terreno)`);
+
+      if (navigator.onLine) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ accion: 'ELIMINAR_GPS', gestor: keyNorm })
+          });
+        } catch (e) {}
+      }
     }
 
     function verCasoDesdeMapa(casoId) {
