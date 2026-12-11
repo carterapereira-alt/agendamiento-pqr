@@ -923,8 +923,12 @@
         </select>
       </div>
       <div class="filter-row">
-        <input type="text" id="buscador" oninput="renderAll()" maxlength="80" class="inp grow" placeholder="🔍 Buscar caso, comuna, dirección, barrio, cliente..." />
+        <select id="filtroComuna" onchange="renderAll()" class="inp" style="min-width:165px; font-weight:700; border-color:#7dd3fc; background:#f0f9ff; color:#0369a1;" title="Filtrar casos por Comuna específica">
+          <option value="TODAS">🏘️ Todas las Comunas</option>
+        </select>
+        <input type="text" id="buscador" oninput="renderAll()" maxlength="80" class="inp grow" placeholder="🔍 Buscar caso, dirección, barrio, cliente..." />
       </div>
+      <div id="chipsComunasRapidas" style="padding:7px 14px; border-bottom:1px solid var(--border); background:#f8fafc; display:flex; flex-wrap:wrap; gap:5px; align-items:center;"></div>
       <div id="listaLlamadas" class="scroll-area"></div>
     </section>
 
@@ -4345,6 +4349,14 @@ Detalle de la novedad:`,
       renderAll();
     }
 
+    function seleccionarComunaAgendamiento(comunaVal) {
+      const selCom = document.getElementById('filtroComuna');
+      if (selCom) {
+        selCom.value = comunaVal;
+      }
+      renderAll();
+    }
+
     function renderAll() {
       const g = document.getElementById('selGestor').value;
       const base = g === 'GESTOR PRUEBA'
@@ -4403,8 +4415,67 @@ Detalle de la novedad:`,
 
       const q = document.getElementById('buscador').value.toLowerCase().trim();
       const fIzq = document.getElementById('filtroIzq').value;
+      const selComunaEl = document.getElementById('filtroComuna');
+      const chipsComunaEl = document.getElementById('chipsComunasRapidas');
+
+      // Calcular conteo por Comuna según el filtro de estado activo (`fIzq`) para facilitar identificar comunas retiradas o con pocos PQR
+      const conteoComunas = {};
+      base.forEach(c => {
+        if (fIzq === 'POR_AGENDAR' && !['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])) return;
+        if (fIzq === 'TODOS_ACTIVOS' && ['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion'])) return;
+        if (fIzq === 'VENCE_PRONTO' && (['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion']) || (calcularDiasANS(c) > 1 && (calcularDiasDesdeRadicado(c) === null || calcularDiasDesdeRadicado(c) < 5)))) return;
+        if (fIzq === 'MULTICONTRATO' && extraerCantidadContratos(c) < 3) return;
+        if (fIzq === 'REQUIERE_EVIDENCIA' && (c['Estado Gestion'] === 'Cliente Desiste' || obtenerUrlsEvidenciaExistentes(c).length >= 1)) return;
+        if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'TODOS_CON_EJECUTADOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return;
+
+        const com = String(c['Comuna'] || 'SIN COMUNA').trim();
+        conteoComunas[com] = (conteoComunas[com] || 0) + 1;
+      });
+
+      const comunasDisponibles = Object.keys(conteoComunas).sort((a, b) => {
+        const na = parseInt(a, 10);
+        const nb = parseInt(b, 10);
+        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+        return a.localeCompare(b);
+      });
+
+      const comunaActual = selComunaEl ? selComunaEl.value : 'TODAS';
+      if (selComunaEl) {
+        const totalVista = Object.values(conteoComunas).reduce((s, n) => s + n, 0);
+        selComunaEl.innerHTML = `<option value="TODAS">🏘️ Todas las Comunas (${totalVista})</option>` +
+          comunasDisponibles.map(com => {
+            const cnt = conteoComunas[com];
+            const etiquetaPocos = cnt <= 3 ? ' • Pocos PQR' : '';
+            return `<option value="${sanitizarTexto(com)}">Comuna ${sanitizarTexto(com)} (${cnt}${etiquetaPocos})</option>`;
+          }).join('');
+        selComunaEl.value = (comunaActual === 'TODAS' || conteoComunas[comunaActual]) ? comunaActual : 'TODAS';
+      }
+
+      const fComuna = selComunaEl ? selComunaEl.value : 'TODAS';
+
+      if (chipsComunaEl) {
+        if (!comunasDisponibles.length) {
+          chipsComunaEl.innerHTML = '<span style="font-size:11px; color:#64748b;">Sin comunas en este filtro</span>';
+        } else {
+          chipsComunaEl.innerHTML =
+            `<span style="font-size:11px; font-weight:800; color:#475569; margin-right:2px;">Comuna:</span>` +
+            `<button type="button" onclick="seleccionarComunaAgendamiento('TODAS')" class="day-btn ${fComuna === 'TODAS' ? 'active' : ''}" style="padding:3px 8px; font-size:11px;">Todas</button>` +
+            comunasDisponibles.map(com => {
+              const cnt = conteoComunas[com];
+              const isAct = fComuna === com;
+              const esPocaCarga = cnt <= 3;
+              const extraStyle = !isAct && esPocaCarga
+                ? 'border-color:#f59e0b; background:#fffbeb; color:#92400e;'
+                : '';
+              return `<button type="button" onclick="seleccionarComunaAgendamiento('${sanitizarTexto(com)}')" class="day-btn ${isAct ? 'active' : ''}" style="padding:3px 8px; font-size:11px; ${extraStyle}" title="${esPocaCarga ? 'Comuna con pocos PQR (' + cnt + ')' : 'Comuna ' + com}">C-${sanitizarTexto(com)} <strong>(${cnt})</strong></button>`;
+            }).join('');
+        }
+      }
 
       const cola = base.filter(c => {
+        const comCaso = String(c['Comuna'] || 'SIN COMUNA').trim();
+        if (fComuna !== 'TODAS' && comCaso !== fComuna) return false;
+
         if (q) {
           return [c['Caso'], c['Comuna'], c['Nombre del contacto'], c['Dirección'], c['Barrio'], c['Teléfono móvil'], c['Estado Gestion']].some(v => String(v || '').toLowerCase().includes(q));
         }
