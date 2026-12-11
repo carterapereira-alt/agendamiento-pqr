@@ -577,6 +577,23 @@
     </div>
   </div>
 
+  <!-- PANTALLA DE BLOQUEO OBLIGATORIO SI EL GPS ESTÁ APAGADO (GESTORES DE TERRENO) -->
+  <div id="gpsRequiredOverlay" class="login-overlay hidden" style="z-index:1100; background:rgba(9,14,26,0.94);">
+    <div class="login-box" style="text-align:center; max-width:400px;">
+      <span class="brand-pill" style="background:linear-gradient(135deg,#dc2626,#ea580c);">📡 GPS OBLIGATORIO EN TERRENO</span>
+      <h2 style="margin-top:4px;">Enciende tu Ubicación (GPS)</h2>
+      <p id="gpsRequiredMsg" style="font-size:13px; color:#334155; margin:10px 0 16px; line-height:1.45;">
+        Para ingresar a tu ruta del día en terreno es <strong>obligatorio mantener encendido el GPS</strong> de tu teléfono. Activa la ubicación en tu dispositivo y presiona el botón de abajo.
+      </p>
+      <button type="button" onclick="verificarYActivarGpsObligatorio()" class="btn b-green" style="width:100%; justify-content:center; padding:12px; font-size:13.5px;">
+        📍 Ya encendí el GPS • Continuar
+      </button>
+      <button type="button" onclick="cerrarSesion()" class="btn b-call" style="width:100%; justify-content:center; padding:9px; margin-top:8px; font-size:12px;">
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+
   <!-- PANTALLA DE INICIO DE SESIÓN ÚNICA -->
   <div id="loginOverlay" class="login-overlay">
     <form class="login-box" onsubmit="procesarLogin(event)">
@@ -652,8 +669,8 @@
       <div class="kpi-val" id="k-pend" style="color:#2563eb;">0</div>
       <div class="prog"><div id="b-pend" style="background:#2563eb; width:0%"></div></div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl"><span>Agendados Activos</span><span>🗓️</span></div>
+    <div class="kpi" id="kpiCardAgend">
+      <div class="kpi-lbl"><span id="lblKpiAgend">Agendados Activos</span><span>🗓️</span></div>
       <div class="kpi-val" id="k-agend" style="color:#0284c7;">0</div>
       <div class="prog"><div id="b-agend" style="background:#0284c7; width:0%"></div></div>
     </div>
@@ -662,8 +679,8 @@
       <div class="kpi-val" id="k-reag" style="color:#d97706;">0</div>
       <div class="prog"><div id="b-reag" style="background:#d97706; width:0%"></div></div>
     </div>
-    <div class="kpi">
-      <div class="kpi-lbl"><span>Ejecutados (Filtro)</span><span>✅</span></div>
+    <div class="kpi" id="kpiCardEjec">
+      <div class="kpi-lbl"><span id="lblKpiEjec">Ejecutados (Filtro)</span><span>✅</span></div>
       <div class="kpi-val" id="k-ejec" style="color:#10b981;">0</div>
       <div class="prog"><div id="b-ejec" style="background:#10b981; width:0%"></div></div>
     </div>
@@ -672,7 +689,7 @@
       <div class="kpi-val" id="k-desiste" style="color:#dc2626;">0</div>
       <div class="prog"><div id="b-desiste" style="background:#dc2626; width:0%"></div></div>
     </div>
-    <div class="kpi">
+    <div class="kpi" id="kpiCardPct">
       <div class="kpi-lbl"><span>% Avance Ruta</span><span>📈</span></div>
       <div class="kpi-val" id="k-pct">0%</div>
       <div class="prog"><div id="b-pct" style="background:#0f172a; width:0%"></div></div>
@@ -799,10 +816,11 @@
               🧭 Ruta Google Maps
             </a>
             <button type="button" onclick="centrarEnMiGps()" class="btn b-green" style="padding:4px 9px; font-size:11px;">🎯 Centrar GPS</button>
+            <button type="button" id="btnToggleMapaVisibilidad" onclick="toggleVisibilidadMapa()" class="btn b-dark" style="padding:4px 9px; font-size:11px; background:#334155;">🗺️ Ocultar Mapa</button>
           </div>
         </div>
 
-        <div class="day-selector-bar">
+        <div id="barSelectorDia" class="day-selector-bar">
           <div class="day-chips">
             <span style="font-size:11.5px; font-weight:800; color:#0369a1;">🗓️ Ruta Activa:</span>
             <button type="button" id="btnDiaHoy" onclick="seleccionarDiaRapido('HOY')" class="day-btn active">Hoy</button>
@@ -816,7 +834,7 @@
           </div>
         </div>
 
-        <div class="exec-filter-bar" style="background:#eef2ff; border-bottom-color:#c7d2fe;">
+        <div id="barFiltroEjecutadas" class="exec-filter-bar" style="background:#eef2ff; border-bottom-color:#c7d2fe;">
           <div class="day-chips">
             <span style="font-size:11.5px; font-weight:800; color:#312e81;">✔ Ejecutadas en vivo:</span>
             <button type="button" id="btnExecHoy" onclick="activarEjecutadasHoy()" class="exec-chip-btn active" style="border-color:#a5b4fc;" title="Ver en el mapa las ejecutadas hoy con su hora de cierre">Hoy</button>
@@ -844,11 +862,13 @@
           </span>
         </div>
 
-        <div id="mapaUnificado"></div>
+        <div id="contenedorMapaVisual">
+          <div id="mapaUnificado"></div>
+        </div>
       </div>
 
       <!-- HISTORIAL CRONOLÓGICO DE AGENDADOS -->
-      <div class="crono-section">
+      <div id="seccionCronometro" class="crono-section">
         <div class="crono-head">
           <div style="font-size:13px; font-weight:800;">⏱️ Itinerario Cronológico, Duración Multicontrato y Retrasos</div>
           <div class="reloj-vivo" id="relojVivo">🕒 --:--:--</div>
@@ -1993,17 +2013,56 @@
         : `🙈 Ocultas (<span id="cnt-exec-terreno">${cnt}</span>)`;
     }
 
+    let mapaVisible = true;
+
+    function toggleVisibilidadMapa() {
+      mapaVisible = !mapaVisible;
+      const cont = document.getElementById('contenedorMapaVisual');
+      const btn = document.getElementById('btnToggleMapaVisibilidad');
+      if (cont) cont.classList.toggle('hidden', !mapaVisible);
+      if (btn) {
+        btn.textContent = mapaVisible ? '🗺️ Ocultar Mapa' : '🗺️ Mostrar Mapa';
+        btn.style.background = mapaVisible ? '#334155' : '#0284c7';
+      }
+      if (mapaVisible && mapaUnificado) {
+        setTimeout(() => mapaUnificado.invalidateSize(), 150);
+      }
+    }
+
+    function verificarYActivarGpsObligatorio() {
+      const msgEl = document.getElementById('gpsRequiredMsg');
+      if (!('geolocation' in navigator)) {
+        if (msgEl) msgEl.textContent = '⚠️ Tu dispositivo o navegador no soporta geolocalización GPS.';
+        return;
+      }
+      if (msgEl) msgEl.textContent = '⏳ Verificando señal satelital GPS...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById('gpsRequiredOverlay').classList.add('hidden');
+          iniciarRastreoGPS();
+        },
+        (err) => {
+          if (msgEl) {
+            msgEl.innerHTML = '🚨 <strong>El GPS sigue desactivado o bloqueado.</strong><br/>Por favor enciende la Ubicación en la barra superior de tu teléfono o permite el acceso en el navegador y vuelve a intentar.';
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
     function iniciarRastreoGPS() {
       if (!sesionActual) return;
       const esGestorTerreno = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
       const banner = document.getElementById('txtGpsBanner');
 
       if (!esGestorTerreno) {
+        document.getElementById('gpsRequiredOverlay').classList.add('hidden');
         banner.textContent = '📡 Modo Monitoreo GPS: Visualizando ubicación en vivo de todos los gestores';
         return;
       }
 
       if (!('geolocation' in navigator)) {
+        document.getElementById('gpsRequiredOverlay').classList.remove('hidden');
         banner.textContent = '⚠️ Este navegador no soporta GPS en vivo.';
         return;
       }
@@ -2013,6 +2072,7 @@
 
       watchIdGps = navigator.geolocation.watchPosition(
         (pos) => {
+          document.getElementById('gpsRequiredOverlay').classList.add('hidden');
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
           const acc = Math.round(pos.coords.accuracy || 0);
@@ -2043,7 +2103,8 @@
           renderAll();
         },
         (err) => {
-          banner.textContent = '⚠️ Activa el permiso de Ubicación (GPS) en tu celular para ver tu distancia a los predios.';
+          document.getElementById('gpsRequiredOverlay').classList.remove('hidden');
+          banner.textContent = '🚨 GPS desactivado: Enciende tu ubicación para trabajar en terreno.';
         },
         { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
       );
@@ -2131,18 +2192,37 @@
           sel.value = 'JUAN CAMILO MORA RENGIFO';
           sel.classList.remove('hidden');
           badgeFijo.classList.add('hidden');
+          document.getElementById('kpiCardPct').classList.remove('hidden');
+          document.getElementById('lblKpiAgend').textContent = 'Agendados Activos';
+          document.getElementById('lblKpiEjec').textContent = 'Ejecutados (Filtro)';
+          document.getElementById('barSelectorDia').classList.remove('hidden');
+          document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
+          document.getElementById('barraUsuariosMapa').classList.remove('hidden');
+          document.getElementById('seccionCronometro').classList.remove('hidden');
           actualizarChipsUsuarioMapa('JUAN CAMILO MORA RENGIFO', false);
           document.getElementById('headerTitle').textContent = '🛡️ Supervisión General & GPS • GESTIONPQR';
         } else {
+          // Vista exclusiva simplificada para Gestor Individual en Terreno
           sel.value = ses.perfil;
           sel.classList.add('hidden');
           const cGestor = COLORES_GESTOR[ses.perfil] || '#0284c7';
-          badgeFijo.textContent = `🛵 ${ses.perfil}`;
+          badgeFijo.textContent = `👤 ${ses.perfil}`;
           badgeFijo.style.background = cGestor;
           badgeFijo.style.borderColor = '#fff';
           badgeFijo.classList.remove('hidden');
+          document.getElementById('headerTitle').textContent = 'Ruta del Día • Terreno';
+
+          // Mostrar únicamente KPIs de Agendados Hoy y Ejecutados Hoy
+          document.getElementById('kpiCardPct').classList.add('hidden');
+          document.getElementById('lblKpiAgend').textContent = 'Agendados Hoy';
+          document.getElementById('lblKpiEjec').textContent = 'Ejecutados Hoy';
+
+          // Ocultar selector de otros días, filtro de ejecutadas de otras fechas, barra de otros usuarios e itinerario cronológico
+          document.getElementById('barSelectorDia').classList.add('hidden');
+          document.getElementById('barFiltroEjecutadas').classList.add('hidden');
+          document.getElementById('barraUsuariosMapa').classList.add('hidden');
+          document.getElementById('seccionCronometro').classList.add('hidden');
           actualizarChipsUsuarioMapa(ses.perfil, true);
-          document.getElementById('headerTitle').textContent = '🛵 Mi Ruta & GPS • GESTIONPQR';
         }
         cambiarModo('TERRENO');
       } else if (ses.rol === 'AUDITORIA') {
@@ -2164,6 +2244,13 @@
         document.getElementById('kpiCardPend').classList.remove('hidden');
         document.getElementById('kpiCardReag').classList.remove('hidden');
         document.getElementById('kpiCardDesiste').classList.remove('hidden');
+        document.getElementById('kpiCardPct').classList.remove('hidden');
+        document.getElementById('lblKpiAgend').textContent = 'Agendados Activos';
+        document.getElementById('lblKpiEjec').textContent = 'Ejecutados (Filtro)';
+        document.getElementById('barSelectorDia').classList.remove('hidden');
+        document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
+        document.getElementById('barraUsuariosMapa').classList.remove('hidden');
+        document.getElementById('seccionCronometro').classList.remove('hidden');
         document.getElementById('headerTitle').textContent = '🔍 Consola de Auditoría Integral & Control • GESTIONPQR';
         cambiarModo('ESCRITORIO');
       } else {
@@ -2185,6 +2272,13 @@
         document.getElementById('kpiCardPend').classList.remove('hidden');
         document.getElementById('kpiCardReag').classList.remove('hidden');
         document.getElementById('kpiCardDesiste').classList.remove('hidden');
+        document.getElementById('kpiCardPct').classList.remove('hidden');
+        document.getElementById('lblKpiAgend').textContent = 'Agendados Activos';
+        document.getElementById('lblKpiEjec').textContent = 'Ejecutados (Filtro)';
+        document.getElementById('barSelectorDia').classList.remove('hidden');
+        document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
+        document.getElementById('barraUsuariosMapa').classList.remove('hidden');
+        document.getElementById('seccionCronometro').classList.remove('hidden');
         document.getElementById('headerTitle').textContent = '🖥️ Consola Despacho Inteligente • GESTIONPQR';
         cambiarModo('ESCRITORIO');
       }
@@ -3633,14 +3727,25 @@
             ? casos.filter(c => !esCasoDePrueba(c))
             : casos.filter(c => !esCasoDePrueba(c) && String(c['Funcionario Asignado'] || '').toUpperCase().trim() === g));
 
+      const esGestorIndividualTerreno = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      const hoyISO = obtenerFechaLocalISO(0);
+      if (esGestorIndividualTerreno) {
+        const inpRuta = document.getElementById('fechaRuta');
+        const inpEjec = document.getElementById('fechaEjecutadas');
+        if (inpRuta) inpRuta.value = hoyISO;
+        if (inpEjec) inpEjec.value = hoyISO;
+        mostrarEjecEnMapa = true;
+      }
+
       const tot = base.length || 1;
       const pend = base.filter(c => ['Por Llamar', 'Pendiente Validar'].includes(c['Estado Gestion']));
       const agend = base.filter(c => c['Estado Gestion'] === 'Agendado');
+      const agendHoy = agend.filter(c => c['Fecha Cita'] === hoyISO);
       const reag = base.filter(c => c['Estado Gestion'] === 'Reagendar +3 días');
       const todasEjec = base.filter(c => c['Estado Gestion'] === 'Ejecutado');
       const desistidos = base.filter(c => c['Estado Gestion'] === 'Cliente Desiste');
 
-      const fEjec = document.getElementById('fechaEjecutadas').value;
+      const fEjec = esGestorIndividualTerreno ? hoyISO : document.getElementById('fechaEjecutadas').value;
       const ejecFiltradas = !fEjec
         ? []
         : todasEjec
@@ -3654,10 +3759,11 @@
 
       const pct = Math.round(((agend.length + todasEjec.length + desistidos.length) / tot) * 100);
 
+      const kpiAgendCount = esGestorIndividualTerreno ? agendHoy.length : agend.length;
+      const kpiEjecCount = esGestorIndividualTerreno ? ejecFiltradas.length : (modoFiltroEjecutadas === 'NINGUNO' ? todasEjec.length : ejecFiltradas.length);
       document.getElementById('k-pend').textContent = pend.length;
-      document.getElementById('k-agend').textContent = agend.length;
+      document.getElementById('k-agend').textContent = kpiAgendCount;
       document.getElementById('k-reag').textContent = reag.length;
-      const kpiEjecCount = modoFiltroEjecutadas === 'NINGUNO' ? todasEjec.length : ejecFiltradas.length;
       document.getElementById('k-ejec').textContent = kpiEjecCount;
       document.getElementById('k-desiste').textContent = desistidos.length;
       document.getElementById('k-pct').textContent = `${pct}%`;
@@ -4154,7 +4260,7 @@
               ${sesionActual && sesionActual.rol === 'AUDITORIA' ? `
                 <button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-call" style="background:#eef2ff; color:#312e81; border:1px solid #c7d2fe;">👁️ Auditar Detalle</button>
               ` : `
-                ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir fecha, hora, gestor o datos de esta cita">✏️ Modificar</button>` : ''}
+                ${esTerreno && est === 'Agendado' && (!sesionActual || sesionActual.perfil === 'SUPERVISOR') ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir fecha, hora, gestor o datos de esta cita">✏️ Modificar</button>` : ''}
                 ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
                 ${esTerreno && est === 'Agendado' ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green">✅ Ya Ejecutada</button>` : ''}
                 ${contexto === 'EJECUTADA_TERRENO' && !bloqueoTerreno ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;">✏️ Modificar</button>` : ''}
