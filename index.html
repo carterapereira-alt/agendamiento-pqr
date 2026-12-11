@@ -269,11 +269,20 @@
       font-weight: 800; font-size: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.35);
     }
     .pin-check-verde {
-      background: transparent; color: rgba(79, 70, 229, 0.58); border: none;
-      width: auto; height: 26px;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 18px;
-      text-shadow: 0 0 3px #fff, 0 0 5px #fff, 0 1px 2px rgba(15,23,42,0.28);
+      background: #ffffff;
+      color: #312e81;
+      border: 2.5px solid #4f46e5;
+      border-radius: 9px;
+      min-width: 42px;
+      height: 31px;
+      padding: 0 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(49, 46, 129, 0.42), 0 0 0 2px #ffffff;
       pointer-events: auto;
     }
     .pin-x-roja {
@@ -360,7 +369,19 @@
     .card:hover { box-shadow: var(--shadow-sm); }
     .card.prio-alta { border-left: 4px solid var(--danger); }
     .card.agendada-card { border-left: 4px solid var(--brand); background: #f8fafc; }
-    .card.ejecutada { border-left: 3px dashed rgba(79, 70, 229, 0.45); background: rgba(238, 242, 255, 0.48); opacity: 0.80; }
+    .card.ejecutada {
+      border: 2px solid #4f46e5;
+      border-left: 6px solid #312e81;
+      background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.14);
+      opacity: 1;
+    }
+    .card.ejecutada .badge-seq {
+      font-size: 14px;
+      padding: 4px 10px;
+      border: 1.5px solid #c7d2fe;
+      letter-spacing: 0.2px;
+    }
     .card.desistida { border-left: 4px solid #dc2626; background: #fef2f2; opacity: 0.94; }
 
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -3534,12 +3555,15 @@ Detalle de la novedad:`,
 
           const iconoVerde = L.divIcon({
             className: '',
-            html: `<div class="pin-ruta-wrap" title="Ejecución #${ordenRealEjec} • Cerrada a las ${horaEjec}">
-                     <div class="pin-hora-badge" style="background:rgba(255,255,255,0.92); border:1px solid rgba(15,23,42,0.35); color:#0f172a; font-size:10px; font-weight:800; box-shadow:0 1px 4px rgba(0,0,0,0.22);">${horaEjec}</div>
-                     <div class="pin-check-verde"><span style="opacity:0.62;">✔</span><strong style="color:#000000; font-size:13.5px; font-weight:900; margin-left:1px; text-shadow:0 0 3px #fff, 0 0 5px #fff;">${ordenRealEjec}</strong></div>
+            html: `<div class="pin-ruta-wrap" style="width:82px; height:56px;" title="Ejecución #${ordenRealEjec} • Cerrada a las ${horaEjec}">
+                     <div class="pin-hora-badge" style="background:#312e81; border:1.5px solid #fff; color:#fff; font-size:10px; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.3);">${horaEjec}</div>
+                     <div class="pin-check-verde">
+                       <span style="color:#4f46e5; font-size:14px;">✔</span>
+                       <strong style="color:#0f172a; font-size:17px; font-weight:900; line-height:1;">${ordenRealEjec}</strong>
+                     </div>
                    </div>`,
-            iconSize: [76, 50],
-            iconAnchor: [38, 35]
+            iconSize: [82, 56],
+            iconAnchor: [41, 40]
           });
 
           const popupHtml = `
@@ -4955,7 +4979,7 @@ Detalle de la novedad:`,
       const colorGestor = getColorGestor(gestorNombre, est);
       const borderStyle = esEjec ? '' : (esTerreno ? `border-left: 4px solid ${colorGestor};` : '');
 
-      const etiquetaOrden = esOportunidad ? `🧭 Oportunidad #${idx}` : (esDesiste ? `✖ Desiste #${idx}` : (esEjec ? `✔ Ejecutada #${idx}` : (esTerreno ? `Parada #${idx}` : `Comuna ${sanitizarTexto(c['Comuna'])} • #${idx}`)));
+      const etiquetaOrden = esOportunidad ? `🧭 Oportunidad #${idx}` : (esDesiste ? `✖ Desiste #${idx}` : (esEjec ? `✔ Ejecutada <span style="font-size:16.5px; font-weight:900; background:#fff; color:#312e81; padding:0 6px; border-radius:5px; margin-left:4px;">#${idx}</span>` : (esTerreno ? `Parada #${idx}` : `Comuna ${sanitizarTexto(c['Comuna'])} • #${idx}`)));
       const nCont = extraerCantidadContratos(c);
       const durInfo = calcularDuracionPorContratos(nCont);
       const ventanaTexto = formatearVentanaCita(c['Hora Cita'], nCont);
