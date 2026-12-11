@@ -3566,12 +3566,19 @@ Detalle de la novedad:`,
             iconAnchor: [41, 40]
           });
 
+          const casoEjecSafe = sanitizarTexto(p['Caso']);
           const popupHtml = `
-            <div style="font-family:Inter,sans-serif; min-width:205px;">
+            <div style="font-family:Inter,sans-serif; min-width:215px;">
               <span style="background:#4f46e5; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">✔ EJECUCIÓN #${ordenRealEjec} (${nombreCorto})</span><br/>
-              <strong style="display:inline-block; margin-top:4px;">#${sanitizarTexto(p['Caso'])}</strong> - ${sanitizarTexto(p['Nombre del contacto'])}<br/>
+              <div style="margin-top:5px; padding:4px 8px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:6px; color:#312e81; font-size:13px; font-weight:900;">
+                📋 Caso #${casoEjecSafe}
+              </div>
+              <strong style="display:inline-block; margin-top:4px;">${sanitizarTexto(p['Nombre del contacto'])}</strong><br/>
               <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
               <span style="font-size:11px; color:#475569;">📅 Fecha: ${sanitizarTexto(p['Fecha Cita'])} ${horaEjec ? '• ⏱️ Cierre real: <strong>' + horaEjec + '</strong>' : ''}</span>
+              <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
+                <button onclick="verCasoDesdeMapa('${casoEjecSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; width:100%;">🔎 Ver Caso Completo</button>
+              </div>
             </div>
           `;
           L.marker(coords, { icon: iconoVerde }).bindPopup(popupHtml).addTo(capaMarcadores);
@@ -4371,6 +4378,22 @@ Detalle de la novedad:`,
       const esIndividual = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
       actualizarChipsUsuarioMapa(gestorVal, esIndividual);
       renderAll();
+    }
+
+    function verCasoDesdeMapa(casoId) {
+      const busq = document.getElementById('buscador');
+      const selF = document.getElementById('filtroIzq');
+      const selCom = document.getElementById('filtroComuna');
+      if (selCom) selCom.value = 'TODAS';
+      if (selF) selF.value = 'TODOS_CON_EJECUTADOS';
+      if (busq) busq.value = String(casoId || '').trim();
+      renderAll();
+      if (sesionActual && sesionActual.rol === 'TERRENO') {
+        abrirDrawer(casoId, false);
+      } else {
+        const panelEsc = document.getElementById('panelEscritorio');
+        if (panelEsc) panelEsc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function seleccionarComunaAgendamiento(comunaVal) {
