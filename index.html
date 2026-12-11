@@ -568,10 +568,13 @@
 </head>
 <body>
 
-  <!-- BANNER DE MODO FUERA DE LÍNEA -->
+  <!-- BANNER DE MODO FUERA DE LÍNEA (WEB + TERRENO) -->
   <div id="offlineBanner" class="offline-banner hidden">
-    <span>📴 MODO SIN SEÑAL ACTIVO • Puedes seguir consultando tu ruta, ejecutando y reagendando. Todo se guardará en el teléfono y se enviará solo al volver la señal.</span>
-    <span id="offlineQueueBadge" style="background:rgba(0,0,0,0.28); padding:3px 9px; border-radius:99px;">0 pendientes por subir</span>
+    <span>📴 MODO OFFLINE TOTAL (WEB Y TERRENO) • Puedes agendar con fotos, cargar Excel, registrar llamadas, ejecutar y reagendar sin internet. Todo queda guardado localmente en IndexedDB y se sincroniza solo al volver la señal.</span>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <span id="offlineQueueBadge" style="background:rgba(0,0,0,0.28); padding:3px 9px; border-radius:99px;">0 pendientes por subir</span>
+      <button type="button" onclick="sincronizarTodoAhora()" style="background:#fff; color:#b45309; border:none; border-radius:99px; padding:3px 10px; font-size:11px; font-weight:800; cursor:pointer;">🔄 Reintentar ahora</button>
+    </div>
   </div>
 
   <!-- PANTALLA DE INICIO DE SESIÓN ÚNICA -->
@@ -1140,25 +1143,93 @@
     const KEY_CACHE_CASOS = 'gestionpqr_casos_cache_v1';
     const KEY_COLA_OFFLINE = 'gestionpqr_cola_offline_v1';
 
-    // === BASE DE DATOS LOCAL DEL MÓVIL (IndexedDB) PARA FOTOS DE EVIDENCIA ===
+    // === BASE DE DATOS LOCAL OFFLINE (IndexedDB) PARA WEB Y TERRENO ===
     const IDB_NOMBRE = 'GESTIONPQR_BD_MOVIL';
     const IDB_STORE = 'fotos_evidencia';
+    const IDB_STORE_COLA = 'cola_sync_offline';
+    const IDB_STORE_CASOS = 'casos_offline_full';
     const memoriaFotosLocal = {}; // Mapa en RAM: fileId -> dataUrl (base64)
+    let colaOfflineCache = []; // Espejo en RAM de la cola IndexedDB para lectura síncrona rápida
     const descargasEnCurso = new Set();
 
     function abrirBDMovil() {
       return new Promise((resolve, reject) => {
         if (!('indexedDB' in window)) return reject('Sin IndexedDB');
-        const req = indexedDB.open(IDB_NOMBRE, 1);
+        const req = indexedDB.open(IDB_NOMBRE, 2);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains(IDB_STORE)) {
             db.createObjectStore(IDB_STORE, { keyPath: 'id' });
           }
+          if (!db.objectStoreNames.contains(IDB_STORE_COLA)) {
+            db.createObjectStore(IDB_STORE_COLA, { keyPath: 'opId' });
+          }
+          if (!db.objectStoreNames.contains(IDB_STORE_CASOS)) {
+            db.createObjectStore(IDB_STORE_CASOS, { keyPath: 'Caso' });
+          }
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
+    }
+
+    async function cargarColaOfflineDesdeIDB() {
+      try {
+        const db = await abrirBDMovil();
+        const items = await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE_COLA, 'readonly');
+          const req = tx.objectStore(IDB_STORE_COLA).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+        // Migrar cualquier elemento legado de localStorage si existiera
+        try {
+          const legacy = JSON.parse(localStorage.getItem(KEY_COLA_OFFLINE) || '[]');
+          if (Array.isArray(legacy) && legacy.length) {
+            for (const leg of legacy) {
+              const opId = leg.opId || (leg.Caso ? `CASO_${leg.Caso}` : `OP_${Date.now()}_${Math.random()}`);
+              items.push({ ...leg, opId });
+            }
+            localStorage.removeItem(KEY_COLA_OFFLINE);
+          }
+        } catch (e) {}
+        colaOfflineCache = items;
+        actualizarIndicadorRedYCola();
+        return items;
+      } catch (e) {
+        try {
+          colaOfflineCache = JSON.parse(localStorage.getItem(KEY_COLA_OFFLINE) || '[]');
+        } catch (e2) {
+          colaOfflineCache = [];
+        }
+        return colaOfflineCache;
+      }
+    }
+
+    async function guardarItemColaIDB(item) {
+      const idx = colaOfflineCache.findIndex(x => x.opId === item.opId);
+      if (idx !== -1) colaOfflineCache[idx] = item;
+      else colaOfflineCache.push(item);
+      actualizarIndicadorRedYCola();
+      try {
+        const db = await abrirBDMovil();
+        const tx = db.transaction(IDB_STORE_COLA, 'readwrite');
+        tx.objectStore(IDB_STORE_COLA).put(item);
+      } catch (e) {
+        try { localStorage.setItem(KEY_COLA_OFFLINE, JSON.stringify(colaOfflineCache)); } catch (e2) {}
+      }
+    }
+
+    async function eliminarItemColaIDB(opId) {
+      colaOfflineCache = colaOfflineCache.filter(x => x.opId !== opId);
+      actualizarIndicadorRedYCola();
+      try {
+        const db = await abrirBDMovil();
+        const tx = db.transaction(IDB_STORE_COLA, 'readwrite');
+        tx.objectStore(IDB_STORE_COLA).delete(opId);
+      } catch (e) {
+        try { localStorage.setItem(KEY_COLA_OFFLINE, JSON.stringify(colaOfflineCache)); } catch (e2) {}
+      }
     }
 
     async function guardarFotoEnBDMovil(fileId, base64Data, casoId) {
@@ -1216,7 +1287,7 @@
     }
 
     async function sincronizarFotosBDMovilEnSegundoPlano(forzarAviso = false) {
-      if (!sesionActual || sesionActual.rol !== 'TERRENO' || !navigator.onLine) return;
+      if (!sesionActual || !navigator.onLine) return;
       const g = document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'TODOS';
       const relevantes = casos.filter(c => {
         if (!['Agendado', 'Ejecutado'].includes(c['Estado Gestion'])) return false;
@@ -1320,20 +1391,15 @@
     }
 
     function obtenerColaOffline() {
-      try {
-        return JSON.parse(localStorage.getItem(KEY_COLA_OFFLINE) || '[]');
-      } catch (e) {
-        return [];
-      }
+      return colaOfflineCache;
     }
 
-    function encolarOperacionOffline(payload) {
-      const cola = obtenerColaOffline();
-      const idxExistente = cola.findIndex(item => String(item.Caso) === String(payload.Caso));
-      if (idxExistente !== -1) cola[idxExistente] = payload;
-      else cola.push(payload);
-      localStorage.setItem(KEY_COLA_OFFLINE, JSON.stringify(cola));
-      actualizarIndicadorRedYCola();
+    async function encolarOperacionOffline(payload) {
+      const opId = payload.accion === 'CARGAR_NUEVOS'
+        ? `EXCEL_${Date.now()}`
+        : (payload.Caso ? `CASO_${String(payload.Caso).trim()}` : `OP_${Date.now()}`);
+      const item = { ...payload, opId, _guardadoEn: Date.now() };
+      await guardarItemColaIDB(item);
     }
 
     function actualizarIndicadorRedYCola() {
@@ -1346,35 +1412,90 @@
         banner.classList.remove('hidden');
         badge.textContent = `${cola.length} pendiente(s) por subir`;
         if (sinRed) {
-          setSync('warn', `📴 Sin señal • ${cola.length} en cola local`);
+          setSync('warn', `📴 Sin internet (Web + Terreno) • ${cola.length} pendiente(s) en BD local`);
         } else {
-          setSync('warn', `🔄 Señal recuperada • Subiendo ${cola.length} pendiente(s)...`);
+          setSync('warn', `🔄 Internet recuperado • Subiendo ${cola.length} pendiente(s)...`);
         }
       } else {
         banner.classList.add('hidden');
       }
     }
 
+    let sincronizandoColaEnCurso = false;
+
+    async function enviarUnItemALaNube(item) {
+      const fotosAdjuntas = Array.isArray(item.Evidencias_Lista) ? [...item.Evidencias_Lista] : [];
+      const payloadBase = { ...item, Evidencias_Lista: fotosAdjuntas.length ? [fotosAdjuntas[0]] : [] };
+      delete payloadBase.opId;
+      delete payloadBase._guardadoEn;
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payloadBase)
+      });
+      let respJson = null;
+      try { respJson = await res.json(); } catch (eJson) {}
+
+      if (fotosAdjuntas.length > 1) {
+        for (let i = 1; i < fotosAdjuntas.length; i++) {
+          const resExtra = await fetch(API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              accion: 'ACTUALIZAR',
+              Caso: item.Caso,
+              Evidencias_Lista: [fotosAdjuntas[i]]
+            })
+          });
+          try {
+            const jsonExtra = await resExtra.json();
+            if (jsonExtra && jsonExtra.evidenciaUrl) respJson = jsonExtra;
+          } catch (eExtra) {}
+        }
+      }
+      return respJson;
+    }
+
     async function procesarColaOffline() {
-      if (!navigator.onLine) return;
-      const cola = obtenerColaOffline();
+      if (!navigator.onLine || sincronizandoColaEnCurso) return;
+      const cola = [...obtenerColaOffline()];
       if (!cola.length) return;
 
-      setSync('warn', `Sincronizando ${cola.length} cambio(s) guardado(s) sin señal...`);
-      const restantes = [];
+      sincronizandoColaEnCurso = true;
+      setSync('warn', `Sincronizando ${cola.length} operación(es) guardada(s) sin señal...`);
+      let subidos = 0;
 
       for (const item of cola) {
         try {
-          await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(item) });
+          const respJson = await enviarUnItemALaNube(item);
+          await eliminarItemColaIDB(item.opId);
+          subidos++;
+
+          if (item.Caso) {
+            const cLocal = casos.find(x => String(x['Caso']) === String(item.Caso));
+            if (cLocal) {
+              delete cLocal._pendienteSync;
+              if (respJson && respJson.evidenciaUrl) {
+                cLocal['Evidencia_URL'] = respJson.evidenciaUrl;
+                delete cLocal._fotosLocalesTemp;
+              }
+            }
+          }
         } catch (err) {
-          restantes.push(item);
+          // Si falla la red a mitad de camino, detener y reintentar en el siguiente ciclo
+          break;
         }
       }
 
-      localStorage.setItem(KEY_COLA_OFFLINE, JSON.stringify(restantes));
+      sincronizandoColaEnCurso = false;
+      guardarCacheLocalCasos();
       actualizarIndicadorRedYCola();
-      if (restantes.length === 0) {
-        setSync('ok', `✅ Cola offline sincronizada completamente`);
+      if (subidos > 0 && obtenerColaOffline().length === 0) {
+        setSync('ok', `✅ ${subidos} cambio(s) y fotos offline sincronizados con la nube`);
+        renderAll();
       }
     }
 
@@ -1387,43 +1508,12 @@
       renderAll();
 
       if (!navigator.onLine) {
-        encolarOperacionOffline(payload);
+        await encolarOperacionOffline(payload);
         return { offline: true };
       }
 
-      const fotosAdjuntas = Array.isArray(payload.Evidencias_Lista) ? [...payload.Evidencias_Lista] : [];
-      const payloadBase = { ...payload, Evidencias_Lista: fotosAdjuntas.length ? [fotosAdjuntas[0]] : [] };
-
       try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payloadBase)
-        });
-        let respJson = null;
-        try { respJson = await res.json(); } catch (eJson) {}
-
-        // Si hay más de 1 foto, subir las adicionales una por una para evitar límites de tamaño
-        if (fotosAdjuntas.length > 1) {
-          for (let i = 1; i < fotosAdjuntas.length; i++) {
-            try {
-              const resExtra = await fetch(API_URL, {
-                method: 'POST',
-                redirect: 'follow',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                  accion: 'ACTUALIZAR',
-                  Caso: payload.Caso,
-                  Evidencias_Lista: [fotosAdjuntas[i]]
-                })
-              });
-              const jsonExtra = await resExtra.json();
-              if (jsonExtra && jsonExtra.evidenciaUrl) respJson = jsonExtra;
-            } catch (eExtra) {}
-          }
-        }
-
+        const respJson = await enviarUnItemALaNube(payload);
         if (casoObj) {
           delete casoObj._pendienteSync;
           if (respJson && respJson.evidenciaUrl) {
@@ -1435,20 +1525,9 @@
         renderAll();
         return { offline: false, data: respJson };
       } catch (e) {
-        try {
-          await fetch(API_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payloadBase)
-          });
-          if (casoObj) delete casoObj._pendienteSync;
-          guardarCacheLocalCasos();
-          return { offline: false };
-        } catch (e2) {
-          encolarOperacionOffline(payload);
-          return { offline: true };
-        }
+        // Si falló por microcorte de internet, encolar automáticamente en IndexedDB sin perder nada (incluyendo fotos)
+        await encolarOperacionOffline(payload);
+        return { offline: true };
       }
     }
 
@@ -2112,17 +2191,33 @@
 
       seleccionarDiaRapido('HOY');
 
-      if (ses.rol === 'TERRENO') {
-        cargarTodasLasFotosDeBDMovil().then(() => renderAll());
-      }
+      cargarTodasLasFotosDeBDMovil().then(() => renderAll());
 
       if (cargarCacheLocalCasos()) {
         renderAll();
       }
 
-      actualizarIndicadorRedYCola();
-      iniciarRastreoGPS();
-      sincronizarTodoAhora();
+      cargarColaOfflineDesdeIDB().then(() => {
+        if (cargarCacheLocalCasos()) {
+          // Aplicar cambios locales pendientes sobre el caché de casos
+          const colaPend = obtenerColaOffline();
+          colaPend.forEach(p => {
+            if (p.Caso) {
+              const cObj = casos.find(x => String(x['Caso']) === String(p.Caso));
+              if (cObj) {
+                Object.assign(cObj, p, { _pendienteSync: true });
+                if (Array.isArray(p.Evidencias_Lista) && p.Evidencias_Lista.length) {
+                  cObj._fotosLocalesTemp = p.Evidencias_Lista.map(f => f.base64);
+                }
+              }
+            }
+          });
+          renderAll();
+        }
+        actualizarIndicadorRedYCola();
+        iniciarRastreoGPS();
+        sincronizarTodoAhora();
+      });
     }
 
     function cerrarSesion() {
@@ -3236,6 +3331,9 @@
           };
           if (mapaPendientes[id]) {
             Object.assign(baseObj, mapaPendientes[id], { _pendienteSync: true });
+            if (Array.isArray(mapaPendientes[id].Evidencias_Lista) && mapaPendientes[id].Evidencias_Lista.length) {
+              baseObj._fotosLocalesTemp = mapaPendientes[id].Evidencias_Lista.map(f => f.base64);
+            }
           }
           return baseObj;
         });
@@ -4633,10 +4731,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
         return;
       }
 
-      if (!navigator.onLine) {
-        alert('📴 Estás sin conexión a internet. Conéctate para cargar la base masiva de Excel hacia Google Drive.');
-        return;
-      }
+      const esCargaOffline = !navigator.onLine;
 
       const msg = document.getElementById('msgExcel');
       msg.textContent = '⏳ Analizando, sanitizando y calculando tiempos por Multicontrato...';
@@ -4693,9 +4788,49 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
           return;
         }
 
-        await fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accion: 'CARGAR_NUEVOS', filas: nuevos }) });
-        msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} casos nuevos cargados y blindados correctamente.</span>`;
-        setTimeout(() => cargarDatos(false), 1500);
+        // Insertar inmediatamente en memoria local para poder trabajar offline desde la Web al instante
+        nuevos.forEach(f => {
+          casos.push({
+            'Caso': f[0],
+            'Fecha Radicado': f[1],
+            'Motivo 2': f[2],
+            'Nombre del contacto': f[3],
+            'Teléfono móvil': f[4],
+            'Dirección': f[5],
+            'Barrio': f[6],
+            'Comuna': f[7],
+            'Contrato': f[8],
+            'Correo': f[9],
+            'Descripción': f[10],
+            'Proceso': f[11],
+            'FECHA LIMITE RADICADO': f[12],
+            'Dias restantes RADICADO': f[13],
+            'Dias restantes RECIBIDO': f[14],
+            'ALERTA PROGRAMACION': f[15],
+            'Funcionario Asignado': f[16],
+            'Fecha Cita': '',
+            'Hora Cita': '',
+            'Orden Ruta': 99,
+            'Estado Gestion': 'Por Llamar',
+            'Observacion': '',
+            'Intentos_Llamada': 0,
+            'Multicontrato': f[27] || 1,
+            _pendienteSync: esCargaOffline
+          });
+        });
+        const ord = [...casos].sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
+        ord.forEach((x, i) => x._seq = i + 1);
+        guardarCacheLocalCasos();
+        renderAll();
+
+        if (esCargaOffline) {
+          await encolarOperacionOffline({ accion: 'CARGAR_NUEVOS', filas: nuevos });
+          msg.innerHTML = `<span style="color:#b45309; font-weight:700;">📴 Sin internet: ${nuevos.length} casos cargados en tu navegador. Ya puedes gestionarlos y se subirán a Google Sheets al volver la señal.</span>`;
+        } else {
+          await enviarPayloadConRespaldoOffline({ accion: 'CARGAR_NUEVOS', filas: nuevos }, null);
+          msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} casos nuevos cargados y blindados correctamente.</span>`;
+          setTimeout(() => cargarDatos(false), 1500);
+        }
       };
       reader.readAsBinaryString(file);
     }
