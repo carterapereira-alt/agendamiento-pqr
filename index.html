@@ -1610,22 +1610,22 @@
       <p style="font-size: 0.85rem; color: var(--verde-oscuro); font-weight: 700; margin-bottom: 8px;">Seleccione criterio de búsqueda:</p>
 
       <div class="search-modes">
-        <button class="mode-btn active" id="mode-direccion" onclick="cambiarModo('direccion')">
+        <button class="mode-btn active" id="mode-direccion" onclick="cambiarModoCatastral('direccion')">
           <img src="icono-direccion.png" class="mode-icon-img" alt="Dirección" />
           <span>Dirección</span>
         </button>
 
-        <button class="mode-btn" id="mode-medidor" onclick="cambiarModo('medidor')">
+        <button class="mode-btn" id="mode-medidor" onclick="cambiarModoCatastral('medidor')">
           <img src="icono-medidor.png" class="mode-icon-img" alt="Serial Medidor" />
           <span>Serial Medidor</span>
         </button>
 
-        <button class="mode-btn" id="mode-contrato" onclick="cambiarModo('contrato')">
+        <button class="mode-btn" id="mode-contrato" onclick="cambiarModoCatastral('contrato')">
           <img src="icono-contrato.png" class="mode-icon-img" alt="Contrato" />
           <span>Contrato</span>
         </button>
 
-        <button class="mode-btn" id="mode-energia" onclick="cambiarModo('energia')">
+        <button class="mode-btn" id="mode-energia" onclick="cambiarModoCatastral('energia')">
           <img src="icono-energia.png" class="mode-icon-img" alt="Dirección Medidor" />
           <span>Dirección Medidor</span>
         </button>
@@ -7676,7 +7676,7 @@ function actualizarEstadoRed(online) {
       }
     }
 
-    function cambiarModo(nuevoModo) {
+    function cambiarModoCatastral(nuevoModo) {
       modoBusqueda = nuevoModo;
       document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("mode-" + nuevoModo).classList.add("active");
@@ -8600,9 +8600,8 @@ function actualizarEstadoRed(online) {
           r.fechaHora, r.categoria, r.tipo, r.gestor, r.casoRelacionado || '', r.coordsTexto, r.direccionTexto, r.descripcion
         ])
       ];
-      const csv = filas.map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(';')).join('
-');
-      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+      const csv = filas.map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -8759,9 +8758,8 @@ function actualizarEstadoRed(online) {
           r.fecha, r.inspector, r.contrato, r.direccion, r.barrio, r.tipoAumento, r.uhActual, r.uhNueva, r.usoNueva, r.medidorNuevo, r.observaciones
         ])
       ];
-      const csv = filas.map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(';')).join('
-');
-      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+      const csv = filas.map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
