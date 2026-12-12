@@ -16,7 +16,7 @@
   " />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>GESTIONPQR • Despacho Inteligente, GPS y Evidencias</title>
+  <title>GESTION RENOVADORA • Plataforma Integral Operativa, Catastral y GPS</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -693,6 +693,350 @@
       border-bottom: 1px solid rgba(255,255,255,0.12);
     }
     .hidden { display: none !important; }
+
+    /* Selector de Sección Post-Login & Vinculación GPS */
+    .hub-cards-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px;
+    }
+    @media (max-width: 480px) { .hub-cards-grid { grid-template-columns: 1fr; } }
+    .hub-card-btn {
+      border: 2px solid #cbd5e1; border-radius: 16px; padding: 16px 12px; background: #f8fafc;
+      cursor: pointer; text-align: center; transition: all 0.16s ease;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .hub-card-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); }
+    .hub-card-pqr { border-color: #38bdf8; background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%); }
+    .hub-card-pqr:hover { border-color: #0284c7; }
+    .hub-card-rutero { border-color: #6ee7b7; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); }
+    .hub-card-rutero:hover { border-color: #059669; }
+    .gps-vinculado-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 800; margin-top: 8px;
+    }
+    .mod-switch-bar {
+      display: inline-flex; background: rgba(255,255,255,0.1); padding: 3px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16);
+    }
+    .mod-switch-btn {
+      border: none; background: transparent; color: #cbd5e1; padding: 5px 11px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; transition: all 0.15s;
+    }
+    .mod-switch-btn.active-pqr { background: #0284c7; color: #fff; box-shadow: 0 2px 6px rgba(2,132,199,0.4); }
+    .mod-switch-btn.active-rutero { background: #059669; color: #fff; box-shadow: 0 2px 6px rgba(5,150,105,0.4); }
+
+    .mod-switch-btn.active-novedad { background: #d97706; color: #fff; box-shadow: 0 2px 6px rgba(217,119,6,0.4); }
+    .hub-card-novedad { border-color: #fcd34d; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); }
+    .hub-card-novedad:hover { border-color: #d97706; }
+
+    #seccionNovedadGestor {
+      max-width: 980px; margin: 14px auto 36px; padding: 0 16px;
+    }
+    #seccionNovedadGestor .ng-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #b45309 100%);
+      color: #fff; border-radius: 18px; padding: 18px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: var(--shadow-sm); margin-bottom: 14px;
+    }
+    #seccionNovedadGestor .ng-grid-jornada {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 11px; margin-bottom: 16px;
+    }
+    #seccionNovedadGestor .ng-turno-card {
+      background: #fff; border: 2px solid #e2e8f0; border-radius: 15px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 9px;
+      box-shadow: var(--shadow-xs); transition: all 0.15s ease;
+    }
+    #seccionNovedadGestor .ng-turno-card.completado {
+      border-color: #10b981; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+    }
+    #seccionNovedadGestor .ng-turno-card.pendiente-oblig {
+      border-color: #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+    }
+    #seccionNovedadGestor .ng-panel {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
+    }
+    #seccionNovedadGestor .ng-tipos-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-top: 8px;
+    }
+    #seccionNovedadGestor .ng-tipo-btn {
+      border: 1.5px solid #cbd5e1; background: #f8fafc; border-radius: 11px; padding: 10px 8px;
+      font-size: 12px; font-weight: 800; color: #0f172a; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all 0.14s;
+    }
+    #seccionNovedadGestor .ng-tipo-btn.active {
+      border-color: #d97706; background: #fef3c7; color: #92400e;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.22);
+    }
+    #seccionNovedadGestor .ng-bitacora-item {
+      border: 1px solid #e2e8f0; border-left: 4px solid #d97706; border-radius: 12px;
+      padding: 12px; background: #fff; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    }
+    #seccionNovedadGestor .ng-bitacora-item.es-jornada {
+      border-left-color: #059669; background: #f8fafc;
+    }
+    #seccionNovedadGestor .ng-thumb-wm {
+      width: 116px; height: 86px; object-fit: cover; border-radius: 9px;
+      border: 1.5px solid #cbd5e1; cursor: pointer; flex-shrink: 0;
+    }
+
+
+#seccionGestionRutero {
+      --verde-oscuro: #1B4332;
+      --verde-primario: #2D6A4F;
+      --verde-medio: #40916C;
+      --verde-claro: #D8F3DC;
+      --fondo: #F3F7F4;
+      --blanco: #FFFFFF;
+      --texto: #1F2937;
+      --texto-suave: #6B7280;
+      --borde: #D1DDD6;
+      --peligro: #DC2626;
+    }
+#seccionGestionRutero .header {
+      background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-primario));
+      color: white;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 12px rgba(27, 67, 50, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+#seccionGestionRutero .header-brand { display: flex; align-items: center; }
+#seccionGestionRutero .brand-texts { display: flex; flex-direction: column; }
+#seccionGestionRutero .brand-title { font-weight: 800; font-size: 1.12rem; letter-spacing: 0.2px; line-height: 1.15; }
+#seccionGestionRutero .brand-sub { font-size: 0.7rem; color: #B7E4C7; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+#seccionGestionRutero .header-actions { position: relative; display: flex; align-items: center; gap: 8px; }
+#seccionGestionRutero .user-pill { font-size: 0.75rem; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22); padding: 5px 10px; border-radius: 20px; max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#seccionGestionRutero .btn-menu-toggle {
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35);
+      color: white; width: 38px; height: 38px; border-radius: 10px; font-size: 1.2rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+#seccionGestionRutero .dropdown-menu {
+      position: absolute; right: 0; top: 46px; background: var(--blanco);
+      border: 1px solid var(--borde); border-radius: 14px; min-width: 280px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15); overflow: hidden; z-index: 200;
+    }
+#seccionGestionRutero .dropdown-header { padding: 12px 14px; background: #F8FAF9; border-bottom: 1px solid var(--borde); font-size: 0.78rem; color: var(--texto-suave); }
+#seccionGestionRutero .dropdown-header strong { display: block; color: var(--verde-oscuro); font-size: 0.88rem; }
+#seccionGestionRutero .dropdown-item {
+      width: 100%; text-align: left; background: none; border: none; padding: 13px 14px;
+      font-size: 0.85rem; font-weight: 600; color: var(--texto); cursor: pointer;
+      display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F3F4F6;
+    }
+#seccionGestionRutero .dropdown-item:hover { background: var(--verde-claro); color: var(--verde-oscuro); }
+#seccionGestionRutero .dropdown-item.danger { color: var(--peligro); }
+#seccionGestionRutero .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
+#seccionGestionRutero .header { max-width: 1180px !important; }
+#seccionGestionRutero .emcali-links-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+#seccionGestionRutero .btn-emcali-ext {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+#seccionGestionRutero .btn-emcali-ext:active { transform: scale(0.98); }
+#seccionGestionRutero .btn-emcali-factura {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1.5px solid #BFDBFE;
+    }
+#seccionGestionRutero .btn-emcali-pagos {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1.5px solid #FDE68A;
+    }
+#seccionGestionRutero .login-card {
+      background: var(--blanco); border-radius: 22px; padding: 22px 20px 26px; margin-top: 12px;
+      box-shadow: 0 10px 28px rgba(27, 67, 50, 0.1); border: 1px solid var(--borde); text-align: center;
+    }
+#seccionGestionRutero .login-top-title {
+      color: var(--verde-primario);
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+#seccionGestionRutero .login-emblem-wide {
+      width: 100%;
+      max-width: 295px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+    }
+#seccionGestionRutero .login-emblem-wide img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      mix-blend-mode: multiply;
+      filter: contrast(1.08) brightness(1.04);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 76%);
+      mask-image: radial-gradient(circle, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 76%);
+    }
+#seccionGestionRutero .input-group { text-align: left; margin-bottom: 14px; }
+#seccionGestionRutero .input-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--verde-oscuro); margin-bottom: 6px; }
+#seccionGestionRutero .input-field {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--borde); border-radius: 12px;
+      font-size: 1rem; outline: none; background: #FAFCFB;
+    }
+#seccionGestionRutero .input-field:focus { border-color: var(--verde-medio); background: #FFF; }
+#seccionGestionRutero .btn-primary {
+      width: 100%; padding: 14px; background: linear-gradient(180deg, var(--verde-medio), var(--verde-primario)); color: white;
+      border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 12px rgba(45, 106, 79, 0.28);
+    }
+#seccionGestionRutero .search-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+#seccionGestionRutero .mode-btn {
+      background: #FFFFFF;
+      border: 2px solid var(--borde); border-radius: 16px;
+      padding: 8px 4px 9px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 5px; cursor: pointer; transition: all 0.2s ease;
+      color: #4B5563; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+#seccionGestionRutero .mode-btn.active {
+      background: linear-gradient(180deg, #E8F8EC 0%, #CBEFD4 100%);
+      border-color: var(--verde-primario);
+      color: var(--verde-oscuro); font-weight: 800;
+      box-shadow: 0 5px 12px rgba(45, 106, 79, 0.2);
+      transform: translateY(-1px);
+    }
+#seccionGestionRutero .mode-icon-img {
+      width: 50px; height: 50px; object-fit: contain; border-radius: 10px;
+      mix-blend-mode: multiply;
+    }
+#seccionGestionRutero .mode-btn span { font-size: 0.72rem; text-align: center; line-height: 1.15; font-weight: 700; }
+#seccionGestionRutero .status-strip {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: #FFFFFF; border: 1px solid var(--borde); border-radius: 12px;
+      padding: 8px 12px; margin-bottom: 12px; font-size: 0.76rem; color: var(--verde-oscuro);
+    }
+#seccionGestionRutero .offline-banner {
+      background-color: #FEF3C7; color: #92400E; padding: 10px; border-radius: 12px;
+      text-align: center; margin-bottom: 12px; font-weight: 700; font-size: 0.84rem;
+      border: 1px solid #FCD34D; display: none;
+    }
+#seccionGestionRutero .progress-box {
+      background: #FFFFFF; border: 1.5px solid var(--verde-primario); border-radius: 14px;
+      padding: 12px; margin-bottom: 14px; display: none;
+    }
+#seccionGestionRutero .progress-bar-bg {
+      width: 100%; height: 10px; background: #E5E7EB; border-radius: 10px; overflow: hidden; margin-top: 8px;
+    }
+#seccionGestionRutero .progress-bar-fill {
+      height: 100%; width: 0%; background: var(--verde-primario); transition: width 0.3s;
+    }
+#seccionGestionRutero .search-box { display: flex; gap: 8px; margin-bottom: 14px; }
+#seccionGestionRutero .search-input-wrap { position: relative; flex: 1; }
+#seccionGestionRutero .search-input {
+      width: 100%; padding: 14px 40px 14px 14px; border: 2px solid var(--verde-medio);
+      border-radius: 14px; font-size: 1rem; background: var(--blanco); outline: none;
+      box-shadow: 0 3px 10px rgba(45, 106, 79, 0.08);
+    }
+#seccionGestionRutero .clear-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: #E5E7EB; border: none; width: 26px; height: 26px; border-radius: 50%;
+      font-weight: bold; color: #4B5563; cursor: pointer; display: none;
+    }
+#seccionGestionRutero .btn-search-go {
+      background: var(--verde-primario); color: #FFF; border: none; border-radius: 14px;
+      padding: 0 16px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+      box-shadow: 0 3px 10px rgba(45, 106, 79, 0.2);
+    }
+#seccionGestionRutero .result-card {
+      background: var(--blanco); border-radius: 16px; padding: 14px; margin-bottom: 11px;
+      border: 1px solid #E2EAE5;
+      border-left: 5px solid var(--verde-primario);
+      box-shadow: 0 3px 10px rgba(27, 67, 50, 0.06);
+      cursor: pointer; transition: transform 0.12s ease;
+    }
+#seccionGestionRutero .result-card:active { transform: scale(0.99); }
+#seccionGestionRutero .result-card.energia-card { border-left-color: #D97706; }
+#seccionGestionRutero .res-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+#seccionGestionRutero .badge-contrato {
+      background: #E6F4EA; color: var(--verde-oscuro); padding: 4px 10px; border-radius: 8px;
+      font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 5px;
+    }
+#seccionGestionRutero .badge-medidor {
+      background: #FEF3C7; color: #92400E; padding: 4px 10px; border-radius: 8px;
+      font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 5px;
+    }
+#seccionGestionRutero .badge-energia {
+      background: #FFEDD5; color: #9A3412; padding: 4px 10px; border-radius: 8px;
+      font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px;
+    }
+#seccionGestionRutero .res-dir {
+      font-weight: 600; font-size: 0.91rem; color: var(--texto); line-height: 1.35; margin-bottom: 7px;
+      display: flex; align-items: flex-start; gap: 6px;
+    }
+#seccionGestionRutero .res-dir svg { flex-shrink: 0; margin-top: 2px; }
+#seccionGestionRutero .res-barrio { color: var(--verde-primario); font-weight: 800; }
+#seccionGestionRutero .res-meta { font-size: 0.82rem; color: var(--texto-suave); display: flex; gap: 16px; flex-wrap: wrap; border-top: 1px solid #F0F4F2; padding-top: 7px; }
+#seccionGestionRutero .detail-card {
+      background: var(--blanco); border-radius: 18px; padding: 18px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid var(--borde);
+    }
+#seccionGestionRutero .back-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+#seccionGestionRutero .btn-back { background: var(--verde-claro); color: var(--verde-oscuro); border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+#seccionGestionRutero .btn-maps {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: #15803D; color: white; text-decoration: none;
+      padding: 14px; border-radius: 12px; font-weight: 700; font-size: 1rem; margin: 14px 0 18px;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);
+    }
+#seccionGestionRutero .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #F8FAF9; padding: 12px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--borde); }
+#seccionGestionRutero .info-item { word-break: break-word; }
+#seccionGestionRutero .info-item.full { grid-column: span 2; }
+#seccionGestionRutero .info-item span { display: block; font-size: 0.68rem; color: var(--texto-suave); text-transform: uppercase; font-weight: 700; }
+#seccionGestionRutero .info-item strong { font-size: 0.85rem; color: var(--texto); }
+#seccionGestionRutero .edit-section-title { font-size: 0.95rem; font-weight: 700; color: var(--verde-oscuro); margin: 16px 0 10px; border-bottom: 2px solid var(--verde-claro); padding-bottom: 4px; }
+#seccionGestionRutero .field-edit-row { margin-bottom: 12px; }
+#seccionGestionRutero .field-edit-row label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--verde-oscuro); margin-bottom: 4px; }
+#seccionGestionRutero .edit-wrapper { display: flex; gap: 6px; }
+#seccionGestionRutero .edit-wrapper input, #seccionGestionRutero .edit-wrapper textarea {
+      flex: 1; padding: 10px 12px; border: 1.5px solid var(--borde); border-radius: 10px; font-size: 0.92rem; background: #FFF;
+    }
+#seccionGestionRutero .edit-wrapper input:disabled { background: #F3F4F6; color: #4B5563; }
+#seccionGestionRutero .btn-pencil {
+      background: var(--verde-claro); color: var(--verde-oscuro); border: none;
+      width: 42px; border-radius: 10px; cursor: pointer; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+#seccionGestionRutero .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 300;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+#seccionGestionRutero .modal-box {
+      background: var(--blanco); border-radius: 18px; width: 100%; max-width: 420px;
+      padding: 22px; box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    }
+#seccionGestionRutero .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+#seccionGestionRutero .modal-header h3 { color: var(--verde-oscuro); }
+#seccionGestionRutero .btn-close-modal { background: #E5E7EB; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; cursor: pointer; }
+#seccionGestionRutero .generated-user-preview {
+      background: var(--verde-claro); color: var(--verde-oscuro); padding: 10px 12px;
+      border-radius: 10px; font-size: 0.88rem; margin-bottom: 14px; font-weight: 600;
+    }
+#seccionGestionRutero .loader { text-align: center; padding: 18px; color: var(--verde-primario); font-weight: 600; display: none; }
+#seccionGestionRutero .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -726,7 +1070,7 @@
   <!-- PANTALLA DE INICIO DE SESIÓN ÚNICA -->
   <div id="loginOverlay" class="login-overlay">
     <form class="login-box" onsubmit="procesarLogin(event)">
-      <span class="brand-pill">GESTIONPQR • OFFLINE & GPS READY</span>
+      <span class="brand-pill">GESTION RENOVADORA • OFFLINE & GPS READY</span>
       <h2>Ingreso al Sistema Operativo</h2>
       <p>Ingresa tus credenciales asignadas para acceder a tu perfil:</p>
 
@@ -753,15 +1097,56 @@
       </div>
 
       <button type="submit" class="btn b-dark" style="width:100%; justify-content:center; padding:12px; margin-top:18px; background:linear-gradient(135deg, #0284c7, #2563eb); font-size:13.5px;">
-        🔐 Ingresar a GESTIONPQR
+        🔐 Ingresar a GESTION RENOVADORA
       </button>
     </form>
+  </div>
+
+
+  <!-- PANTALLA DE VINCULACIÓN GPS Y SELECCIÓN DE MÓDULO (RUTA PQR vs GESTIONRUTERO) -->
+  <div id="selectorModuloOverlay" class="login-overlay hidden" style="z-index:1050;">
+    <div class="login-box" style="max-width:480px; text-align:center;">
+      <span class="brand-pill" style="background:linear-gradient(135deg,#0f172a,#0284c7);">✅ SESIÓN INICIADA • PLATAFORMA UNIFICADA</span>
+      <h2 id="hubWelcomeTitle" style="margin-top:2px;">Bienvenido</h2>
+      <p id="hubWelcomeSub" style="margin-bottom:8px;">Tu ubicación GPS ya está vinculada en vivo. Selecciona la sección en la que vas a trabajar:</p>
+
+      <div id="hubGpsStatusBadge" class="gps-vinculado-pill" style="background:#ecfdf5; color:#065f46; border:1px solid #6ee7b7;">
+        📡 Vinculando antena GPS...
+      </div>
+
+      <div class="hub-cards-grid">
+        <button type="button" onclick="seleccionarSeccionTrabajo('PQR')" class="hub-card-btn hub-card-pqr">
+          <span style="font-size:30px;">📋</span>
+          <strong style="font-size:15px; color:#0369a1;">RUTA PQR</strong>
+          <span style="font-size:11.5px; color:#475569; line-height:1.35;">Citas del día, mapa satelital, Radar Mapa 2 y evidencias fotográficas.</span>
+          <span style="background:#0284c7; color:#fff; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Ruta PQR →</span>
+        </button>
+
+        <button type="button" onclick="seleccionarSeccionTrabajo('GESTIONRUTERO')" class="hub-card-btn hub-card-rutero">
+          <span style="font-size:30px;">🏛️</span>
+          <strong style="font-size:15px; color:#065f46;">GESTIÓN CATASTRAL</strong>
+          <span style="font-size:11.5px; color:#475569; line-height:1.35;">Aumento de novedades catastrales, unidades habitacionales (UH), cambio de uso, 600k medidores y consola de escritorio.</span>
+          <span style="background:#059669; color:#fff; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Catastral →</span>
+        </button>
+
+        <button type="button" onclick="seleccionarSeccionTrabajo('NOVEDAD_GESTOR')" class="hub-card-btn hub-card-novedad" style="grid-column: 1 / -1;">
+          <span style="font-size:30px;">📸</span>
+          <strong style="font-size:15px; color:#92400e;">NOVEDAD GESTOR (Jornada &amp; Reportes GPS)</strong>
+          <span style="font-size:11.5px; color:#475569; line-height:1.35;">Foto obligatoria con marca de agua (Fecha, Hora, GPS y Dirección exacta) para Ingreso/Fin Terreno, Almuerzo y Novedades (Moto, App, Usuario espera, Lluvia).</span>
+          <span style="background:#d97706; color:#fff; padding:4px 12px; border-radius:99px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Novedad Gestor →</span>
+        </button>
+      </div>
+
+      <button type="button" onclick="cerrarSesion()" class="btn b-call" style="width:100%; justify-content:center; padding:9px; margin-top:16px; font-size:12px;">
+        Cerrar sesión / Cambiar usuario
+      </button>
+    </div>
   </div>
 
   <!-- BARRA SUPERIOR -->
   <header class="topbar">
     <div class="brand">
-      <div class="badge-logo">GESTIONPQR</div>
+      <div class="badge-logo">GESTION RENOVADORA</div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Despacho Inteligente, GPS & Evidencias</div>
         <div class="sync-txt"><span id="dotSync" class="dot warn"></span><span id="txtSync">Sincronizando...</span></div>
@@ -769,6 +1154,11 @@
     </div>
 
     <div class="controls">
+      <div class="mod-switch-bar" title="Cambiar instantáneamente entre Ruta PQR y GESTIONRUTERO sin cerrar sesión">
+        <button type="button" id="btnSwitchPQR" onclick="seleccionarSeccionTrabajo('PQR')" class="mod-switch-btn active-pqr">📋 Ruta PQR</button>
+        <button type="button" id="btnSwitchRutero" onclick="seleccionarSeccionTrabajo('GESTIONRUTERO')" class="mod-switch-btn">🏛️ Gestión Catastral</button>
+        <button type="button" id="btnSwitchNovedad" onclick="seleccionarSeccionTrabajo('NOVEDAD_GESTOR')" class="mod-switch-btn">📸 Novedad Gestor</button>
+      </div>
       <select id="selGestor" onchange="seleccionarUsuarioMapa(this.value)" class="sel-dark">
         <option value="TODOS">🌐 Todos los Gestores</option>
         <option value="JUAN CAMILO MORA RENGIFO">🔵 Juan Camilo Mora</option>
@@ -776,6 +1166,7 @@
         <option value="ELIANA RUIZ">🟠 Eliana Ruiz</option>
         <option value="MARTHA BENITEZ">🩷 Martha Benítez</option>
         <option value="DEIVIS BALZA">🩵 Deivis Balza</option>
+        <option value="NESTOR GAITAN MOLINA">🟣 Néstor Gaitán</option>
         <option value="GESTOR PRUEBA">🧪 Gestor Prueba (QA)</option>
       </select>
 
@@ -1006,6 +1397,7 @@
           <button type="button" data-gestor-mapa="ELIANA RUIZ" onclick="seleccionarUsuarioMapa('ELIANA RUIZ')" class="legend-chip"><span class="legend-dot" style="background:#ea580c;"></span> Eliana Ruiz</button>
           <button type="button" data-gestor-mapa="MARTHA BENITEZ" onclick="seleccionarUsuarioMapa('MARTHA BENITEZ')" class="legend-chip"><span class="legend-dot" style="background:#db2777;"></span> Martha Benítez</button>
           <button type="button" data-gestor-mapa="DEIVIS BALZA" onclick="seleccionarUsuarioMapa('DEIVIS BALZA')" class="legend-chip"><span class="legend-dot" style="background:#0891b2;"></span> Deivis Balza</button>
+          <button type="button" data-gestor-mapa="NESTOR GAITAN MOLINA" onclick="seleccionarUsuarioMapa('NESTOR GAITAN MOLINA')" class="legend-chip"><span class="legend-dot" style="background:#4f46e5;"></span> Néstor Gaitán</button>
           <button type="button" data-gestor-mapa="GESTOR PRUEBA" onclick="seleccionarUsuarioMapa('GESTOR PRUEBA')" class="legend-chip"><span class="legend-dot" style="background:#7c3aed;"></span> Prueba QA</button>
           <span style="margin-left:auto; display:inline-flex; gap:9px; align-items:center;">
             <span class="legend-item"><strong style="color:rgba(79,70,229,0.75); font-size:14px; line-height:1;">✔</strong> Ejec.</span>
@@ -1078,6 +1470,443 @@
     </section>
 
   </main>
+
+  <!-- SECCIÓN INTEGRADA: GESTIONRUTERO (COMPARTIENDO SESIÓN Y GPS EN VIVO) -->
+  <section id="seccionGestionRutero" class="hidden">
+
+
+  <div class="header" style="border-radius:14px; margin:12px auto 0; max-width:600px;">
+    <div class="header-brand">
+      <div class="brand-texts">
+        <span class="brand-title">🏛️ Gestión Catastral</span>
+        <span class="brand-sub">GESTION RENOVADORA • Aumento de Novedades</span>
+      </div>
+    </div>
+
+    <div id="userHeader" class="header-actions hidden">
+      <span id="inspectorNameDisplay" class="user-pill"></span>
+      <button class="btn-menu-toggle" onclick="toggleMenuDesplegable()" aria-label="Menú">☰</button>
+
+      <div id="topDropdownMenu" class="dropdown-menu hidden">
+        <div class="dropdown-header">
+          <strong id="menuFullName"></strong>
+          <span id="menuRoleBadge"></span>
+        </div>
+
+        <button class="dropdown-item" onclick="descargarBaseCompletaOffline()">
+          📥 Descargar Base Maestra Offline
+        </button>
+
+        <button class="dropdown-item" onclick="descargarBaseEnergiaOffline()">
+          ⚡ Descargar Base Medidores Offline
+        </button>
+
+        <button id="menuCrearUsuario" class="dropdown-item hidden" onclick="abrirModalCrearUsuario()">
+          ➕ Crear Usuario
+        </button>
+        <button id="menuDescargarCSV" class="dropdown-item hidden" onclick="descargarNovedadesCSV()">
+          📊 Descargar Gestionado (.CSV)
+        </button>
+
+        <button class="dropdown-item" onclick="forzarActualizacionAppSinBorrarBases()">
+          🔄 Actualizar App (Sin borrar bases)
+        </button>
+
+        <button class="dropdown-item danger" onclick="cerrarSesion()">
+          🚪 Cerrar Sesión
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div id="offlineIndicator" class="offline-banner">
+      ✈️ Modo Sin Conexión / Avión activo: Buscando en bases locales descargadas.
+    </div>
+
+    <div id="offlineProgressBox" class="progress-box">
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:var(--verde-oscuro);">
+        <span id="progressText">Preparando descarga...</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progressBarFill" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    
+    <!-- CONSOLA INDEPENDIENTE DE SEGUIMIENTO Y REPORTES DE GESTIÓN CATASTRAL (ESCRITORIO / SUPERVISOR / AUDITORÍA) -->
+    <div id="catastralConsolaEscritorio" class="hidden" style="background:#fff; border:1.5px solid #a7f3d0; border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 4px 14px rgba(5,150,105,0.08);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:15px; font-weight:900; color:#065f46;">📊 Seguimiento Independiente y Reportes • Gestión Catastral</h3>
+          <p style="font-size:12px; color:#475569;">Control en vivo de aumentos de novedades catastrales, cambios de UH, uso y medidores reportados desde terreno.</p>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <input type="date" id="catFiltroFecha" onchange="renderSeguimientoCatastral()" class="inp" style="padding:5px 8px; font-size:12px;" />
+          <select id="catFiltroInspector" onchange="renderSeguimientoCatastral()" class="inp" style="padding:5px 8px; font-size:12px; font-weight:700;">
+            <option value="TODOS">Todos los Gestores</option>
+          </select>
+          <button type="button" onclick="cargarSeguimientoCatastralNube()" class="btn b-green" style="padding:6px 11px; font-size:11.5px;">🔄 Sincronizar Catastro</button>
+          <button type="button" onclick="exportarReporteCatastralCSV()" class="btn b-dark" style="padding:6px 11px; font-size:11.5px;">📤 Reporte Catastral (.CSV)</button>
+        </div>
+      </div>
+
+      <!-- KPIs Independientes de Gestión Catastral -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:9px; margin-bottom:12px;">
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:11px; padding:10px 12px;">
+          <div style="font-size:10.5px; font-weight:800; color:#166534; text-transform:uppercase;">Total Novedades</div>
+          <div id="cat-kpi-total" style="font-size:22px; font-weight:900; color:#065f46;">0</div>
+        </div>
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:11px; padding:10px 12px;">
+          <div style="font-size:10.5px; font-weight:800; color:#1e40af; text-transform:uppercase;">Aumento de UH</div>
+          <div id="cat-kpi-uh" style="font-size:22px; font-weight:900; color:#1d4ed8;">0</div>
+        </div>
+        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:11px; padding:10px 12px;">
+          <div style="font-size:10.5px; font-weight:800; color:#92400e; text-transform:uppercase;">Cambio de Uso</div>
+          <div id="cat-kpi-uso" style="font-size:22px; font-weight:900; color:#b45309;">0</div>
+        </div>
+        <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:11px; padding:10px 12px;">
+          <div style="font-size:10.5px; font-weight:800; color:#5b21b6; text-transform:uppercase;">Act. Medidor / Dir.</div>
+          <div id="cat-kpi-med" style="font-size:22px; font-weight:900; color:#6d28d9;">0</div>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto; max-height:290px; border:1px solid #e2e8f0; border-radius:10px;">
+        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+          <thead>
+            <tr style="background:#f8fafc; color:#475569; text-align:left; font-size:10.5px; text-transform:uppercase;">
+              <th style="padding:8px 10px; border-bottom:1px solid #e2e8f0;">Fecha / Hora</th>
+              <th style="padding:8px 10px; border-bottom:1px solid #e2e8f0;">Gestor</th>
+              <th style="padding:8px 10px; border-bottom:1px solid #e2e8f0;">Contrato / Predio</th>
+              <th style="padding:8px 10px; border-bottom:1px solid #e2e8f0;">Tipo Aumento Catastral</th>
+              <th style="padding:8px 10px; border-bottom:1px solid #e2e8f0;">Detalle (UH / Uso / Medidor)</th>
+            </tr>
+          </thead>
+          <tbody id="catTablaSeguimientoBody">
+            <tr><td colspan="5" style="text-align:center; padding:16px; color:#64748b;">Cargando novedades catastrales...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="searchView" class="hidden">
+
+      <div class="emcali-links-bar">
+        <a href="https://www.emcali.com.co/embed2" target="_blank" rel="noopener noreferrer" class="btn-emcali-ext btn-emcali-factura">
+          📄 Descargar Factura EMCALI
+        </a>
+        <a href="https://pagos.emcali.com.co" target="_blank" rel="noopener noreferrer" class="btn-emcali-ext btn-emcali-pagos">
+          💳 Pagos EMCALI
+        </a>
+      </div>
+
+      <div class="status-strip">
+        <span id="offlineCountLabel">📦 Maestra: <strong>0</strong> | ⚡ Medidores: <strong>0</strong></span>
+        <span id="pendingSyncLabel" style="color:#B45309; font-weight:700;"></span>
+      </div>
+
+      <p style="font-size: 0.85rem; color: var(--verde-oscuro); font-weight: 700; margin-bottom: 8px;">Seleccione criterio de búsqueda:</p>
+
+      <div class="search-modes">
+        <button class="mode-btn active" id="mode-direccion" onclick="cambiarModo('direccion')">
+          <img src="icono-direccion.png" class="mode-icon-img" alt="Dirección" />
+          <span>Dirección</span>
+        </button>
+
+        <button class="mode-btn" id="mode-medidor" onclick="cambiarModo('medidor')">
+          <img src="icono-medidor.png" class="mode-icon-img" alt="Serial Medidor" />
+          <span>Serial Medidor</span>
+        </button>
+
+        <button class="mode-btn" id="mode-contrato" onclick="cambiarModo('contrato')">
+          <img src="icono-contrato.png" class="mode-icon-img" alt="Contrato" />
+          <span>Contrato</span>
+        </button>
+
+        <button class="mode-btn" id="mode-energia" onclick="cambiarModo('energia')">
+          <img src="icono-energia.png" class="mode-icon-img" alt="Dirección Medidor" />
+          <span>Dirección Medidor</span>
+        </button>
+      </div>
+
+      <div class="search-box">
+        <div class="search-input-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="Ej: CR 26A 71 73 o CL 71 26A 73..." oninput="manejarBusqueda()" onkeydown="manejarKeydown(event)" />
+          <button class="clear-btn" id="clearSearchBtn" onclick="limpiarBusqueda()">✕</button>
+        </div>
+        <button type="button" class="btn-search-go" onclick="ejecutarBusquedaInmediata()">Buscar</button>
+      </div>
+
+      <div id="searchLoader" class="loader">🌿 Buscando en base de datos...</div>
+      <div id="resultsContainer"></div>
+    </div>
+
+    <div id="detailView" class="hidden">
+      <div class="back-bar">
+        <button class="btn-back" onclick="volverABusqueda()">← Volver al buscador</button>
+        <span id="detailContratoBadge" class="badge-contrato"></span>
+      </div>
+
+      <div class="detail-card">
+        <h3 id="detailSuscriptor" style="color: var(--verde-oscuro); margin-bottom: 4px;"></h3>
+        <p id="detailDirHeader" style="font-size: 0.88rem; color: var(--texto-suave);"></p>
+
+        <a id="btnGoogleMaps" href="#" target="_blank" class="btn-maps">
+          📍 Llevar en Google Maps
+        </a>
+
+        <div class="info-grid">
+          <div class="info-item"><span>Contrato</span><strong id="detContrato"></strong></div>
+          <div class="info-item"><span>Producto</span><strong id="detProducto"></strong></div>
+          <div class="info-item full"><span>Suscriptor</span><strong id="detSuscriptor"></strong></div>
+          <div class="info-item"><span>Teléfono</span><strong id="detTelefono"></strong></div>
+          <div class="info-item"><span>Posible Medidor</span><strong id="detPosibleMedidor"></strong></div>
+          <div class="info-item full"><span>Dirección</span><strong id="detDireccion"></strong></div>
+          <div class="info-item full"><span>Dirección Estandarizada</span><strong id="detDirEstandarizada"></strong></div>
+          <div class="info-item full"><span>Dirección Medidor Original</span><strong id="detDirMedOriginal"></strong></div>
+          <div class="info-item"><span>Barrio Estandarizado</span><strong id="detBarrio"></strong></div>
+          <div class="info-item"><span>Comuna Estandarizada</span><strong id="detComunaEst"></strong></div>
+          <div class="info-item"><span>Desc. Categoría</span><strong id="detCategoria"></strong></div>
+          <div class="info-item"><span>Comuna Medidores</span><strong id="detComunaMed"></strong></div>
+          <div class="info-item"><span>Sector</span><strong id="detSector"></strong></div>
+          <div class="info-item"><span>Amarre</span><strong id="detAmarre"></strong></div>
+        </div>
+
+        <div class="edit-section-title">🏛️ Registro de Aumento / Novedad Catastral</div>
+
+        <div class="field-edit-row">
+          <label>Tipo de Aumento / Novedad Catastral *</label>
+          <select id="editTipoAumentoCatastral" style="width:100%; padding:10px 12px; border:1.5px solid #059669; border-radius:10px; font-size:0.92rem; font-weight:700; background:#f0fdf4; color:#065f46;">
+            <option value="AUMENTO UNIDADES HABITACIONALES (UH)">🏢 Aumento de Unidades Habitacionales (UH)</option>
+            <option value="CAMBIO DE USO (RESIDENCIAL A COMERCIAL)">🏪 Cambio de Uso (Residencial ↔ Comercial / Industrial)</option>
+            <option value="PREDIO NUEVO / SUBDIVISIÓN">🆕 Predio Nuevo / Subdivisión Catastral</option>
+            <option value="ACTUALIZACIÓN MEDIDOR / DIRECCIÓN">⚡ Actualización Serial Medidor / Nomenclatura</option>
+            <option value="PREDIO DESOCUPADO / DEMOLICIÓN">🏚️ Predio Desocupado / Demolición</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--verde-oscuro); margin-bottom:4px;">Unidades (UH) Nuevas</label>
+            <input type="number" id="editUhNueva" min="0" max="500" placeholder="Ej: 3" style="width:100%; padding:10px 12px; border:1.5px solid var(--borde); border-radius:10px; font-size:0.92rem; background:#fff;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--verde-oscuro); margin-bottom:4px;">Uso / Categoría Nueva</label>
+            <select id="editUsoNueva" style="width:100%; padding:10px 12px; border:1.5px solid var(--borde); border-radius:10px; font-size:0.92rem; background:#fff;">
+              <option value="">-- Mantener actual --</option>
+              <option value="RESIDENCIAL">RESIDENCIAL</option>
+              <option value="COMERCIAL">COMERCIAL</option>
+              <option value="INDUSTRIAL">INDUSTRIAL</option>
+              <option value="OFICIAL / ESPECIAL">OFICIAL / ESPECIAL</option>
+              <option value="MIXTO (RESIDENCIAL + COMERCIAL)">MIXTO (RESID. + COMERC.)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-edit-row">
+          <label>Dirección Verificada</label>
+          <div class="edit-wrapper">
+            <input type="text" id="editDireccion" disabled />
+            <button type="button" class="btn-pencil" onclick="habilitarCampo('editDireccion')">✏️</button>
+          </div>
+        </div>
+
+        <div class="field-edit-row">
+          <label>Serial Medidor Encontrado</label>
+          <div class="edit-wrapper">
+            <input type="text" id="editMedidor" disabled />
+            <button type="button" class="btn-pencil" onclick="habilitarCampo('editMedidor')">✏️</button>
+          </div>
+        </div>
+
+        <div class="field-edit-row">
+          <label>Observaciones de Rutero</label>
+          <div class="edit-wrapper">
+            <textarea id="editObs" rows="2" placeholder="Escriba novedad encontrada en terreno..."></textarea>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btnGuardarGestion" onclick="guardarGestionTerreno()">
+          💾 Guardar Aumento / Novedad Catastral
+        </button>
+      </div>
+    </div>
+
+    <div id="energiaDetailView" class="hidden">
+      <div class="back-bar">
+        <button class="btn-back" onclick="volverABusquedaEnergia()">← Volver al buscador</button>
+        <span class="badge-energia">⚡ Base Medidores</span>
+      </div>
+
+      <div class="detail-card">
+        <h3 id="enDetailSerial" style="color: var(--verde-oscuro); margin-bottom: 4px;"></h3>
+        <p id="enDetailDirHeader" style="font-size: 0.88rem; color: var(--texto-suave);"></p>
+
+        <a id="btnGoogleMapsEnergia" href="#" target="_blank" class="btn-maps">
+          📍 Llevar en Google Maps
+        </a>
+
+        <div class="info-grid">
+          <div class="info-item full"><span>Serial Medidor</span><strong id="enDetSerial"></strong></div>
+          <div class="info-item full"><span>Dirección Medidor</span><strong id="enDetDirEnergia"></strong></div>
+          <div class="info-item full"><span>Dirección Homologada (Estandarizada)</span><strong id="enDetDirHomologada"></strong></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="modalCrearUsuario" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>➕ Crear Nuevo Usuario</h3>
+        <button class="btn-close-modal" onclick="cerrarModalCrearUsuario()">✕</button>
+      </div>
+
+      <div class="input-group">
+        <label>Nombre Completo (Ej: Carlos Mario Londoño Gallego)</label>
+        <input type="text" id="nuevoNombreCompleto" class="input-field" placeholder="Nombre y dos apellidos..." oninput="actualizarPreviewUsuario()" />
+      </div>
+
+      <div class="generated-user-preview">
+        Usuario generado: <span id="previewUsername" style="text-decoration: underline;">-</span>
+      </div>
+
+      <div class="input-group">
+        <label>Contraseña asignada</label>
+        <input type="text" id="nuevaClaveUsuario" class="input-field" value="1234" />
+      </div>
+
+      <div class="input-group">
+        <label>Rol / Permisos</label>
+        <select id="nuevoPermisoUsuario" class="input-field">
+          <option value="INSPECTOR">INSPECTOR</option>
+          <option value="ADMON">ADMON (Administrador)</option>
+          <option value="PRUEBAS">PRUEBAS</option>
+        </select>
+      </div>
+
+      <button class="btn-primary" id="btnConfirmarCrearUsuario" onclick="enviarCrearUsuario()">
+        Crear Usuario
+      </button>
+    </div>
+  </div>
+
+  
+  </section>
+
+
+  <!-- SECCIÓN INTEGRADA 3: NOVEDAD GESTOR (CONTROL DE JORNADA CON MARCA DE AGUA GPS + NOVEDADES OPERATIVAS) -->
+  <section id="seccionNovedadGestor" class="hidden">
+    <div class="ng-hero">
+      <div>
+        <div style="font-size:16px; font-weight:900; letter-spacing:-0.2px;">📸 Novedad Gestor • Control de Jornada y Reportes en Terreno</div>
+        <div style="font-size:12px; opacity:0.92; margin-top:3px;" id="ngHeroSub">
+          Cada foto estampa automáticamente Fecha, Hora exacta, Coordenadas GPS y Dirección geocodificada.
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span id="ngGpsLivePill" style="background:rgba(255,255,255,0.16); padding:6px 12px; border-radius:99px; font-size:11.5px; font-weight:800;">
+          📡 Verificando GPS y Dirección...
+        </span>
+      </div>
+    </div>
+
+    <!-- Input oculto de cámara directa para captura rápida con marca de agua -->
+    <input type="file" id="ngCameraInput" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoCapturadaNovedadGestor(event)" />
+
+    <!-- 1. REGISTRO OBLIGATORIO DE JORNADA (4 HITOS CON FOTO Y MARCA DE AGUA) -->
+    <div class="ng-panel">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div>
+          <h3 style="font-size:14.5px; font-weight:900; color:#0f172a;">🕒 1. Control Fotográfico Obligatorio de Jornada (Hoy)</h3>
+          <p style="font-size:12px; color:var(--muted);">Toma la fotografía en tiempo real en cada momento de tu jornada. Se estampará fecha, hora, GPS y dirección.</p>
+        </div>
+        <span id="ngJornadaProgressBadge" style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:4px 10px; border-radius:99px; font-size:11.5px; font-weight:800;">
+          0 / 4 registros hoy
+        </span>
+      </div>
+
+      <div class="ng-grid-jornada" id="ngGridHitosJornada"></div>
+    </div>
+
+    <!-- 2. REPORTE DE OTRAS NOVEDADES OPERATIVAS (MOTO, APLICACIÓN, USUARIO ESPERA, LLUVIA, ETC.) -->
+    <div id="ngBoxNuevaNovedad" class="ng-panel">
+      <h3 style="font-size:14.5px; font-weight:900; color:#0f172a; margin-bottom:4px;">🚨 2. Reportar Novedad Operativa en Terreno</h3>
+      <p style="font-size:12px; color:var(--muted);">Selecciona el tipo de novedad, adjunta o toma evidencia fotográfica (con sello GPS y dirección) y describe lo ocurrido:</p>
+
+      <div class="ng-tipos-grid" id="ngTiposGrid">
+        <button type="button" data-ng-tipo="MOTO / VEHÍCULO" onclick="seleccionarTipoNovedadGestor('MOTO / VEHÍCULO')" class="ng-tipo-btn active">
+          <span style="font-size:20px;">🏍️</span><span>Moto / Vehículo</span>
+        </button>
+        <button type="button" data-ng-tipo="APLICACIÓN / SISTEMA" onclick="seleccionarTipoNovedadGestor('APLICACIÓN / SISTEMA')" class="ng-tipo-btn">
+          <span style="font-size:20px;">📱</span><span>Aplicación / Red</span>
+        </button>
+        <button type="button" data-ng-tipo="USUARIO EN ESPERA" onclick="seleccionarTipoNovedadGestor('USUARIO EN ESPERA')" class="ng-tipo-btn">
+          <span style="font-size:20px;">⏳</span><span>Usuario Espera</span>
+        </button>
+        <button type="button" data-ng-tipo="LLUVIA / CLIMA" onclick="seleccionarTipoNovedadGestor('LLUVIA / CLIMA')" class="ng-tipo-btn">
+          <span style="font-size:20px;">🌧️</span><span>Lluvia / Clima</span>
+        </button>
+        <button type="button" data-ng-tipo="ORDEN PÚBLICO / VÍA" onclick="seleccionarTipoNovedadGestor('ORDEN PÚBLICO / VÍA')" class="ng-tipo-btn">
+          <span style="font-size:20px;">🚧</span><span>Vía / Orden Público</span>
+        </button>
+        <button type="button" data-ng-tipo="OTRA NOVEDAD" onclick="seleccionarTipoNovedadGestor('OTRA NOVEDAD')" class="ng-tipo-btn">
+          <span style="font-size:20px;">📝</span><span>Otra Novedad</span>
+        </button>
+      </div>
+      <input type="hidden" id="ngTipoSeleccionado" value="MOTO / VEHÍCULO" />
+
+      <div class="r2" style="margin-top:12px;">
+        <div class="fg" style="margin-top:0;">
+          <label>Caso / Contrato Relacionado (Opcional)</label>
+          <input type="text" id="ngCasoRelacionado" maxlength="40" class="fc" placeholder="Ej: Caso #12345 o Contrato..." />
+        </div>
+        <div class="fg" style="margin-top:0;">
+          <label>Evidencia Fotográfica con Marca de Agua *</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" onclick="iniciarCapturaNovedadOperativa()" class="btn b-amber" style="width:100%; justify-content:center; padding:9px;">
+              📷 Tomar / Adjuntar Foto con Sello GPS
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ngPreviewNovedadOperativa" class="hidden" style="margin-top:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+        <img id="ngPreviewImg" src="" alt="Vista previa con marca de agua" style="width:150px; height:112px; object-fit:cover; border-radius:8px; border:1px solid #94a3b8;" />
+        <div style="flex:1; min-width:200px; font-size:12px;">
+          <div style="font-weight:800; color:#059669;">✅ Foto estampada con Marca de Agua GPS</div>
+          <div id="ngPreviewMeta" style="color:#334155; margin-top:4px; line-height:1.4;"></div>
+          <button type="button" onclick="limpiarFotoNovedadOperativa()" class="btn b-call" style="margin-top:6px; padding:4px 9px; font-size:11px;">🗑️ Quitar foto</button>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Descripción detallada de la novedad *</label>
+        <textarea id="ngDescripcionNovedad" rows="3" maxlength="400" class="fc" placeholder="Describe qué ocurrió (ej: pinchazo de llanta en Av. Ciudad de Cali, lluvia fuerte impide desplazamiento, usuario pide esperar 15 min...)"></textarea>
+      </div>
+
+      <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+        <button type="button" id="btnGuardarNovedadGestor" onclick="guardarNovedadOperativaGestor()" class="btn b-dark" style="padding:11px 18px; background:linear-gradient(135deg,#d97706,#ea580c); font-size:13px;">
+          💾 Registrar Novedad con Ubicación y Sello GPS
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. BITÁCORA DEL DÍA (VISIÓN DEL GESTOR Y AUDITORÍA DE SUPERVISOR / OFICINA) -->
+    <div class="ng-panel">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h3 style="font-size:14.5px; font-weight:900; color:#0f172a;">📋 3. Bitácora en Vivo de Jornada y Novedades (<span id="ngFechaBitacoraLbl">Hoy</span>)</h3>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="date" id="ngFechaFiltro" onchange="renderSeccionNovedadGestor()" class="inp" style="padding:4px 8px; font-size:12px;" />
+          <button type="button" onclick="exportarNovedadesGestorCSV()" class="btn b-call" style="padding:5px 10px; font-size:11.5px;">📤 Exportar CSV</button>
+        </div>
+      </div>
+      <div id="ngListaBitacora" style="display:flex; flex-direction:column; gap:9px;"></div>
+    </div>
+  </section>
 
   <!-- MODAL BITÁCORA RÁPIDA DE LLAMADA / NO CONTESTA -->
   <div id="modalBitacoraLlamada" class="modal-center hidden" onclick="if(event.target===this) cerrarModalBitacora()">
@@ -1153,6 +1982,7 @@
               <option value="ELIANA RUIZ">ELIANA RUIZ</option>
               <option value="MARTHA BENITEZ">MARTHA BENITEZ</option>
               <option value="DEIVIS BALZA">DEIVIS BALZA</option>
+              <option value="NESTOR GAITAN MOLINA">NESTOR GAITAN MOLINA</option>
               <option value="GESTOR PRUEBA">GESTOR PRUEBA (QA)</option>
             </select>
           </div>
@@ -1780,15 +2610,25 @@
     const ALMUERZO_TOPE_SALIDA_MIN = 13 * 60 + 20;
 
     const USUARIOS_SISTEMA = {
-      'oficina':    { pass: 'gestion2026', rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Operador Oficina GESTIONPQR' },
-      'supervisor': { pass: 'sup2026',     rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Supervisor Terreno' },
-      'juancamilo': { pass: 'jc2026',      rol: 'TERRENO',    perfil: 'JUAN CAMILO MORA RENGIFO', nombreDisplay: 'Juan Camilo Mora' },
-      'jeferson':   { pass: 'jt2026',      rol: 'TERRENO',    perfil: 'JEFERSON TOLOZA TOLOZA', nombreDisplay: 'Jeferson Toloza' },
-      'eliana':     { pass: 'er2026',      rol: 'TERRENO',    perfil: 'ELIANA RUIZ', nombreDisplay: 'Eliana Ruiz' },
-      'martha':     { pass: 'mb2026',      rol: 'TERRENO',    perfil: 'MARTHA BENITEZ', nombreDisplay: 'Martha Benítez' },
-      'deivis':     { pass: 'db2026',      rol: 'TERRENO',    perfil: 'DEIVIS BALZA', nombreDisplay: 'Deivis Balza' },
-      'prueba':     { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)' },
-      'auditoria':  { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Auditoría & Control Calidad' }
+      'oficina':     { pass: 'gestion2026', rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Operador Oficina GESTIONPQR', userRutero: 'clondonog' },
+      'clondonog':   { pass: '1234',        rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Carlos Mario Londoño', userRutero: 'clondonog' },
+      'supervisor':  { pass: 'sup2026',     rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Supervisor Terreno', userRutero: 'arodriguezb' },
+      'arodriguezb': { pass: '1234',        rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Alexander Rodriguez', userRutero: 'arodriguezb' },
+      'juancamilo':  { pass: 'jc2026',      rol: 'TERRENO',    perfil: 'JUAN CAMILO MORA RENGIFO', nombreDisplay: 'Juan Camilo Mora', userRutero: 'jmorar' },
+      'jmorar':      { pass: '1234',        rol: 'TERRENO',    perfil: 'JUAN CAMILO MORA RENGIFO', nombreDisplay: 'Juan Camilo Mora', userRutero: 'jmorar' },
+      'jeferson':    { pass: 'jt2026',      rol: 'TERRENO',    perfil: 'JEFERSON TOLOZA TOLOZA', nombreDisplay: 'Jeferson Toloza', userRutero: 'jtolozat' },
+      'jtolozat':    { pass: '1234',        rol: 'TERRENO',    perfil: 'JEFERSON TOLOZA TOLOZA', nombreDisplay: 'Jeferson Toloza', userRutero: 'jtolozat' },
+      'eliana':      { pass: 'er2026',      rol: 'TERRENO',    perfil: 'ELIANA RUIZ', nombreDisplay: 'Eliana Ruiz', userRutero: 'eruizm' },
+      'eruizm':      { pass: '1234',        rol: 'TERRENO',    perfil: 'ELIANA RUIZ', nombreDisplay: 'Eliana Ruiz', userRutero: 'eruizm' },
+      'martha':      { pass: 'mb2026',      rol: 'TERRENO',    perfil: 'MARTHA BENITEZ', nombreDisplay: 'Martha Benítez', userRutero: 'mbeniteza' },
+      'mbeniteza':   { pass: '1234',        rol: 'TERRENO',    perfil: 'MARTHA BENITEZ', nombreDisplay: 'Martha Benítez', userRutero: 'mbeniteza' },
+      'deivis':      { pass: 'db2026',      rol: 'TERRENO',    perfil: 'DEIVIS BALZA', nombreDisplay: 'Deivis Balza', userRutero: 'dbalzas' },
+      'dbalzas':     { pass: '1234',        rol: 'TERRENO',    perfil: 'DEIVIS BALZA', nombreDisplay: 'Deivis Balza', userRutero: 'dbalzas' },
+      'nestor':      { pass: 'ng2026',      rol: 'TERRENO',    perfil: 'NESTOR GAITAN MOLINA', nombreDisplay: 'Néstor Gaitán', userRutero: 'ngaitanm' },
+      'ngaitanm':    { pass: '1234',        rol: 'TERRENO',    perfil: 'NESTOR GAITAN MOLINA', nombreDisplay: 'Néstor Gaitán', userRutero: 'ngaitanm' },
+      'prueba':      { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', userRutero: 'pruebas' },
+      'pruebas':     { pass: '1234',        rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', userRutero: 'pruebas' },
+      'auditoria':   { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Auditoría & Control Calidad', userRutero: 'auditoria' }
     };
 
     function generarOpcionesHorarias() {
@@ -2023,6 +2863,7 @@
       'ELIANA RUIZ': '#ea580c',
       'MARTHA BENITEZ': '#db2777',
       'DEIVIS BALZA': '#0891b2',
+      'NESTOR GAITAN MOLINA': '#4f46e5',
       'GESTOR PRUEBA': '#7c3aed'
     };
 
@@ -2252,7 +3093,7 @@
 
     function iniciarRastreoGPS() {
       if (!sesionActual) return;
-      const esUsuarioPrueba = sesionActual.user === 'prueba' || sesionActual.perfil === 'GESTOR PRUEBA';
+      const esUsuarioPrueba = sesionActual.user === 'prueba' || sesionActual.user === 'pruebas' || sesionActual.perfil === 'GESTOR PRUEBA';
       const esGestorTerreno = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR' && !esUsuarioPrueba;
       const banner = document.getElementById('txtGpsBanner');
 
@@ -2291,7 +3132,13 @@
 
           const gestorNombre = sesionActual.perfil;
           const horaAhora = new Date().toTimeString().slice(0, 5);
-          gpsGestores[gestorNombre] = { gestor: gestorNombre, lat, lng, precision: acc, actualizado: horaAhora };
+          const infoEstadoModulo = `${acc}m • ${moduloTrabajoActual}${ultimaActividadRutero ? ' (' + ultimaActividadRutero + ')' : ''}`;
+          gpsGestores[gestorNombre] = { gestor: gestorNombre, lat, lng, precision: infoEstadoModulo, actualizado: horaAhora };
+
+          const hubGpsBadge = document.getElementById('hubGpsStatusBadge');
+          if (hubGpsBadge) {
+            hubGpsBadge.innerHTML = `🟢 <strong>GPS Vinculado en Vivo</strong> (±${acc} m • ${horaAhora})`;
+          }
 
           banner.innerHTML = `🟢 <strong>GPS Satelital Activo</strong> (Precisión: ±${acc} m • ${horaAhora})`;
 
@@ -2306,7 +3153,7 @@
                 gestor: gestorNombre,
                 lat: lat,
                 lng: lng,
-                precision: `${acc}m`,
+                precision: infoEstadoModulo,
                 actualizado: horaAhora
               })
             }).catch(() => {});
@@ -2376,9 +3223,126 @@
       }
 
       errBox.classList.add('hidden');
-      sesionActual = { user, rol: cuenta.rol, perfil: cuenta.perfil, nombreDisplay: nombreFinal };
+      sesionActual = {
+        user,
+        userRutero: cuenta.userRutero || user,
+        rol: cuenta.rol,
+        perfil: cuenta.perfil,
+        nombreDisplay: nombreFinal,
+        moduloActivo: ''
+      };
       localStorage.setItem('gestionpqr_sesion', JSON.stringify(sesionActual));
-      aplicarSesion(sesionActual);
+      mostrarSelectorDeModulo(sesionActual);
+    }
+
+    let moduloTrabajoActual = 'PQR';
+    let ultimaActividadRutero = '';
+
+    function mostrarSelectorDeModulo(ses) {
+      document.getElementById('loginOverlay').classList.add('hidden');
+      document.getElementById('hubWelcomeTitle').textContent = `Hola, ${ses.nombreDisplay}`;
+      const badgeGps = document.getElementById('hubGpsStatusBadge');
+      const esPrueba = ses.user === 'prueba' || ses.user === 'pruebas' || ses.perfil === 'GESTOR PRUEBA';
+
+      if (esPrueba) {
+        badgeGps.style.background = '#f3e8ff';
+        badgeGps.style.color = '#6b21a8';
+        badgeGps.style.borderColor = '#d8b4fe';
+        badgeGps.textContent = '🧪 Usuario de Prueba (QA): GPS exento • Acceso libre a ambos módulos';
+      } else if (ses.rol === 'TERRENO' && ses.perfil !== 'SUPERVISOR') {
+        badgeGps.textContent = '📡 Vinculando tu ubicación GPS satelital...';
+      } else {
+        badgeGps.textContent = '🖥️ Modo Monitoreo y Despacho • Seguimiento GPS de todos los gestores';
+      }
+
+      document.getElementById('selectorModuloOverlay').classList.remove('hidden');
+      iniciarRastreoGPS();
+    }
+
+    function seleccionarSeccionTrabajo(modulo) {
+      if (!sesionActual) return;
+      moduloTrabajoActual = (modulo === 'GESTIONRUTERO' || modulo === 'NOVEDAD_GESTOR') ? modulo : 'PQR';
+      sesionActual.moduloActivo = moduloTrabajoActual;
+      localStorage.setItem('gestionpqr_sesion', JSON.stringify(sesionActual));
+
+      document.getElementById('selectorModuloOverlay').classList.add('hidden');
+
+      const btnPqr = document.getElementById('btnSwitchPQR');
+      const btnRut = document.getElementById('btnSwitchRutero');
+      const btnNov = document.getElementById('btnSwitchNovedad');
+      if (btnPqr) btnPqr.classList.toggle('active-pqr', moduloTrabajoActual === 'PQR');
+      if (btnRut) btnRut.classList.toggle('active-rutero', moduloTrabajoActual === 'GESTIONRUTERO');
+      if (btnNov) btnNov.classList.toggle('active-novedad', moduloTrabajoActual === 'NOVEDAD_GESTOR');
+
+      const kpiBar = document.querySelector('.kpi-bar');
+      const panelAud = document.getElementById('panelAuditoria');
+      const ws = document.getElementById('workspace');
+      const secRut = document.getElementById('seccionGestionRutero');
+      const secNov = document.getElementById('seccionNovedadGestor');
+
+      if (moduloTrabajoActual === 'GESTIONRUTERO') {
+        if (kpiBar) kpiBar.classList.add('hidden');
+        if (panelAud) panelAud.classList.add('hidden');
+        if (ws) ws.classList.add('hidden');
+        if (secNov) secNov.classList.add('hidden');
+        if (secRut) secRut.classList.remove('hidden');
+        document.getElementById('headerTitle').textContent = '🏛️ GESTIÓN CATASTRAL • Aumentos, Novedades y Seguimiento';
+        inicializarModuloRutero(sesionActual);
+        reportarActividadRuteroAlMapa('Ingresó a sección GESTIONRUTERO');
+      } else if (moduloTrabajoActual === 'NOVEDAD_GESTOR') {
+        if (kpiBar) kpiBar.classList.add('hidden');
+        if (panelAud) panelAud.classList.add('hidden');
+        if (ws) ws.classList.add('hidden');
+        if (secRut) secRut.classList.add('hidden');
+        if (secNov) secNov.classList.remove('hidden');
+        document.getElementById('headerTitle').textContent = '📸 Novedad Gestor • Control de Jornada y Reportes GPS';
+        inicializarModuloNovedadGestor();
+        reportarActividadRuteroAlMapa('En sección Novedad Gestor');
+      } else {
+        if (secRut) secRut.classList.add('hidden');
+        if (secNov) secNov.classList.add('hidden');
+        if (kpiBar) kpiBar.classList.remove('hidden');
+        if (ws) ws.classList.remove('hidden');
+        aplicarSesion(sesionActual);
+        if (mapaUnificado) setTimeout(() => mapaUnificado.invalidateSize(), 180);
+      }
+    }
+
+    function reportarActividadRuteroAlMapa(detalleActividad) {
+      if (!sesionActual) return;
+      ultimaActividadRutero = String(detalleActividad || '').slice(0, 140);
+      const esGestorTerreno = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR' && sesionActual.user !== 'prueba' && sesionActual.user !== 'pruebas';
+      if (!esGestorTerreno) return;
+
+      const gestorNombre = sesionActual.perfil;
+      const horaAhora = new Date().toTimeString().slice(0, 5);
+      const lat = miGpsLocal ? miGpsLocal.lat : (gpsGestores[gestorNombre] ? gpsGestores[gestorNombre].lat : null);
+      const lng = miGpsLocal ? miGpsLocal.lng : (gpsGestores[gestorNombre] ? gpsGestores[gestorNombre].lng : null);
+      const acc = miGpsLocal ? miGpsLocal.precision : 15;
+
+      if (lat && lng) {
+        gpsGestores[gestorNombre] = {
+          gestor: gestorNombre,
+          lat,
+          lng,
+          precision: `${acc}m • ${moduloTrabajoActual}${ultimaActividadRutero ? ' (' + ultimaActividadRutero + ')' : ''}`,
+          actualizado: horaAhora
+        };
+        if (navigator.onLine) {
+          fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify({
+              accion: 'ACTUALIZAR_GPS',
+              gestor: gestorNombre,
+              lat,
+              lng,
+              precision: `${acc}m • ${moduloTrabajoActual}${ultimaActividadRutero ? ' (' + ultimaActividadRutero + ')' : ''}`,
+              actualizado: horaAhora
+            })
+          }).catch(() => {});
+        }
+      }
     }
 
     function aplicarSesion(ses) {
@@ -2537,8 +3501,15 @@
     function cerrarSesion() {
       if (watchIdGps !== null) navigator.geolocation.clearWatch(watchIdGps);
       localStorage.removeItem('gestionpqr_sesion');
+      localStorage.removeItem('rutero_user_v2');
       sesionActual = null;
       miGpsLocal = null;
+      const selMod = document.getElementById('selectorModuloOverlay');
+      if (selMod) selMod.classList.add('hidden');
+      const secRut = document.getElementById('seccionGestionRutero');
+      if (secRut) secRut.classList.add('hidden');
+      const secNov = document.getElementById('seccionNovedadGestor');
+      if (secNov) secNov.classList.add('hidden');
       document.getElementById('inpClave').value = '';
       document.getElementById('inpNombreAgendador').value = '';
       verificarCampoNombreOficina();
@@ -3668,11 +4639,20 @@ Nota rápida (opcional):`,
 
         const esAuditoria = sesionActual && sesionActual.rol === 'AUDITORIA';
         const gKeySafe = sanitizarTexto(gKey);
+        const precStr = String(g.precision || '');
+        const enRutero = precStr.includes('GESTIONRUTERO');
+        const badgeModHtml = enRutero
+          ? `<span style="background:#059669; color:#fff; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:800; margin-left:4px;">🧭 GESTIONRUTERO</span>`
+          : `<span style="background:#0284c7; color:#fff; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:800; margin-left:4px;">📋 RUTA PQR</span>`;
+        const detalleActMatch = precStr.match(/\(([^)]+)\)/);
+        const detalleActHtml = detalleActMatch ? `<div style="margin-top:4px; font-size:11px; color:#065f46; background:#ecfdf5; padding:3px 6px; border-radius:6px; border:1px solid #a7f3d0;">📌 ${sanitizarTexto(detalleActMatch[1])}</div>` : '';
+
         const popupGps = `
-          <div style="font-family:Inter,sans-serif; min-width:195px;">
-            <span style="background:${colorMoto}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">📡 GPS EN VIVO</span><br/>
+          <div style="font-family:Inter,sans-serif; min-width:210px;">
+            <span style="background:${colorMoto}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">📡 GPS EN VIVO</span>${badgeModHtml}<br/>
             <strong style="display:inline-block; margin-top:4px; font-size:13px;">${esGestorIndividual ? 'Tu Ubicación Actual' : nombreCorto}</strong><br/>
             <span style="font-size:11.5px; color:#475569;">🕒 Último reporte: ${sanitizarTexto(g.actualizado || 'Ahora')}</span>
+            ${detalleActHtml}
             ${esAuditoria ? `
               <div style="margin-top:8px; padding-top:7px; border-top:1px solid #e2e8f0;">
                 <button type="button" onclick="retirarGpsUsuarioAuditoria('${gKeySafe}')" style="background:#dc2626; color:#fff; border:none; padding:5px 9px; border-radius:7px; font-size:11px; font-weight:800; cursor:pointer; width:100%;">
@@ -4680,7 +5660,8 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
             { key: 'JEFERSON TOLOZA TOLOZA', corto: 'Jeferson', color: '#059669' },
             { key: 'ELIANA RUIZ', corto: 'Eliana', color: '#ea580c' },
             { key: 'MARTHA BENITEZ', corto: 'Martha', color: '#db2777' },
-            { key: 'DEIVIS BALZA', corto: 'Deivis', color: '#0891b2' }
+            { key: 'DEIVIS BALZA', corto: 'Deivis', color: '#0891b2' },
+            { key: 'NESTOR GAITAN MOLINA', corto: 'Néstor', color: '#4f46e5' }
           ];
           const fechaEvalEjec = fEjec || hoyISO;
           const tarjetasCont = gestoresActivos.map(ga => {
@@ -4889,7 +5870,8 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
         'JEFERSON TOLOZA TOLOZA',
         'ELIANA RUIZ',
         'MARTHA BENITEZ',
-        'DEIVIS BALZA'
+        'DEIVIS BALZA',
+        'NESTOR GAITAN MOLINA'
       ];
 
       const statsGestores = gestoresLista.map(gName => {
@@ -6042,7 +7024,11 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
     if (sesionGuardada) {
       try {
         sesionActual = JSON.parse(sesionGuardada);
-        aplicarSesion(sesionActual);
+        if (sesionActual.moduloActivo === 'GESTIONRUTERO' || sesionActual.moduloActivo === 'NOVEDAD_GESTOR' || sesionActual.moduloActivo === 'PQR') {
+          seleccionarSeccionTrabajo(sesionActual.moduloActivo);
+        } else {
+          mostrarSelectorDeModulo(sesionActual);
+        }
       } catch (e) {}
     }
 
@@ -6051,6 +7037,1738 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
       cargarDatos(true);
     }, 30000);
     setInterval(actualizarCronometroEnVivo, 1000);
+
+    // === MÓDULO INTEGRADO: GESTIONRUTERO ===
+
+    const RUTERO_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxxMjIQ73x_1vAZK9GepTOuJfvAw6XDm1YlIHcN-9TOzunh1UfUaAtR30UzgUf5Fyg7/exec";
+
+    let usuarioActual = null;
+    let ruteroInicializado = false;
+    let modoBusqueda = "direccion";
+    let debounceTimer = null;
+    let registroSeleccionado = null;
+    let isOnline = navigator.onLine;
+    let dbOffline = null;
+    let cacheMemoriaOffline = null;
+    let cacheMemoriaEnergia = null;
+    let totalPrediosLocales = 0;
+    let totalEnergiaLocales = 0;
+
+    // Preserva estrictamente vacío ("") o "0" sin reemplazar con otros campos
+    function limpiarValorStrict(val) {
+      if (val === null || val === undefined) return "";
+      const txt = String(val).trim();
+      return txt;
+    }
+
+    function mostrarValorStrict(val, fallbackVacio = "-") {
+      if (val === null || val === undefined) return fallbackVacio;
+      const txt = String(val).trim();
+      return txt === "" ? fallbackVacio : txt;
+    }
+
+    // Evita que un dato de dirección se filtre en el campo de serial medidor
+    function sanitizarMedidorStrict(medidorVal, dir1, dir2) {
+      const m = limpiarValorStrict(medidorVal);
+      if (m === "" || m === "0") return m;
+      const d1 = limpiarValorStrict(dir1);
+      const d2 = limpiarValorStrict(dir2);
+      if ((d1 !== "" && m === d1) || (d2 !== "" && m === d2)) {
+        return "";
+      }
+      return m;
+    }
+
+    function abrirBaseLocalIDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("GestionRuteroIDB", 2);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("predios")) {
+            db.createObjectStore("predios", { keyPath: "id", autoIncrement: true });
+          }
+          if (!db.objectStoreNames.contains("energia")) {
+            db.createObjectStore("energia", { keyPath: "id", autoIncrement: true });
+          }
+        };
+        req.onsuccess = (e) => {
+          dbOffline = e.target.result;
+          actualizarContadorOffline();
+          resolve(dbOffline);
+        };
+        req.onerror = (e) => reject(e);
+      });
+    }
+
+    function actualizarContadorOffline() {
+      if (!dbOffline) return;
+      const tx = dbOffline.transaction(["predios", "energia"], "readonly");
+      const reqP = tx.objectStore("predios").count();
+      const reqE = tx.objectStore("energia").count();
+
+      reqP.onsuccess = () => {
+        totalPrediosLocales = reqP.result || 0;
+        pintarContadores();
+      };
+      reqE.onsuccess = () => {
+        totalEnergiaLocales = reqE.result || 0;
+        pintarContadores();
+      };
+
+      const cola = JSON.parse(localStorage.getItem("rutero_cola_offline") || "[]");
+      const syncLbl = document.getElementById("pendingSyncLabel");
+      if (syncLbl) {
+        syncLbl.innerText = cola.length > 0 ? `⏳ ${cola.length} pendientes` : "";
+      }
+    }
+
+    function pintarContadores() {
+      const lbl = document.getElementById("offlineCountLabel");
+      if (lbl) {
+        lbl.innerHTML = `📦 Maestra: <strong>${totalPrediosLocales.toLocaleString()}</strong> | ⚡ Medidores: <strong>${totalEnergiaLocales.toLocaleString()}</strong>`;
+      }
+    }
+
+    async function descargarBaseCompletaOffline() {
+      document.getElementById("topDropdownMenu").classList.add("hidden");
+      if (!navigator.onLine) {
+        alert("Necesitas conexión a internet o Wi-Fi para descargar Base Maestra.");
+        return;
+      }
+      if (!confirm("Se descargarán todos los registros de Base_Maestra al dispositivo para trabajar sin internet. ¿Deseas iniciar?")) {
+        return;
+      }
+
+      const box = document.getElementById("offlineProgressBox");
+      const txt = document.getElementById("progressText");
+      const pct = document.getElementById("progressPercent");
+      const fill = document.getElementById("progressBarFill");
+
+      box.style.display = "block";
+      txt.innerText = "Limpiando Base Maestra anterior...";
+      pct.innerText = "0%";
+      fill.style.width = "0%";
+      cacheMemoriaOffline = null;
+
+      await abrirBaseLocalIDB();
+      await new Promise((res) => {
+        const tx = dbOffline.transaction("predios", "readwrite");
+        tx.objectStore("predios").clear();
+        tx.oncomplete = () => res();
+      });
+
+      let offset = 0;
+      const limit = 15000;
+      let finalizado = false;
+      let descargados = 0;
+
+      try {
+        while (!finalizado) {
+          txt.innerText = `Descargando Base Maestra desde fila ${offset.toLocaleString()}...`;
+          const res = await fetch(RUTERO_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "descargarLote", offset: offset, limit: limit })
+          });
+          const data = await res.json();
+          if (data.status !== "ok") throw new Error(data.message || "Error descargando lote");
+
+          await new Promise((resolve, reject) => {
+            const tx = dbOffline.transaction("predios", "readwrite");
+            const store = tx.objectStore("predios");
+            data.registros.forEach(arr => {
+              const dirOrig = limpiarValorStrict(arr[4]);
+              const dirEst = limpiarValorStrict(arr[5]);
+              const medClean = sanitizarMedidorStrict(arr[6], dirOrig, dirEst);
+              const dirMedClean = limpiarValorStrict(arr[7]);
+
+              store.add({
+                c: limpiarValorStrict(arr[0]),
+                p: limpiarValorStrict(arr[1]),
+                s: limpiarValorStrict(arr[2]),
+                t: limpiarValorStrict(arr[3]),
+                d: dirOrig,
+                de: dirEst,
+                m: medClean,
+                dm: dirMedClean,
+                te: limpiarValorStrict(arr[8]),
+                uh: limpiarValorStrict(arr[9]),
+                b: limpiarValorStrict(arr[10]),
+                ce: limpiarValorStrict(arr[11]),
+                db: limpiarValorStrict(arr[12]),
+                dc: limpiarValorStrict(arr[13]),
+                co: limpiarValorStrict(arr[14]),
+                cm: limpiarValorStrict(arr[15]),
+                se: limpiarValorStrict(arr[16]),
+                am: limpiarValorStrict(arr[17]),
+                gm: limpiarValorStrict(arr[18])
+              });
+            });
+            tx.oncomplete = () => resolve();
+            tx.onerror = (e) => reject(e);
+          });
+
+          descargados += data.registros.length;
+          offset += limit;
+          finalizado = data.finalizado;
+
+          const porcentaje = data.total > 0 ? Math.min(100, Math.round((descargados / data.total) * 100)) : 100;
+          pct.innerText = porcentaje + "%";
+          fill.style.width = porcentaje + "%";
+          txt.innerText = `Guardados ${descargados.toLocaleString()} de ${data.total.toLocaleString()} predios`;
+        }
+
+        actualizarContadorOffline();
+        alert(`✅ ¡Listo! Se descargaron ${descargados.toLocaleString()} predios de Base Maestra.`);
+      } catch (err) {
+        alert("❌ Error durante la descarga: " + err.message);
+      } finally {
+        setTimeout(() => { box.style.display = "none"; }, 2500);
+      }
+    }
+
+    async function descargarBaseEnergiaOffline() {
+      document.getElementById("topDropdownMenu").classList.add("hidden");
+      if (!navigator.onLine) {
+        alert("Necesitas conexión a internet o Wi-Fi para descargar Base Medidores.");
+        return;
+      }
+      if (!confirm("Se descargarán los ~600,000 registros de Base Energía (Dirección Medidor) al dispositivo. Tarda aprox. 1 minuto con Wi-Fi. ¿Deseas iniciar?")) {
+        return;
+      }
+
+      const box = document.getElementById("offlineProgressBox");
+      const txt = document.getElementById("progressText");
+      const pct = document.getElementById("progressPercent");
+      const fill = document.getElementById("progressBarFill");
+
+      box.style.display = "block";
+      txt.innerText = "Limpiando Base Medidores anterior...";
+      pct.innerText = "0%";
+      fill.style.width = "0%";
+      cacheMemoriaEnergia = null;
+
+      await abrirBaseLocalIDB();
+      await new Promise((res) => {
+        const tx = dbOffline.transaction("energia", "readwrite");
+        tx.objectStore("energia").clear();
+        tx.oncomplete = () => res();
+      });
+
+      let offset = 0;
+      const limit = 50000;
+      let finalizado = false;
+      let descargados = 0;
+
+      try {
+        while (!finalizado) {
+          txt.innerText = `Descargando Medidores desde fila ${offset.toLocaleString()}...`;
+          const res = await fetch(RUTERO_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "descargarLoteEnergia", offset: offset, limit: limit })
+          });
+          const data = await res.json();
+          if (data.status !== "ok") throw new Error(data.message || "Error descargando lote de energía");
+
+          await new Promise((resolve, reject) => {
+            const tx = dbOffline.transaction("energia", "readwrite");
+            const store = tx.objectStore("energia");
+            data.registros.forEach(arr => {
+              store.add({
+                s: limpiarValorStrict(arr[0]),
+                d: limpiarValorStrict(arr[1]),
+                h: limpiarValorStrict(arr[2])
+              });
+            });
+            tx.oncomplete = () => resolve();
+            tx.onerror = (e) => reject(e);
+          });
+
+          descargados += data.registros.length;
+          offset += limit;
+          finalizado = data.finalizado;
+
+          const porcentaje = data.total > 0 ? Math.min(100, Math.round((descargados / data.total) * 100)) : 100;
+          pct.innerText = porcentaje + "%";
+          fill.style.width = porcentaje + "%";
+          txt.innerText = `Guardados ${descargados.toLocaleString()} de ${data.total.toLocaleString()} medidores`;
+        }
+
+        actualizarContadorOffline();
+        alert(`✅ ¡Listo! Se descargaron ${descargados.toLocaleString()} medidores. Ya puedes consultar Dirección Medidor en Modo Avión.`);
+      } catch (err) {
+        alert("❌ Error durante la descarga de Medidores: " + err.message);
+      } finally {
+        setTimeout(() => { box.style.display = "none"; }, 2500);
+      }
+    }
+
+    function normalizarTextoVialLocal(raw) {
+      return String(raw || "")
+        .toUpperCase()
+        .replace(/[#°º\-]/g, " ")
+        .replace(/\bCARRERA\b|\bKRA\b|\bKR\b|\bK\b/g, "CR")
+        .replace(/\bCALLE\b|\bCLL\b|\bC\b/g, "CL")
+        .replace(/\bAVENIDA\b|\bAV\b/g, "AV")
+        .replace(/\bDIAGONAL\b|\bDG\b/g, "DG")
+        .replace(/\bTRANSVERSAL\b|\bTV\b|\bTR\b/g, "TV")
+        .replace(/\b(CR|CL|AV|DG|TV)(\d)/g, "$1 $2")
+        .replace(/[^A-Z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function interpretarDireccionLocal(qRaw) {
+      const normalizado = normalizarTextoVialLocal(qRaw);
+      const partes = normalizado.split(" ").filter(Boolean);
+      const tiposVia = ["CR", "CL", "AV", "DG", "TV"];
+
+      if (partes.length >= 3 && tiposVia.includes(partes[0])) {
+        const via1 = partes[0];
+        const num1 = partes[1];
+        if (tiposVia.includes(partes[2]) && partes.length >= 4) {
+          return {
+            esEstructurada: true,
+            par1: via1 + " " + num1,
+            par2: partes[2] + " " + partes[3],
+            placa: partes[4] || "",
+            tokensLibres: partes
+          };
+        } else {
+          const via2 = (via1 === "CR" || via1 === "TV") ? "CL" : "CR";
+          return {
+            esEstructurada: true,
+            par1: via1 + " " + num1,
+            par2: via2 + " " + partes[2],
+            placa: partes[3] || "",
+            tokensLibres: partes
+          };
+        }
+      }
+      return { esEstructurada: false, tokensLibres: partes };
+    }
+
+    async function obtenerRegistrosEnRAM() {
+      if (cacheMemoriaOffline && cacheMemoriaOffline.length > 0) return cacheMemoriaOffline;
+      if (!dbOffline) return [];
+      return new Promise((resolve) => {
+        const tx = dbOffline.transaction("predios", "readonly");
+        const req = tx.objectStore("predios").getAll();
+        req.onsuccess = () => {
+          cacheMemoriaOffline = req.result || [];
+          resolve(cacheMemoriaOffline);
+        };
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async function obtenerEnergiaEnRAM() {
+      if (cacheMemoriaEnergia && cacheMemoriaEnergia.length > 0) return cacheMemoriaEnergia;
+      if (!dbOffline) return [];
+      return new Promise((resolve) => {
+        const tx = dbOffline.transaction("energia", "readonly");
+        const req = tx.objectStore("energia").getAll();
+        req.onsuccess = () => {
+          cacheMemoriaEnergia = req.result || [];
+          resolve(cacheMemoriaEnergia);
+        };
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async function buscarEnEnergiaLocal(texto) {
+      const lista = await obtenerEnergiaEnRAM();
+      if (!lista || lista.length === 0) return [];
+      const q = String(texto || "").trim().toLowerCase();
+      const resultados = [];
+
+      for (let i = 0; i < lista.length; i++) {
+        if (resultados.length >= 15) break;
+        const r = lista[i];
+        const serialStr = limpiarValorStrict(r.s);
+        if (serialStr !== "" && serialStr !== "0" && serialStr.toLowerCase().includes(q)) {
+          resultados.push({
+            esEnergia: true,
+            serialMedidor: serialStr,
+            direccionEnergia: limpiarValorStrict(r.d),
+            direccionHomologada: limpiarValorStrict(r.h)
+          });
+        }
+      }
+      return resultados;
+    }
+
+    async function buscarEnBaseCompletaLocal(tipo, texto) {
+      const lista = await obtenerRegistrosEnRAM();
+      if (!lista || lista.length === 0) return [];
+
+      const rawOriginal = String(texto || "");
+      const esContratoExacto = (tipo === "contrato") && rawOriginal.endsWith(" ");
+      const q = rawOriginal.trim().toLowerCase();
+      const infoDir = (tipo === "direccion") ? interpretarDireccionLocal(rawOriginal) : null;
+
+      const rePar1 = (infoDir && infoDir.esEstructurada) ? new RegExp("\\b" + infoDir.par1 + "\\b") : null;
+      const rePar2 = (infoDir && infoDir.esEstructurada) ? new RegExp("\\b" + infoDir.par2 + "\\b") : null;
+      const placaSinCeros = (infoDir && infoDir.placa) ? (infoDir.placa.replace(/^0+/, "") || "0") : "";
+      const rePlaca = (infoDir && infoDir.placa) ? new RegExp("\\b0*" + placaSinCeros + "\\b") : null;
+
+      const resultados = [];
+      for (let i = 0; i < lista.length; i++) {
+        if (resultados.length >= 15) break;
+        const r = lista[i];
+        let coincide = false;
+
+        const dirOrig = limpiarValorStrict(r.d);
+        const dirEst = limpiarValorStrict(r.de);
+        const medClean = sanitizarMedidorStrict(r.m, dirOrig, dirEst);
+        const dirMedClean = limpiarValorStrict(r.dm);
+
+        if (tipo === "contrato") {
+          const cVal = limpiarValorStrict(r.c).toLowerCase();
+          coincide = esContratoExacto ? (cVal === q) : cVal.includes(q);
+        } else if (tipo === "medidor") {
+          const mLow = medClean.toLowerCase();
+          const dmLow = dirMedClean.toLowerCase();
+          coincide = (mLow !== "" && mLow !== "0" && mLow.includes(q)) ||
+                     (dmLow !== "" && dmLow !== "0" && dmLow.includes(q));
+        } else if (tipo === "direccion") {
+          const txt = normalizarTextoVialLocal(dirOrig + " " + dirEst);
+          if (infoDir.esEstructurada) {
+            if (rePar1.test(txt) && rePar2.test(txt)) {
+              if (rePlaca) {
+                const resto = txt.replace(rePar1, " ").replace(rePar2, " ");
+                coincide = rePlaca.test(resto);
+              } else {
+                coincide = true;
+              }
+            }
+          } else {
+            coincide = infoDir.tokensLibres.length > 0 && infoDir.tokensLibres.every(tok => txt.includes(tok));
+          }
+        }
+
+        if (coincide) {
+          resultados.push({
+            esEnergia: false,
+            contrato: limpiarValorStrict(r.c),
+            producto: limpiarValorStrict(r.p),
+            suscriptor: limpiarValorStrict(r.s),
+            telefono: limpiarValorStrict(r.t),
+            direccion: dirOrig,
+            direccionEstandarizada: dirEst,
+            posibleMedidor: medClean,
+            direccionMedidorOriginal: dirMedClean,
+            tipoEntradaActual: limpiarValorStrict(r.te),
+            uhActual: limpiarValorStrict(r.uh),
+            barrioEstandarizado: limpiarValorStrict(r.b),
+            comunaEstandarizada: limpiarValorStrict(r.ce),
+            desCbarrio: limpiarValorStrict(r.db),
+            descCategoria: limpiarValorStrict(r.dc),
+            comuna: limpiarValorStrict(r.co),
+            comunaMedidores: limpiarValorStrict(r.cm),
+            sector: limpiarValorStrict(r.se),
+            amarre: limpiarValorStrict(r.am),
+            georeferenciacionMaps: limpiarValorStrict(r.gm)
+          });
+        }
+      }
+      return resultados;
+    }
+
+        async function inicializarModuloRutero(sesPqr) {
+      await abrirBaseLocalIDB();
+      if (sesPqr) {
+        usuarioActual = {
+          usuario: sesPqr.userRutero || sesPqr.user,
+          nombre: sesPqr.perfil !== 'TODOS' && sesPqr.perfil !== 'SUPERVISOR' ? sesPqr.perfil : sesPqr.nombreDisplay,
+          permisos: (sesPqr.rol === 'ESCRITORIO' || sesPqr.rol === 'AUDITORIA' || sesPqr.perfil === 'SUPERVISOR') ? 'ADMON' : (sesPqr.user === 'prueba' ? 'PRUEBAS' : 'INSPECTOR')
+        };
+        localStorage.setItem("rutero_user_v2", JSON.stringify(usuarioActual));
+        mostrarAppPrincipal();
+      }
+      if (!ruteroInicializado) {
+        ruteroInicializado = true;
+        window.addEventListener('online', () => actualizarEstadoRed(true));
+        window.addEventListener('offline', () => actualizarEstadoRed(false));
+      }
+      actualizarEstadoRed(navigator.onLine);
+      cargarSeguimientoCatastralNube();
+    }
+
+function actualizarEstadoRed(online) {
+      isOnline = online;
+      const banner = document.getElementById("offlineIndicator");
+      if (online) {
+        banner.style.display = "none";
+        intentarSincronizarPendientes();
+      } else {
+        banner.style.display = "block";
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const menu = document.getElementById("topDropdownMenu");
+      const btn = document.querySelector(".btn-menu-toggle");
+      if (menu && !menu.contains(e.target) && btn && !btn.contains(e.target)) {
+        menu.classList.add("hidden");
+      }
+    });
+
+    function toggleMenuDesplegable() {
+      document.getElementById("topDropdownMenu").classList.toggle("hidden");
+    }
+
+    function construirUrlMaps(item) {
+      const rawCoords = limpiarValorStrict(item.georeferenciacionMaps);
+      const matchCoords = rawCoords.match(/(-?\d+\.\d+)\s*[,;\s]\s*(-?\d+\.\d+)/);
+      if (matchCoords) {
+        return `https://www.google.com/maps/search/?api=1&query=${matchCoords[1]},${matchCoords[2]}`;
+      }
+      const dir = limpiarValorStrict(item.direccionEstandarizada) || limpiarValorStrict(item.direccion);
+      const barrio = limpiarValorStrict(item.barrioEstandarizado);
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dir + " " + barrio + " Cali Colombia")}`;
+    }
+
+    async function iniciarSesion() {
+      const u = document.getElementById("loginUser").value.trim();
+      const c = document.getElementById("loginPass").value.trim();
+      const err = document.getElementById("loginError");
+      const btn = document.getElementById("btnLogin");
+
+      if (!u || !c) { err.innerText = "Ingrese usuario y contraseña"; return; }
+      err.innerText = "";
+      btn.innerText = "Verificando...";
+      btn.disabled = true;
+
+      if (!isOnline) {
+        const localUsers = JSON.parse(localStorage.getItem("rutero_usuarios_offline") || "[]");
+        const found = localUsers.find(user => user.usuario.toLowerCase() === u.toLowerCase() && user.clave === c);
+        if (found) {
+          usuarioActual = found;
+          localStorage.setItem("rutero_user_v2", JSON.stringify(found));
+          mostrarAppPrincipal();
+        } else {
+          err.innerText = "Modo Sin Conexión: Inicia sesión una vez con internet primero.";
+        }
+        btn.innerText = "Ingresar";
+        btn.disabled = false;
+        return;
+      }
+
+      try {
+        const res = await fetch(RUTERO_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "login", usuario: u, clave: c })
+        });
+        const data = await res.json();
+        if (data.status === "ok") {
+          usuarioActual = data;
+          localStorage.setItem("rutero_user_v2", JSON.stringify(data));
+          mostrarAppPrincipal();
+          guardarUsuarioLocalmente(u, c, data);
+        } else {
+          err.innerText = data.message || "Credenciales inválidas";
+        }
+      } catch (e) {
+        err.innerText = "Error de conexión con el servidor.";
+      } finally {
+        btn.innerText = "Ingresar";
+        btn.disabled = false;
+      }
+    }
+
+    function guardarUsuarioLocalmente(u, c, data) {
+      let users = JSON.parse(localStorage.getItem("rutero_usuarios_offline") || "[]");
+      users = users.filter(user => user.usuario.toLowerCase() !== u.toLowerCase());
+      users.push({ usuario: u, clave: c, nombre: data.nombre, permisos: data.permisos });
+      localStorage.setItem("rutero_usuarios_offline", JSON.stringify(users));
+    }
+
+    function mostrarAppPrincipal() {
+      const lv = document.getElementById("loginView"); if (lv) lv.classList.add("hidden");
+      document.getElementById("searchView").classList.remove("hidden");
+      document.getElementById("userHeader").classList.remove("hidden");
+
+      document.getElementById("inspectorNameDisplay").innerText = usuarioActual.usuario;
+      document.getElementById("menuFullName").innerText = usuarioActual.nombre;
+      document.getElementById("menuRoleBadge").innerText = "Rol: " + usuarioActual.permisos;
+
+      const esAdmon = (usuarioActual.permisos === "ADMON");
+      document.getElementById("menuCrearUsuario").classList.toggle("hidden", !esAdmon);
+      document.getElementById("menuDescargarCSV").classList.toggle("hidden", !esAdmon);
+      actualizarContadorOffline();
+    }
+
+    function cerrarSesionUnificada() { cerrarSesion(); }
+
+    function generarNombreUsuario(nombreCompleto) {
+      const limpio = nombreCompleto
+        .trim().toLowerCase().replace(/ñ/g, "n")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z\s]/g, "");
+
+      const partes = limpio.split(/\s+/).filter(p => p.length > 0);
+      if (partes.length === 0) return "";
+      if (partes.length === 1) return partes[0];
+      if (partes.length === 2) return partes[0][0] + partes[1];
+
+      const primeraLetraNombre = partes[0][0];
+      const primerApellido = partes[partes.length - 2];
+      const inicialSegundoApellido = partes[partes.length - 1][0];
+      return primeraLetraNombre + primerApellido + inicialSegundoApellido;
+    }
+
+    function actualizarPreviewUsuario() {
+      const nombre = document.getElementById("nuevoNombreCompleto").value;
+      const generado = generarNombreUsuario(nombre);
+      document.getElementById("previewUsername").innerText = generado || "-";
+    }
+
+    function abrirModalCrearUsuario() {
+      document.getElementById("topDropdownMenu").classList.add("hidden");
+      document.getElementById("nuevoNombreCompleto").value = "";
+      document.getElementById("previewUsername").innerText = "-";
+      document.getElementById("modalCrearUsuario").classList.remove("hidden");
+    }
+
+    function cerrarModalCrearUsuario() {
+      document.getElementById("modalCrearUsuario").classList.add("hidden");
+    }
+
+    async function enviarCrearUsuario() {
+      const nombre = document.getElementById("nuevoNombreCompleto").value.trim();
+      const usuarioGen = generarNombreUsuario(nombre);
+      const clave = document.getElementById("nuevaClaveUsuario").value.trim();
+      const permisos = document.getElementById("nuevoPermisoUsuario").value;
+
+      if (!usuarioGen || nombre.split(/\s+/).length < 2) {
+        alert("Por favor ingrese nombre y apellidos completos.");
+        return;
+      }
+
+      const btn = document.getElementById("btnConfirmarCrearUsuario");
+      btn.innerText = "Creando...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(RUTERO_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "crearUsuario", usuario: usuarioGen,
+            clave: clave || "1234", nombre: nombre, permisos: permisos
+          })
+        });
+        const data = await res.json();
+        if (data.status === "ok") {
+          alert("✅ " + data.message);
+          cerrarModalCrearUsuario();
+        } else {
+          alert("⚠️ " + data.message);
+        }
+      } catch (e) {
+        alert("Error de conexión al crear el usuario.");
+      } finally {
+        btn.innerText = "Crear Usuario";
+        btn.disabled = false;
+      }
+    }
+
+    function cambiarModo(nuevoModo) {
+      modoBusqueda = nuevoModo;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("mode-" + nuevoModo).classList.add("active");
+
+      const input = document.getElementById("searchInput");
+      if (nuevoModo === "direccion") input.placeholder = "Ej: CR 26A 71 73 o CL 71 26A 73...";
+      if (nuevoModo === "medidor") input.placeholder = "Digite serial medidor (mín. 3 caracteres)...";
+      if (nuevoModo === "contrato") input.placeholder = "Digite contrato (espacio al final = exacto)...";
+      if (nuevoModo === "energia") input.placeholder = "Digite serial medidor (online u offline)...";
+
+      const minChars = nuevoModo === "direccion" ? 5 : 3;
+      if (input.value.trim().length >= minChars) ejecutarBusquedaInmediata();
+    }
+
+    function manejarBusqueda() {
+      const val = document.getElementById("searchInput").value;
+      document.getElementById("clearSearchBtn").style.display = val.length > 0 ? "block" : "none";
+
+      clearTimeout(debounceTimer);
+      const minChars = modoBusqueda === "direccion" ? 5 : 3;
+      if (val.trim().length < minChars) {
+        document.getElementById("resultsContainer").innerHTML = "";
+        return;
+      }
+      debounceTimer = setTimeout(() => ejecutarBusquedaServidor(val), 750);
+    }
+
+    function ejecutarBusquedaInmediata() {
+      const val = document.getElementById("searchInput").value;
+      const minChars = modoBusqueda === "direccion" ? 4 : 3;
+      if (val.trim().length >= minChars) {
+        clearTimeout(debounceTimer);
+        ejecutarBusquedaServidor(val);
+      }
+    }
+
+    function manejarKeydown(event) {
+      if (event.key === "Enter") {
+        ejecutarBusquedaInmediata();
+      }
+    }
+
+    function limpiarBusqueda() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").style.display = "none";
+      document.getElementById("resultsContainer").innerHTML = "";
+    }
+
+    async function ejecutarBusquedaServidor(texto) {
+      const loader = document.getElementById("searchLoader");
+      const cont = document.getElementById("resultsContainer");
+      loader.style.display = "block";
+
+      if (modoBusqueda === "energia" && totalEnergiaLocales > 0) {
+        const resEnLocal = await buscarEnEnergiaLocal(texto);
+        loader.style.display = "none";
+        renderizarResultados(resEnLocal);
+        return;
+      }
+
+      if (modoBusqueda !== "energia" && totalPrediosLocales > 0) {
+        const resultadosLocales = await buscarEnBaseCompletaLocal(modoBusqueda, texto);
+        loader.style.display = "none";
+        renderizarResultados(resultadosLocales);
+        return;
+      }
+
+      if (!isOnline) {
+        loader.style.display = "none";
+        cont.innerHTML = `<p style="text-align:center; color:#92400E; padding:20px;">✈️ En Modo Avión descarga primero las bases desde el menú ☰.</p>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(RUTERO_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "buscar", tipo: modoBusqueda, query: texto })
+        });
+        const data = await res.json();
+        loader.style.display = "none";
+
+        if (data.status === "ok") {
+          const limpios = (data.resultados || []).map(item => {
+            if (item.esEnergia) return item;
+            const d1 = limpiarValorStrict(item.direccion);
+            const d2 = limpiarValorStrict(item.direccionEstandarizada);
+            return {
+              ...item,
+              posibleMedidor: sanitizarMedidorStrict(item.posibleMedidor, d1, d2),
+              direccionMedidorOriginal: limpiarValorStrict(item.direccionMedidorOriginal)
+            };
+          });
+          renderizarResultados(limpios);
+        } else {
+          cont.innerHTML = `<p style="color:red; text-align:center;">${data.message}</p>`;
+        }
+      } catch (e) {
+        loader.style.display = "none";
+        cont.innerHTML = `<p style="color:red; text-align:center;">Sin conexión o error consultando la base de datos.</p>`;
+      }
+    }
+
+    function renderizarResultados(lista) {
+      const cont = document.getElementById("resultsContainer");
+      if (!lista || lista.length === 0) {
+        cont.innerHTML = `<p style="text-align:center; color:#6B7280; padding:20px;">No se encontraron coincidencias.</p>`;
+        return;
+      }
+
+      const svgDocMini = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B4332" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+      const svgBoltMini = `<svg width="14" height="14" viewBox="0 0 24 24" fill="#D97706"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`;
+      const svgPinMini = `<svg width="15" height="15" viewBox="0 0 24 24" fill="#2D6A4F"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>`;
+
+      cont.innerHTML = "";
+      lista.forEach(item => {
+        const card = document.createElement("div");
+
+        if (item.esEnergia) {
+          card.className = "result-card energia-card";
+          card.innerHTML = `
+            <div class="res-top">
+              <span class="badge-medidor">${svgBoltMini} Serial: ${mostrarValorStrict(item.serialMedidor, "-")}</span>
+              <span class="badge-energia">Dirección Medidor</span>
+            </div>
+            <div class="res-dir">
+              ${svgPinMini}
+              <span>Dir. Medidor: <strong>${mostrarValorStrict(item.direccionEnergia, "-")}</strong></span>
+            </div>
+            <div class="res-meta">
+              <span>Dir. Estandarizada: <strong style="color:var(--verde-oscuro);">${mostrarValorStrict(item.direccionHomologada, "-")}</strong></span>
+            </div>
+          `;
+          card.onclick = () => abrirDetalleEnergia(item);
+        } else {
+          const dirMostrar = mostrarValorStrict(item.direccionEstandarizada, "") || mostrarValorStrict(item.direccion, "Sin dirección");
+          const barrioMostrar = mostrarValorStrict(item.barrioEstandarizado, "") || mostrarValorStrict(item.desCbarrio, "");
+          const prodMostrar = limpiarValorStrict(item.producto) !== "" ? ` • Prod: ${item.producto}` : "";
+          const medMostrar = mostrarValorStrict(item.posibleMedidor, "-");
+
+          card.className = "result-card";
+          card.innerHTML = `
+            <div class="res-top">
+              <span class="badge-contrato">${svgDocMini} Contrato: ${item.contrato}${prodMostrar}</span>
+              <span class="badge-medidor">${svgBoltMini} Med: ${medMostrar}</span>
+            </div>
+            <div class="res-dir">
+              ${svgPinMini}
+              <span>${dirMostrar}${barrioMostrar ? ` — <span class="res-barrio">${barrioMostrar}</span>` : ""}</span>
+            </div>
+            <div class="res-meta">
+              <span>Uso: <strong>${mostrarValorStrict(item.descCategoria, "-")}</strong></span>
+              <span>Unidades: <strong>${mostrarValorStrict(item.uhActual, "0")}</strong></span>
+            </div>
+          `;
+          card.onclick = () => abrirDetalle(item);
+        }
+
+        cont.appendChild(card);
+      });
+    }
+
+    function abrirDetalle(item) {
+      reportarActividadRuteroAlMapa(`Inspeccionando predio Rutero: Contrato ${item.contrato} (${item.direccionEstandarizada || item.direccion})`);
+      registroSeleccionado = item;
+
+      document.getElementById("searchView").classList.add("hidden");
+      document.getElementById("detailView").classList.remove("hidden");
+
+      document.getElementById("detailContratoBadge").innerText = "Contrato: " + item.contrato;
+      document.getElementById("detailSuscriptor").innerText = mostrarValorStrict(item.suscriptor, "Suscriptor sin nombre");
+      document.getElementById("detailDirHeader").innerText = mostrarValorStrict(item.direccionEstandarizada, "") || mostrarValorStrict(item.direccion, "-");
+
+      const btnMaps = document.getElementById("btnGoogleMaps");
+      btnMaps.href = construirUrlMaps(item);
+      btnMaps.style.display = "flex";
+
+      document.getElementById("detContrato").innerText = mostrarValorStrict(item.contrato, "-");
+      document.getElementById("detProducto").innerText = mostrarValorStrict(item.producto, "-");
+      document.getElementById("detSuscriptor").innerText = mostrarValorStrict(item.suscriptor, "-");
+      document.getElementById("detTelefono").innerText = mostrarValorStrict(item.telefono, "-");
+      document.getElementById("detPosibleMedidor").innerText = mostrarValorStrict(item.posibleMedidor, "-");
+      document.getElementById("detDireccion").innerText = mostrarValorStrict(item.direccion, "-");
+      document.getElementById("detDirEstandarizada").innerText = mostrarValorStrict(item.direccionEstandarizada, "-");
+      document.getElementById("detDirMedOriginal").innerText = mostrarValorStrict(item.direccionMedidorOriginal, "-");
+      document.getElementById("detBarrio").innerText = mostrarValorStrict(item.barrioEstandarizado, "-");
+      document.getElementById("detComunaEst").innerText = mostrarValorStrict(item.comunaEstandarizada, "-");
+      document.getElementById("detCategoria").innerText = mostrarValorStrict(item.descCategoria, "-");
+      document.getElementById("detComunaMed").innerText = mostrarValorStrict(item.comunaMedidores, "-");
+      document.getElementById("detSector").innerText = mostrarValorStrict(item.sector, "-");
+      document.getElementById("detAmarre").innerText = mostrarValorStrict(item.amarre, "-");
+
+      configurarCampo("editDireccion", limpiarValorStrict(item.direccionEstandarizada) || limpiarValorStrict(item.direccion));
+      configurarCampo("editMedidor", limpiarValorStrict(item.posibleMedidor));
+      const uhEl = document.getElementById("editUhNueva");
+      if (uhEl) uhEl.value = limpiarValorStrict(item.uhActual) || "1";
+      const usoEl = document.getElementById("editUsoNueva");
+      if (usoEl) usoEl.value = "";
+      document.getElementById("editObs").value = "";
+      window.scrollTo(0, 0);
+    }
+
+    function abrirDetalleEnergia(item) {
+      document.getElementById("searchView").classList.add("hidden");
+      document.getElementById("energiaDetailView").classList.remove("hidden");
+
+      document.getElementById("enDetailSerial").innerText = "Serial Medidor: " + mostrarValorStrict(item.serialMedidor, "-");
+      document.getElementById("enDetailDirHeader").innerText = mostrarValorStrict(item.direccionHomologada, "") || mostrarValorStrict(item.direccionEnergia, "");
+
+      const dirBuscar = limpiarValorStrict(item.direccionHomologada) || limpiarValorStrict(item.direccionEnergia);
+      document.getElementById("btnGoogleMapsEnergia").href =
+        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dirBuscar + " Cali Colombia")}`;
+
+      document.getElementById("enDetSerial").innerText = mostrarValorStrict(item.serialMedidor, "-");
+      document.getElementById("enDetDirEnergia").innerText = mostrarValorStrict(item.direccionEnergia, "-");
+      document.getElementById("enDetDirHomologada").innerText = mostrarValorStrict(item.direccionHomologada, "-");
+      window.scrollTo(0, 0);
+    }
+
+    function volverABusquedaEnergia() {
+      document.getElementById("energiaDetailView").classList.add("hidden");
+      document.getElementById("searchView").classList.remove("hidden");
+    }
+
+    function configurarCampo(id, valor) {
+      const el = document.getElementById(id);
+      el.value = limpiarValorStrict(valor);
+      el.disabled = true;
+    }
+
+    function habilitarCampo(id) {
+      const el = document.getElementById(id);
+      el.disabled = false;
+      el.focus();
+    }
+
+    function volverABusqueda() {
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("searchView").classList.remove("hidden");
+    }
+
+    async function guardarGestionTerreno() {
+      const btn = document.getElementById("btnGuardarGestion");
+      btn.innerText = "⏳ Guardando novedad...";
+      btn.disabled = true;
+
+      const tipoAumento = document.getElementById("editTipoAumentoCatastral") ? document.getElementById("editTipoAumentoCatastral").value : "ACTUALIZACIÓN PREDIAL";
+      const uhNueva = document.getElementById("editUhNueva") ? document.getElementById("editUhNueva").value.trim() : "";
+      const usoNueva = document.getElementById("editUsoNueva") ? document.getElementById("editUsoNueva").value : "";
+      const gpsTerrenoStr = miGpsLocal ? `${miGpsLocal.lat.toFixed(6)}, ${miGpsLocal.lng.toFixed(6)}` : "";
+      const obsUsuario = document.getElementById("editObs").value.trim();
+      const obsEnriquecida = `[${tipoAumento}${uhNueva ? ' • UH: ' + (registroSeleccionado.uhActual || '0') + '→' + uhNueva : ''}${usoNueva ? ' • Uso: ' + usoNueva : ''}${gpsTerrenoStr ? ' • GPS: ' + gpsTerrenoStr : ''}] ${obsUsuario}`.trim();
+
+      const payload = {
+        action: "guardar",
+        inspector: usuarioActual.nombre,
+        usuario: usuarioActual.usuario,
+        contrato: registroSeleccionado.contrato,
+        producto: registroSeleccionado.producto,
+        suscriptor: registroSeleccionado.suscriptor,
+        direccionOriginal: limpiarValorStrict(registroSeleccionado.direccionEstandarizada) || limpiarValorStrict(registroSeleccionado.direccion),
+        direccionNueva: document.getElementById("editDireccion").value.trim(),
+        medidorOriginal: limpiarValorStrict(registroSeleccionado.posibleMedidor),
+        medidorNuevo: document.getElementById("editMedidor").value.trim(),
+        barrioEstandarizado: registroSeleccionado.barrioEstandarizado,
+        comunaEstandarizada: registroSeleccionado.comunaEstandarizada,
+        sector: registroSeleccionado.sector,
+        amarre: registroSeleccionado.amarre,
+        coordenadasBase: registroSeleccionado.georeferenciacionMaps,
+        observaciones: obsEnriquecida,
+        tipoAumentoCatastral: tipoAumento,
+        uhActual: registroSeleccionado.uhActual || "",
+        uhNueva: uhNueva,
+        usoActual: registroSeleccionado.descCategoria || "",
+        usoNueva: usoNueva,
+        gpsTerreno: gpsTerrenoStr
+      };
+
+      registrarNovedadCatastralLocal(payload);
+
+      if (!isOnline) {
+        guardarOfflineEnCola(payload);
+        alert("✈️ Guardado en el celular (Modo Sin Conexión). Se subirá solo cuando vuelva el internet.");
+        volverABusqueda();
+        btn.innerText = "💾 Guardar Novedad de Rutero";
+        btn.disabled = false;
+        return;
+      }
+
+      try {
+        const res = await fetch(RUTERO_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === "ok") {
+          reportarActividadRuteroAlMapa(`Guardó novedad Rutero: Contrato ${registroSeleccionado.contrato} (${registroSeleccionado.direccionEstandarizada || registroSeleccionado.direccion})`);
+          alert("✅ Novedad de rutero guardada correctamente.");
+          volverABusqueda();
+        } else {
+          alert("❌ Error: " + data.message);
+        }
+      } catch (e) {
+        guardarOfflineEnCola(payload);
+        alert("⚠️ Sin conexión estable: Guardado localmente para sincronizar al volver la señal.");
+        volverABusqueda();
+      } finally {
+        btn.innerText = "💾 Guardar Novedad de Rutero";
+        btn.disabled = false;
+      }
+    }
+
+    function guardarOfflineEnCola(payload) {
+      const cola = JSON.parse(localStorage.getItem("rutero_cola_offline") || "[]");
+      cola.push({ fecha: Date.now(), datos: payload });
+      localStorage.setItem("rutero_cola_offline", JSON.stringify(cola));
+      actualizarContadorOffline();
+    }
+
+    async function intentarSincronizarPendientes() {
+      const cola = JSON.parse(localStorage.getItem("rutero_cola_offline") || "[]");
+      if (cola.length === 0) return;
+
+      const restantes = [];
+      for (let item of cola) {
+        try {
+          const res = await fetch(RUTERO_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(item.datos)
+          });
+          const data = await res.json();
+          if (data.status !== "ok") restantes.push(item);
+        } catch (e) {
+          restantes.push(item);
+        }
+      }
+
+      localStorage.setItem("rutero_cola_offline", JSON.stringify(restantes));
+      actualizarContadorOffline();
+    }
+
+    async function descargarNovedadesCSV() {
+      document.getElementById("topDropdownMenu").classList.add("hidden");
+      if (usuarioActual.permisos !== "ADMON") {
+        alert("Acceso denegado: Solo administradores pueden descargar reportes.");
+        return;
+      }
+
+      try {
+        const res = await fetch(RUTERO_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "descargarNovedades" })
+        });
+        const data = await res.json();
+        if (data.status !== "ok" || !data.datos || data.datos.length === 0) {
+          alert("Aún no hay novedades registradas.");
+          return;
+        }
+
+        const csvContent = data.datos.map(row =>
+          row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(";")
+        ).join("\n");
+
+        const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Gestion_Rutero_Novedades_${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+      } catch (e) {
+        alert("Error descargando el reporte.");
+      }
+    }
+
+    async function forzarActualizacionAppSinBorrarBases() {
+      document.getElementById("topDropdownMenu").classList.add("hidden");
+      if (!navigator.onLine) {
+        alert("Necesitas internet o datos móviles para actualizar la interfaz de la app.");
+        return;
+      }
+      try {
+        if ('caches' in window) {
+          const nombresCache = await caches.keys();
+          await Promise.all(nombresCache.map(nombre => caches.delete(nombre)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (let reg of regs) {
+            await reg.unregister();
+          }
+        }
+      } catch (e) {}
+      window.location.replace("/?actualizar=" + Date.now());
+    }
+  
+
+
+    // === MÓDULO INTEGRADO 3: NOVEDAD GESTOR (MARCA DE AGUA GPS + DIRECCIÓN + JORNADA) ===
+    const KEY_NOVEDADES_GESTOR_IDB = 'novedades_gestor_registros';
+    let registrosNovedadGestor = [];
+    let modoCapturaNovedadActual = null; // { categoria: 'JORNADA'|'OPERATIVA', hito: 'INGRESO_TERRENO'|... }
+    let fotoOperativaEstampadaTemp = null;
+    const cacheReverseGeo = JSON.parse(localStorage.getItem('gestionpqr_revgeo_v1') || '{}');
+
+    const HITOS_JORNADA_DEF = [
+      { id: 'INGRESO_TERRENO', titulo: 'Ingreso a Terreno', icono: '🌅', desc: 'Inicio de ruta operativa en campo' },
+      { id: 'SALIDA_ALMUERZO', titulo: 'Salida a Almorzar', icono: '🍽️', desc: 'Pausa de mediodía (1:00 p. m.)' },
+      { id: 'INGRESO_ALMUERZO', titulo: 'Ingreso de Almuerzo', icono: '🛵', desc: 'Reanudación de labores en tarde' },
+      { id: 'FIN_TERRENO', titulo: 'Fin de Terreno', icono: '🏁', desc: 'Cierre de jornada operativa en campo' }
+    ];
+
+    function abrirBDNovedadesGestor() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject('Sin IndexedDB');
+        const req = indexedDB.open('GESTIONPQR_NOVEDADES_GESTOR_DB', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(KEY_NOVEDADES_GESTOR_IDB)) {
+            db.createObjectStore(KEY_NOVEDADES_GESTOR_IDB, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function cargarRegistrosNovedadGestorLocal() {
+      try {
+        const db = await abrirBDNovedadesGestor();
+        registrosNovedadGestor = await new Promise((resolve) => {
+          const tx = db.transaction(KEY_NOVEDADES_GESTOR_IDB, 'readonly');
+          const req = tx.objectStore(KEY_NOVEDADES_GESTOR_IDB).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) {
+        registrosNovedadGestor = [];
+      }
+      registrosNovedadGestor.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    async function guardarRegistroNovedadGestorLocal(reg) {
+      const idx = registrosNovedadGestor.findIndex(x => x.id === reg.id);
+      if (idx !== -1) registrosNovedadGestor[idx] = reg;
+      else registrosNovedadGestor.unshift(reg);
+
+      try {
+        const db = await abrirBDNovedadesGestor();
+        const tx = db.transaction(KEY_NOVEDADES_GESTOR_IDB, 'readwrite');
+        tx.objectStore(KEY_NOVEDADES_GESTOR_IDB).put(reg);
+      } catch (e) {}
+    }
+
+    async function obtenerCoordenadasYDireccionActual() {
+      let lat = miGpsLocal ? miGpsLocal.lat : null;
+      let lng = miGpsLocal ? miGpsLocal.lng : null;
+      let acc = miGpsLocal ? miGpsLocal.precision : null;
+
+      if ((!lat || !lng) && 'geolocation' in navigator) {
+        try {
+          const pos = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, {
+              enableHighAccuracy: true,
+              timeout: 7000,
+              maximumAge: 15000
+            });
+          });
+          lat = pos.coords.latitude;
+          lng = pos.coords.longitude;
+          acc = Math.round(pos.coords.accuracy || 0);
+          miGpsLocal = { lat, lng, precision: acc };
+        } catch (e) {}
+      }
+
+      if (!lat || !lng) {
+        return {
+          lat: null,
+          lng: null,
+          coordsTexto: 'Sin señal GPS (Modo Offline / QA)',
+          direccionTexto: 'Ubicación satelital no disponible en este instante'
+        };
+      }
+
+      const coordsTexto = `${lat.toFixed(6)}, ${lng.toFixed(6)}${acc ? ` (±${acc}m)` : ''}`;
+      const cacheKey = `${lat.toFixed(4)}_${lng.toFixed(4)}`;
+      if (cacheReverseGeo[cacheKey]) {
+        return { lat, lng, coordsTexto, direccionTexto: cacheReverseGeo[cacheKey] };
+      }
+
+      let direccionTexto = '';
+      if (navigator.onLine) {
+        try {
+          const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && data.address) {
+            const a = data.address;
+            const via = a.road || a.pedestrian || a.residential || '';
+            const num = a.house_number ? ` # ${a.house_number}` : '';
+            const barrio = a.neighbourhood || a.suburb || a.quarter || '';
+            const ciudad = a.city || a.town || 'Cali';
+            const partes = [via + num, barrio, ciudad].map(s => s.trim()).filter(Boolean);
+            direccionTexto = partes.join(', ') || (data.display_name ? data.display_name.split(',').slice(0, 3).join(',') : '');
+          }
+        } catch (e) {}
+      }
+
+      if (!direccionTexto) {
+        // Fallback offline: buscar barrio más cercano en COORD_BARRIOS_CALI
+        let mejorBarrio = 'Cali, Valle del Cauca';
+        let minD = Infinity;
+        Object.entries(COORD_BARRIOS_CALI).forEach(([bNombre, bCoords]) => {
+          const d = calcularDistanciaMetros(lat, lng, bCoords[0], bCoords[1]);
+          if (d < minD) { minD = d; mejorBarrio = `Sector ${bNombre}, Cali (~${d}m)`; }
+        });
+        direccionTexto = mejorBarrio;
+      }
+
+      cacheReverseGeo[cacheKey] = direccionTexto;
+      try { localStorage.setItem('gestionpqr_revgeo_v1', JSON.stringify(cacheReverseGeo)); } catch (e) {}
+      return { lat, lng, coordsTexto, direccionTexto };
+    }
+
+    function estamparMarcaDeAguaEnFoto(file, meta) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX_DIM = 1280;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+              if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
+              else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            // Banda inferior translúcida de alto contraste para marca de agua
+            const bannerH = Math.max(118, Math.round(h * 0.21));
+            const y0 = h - bannerH;
+            const grad = ctx.createLinearGradient(0, y0, 0, h);
+            grad.addColorStop(0, 'rgba(9, 14, 26, 0.78)');
+            grad.addColorStop(1, 'rgba(9, 14, 26, 0.94)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, y0, w, bannerH);
+
+            // Borde superior dorado/esmeralda de autenticidad
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(0, y0, w, 4);
+
+            const fontSizeTitle = Math.max(15, Math.round(w * 0.022));
+            const fontSizeBody = Math.max(13, Math.round(w * 0.0185));
+            const padX = Math.max(14, Math.round(w * 0.02));
+            let curY = y0 + fontSizeTitle + 10;
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = `800 ${fontSizeTitle}px Inter, Arial, sans-serif`;
+            ctx.fillText(`📌 ${meta.titulo} • ${meta.gestor}`, padX, curY);
+
+            curY += fontSizeBody + 8;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `700 ${fontSizeBody}px Inter, Arial, sans-serif`;
+            ctx.fillText(`🕒 Fecha y Hora: ${meta.fechaHora}`, padX, curY);
+
+            curY += fontSizeBody + 7;
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText(`🛰️ GPS: ${meta.coordsTexto}`, padX, curY);
+
+            curY += fontSizeBody + 7;
+            ctx.fillStyle = '#a7f3d0';
+            const dirRecortada = String(meta.direccionTexto || '').slice(0, 78);
+            ctx.fillText(`📍 Dirección: ${dirRecortada}`, padX, curY);
+
+            resolve(canvas.toDataURL('image/jpeg', 0.86));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function inicializarModuloNovedadGestor() {
+      const inpFecha = document.getElementById('ngFechaFiltro');
+      if (inpFecha && !inpFecha.value) {
+        inpFecha.value = obtenerFechaLocalISO(0);
+      }
+      await cargarRegistrosNovedadGestorLocal();
+      renderSeccionNovedadGestor();
+
+      const pill = document.getElementById('ngGpsLivePill');
+      if (pill) {
+        pill.textContent = '📡 Obteniendo ubicación y dirección exacta...';
+        const geo = await obtenerCoordenadasYDireccionActual();
+        pill.innerHTML = geo.lat
+          ? `🟢 <strong>GPS Listo</strong> • 📍 ${sanitizarTexto(geo.direccionTexto.slice(0, 48))}`
+          : `⚠️ Sin GPS activo (Se guardará con sello de hora)`;
+      }
+    }
+
+    function iniciarCapturaHitoJornada(hitoId) {
+      modoCapturaNovedadActual = { categoria: 'JORNADA', hito: hitoId };
+      const inp = document.getElementById('ngCameraInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function iniciarCapturaNovedadOperativa() {
+      modoCapturaNovedadActual = { categoria: 'OPERATIVA', hito: document.getElementById('ngTipoSeleccionado').value };
+      const inp = document.getElementById('ngCameraInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function seleccionarTipoNovedadGestor(tipo) {
+      document.getElementById('ngTipoSeleccionado').value = tipo;
+      document.querySelectorAll('#ngTiposGrid .ng-tipo-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-ng-tipo') === tipo);
+      });
+    }
+
+    function limpiarFotoNovedadOperativa() {
+      fotoOperativaEstampadaTemp = null;
+      const prevBox = document.getElementById('ngPreviewNovedadOperativa');
+      if (prevBox) prevBox.classList.add('hidden');
+    }
+
+    async function procesarFotoCapturadaNovedadGestor(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !modoCapturaNovedadActual) return;
+
+      const ahora = new Date();
+      const fechaISO = obtenerFechaLocalISO(0);
+      const horaStr = ahora.toTimeString().slice(0, 8);
+      const fechaHoraFmt = `${fechaISO} ${horaStr}`;
+      const gestorNombre = sesionActual
+        ? (sesionActual.perfil !== 'TODOS' && sesionActual.perfil !== 'SUPERVISOR' ? sesionActual.perfil : sesionActual.nombreDisplay)
+        : 'GESTOR';
+
+      setSync('warn', '📍 Geolocalizando dirección y estampando marca de agua en la foto...');
+      const geo = await obtenerCoordenadasYDireccionActual();
+
+      if (modoCapturaNovedadActual.categoria === 'JORNADA') {
+        const hitoDef = HITOS_JORNADA_DEF.find(h => h.id === modoCapturaNovedadActual.hito) || { titulo: modoCapturaNovedadActual.hito };
+        const fotoEstampada = await estamparMarcaDeAguaEnFoto(file, {
+          titulo: hitoDef.titulo.toUpperCase(),
+          gestor: gestorNombre,
+          fechaHora: fechaHoraFmt,
+          coordsTexto: geo.coordsTexto,
+          direccionTexto: geo.direccionTexto
+        });
+
+        const reg = {
+          id: `JORNADA_${fechaISO}_${gestorNombre}_${hitoDef.id}`,
+          categoria: 'JORNADA',
+          tipo: hitoDef.titulo,
+          hitoId: hitoDef.id,
+          fecha: fechaISO,
+          hora: horaStr.slice(0, 5),
+          fechaHora: fechaHoraFmt,
+          gestor: gestorNombre,
+          coordsTexto: geo.coordsTexto,
+          direccionTexto: geo.direccionTexto,
+          lat: geo.lat,
+          lng: geo.lng,
+          descripcion: `${hitoDef.titulo} registrado con evidencia fotográfica GPS.`,
+          fotoBase64: fotoEstampada,
+          timestamp: Date.now()
+        };
+
+        await guardarRegistroNovedadGestorLocal(reg);
+        reportarActividadRuteroAlMapa(`${hitoDef.titulo} (${horaStr.slice(0, 5)})`);
+        enviarRegistroNovedadGestorNube(reg);
+        renderSeccionNovedadGestor();
+        setSync('ok', `✅ ${hitoDef.titulo} registrado con marca de agua GPS (${horaStr.slice(0, 5)})`);
+      } else {
+        const tipoNov = document.getElementById('ngTipoSeleccionado').value || 'NOVEDAD';
+        const fotoEstampada = await estamparMarcaDeAguaEnFoto(file, {
+          titulo: `NOVEDAD: ${tipoNov}`,
+          gestor: gestorNombre,
+          fechaHora: fechaHoraFmt,
+          coordsTexto: geo.coordsTexto,
+          direccionTexto: geo.direccionTexto
+        });
+
+        fotoOperativaEstampadaTemp = {
+          fotoBase64: fotoEstampada,
+          fechaHora: fechaHoraFmt,
+          fecha: fechaISO,
+          hora: horaStr.slice(0, 5),
+          coordsTexto: geo.coordsTexto,
+          direccionTexto: geo.direccionTexto,
+          lat: geo.lat,
+          lng: geo.lng
+        };
+
+        const prevBox = document.getElementById('ngPreviewNovedadOperativa');
+        document.getElementById('ngPreviewImg').src = fotoEstampada;
+        document.getElementById('ngPreviewMeta').innerHTML = `
+          <strong>🕒 ${sanitizarTexto(fechaHoraFmt)}</strong><br/>
+          🛰️ ${sanitizarTexto(geo.coordsTexto)}<br/>
+          📍 ${sanitizarTexto(geo.direccionTexto)}
+        `;
+        prevBox.classList.remove('hidden');
+        setSync('ok', '✅ Foto estampada con fecha, hora, GPS y dirección lista para guardar');
+      }
+    }
+
+    async function guardarNovedadOperativaGestor() {
+      const tipoNov = document.getElementById('ngTipoSeleccionado').value || 'OTRA NOVEDAD';
+      const casoRel = document.getElementById('ngCasoRelacionado').value.trim().replace(/[<>"']/g, '');
+      const desc = document.getElementById('ngDescripcionNovedad').value.trim().replace(/[<>"']/g, '');
+
+      if (!desc) {
+        alert('⚠️ Por favor describe la novedad ocurrida antes de guardar.');
+        document.getElementById('ngDescripcionNovedad').focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnGuardarNovedadGestor');
+      btn.disabled = true;
+      btn.textContent = 'Guardando novedad...';
+
+      const ahora = new Date();
+      const fechaISO = obtenerFechaLocalISO(0);
+      const horaStr = ahora.toTimeString().slice(0, 5);
+      const gestorNombre = sesionActual
+        ? (sesionActual.perfil !== 'TODOS' && sesionActual.perfil !== 'SUPERVISOR' ? sesionActual.perfil : sesionActual.nombreDisplay)
+        : 'GESTOR';
+
+      let metaFoto = fotoOperativaEstampadaTemp;
+      if (!metaFoto) {
+        const geo = await obtenerCoordenadasYDireccionActual();
+        metaFoto = {
+          fotoBase64: '',
+          fechaHora: `${fechaISO} ${ahora.toTimeString().slice(0, 8)}`,
+          fecha: fechaISO,
+          hora: horaStr,
+          coordsTexto: geo.coordsTexto,
+          direccionTexto: geo.direccionTexto,
+          lat: geo.lat,
+          lng: geo.lng
+        };
+      }
+
+      const reg = {
+        id: `NOV_OP_${Date.now()}`,
+        categoria: 'OPERATIVA',
+        tipo: tipoNov,
+        casoRelacionado: casoRel,
+        fecha: metaFoto.fecha,
+        hora: metaFoto.hora,
+        fechaHora: metaFoto.fechaHora,
+        gestor: gestorNombre,
+        coordsTexto: metaFoto.coordsTexto,
+        direccionTexto: metaFoto.direccionTexto,
+        lat: metaFoto.lat,
+        lng: metaFoto.lng,
+        descripcion: desc,
+        fotoBase64: metaFoto.fotoBase64,
+        timestamp: Date.now()
+      };
+
+      await guardarRegistroNovedadGestorLocal(reg);
+      reportarActividadRuteroAlMapa(`Novedad ${tipoNov}: ${desc.slice(0, 45)}`);
+      enviarRegistroNovedadGestorNube(reg);
+
+      document.getElementById('ngCasoRelacionado').value = '';
+      document.getElementById('ngDescripcionNovedad').value = '';
+      limpiarFotoNovedadOperativa();
+      btn.disabled = false;
+      btn.textContent = '💾 Registrar Novedad con Ubicación y Sello GPS';
+
+      renderSeccionNovedadGestor();
+      setSync('ok', `✅ Novedad "${tipoNov}" registrada con sello GPS y dirección ✔`);
+    }
+
+    function enviarRegistroNovedadGestorNube(reg) {
+      if (!navigator.onLine) return;
+      // Enviar respaldo estructurado a Google Apps Script sin afectar la hoja principal de casos PQR
+      fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          accion: 'REGISTRAR_NOVEDAD_GESTOR',
+          id: reg.id,
+          categoria: reg.categoria,
+          tipo: reg.tipo,
+          gestor: reg.gestor,
+          fechaHora: reg.fechaHora,
+          coords: reg.coordsTexto,
+          direccion: reg.direccionTexto,
+          casoRelacionado: reg.casoRelacionado || '',
+          descripcion: reg.descripcion,
+          fotoBase64: reg.fotoBase64 || ''
+        })
+      }).catch(() => {});
+    }
+
+    function verFotoMarcaDeAguaCompleta(regId) {
+      const reg = registrosNovedadGestor.find(x => x.id === regId);
+      if (!reg || !reg.fotoBase64) return;
+      const tempKey = `ng_view_${regId}`;
+      memoriaFotosLocal[tempKey] = reg.fotoBase64;
+      verFotoEnPantallaCompleta(tempKey, `${reg.tipo}_${reg.gestor}_${reg.fecha}`);
+    }
+
+    function renderSeccionNovedadGestor() {
+      const inpFecha = document.getElementById('ngFechaFiltro');
+      const fechaSel = (inpFecha && inpFecha.value) ? inpFecha.value : obtenerFechaLocalISO(0);
+      const lblFecha = document.getElementById('ngFechaBitacoraLbl');
+      if (lblFecha) lblFecha.textContent = fechaSel;
+
+      const esGestorIndiv = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      const gestorFiltro = esGestorIndiv
+        ? sesionActual.perfil
+        : (document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'TODOS');
+
+      const registrosDia = registrosNovedadGestor.filter(r => {
+        if (r.fecha !== fechaSel) return false;
+        if (esGestorIndiv) return String(r.gestor || '').toUpperCase().trim() === sesionActual.perfil;
+        if (gestorFiltro !== 'TODOS') return String(r.gestor || '').toUpperCase().trim() === gestorFiltro;
+        return true;
+      });
+
+      // 1. Renderizar los 4 Hitos de Jornada
+      const gridHitos = document.getElementById('ngGridHitosJornada');
+      let hitosCompletados = 0;
+      if (gridHitos) {
+        gridHitos.innerHTML = HITOS_JORNADA_DEF.map(h => {
+          const encontrado = registrosDia.find(r => r.categoria === 'JORNADA' && r.hitoId === h.id);
+          if (encontrado) hitosCompletados++;
+          return `
+            <div class="ng-turno-card ${encontrado ? 'completado' : 'pendiente-oblig'}">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <span style="font-size:13.5px; font-weight:900; color:#0f172a;">${h.icono} ${h.titulo}</span>
+                  <span style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:99px; ${encontrado ? 'background:#10b981; color:#fff;' : 'background:#fef3c7; color:#92400e;'}">
+                    ${encontrado ? `✔ ${sanitizarTexto(encontrado.hora)}` : 'Pendiente'}
+                  </span>
+                </div>
+                <p style="font-size:11px; color:#64748b; margin-top:3px;">${h.desc}</p>
+                ${encontrado ? `
+                  <div style="margin-top:7px; font-size:11px; color:#065f46; background:#fff; padding:6px 8px; border-radius:8px; border:1px solid #a7f3d0;">
+                    📍 ${sanitizarTexto(encontrado.direccionTexto)}<br/>
+                    <span style="color:#0284c7; font-weight:700;">🛰️ ${sanitizarTexto(encontrado.coordsTexto)}</span>
+                  </div>
+                ` : ''}
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button type="button" onclick="iniciarCapturaHitoJornada('${h.id}')" class="btn ${encontrado ? 'b-call' : 'b-green'}" style="width:100%; justify-content:center; padding:8px; font-size:11.5px;">
+                  ${encontrado ? '🔄 Actualizar Foto' : '📷 Tomar Foto Obligatoria'}
+                </button>
+                ${encontrado && encontrado.fotoBase64 ? `
+                  <button type="button" onclick="verFotoMarcaDeAguaCompleta('${encontrado.id}')" class="btn b-map" style="padding:8px 10px; font-size:11.5px;" title="Ver foto con sello GPS">👁️</button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const badgeProg = document.getElementById('ngJornadaProgressBadge');
+      if (badgeProg) {
+        badgeProg.textContent = `${hitosCompletados} / 4 registros (${fechaSel})`;
+        badgeProg.style.background = hitosCompletados === 4 ? '#dcfce7' : '#fef3c7';
+        badgeProg.style.color = hitosCompletados === 4 ? '#166534' : '#92400e';
+      }
+
+      // 2. Renderizar Bitácora cronológica del día
+      const listaEl = document.getElementById('ngListaBitacora');
+      if (listaEl) {
+        if (!registrosDia.length) {
+          listaEl.innerHTML = '<div style="text-align:center; color:#64748b; padding:20px; font-size:12.5px;">Aún no hay registros de jornada ni novedades para esta fecha.</div>';
+        } else {
+          listaEl.innerHTML = registrosDia.map(r => `
+            <div class="ng-bitacora-item ${r.categoria === 'JORNADA' ? 'es-jornada' : ''}">
+              ${r.fotoBase64 ? `<img src="${r.fotoBase64}" onclick="verFotoMarcaDeAguaCompleta('${r.id}')" class="ng-thumb-wm" alt="Evidencia GPS" title="Clic para ampliar foto con marca de agua" />` : ''}
+              <div style="flex:1; min-width:210px;">
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:4px;">
+                  <span style="background:${r.categoria === 'JORNADA' ? '#059669' : '#d97706'}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">
+                    ${r.categoria === 'JORNADA' ? '🕒 JORNADA' : '🚨 NOVEDAD'}: ${sanitizarTexto(r.tipo)}
+                  </span>
+                  <span style="font-size:11.5px; font-weight:800; color:#0f172a;">👤 ${sanitizarTexto(r.gestor)}</span>
+                  <span style="font-size:11px; color:#64748b;">• ⏰ ${sanitizarTexto(r.fechaHora)}</span>
+                  ${r.casoRelacionado ? `<span style="background:#eff6ff; color:#1d4ed8; padding:1px 7px; border-radius:6px; font-size:10.5px; font-weight:800;">#${sanitizarTexto(r.casoRelacionado)}</span>` : ''}
+                </div>
+                <div style="font-size:12.5px; color:#1e293b; margin-bottom:4px;">${sanitizarTexto(r.descripcion)}</div>
+                <div style="font-size:11px; color:#0369a1; font-weight:700;">
+                  📍 ${sanitizarTexto(r.direccionTexto)} • 🛰️ ${sanitizarTexto(r.coordsTexto)}
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function exportarNovedadesGestorCSV() {
+      if (!registrosNovedadGestor.length) {
+        alert('No hay registros de jornada o novedades para exportar.');
+        return;
+      }
+      const filas = [
+        ['FECHA_HORA', 'CATEGORIA', 'TIPO', 'GESTOR', 'CASO_CONTRATO', 'COORDENADAS_GPS', 'DIRECCION_GEOCODIFICADA', 'DESCRIPCION'],
+        ...registrosNovedadGestor.map(r => [
+          r.fechaHora, r.categoria, r.tipo, r.gestor, r.casoRelacionado || '', r.coordsTexto, r.direccionTexto, r.descripcion
+        ])
+      ];
+      const csv = filas.map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(';')).join('
+');
+      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Novedades_Jornada_Gestores_${obtenerFechaLocalISO(0)}.csv`;
+      a.click();
+    }
+
+
+
+    // === SEGUIMIENTO INDEPENDIENTE Y REPORTES DE GESTIÓN CATASTRAL (ESCRITORIO / SUPERVISOR / AUDITORÍA) ===
+    const KEY_CATASTRAL_LOCAL = 'gestion_renovadora_catastral_v1';
+    let registrosCatastralesCache = JSON.parse(localStorage.getItem(KEY_CATASTRAL_LOCAL) || '[]');
+
+    function registrarNovedadCatastralLocal(payload) {
+      const ahora = new Date();
+      const fechaStr = `${obtenerFechaLocalISO(0)} ${ahora.toTimeString().slice(0, 8)}`;
+      registrosCatastralesCache.unshift({
+        fecha: fechaStr,
+        inspector: payload.inspector || '',
+        usuario: payload.usuario || '',
+        contrato: payload.contrato || '',
+        direccion: payload.direccionNueva || payload.direccionOriginal || '',
+        barrio: payload.barrioEstandarizado || '',
+        tipoAumento: payload.tipoAumentoCatastral || 'ACTUALIZACIÓN PREDIAL',
+        uhActual: payload.uhActual || '',
+        uhNueva: payload.uhNueva || '',
+        usoNueva: payload.usoNueva || '',
+        medidorNuevo: payload.medidorNuevo || '',
+        observaciones: payload.observaciones || ''
+      });
+      try { localStorage.setItem(KEY_CATASTRAL_LOCAL, JSON.stringify(registrosCatastralesCache.slice(0, 500))); } catch (e) {}
+      renderSeguimientoCatastral();
+    }
+
+    async function cargarSeguimientoCatastralNube() {
+      const consola = document.getElementById('catastralConsolaEscritorio');
+      if (consola && sesionActual) {
+        const esAdminVista = sesionActual.rol === 'ESCRITORIO' || sesionActual.rol === 'AUDITORIA' || sesionActual.perfil === 'SUPERVISOR';
+        consola.classList.toggle('hidden', !esAdminVista);
+        if (!esAdminVista) return;
+      }
+
+      const inpF = document.getElementById('catFiltroFecha');
+      if (inpF && !inpF.value) inpF.value = obtenerFechaLocalISO(0);
+
+      renderSeguimientoCatastral();
+      if (!navigator.onLine) return;
+
+      try {
+        const res = await fetch(RUTERO_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'descargarNovedades' })
+        });
+        const data = await res.json();
+        if (data.status === 'ok' && Array.isArray(data.datos) && data.datos.length > 1) {
+          const rows = data.datos.slice(1).reverse().map(r => {
+            const obs = String(r[15] || '');
+            const mTipo = obs.match(/^\[([^\•\]]+)/);
+            return {
+              fecha: String(r[0] || ''),
+              inspector: String(r[1] || ''),
+              usuario: String(r[2] || ''),
+              contrato: String(r[3] || ''),
+              direccion: String(r[7] || r[6] || ''),
+              barrio: String(r[10] || ''),
+              tipoAumento: String(r[16] || (mTipo ? mTipo[1].trim() : 'ACTUALIZACIÓN PREDIAL')),
+              uhActual: String(r[17] || ''),
+              uhNueva: String(r[18] || ''),
+              usoNueva: String(r[20] || ''),
+              medidorNuevo: String(r[9] || ''),
+              observaciones: obs
+            };
+          });
+          registrosCatastralesCache = rows;
+          try { localStorage.setItem(KEY_CATASTRAL_LOCAL, JSON.stringify(rows.slice(0, 500))); } catch (e) {}
+          renderSeguimientoCatastral();
+        }
+      } catch (e) {}
+    }
+
+    function renderSeguimientoCatastral() {
+      const tbody = document.getElementById('catTablaSeguimientoBody');
+      if (!tbody) return;
+
+      const selInsp = document.getElementById('catFiltroInspector');
+      const fechaSel = document.getElementById('catFiltroFecha') ? document.getElementById('catFiltroFecha').value : '';
+      const inspSel = selInsp ? selInsp.value : 'TODOS';
+
+      if (selInsp) {
+        const inspectoresUnicos = Array.from(new Set(registrosCatastralesCache.map(x => String(x.inspector || '').toUpperCase().trim()).filter(Boolean))).sort();
+        const prevVal = selInsp.value;
+        selInsp.innerHTML = '<option value="TODOS">Todos los Gestores</option>' +
+          inspectoresUnicos.map(n => `<option value="${sanitizarTexto(n)}">${sanitizarTexto(n)}</option>`).join('');
+        selInsp.value = inspectoresUnicos.includes(prevVal) ? prevVal : 'TODOS';
+      }
+
+      const filtrados = registrosCatastralesCache.filter(r => {
+        if (fechaSel && !String(r.fecha || '').startsWith(fechaSel)) return false;
+        if (inspSel !== 'TODOS' && String(r.inspector || '').toUpperCase().trim() !== inspSel) return false;
+        return true;
+      });
+
+      const totUh = filtrados.filter(r => String(r.tipoAumento || '').toUpperCase().includes('UNIDADES') || r.uhNueva).length;
+      const totUso = filtrados.filter(r => String(r.tipoAumento || '').toUpperCase().includes('USO') || r.usoNueva).length;
+      const totMed = filtrados.filter(r => String(r.tipoAumento || '').toUpperCase().includes('MEDIDOR') || r.medidorNuevo).length;
+
+      const elT = document.getElementById('cat-kpi-total');
+      const elU = document.getElementById('cat-kpi-uh');
+      const elS = document.getElementById('cat-kpi-uso');
+      const elM = document.getElementById('cat-kpi-med');
+      if (elT) elT.textContent = filtrados.length;
+      if (elU) elU.textContent = totUh;
+      if (elS) elS.textContent = totUso;
+      if (elM) elM.textContent = totMed;
+
+      if (!filtrados.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:16px; color:#64748b;">Sin novedades catastrales registradas para el filtro seleccionado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtrados.slice(0, 100).map(r => {
+        const detalleParts = [];
+        if (r.uhNueva) detalleParts.push(`UH: ${sanitizarTexto(r.uhActual || '0')} → <strong>${sanitizarTexto(r.uhNueva)}</strong>`);
+        if (r.usoNueva) detalleParts.push(`Uso: <strong>${sanitizarTexto(r.usoNueva)}</strong>`);
+        if (r.medidorNuevo) detalleParts.push(`Med: <strong>${sanitizarTexto(r.medidorNuevo)}</strong>`);
+        return `
+          <tr>
+            <td style="padding:8px 10px; border-bottom:1px solid #f1f5f9; white-space:nowrap;">${sanitizarTexto(r.fecha)}</td>
+            <td style="padding:8px 10px; border-bottom:1px solid #f1f5f9; font-weight:700;">${sanitizarTexto(r.inspector)}</td>
+            <td style="padding:8px 10px; border-bottom:1px solid #f1f5f9;">
+              <strong style="color:#065f46;">#${sanitizarTexto(r.contrato)}</strong><br/>
+              <span style="font-size:11px; color:#64748b;">${sanitizarTexto(r.direccion)} ${r.barrio ? '(' + sanitizarTexto(r.barrio) + ')' : ''}</span>
+            </td>
+            <td style="padding:8px 10px; border-bottom:1px solid #f1f5f9;">
+              <span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">${sanitizarTexto(r.tipoAumento)}</span>
+            </td>
+            <td style="padding:8px 10px; border-bottom:1px solid #f1f5f9; font-size:11.5px;">
+              ${detalleParts.join(' • ') || sanitizarTexto(r.observaciones)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportarReporteCatastralCSV() {
+      if (!registrosCatastralesCache.length) {
+        alert('No hay novedades catastrales para exportar.');
+        return;
+      }
+      const filas = [
+        ['FECHA_REGISTRO', 'GESTOR', 'CONTRATO', 'DIRECCION', 'BARRIO', 'TIPO_AUMENTO_CATASTRAL', 'UH_ACTUAL', 'UH_NUEVA', 'USO_NUEVO', 'MEDIDOR_NUEVO', 'OBSERVACIONES'],
+        ...registrosCatastralesCache.map(r => [
+          r.fecha, r.inspector, r.contrato, r.direccion, r.barrio, r.tipoAumento, r.uhActual, r.uhNueva, r.usoNueva, r.medidorNuevo, r.observaciones
+        ])
+      ];
+      const csv = filas.map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(';')).join('
+');
+      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Gestion_Renovadora_Catastral_${obtenerFechaLocalISO(0)}.csv`;
+      a.click();
+    }
+
   </script>
 </body>
 </html>
