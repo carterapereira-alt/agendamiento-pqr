@@ -1667,7 +1667,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v93)
+          🔄 Actualizar App (v94)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -6443,14 +6443,31 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       document.getElementById('listaLlamadas').innerHTML = colaOrdenada.map((c, i) => cardHtml(c, 'ESCRITORIO', i + 1)).join('') ||
         '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin casos en esta vista.</p>';
 
-      const fFecha = document.getElementById('fechaRuta').value;
-      const rutaActiva = agend
+      let fFecha = document.getElementById('fechaRuta').value;
+      let rutaActiva = agend
         .filter(c => !fFecha || normalizarFechaCitaColombia(c['Fecha Cita']) === fFecha)
         .sort((a, b) => {
           const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
           const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
           return dA !== dB ? dA.localeCompare(dB) : claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b));
         });
+
+      // Si el Supervisor entra en "Hoy" y hoy tiene 0 citas programadas pero sí existen rutas agendadas activas en la base,
+      // mostrar automáticamente todas las rutas agendadas activas en el mapa para que nunca vea el mapa vacío.
+      if (sesionActual && sesionActual.perfil === 'SUPERVISOR' && fFecha === hoyISO && rutaActiva.length === 0 && agend.length > 0) {
+        fFecha = '';
+        const inpR = document.getElementById('fechaRuta');
+        if (inpR) inpR.value = '';
+        const btnH = document.getElementById('btnDiaHoy');
+        const btnT = document.getElementById('btnDiaTodos');
+        if (btnH) btnH.classList.remove('active');
+        if (btnT) btnT.classList.add('active');
+        rutaActiva = [...agend].sort((a, b) => {
+          const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
+          const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
+          return dA !== dB ? dA.localeCompare(dB) : claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b));
+        });
+      }
 
       document.getElementById('cnt-ruta').textContent = rutaActiva.length;
       document.getElementById('cnt-exec-terreno').textContent = ejecFiltradas.length;
@@ -6507,12 +6524,14 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           const tarjetasCont = gestoresActivos.map(ga => {
             const subCasos = casos.filter(c => !esCasoDePrueba(c) && normalizarGestorCanonico(c['Funcionario Asignado']) === ga.key);
             const ejecDia = subCasos.filter(c => c['Estado Gestion'] === 'Ejecutado' && !esCierreEnEscritorio(c) && (!fEjec || normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEvalEjec)).length;
-            const agendDia = subCasos.filter(c => c['Estado Gestion'] === 'Agendado' && (!fFecha || normalizarFechaCitaColombia(c['Fecha Cita']) === fFecha)).length;
+            const agendFiltro = subCasos.filter(c => c['Estado Gestion'] === 'Agendado' && (!fFecha || normalizarFechaCitaColombia(c['Fecha Cita']) === fFecha)).length;
+            const agendTotal = subCasos.filter(c => c['Estado Gestion'] === 'Agendado').length;
+            const labelAgend = (fFecha && agendTotal !== agendFiltro) ? `${agendFiltro}/${agendTotal}` : `${agendFiltro}`;
             const isSel = g === ga.key;
-            return `<button type="button" onclick="seleccionarUsuarioMapa('${ga.key}')" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800; border:${isSel ? '2px solid #0f172a' : '1px solid #cbd5e1'}; background:${isSel ? '#eef2ff' : '#fff'}; color:#0f172a;" title="Clic para filtrar ruta de ${ga.corto}">
+            return `<button type="button" onclick="seleccionarUsuarioMapa('${ga.key}')" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800; border:${isSel ? '2px solid #0f172a' : '1px solid #cbd5e1'}; background:${isSel ? '#eef2ff' : '#fff'}; color:#0f172a;" title="Clic para filtrar ruta de ${ga.corto} (Agendadas filtro/total y Ejecutadas)">
               <span style="width:9px; height:9px; border-radius:50%; background:${ga.color}; display:inline-block;"></span>
               <span>${ga.corto}:</span>
-              <span style="background:#0284c7; color:#fff; padding:1px 6px; border-radius:99px; font-size:10.5px;">🗓️ ${agendDia}</span>
+              <span style="background:#0284c7; color:#fff; padding:1px 6px; border-radius:99px; font-size:10.5px;">🗓️ ${labelAgend}</span>
               <span style="background:#4f46e5; color:#fff; padding:1px 6px; border-radius:99px; font-size:10.5px;">✔ ${ejecDia}</span>
             </button>`;
           }).join('');
@@ -8920,6 +8939,7 @@ function actualizarEstadoRed(online) {
         return;
       }
       try {
+        localStorage.removeItem(KEY_CACHE_CASOS);
         if ('caches' in window) {
           const nombresCache = await caches.keys();
           await Promise.all(nombresCache.map(nombre => caches.delete(nombre)));
@@ -8931,7 +8951,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v93=" + Date.now());
+      window.location.replace(window.location.pathname + "?v94=" + Date.now());
     }
   
 
