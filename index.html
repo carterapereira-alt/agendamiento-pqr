@@ -1280,6 +1280,71 @@
       border-bottom: 1px solid rgba(255,255,255,0.12) !important;
     }
 
+
+    /* Menú Desplegable Compacto en Barra Superior */
+    .top-tools-wrap { position: relative; display: inline-flex; align-items: center; }
+    .btn-tools-menu {
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.24);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .btn-tools-menu:hover { background: rgba(255,255,255,0.2); }
+    .top-tools-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      background: #ffffff;
+      border: 1.5px solid #cde0d3;
+      border-radius: 15px;
+      min-width: 245px;
+      box-shadow: 0 18px 40px -8px rgba(15, 23, 42, 0.35);
+      z-index: 950;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .tools-dd-header {
+      padding: 8px 11px;
+      background: #f4f9f5;
+      border-radius: 10px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+      color: #1b3b2b;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #dce8df;
+    }
+    .tools-dd-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.12s ease;
+    }
+    .tools-dd-item:hover { background: #eaf4ec; color: #1b4332; }
+    .tools-dd-item.qa-item { color: #6d28d9; }
+    .tools-dd-item.qa-item:hover { background: #f5f3ff; }
+    .tools-dd-divider { height: 1px; background: #e2e8f0; margin: 4px 6px; }
+
   </style>
 </head>
 <body>
@@ -1447,15 +1512,25 @@
         <option value="GESTOR PRUEBA">🧪 Gestor Prueba (QA)</option>
       </select>
 
-      <span id="badgeInspectorFijo" class="sel-dark hidden"></span>
-
-      <button id="btnCredenciales" onclick="document.getElementById('modalCredenciales').classList.remove('hidden')" class="btn-nav">🔑 Usuarios</button>
-      <button id="btnExportarExcel" onclick="exportarReporteExcel()" class="btn-nav">📤 Reporte Excel</button>
-      <button id="btnCrearPrueba" onclick="crearCasoDePrueba()" class="btn-nav" style="background:rgba(124,58,237,0.28); border-color:#a78bfa; color:#ddd6fe;" title="Generar un caso de prueba aislado que no suma en estadísticas ni Excel">🧪 + Caso Prueba</button>
-      <button id="btnRecuperarDrive" onclick="recuperarFotosDesdeDrive()" class="btn-nav" title="Buscar fotos ya subidas en Google Drive y vincularlas a sus casos">🔗 Recuperar Fotos Drive</button>
-      <button id="btnSubirExcel" onclick="document.getElementById('modalExcel').classList.remove('hidden')" class="btn-nav">📥 Cargar Base</button>
       <button onclick="sincronizarTodoAhora()" class="btn-nav sync-btn" title="Sincronizar cola local y descargar cambios">🔄 Sincronizar</button>
-      <button onclick="cerrarSesion()" class="btn-nav logout-btn" title="Cambiar de usuario">Salir</button>
+
+      <div class="top-tools-wrap" id="wrapMenuHerramientas">
+        <button type="button" onclick="toggleMenuHerramientasTop(event)" class="btn-tools-menu" title="Opciones de administración y herramientas">
+          <span>☰ Menú</span>
+        </button>
+        <div id="dropdownMenuHerramientas" class="top-tools-dropdown hidden">
+          <div class="tools-dd-header">
+            <span id="badgeInspectorFijo">👤 Usuario Activo</span>
+          </div>
+          <button id="btnSubirExcel" type="button" onclick="cerrarMenuHerramientasTop(); document.getElementById('modalExcel').classList.remove('hidden')" class="tools-dd-item">📥 Cargar Base (Excel)</button>
+          <button id="btnExportarExcel" type="button" onclick="cerrarMenuHerramientasTop(); exportarReporteExcel()" class="tools-dd-item">📤 Descargar Reporte Excel</button>
+          <button id="btnRecuperarDrive" type="button" onclick="cerrarMenuHerramientasTop(); recuperarFotosDesdeDrive()" class="tools-dd-item">🔗 Recuperar Fotos Drive</button>
+          <button id="btnCredenciales" type="button" onclick="cerrarMenuHerramientasTop(); document.getElementById('modalCredenciales').classList.remove('hidden')" class="tools-dd-item">🔑 Usuarios y Contraseñas</button>
+          <button id="btnCrearPrueba" type="button" onclick="cerrarMenuHerramientasTop(); crearCasoDePrueba()" class="tools-dd-item qa-item">🧪 + Crear Caso Prueba (QA)</button>
+          <div class="tools-dd-divider"></div>
+          <button type="button" onclick="cerrarMenuHerramientasTop(); cerrarSesion()" class="tools-dd-item" style="color:#dc2626;">🚪 Cerrar Sesión</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -3549,6 +3624,24 @@
       }
     }
 
+
+    function toggleMenuHerramientasTop(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById('dropdownMenuHerramientas');
+      if (dd) dd.classList.toggle('hidden');
+    }
+    function cerrarMenuHerramientasTop() {
+      const dd = document.getElementById('dropdownMenuHerramientas');
+      if (dd) dd.classList.add('hidden');
+    }
+    document.addEventListener('click', function(ev) {
+      const wrap = document.getElementById('wrapMenuHerramientas');
+      const dd = document.getElementById('dropdownMenuHerramientas');
+      if (wrap && dd && !wrap.contains(ev.target)) {
+        dd.classList.add('hidden');
+      }
+    });
+
     function procesarLogin(e) {
       e.preventDefault();
       const user = document.getElementById('inpUsuario').value.trim().toLowerCase();
@@ -3751,8 +3844,6 @@
           sel.classList.add('hidden');
           const cGestor = COLORES_GESTOR[ses.perfil] || '#0284c7';
           badgeFijo.textContent = `👤 ${ses.perfil}`;
-          badgeFijo.style.background = cGestor;
-          badgeFijo.style.borderColor = '#fff';
           badgeFijo.classList.remove('hidden');
           document.getElementById('headerTitle').textContent = 'Ruta del Día • Terreno';
 
@@ -3776,9 +3867,7 @@
         sel.value = 'JUAN CAMILO MORA RENGIFO';
         sel.classList.remove('hidden');
         actualizarChipsUsuarioMapa('JUAN CAMILO MORA RENGIFO', false);
-        badgeFijo.textContent = `📊 CONSULTA E INDICADORES`;
-        badgeFijo.style.background = '#312e81';
-        badgeFijo.style.borderColor = '#818cf8';
+        badgeFijo.textContent = `📊 ${ses.nombreDisplay}`;
         badgeFijo.classList.remove('hidden');
         document.getElementById('panelAuditoria').classList.remove('hidden');
         document.getElementById('btnSubirExcel').classList.add('hidden');
@@ -3807,8 +3896,6 @@
         sel.classList.remove('hidden');
         actualizarChipsUsuarioMapa('JUAN CAMILO MORA RENGIFO', false);
         badgeFijo.textContent = `🖥️ ${ses.nombreDisplay}`;
-        badgeFijo.style.background = '#1e293b';
-        badgeFijo.style.borderColor = '#38bdf8';
         badgeFijo.classList.remove('hidden');
         document.getElementById('panelAuditoria').classList.add('hidden');
         document.getElementById('btnSubirExcel').classList.remove('hidden');
