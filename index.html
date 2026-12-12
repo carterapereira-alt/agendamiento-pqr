@@ -495,7 +495,7 @@
     .slot-btn.slot-ok .slot-tag { background: #e0f2fe; color: #0369a1; }
     .slot-btn.slot-tight { border-color: #f59e0b; background: #fffbeb; }
     .slot-btn.slot-tight .slot-tag { background: #fef3c7; color: #b45309; }
-    .slot-btn.slot-lunch { border-color: #fed7aa; background: #fff7ed; opacity: 0.72; cursor: not-allowed; }
+    .slot-btn.slot-lunch { border-color: #fdba74; background: #fff7ed; cursor: pointer; }
     .slot-btn.slot-lunch .slot-time { color: #9a3412; }
     .slot-btn.slot-lunch .slot-tag { background: #ffedd5; color: #c2410c; }
     .slot-btn.slot-busy { border-color: #e2e8f0; background: #f1f5f9; opacity: 0.55; cursor: not-allowed; }
@@ -1675,7 +1675,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v99)
+          🔄 Actualizar App (v100)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -2702,7 +2702,7 @@
           <div class="slots-legend" style="margin-bottom:6px;">
             <span style="color:#059669;">✨ Óptima</span>
             <span style="color:#0369a1;">✅ Libre</span>
-            <span style="color:#c2410c;">🍽️ Almuerzo (1:00-2:20p)</span>
+            <span style="color:#c2410c;">🍽️ Almuerzo (Permitido)</span>
           </div>
           <input type="hidden" id="dr-hora" />
           <div id="gridHorasInteligente" class="slots-grid"></div>
@@ -5134,13 +5134,8 @@ Nota rápida (opcional):`,
       const evaluaciones = HORAS_DISPONIBLES.map(slot => {
         const sIni = slot.mins;
         const sFin = sIni + durActual.minutos;
-
-        if (sIni >= ALMUERZO_INICIO_MIN && sIni < ALMUERZO_FIN_MIN) {
-          return { ...slot, estado: 'LUNCH', tag: '🍽️ Almuerzo' };
-        }
-        if (sIni < ALMUERZO_INICIO_MIN && sFin > ALMUERZO_TOPE_SALIDA_MIN) {
-          return { ...slot, estado: 'LUNCH', tag: '🍽️ Cruza almuerzo' };
-        }
+        const esFranjaAlmuerzo = (sIni >= ALMUERZO_INICIO_MIN && sIni < ALMUERZO_FIN_MIN) ||
+                                 (sIni < ALMUERZO_INICIO_MIN && sFin > ALMUERZO_TOPE_SALIDA_MIN);
 
         let bloqueadaPor = null;
         let paradaAnt = null;
@@ -5150,92 +5145,63 @@ Nota rápida (opcional):`,
           if (c.ini <= sIni) paradaAnt = c;
           else if (!paradaSig) paradaSig = c;
 
-          if (sIni < c.fin && sFin > c.ini) {
+          // Solo reservar el bloque INICIAL de cada cita agendada para que multicontratos no bloqueen los demás horarios
+          if (sIni === c.ini) {
             bloqueadaPor = `Ocupada (#${c.caso})`;
             break;
           }
         }
 
         let trasladoInfo = { distanciaM: 0, minutosExtra: 0, etiquetaZona: '' };
-        let vieneDespuesDeAlmuerzo = false;
-
-        if (!bloqueadaPor && paradaAnt) {
+        if (paradaAnt) {
           trasladoInfo = estimarTrasladoEntrePuntos(
             paradaAnt.coords, coordsNuevo,
             paradaAnt.barrio, current['Barrio'],
             paradaAnt.comuna, current['Comuna']
           );
-
-          if (paradaAnt.fin <= ALMUERZO_TOPE_SALIDA_MIN && sIni >= ALMUERZO_FIN_MIN) {
-            vieneDespuesDeAlmuerzo = true;
-            const llegadaTardeMinima = ALMUERZO_FIN_MIN + trasladoInfo.minutosExtra;
-            if (sIni < llegadaTardeMinima) {
-              bloqueadaPor = `Traslado (+${trasladoInfo.minutosExtra}m)`;
-            }
-          } else {
-            const llegadaMinima = paradaAnt.fin + trasladoInfo.minutosExtra;
-            if (sIni < llegadaMinima) {
-              bloqueadaPor = `Traslado (+${trasladoInfo.minutosExtra}m)`;
-            }
-          }
-        }
-
-        if (!bloqueadaPor && paradaSig) {
-          const trSig = estimarTrasladoEntrePuntos(
-            coordsNuevo, paradaSig.coords,
-            current['Barrio'], paradaSig.barrio,
-            current['Comuna'], paradaSig.comuna
-          );
-          const mismaJornada = (sIni < ALMUERZO_INICIO_MIN && paradaSig.ini < ALMUERZO_INICIO_MIN) ||
-                               (sIni >= ALMUERZO_FIN_MIN && paradaSig.ini >= ALMUERZO_FIN_MIN);
-          if (mismaJornada && sFin + trSig.minutosExtra > paradaSig.ini) {
-            bloqueadaPor = `Cruza ${paradaSig.horaStr}`;
-          }
         }
 
         if (bloqueadaPor) {
           return { ...slot, estado: 'BUSY', tag: `🔒 ${bloqueadaPor}`, paradaAnt, trasladoInfo };
         }
 
+        if (esFranjaAlmuerzo) {
+          const tagAlm = (sIni >= ALMUERZO_INICIO_MIN && sIni < ALMUERZO_FIN_MIN) ? '🍽️ Almuerzo' : '🍽️ Cruza almuerzo';
+          return { ...slot, estado: 'LUNCH', tag: tagAlm, paradaAnt, paradaSig, trasladoInfo };
+        }
+
         if (!citasExistentes.length && (slot.val === '07:00' || slot.val === '08:00')) {
           return { ...slot, estado: 'REC', tag: `✨ Óptima ${slot.val}`, paradaAnt, paradaSig, trasladoInfo };
         }
 
-        if (vieneDespuesDeAlmuerzo) {
-          const llegadaTardeMinima = ALMUERZO_FIN_MIN + trasladoInfo.minutosExtra;
-          const esperaTarde = sIni - llegadaTardeMinima;
-          if (esperaTarde >= 0 && esperaTarde <= 15) {
-            return { ...slot, estado: 'REC', tag: '✨ Óptima Tarde', paradaAnt, paradaSig, trasladoInfo, vieneDespuesDeAlmuerzo };
-          }
-        } else if (paradaAnt) {
-          const llegadaMinima = paradaAnt.fin + trasladoInfo.minutosExtra;
+        if (paradaAnt) {
+          const llegadaMinima = paradaAnt.ini + 15 + trasladoInfo.minutosExtra;
           const espera = sIni - llegadaMinima;
-          if (espera >= 0 && espera <= 15) {
+          if (espera >= 0 && espera <= 30) {
             const distKm = (trasladoInfo.distanciaM / 1000).toFixed(1);
             const tagOptima = trasladoInfo.minutosExtra === 0 ? `✨ Óptima (${distKm} km)` : `✨ Óptima (+${trasladoInfo.minutosExtra}m)`;
             return { ...slot, estado: 'REC', tag: tagOptima, paradaAnt, paradaSig, trasladoInfo };
           }
         } else if (paradaSig) {
-          // Si va justo antes de la primera cita del día, sugerir encadenarla justo antes
           const trSig = estimarTrasladoEntrePuntos(
             coordsNuevo, paradaSig.coords,
             current['Barrio'], paradaSig.barrio,
             current['Comuna'], paradaSig.comuna
           );
-          const holguraAntes = paradaSig.ini - (sFin + trSig.minutosExtra);
-          if (holguraAntes >= 0 && holguraAntes <= 15) {
+          const holguraAntes = paradaSig.ini - (sIni + 15 + trSig.minutosExtra);
+          if (holguraAntes >= 0 && holguraAntes <= 30) {
             return { ...slot, estado: 'REC', tag: `✨ Encadena ${paradaSig.horaStr}`, paradaAnt, paradaSig, trasladoInfo: trSig };
           }
         }
 
-        return { ...slot, estado: 'OK', tag: '✅ Disponible', paradaAnt, paradaSig, trasladoInfo, vieneDespuesDeAlmuerzo };
+        return { ...slot, estado: 'OK', tag: '✅ Disponible', paradaAnt, paradaSig, trasladoInfo };
       });
 
       const horaActualVal = hiddenHora.value;
       const evalActual = evaluaciones.find(e => e.val === horaActualVal);
 
-      if (!bloqueoHorarioDrawer && (autoSeleccionarSugerida || !horaActualVal || (evalActual && (evalActual.estado === 'BUSY' || evalActual.estado === 'LUNCH')))) {
-        const mejorOpcion = evaluaciones.find(e => e.estado === 'REC') || evaluaciones.find(e => e.estado === 'OK');
+      if (!bloqueoHorarioDrawer && (autoSeleccionarSugerida || !horaActualVal || (evalActual && evalActual.estado === 'BUSY'))) {
+        const mejorOpcion = evaluaciones.find(e => e.estado === 'REC') || evaluaciones.find(e => e.estado === 'OK') || evaluaciones.find(e => e.estado === 'LUNCH');
         if (mejorOpcion) {
           hiddenHora.value = mejorOpcion.val;
         }
@@ -5243,7 +5209,7 @@ Nota rápida (opcional):`,
 
       const seleccionadaFinal = evaluaciones.find(e => e.val === hiddenHora.value);
       const horaFin = hiddenHora.value ? sumarMinutosAHora(hiddenHora.value, durActual.minutos) : '';
-      const totalLibres = evaluaciones.filter(e => e.estado === 'REC' || e.estado === 'OK').length;
+      const totalLibres = evaluaciones.filter(e => e.estado === 'REC' || e.estado === 'OK' || e.estado === 'LUNCH').length;
 
       divDur.innerHTML = `⏱️ <strong>Duración:</strong> ${durActual.etiqueta}` +
         (hiddenHora.value ? ` &rarr; Ventana: <strong>${hiddenHora.value} a ${horaFin}</strong> (${totalLibres} franjas libres)` : '');
@@ -5276,7 +5242,7 @@ Nota rápida (opcional):`,
         else if (ev.estado === 'LUNCH') clsEstado = 'slot-lunch';
         else if (ev.estado === 'REC') clsEstado = 'slot-rec';
 
-        const disabledAttr = (ev.estado === 'BUSY' || ev.estado === 'LUNCH' || bloqueoHorarioDrawer) ? 'disabled' : '';
+        const disabledAttr = (ev.estado === 'BUSY' || bloqueoHorarioDrawer) ? 'disabled' : '';
         return `
           <button type="button" ${disabledAttr} onclick="seleccionarHoraGrilla('${ev.val}')" class="slot-btn ${clsEstado} ${isSel ? 'slot-selected' : ''}">
             <span class="slot-time">${ev.label}</span>
@@ -9019,7 +8985,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v99=" + Date.now());
+      window.location.replace(window.location.pathname + "?v100=" + Date.now());
     }
   
 
