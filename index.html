@@ -711,77 +711,89 @@
     @media (max-width: 540px) {
       .login-overlay {
         align-items: flex-start !important;
-        padding: 10px 10px 22px !important;
+        padding: 8px 8px 14px !important;
       }
       #selectorModuloOverlay .login-box {
-        padding: 13px 12px 14px !important;
-        border-radius: 18px !important;
+        padding: 16px 14px 16px !important;
+        border-radius: 22px !important;
         margin: 0 auto !important;
+        min-height: calc(100dvh - 22px) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
       }
       #selectorModuloOverlay .hub-header-row {
-        margin-bottom: 4px !important;
+        margin-bottom: 6px !important;
       }
       #selectorModuloOverlay .hub-header-logo {
-        width: 34px !important;
-        height: 34px !important;
+        width: 44px !important;
+        height: 44px !important;
       }
       #selectorModuloOverlay #hubWelcomeTitle {
-        font-size: 16px !important;
+        font-size: 19px !important;
+        line-height: 1.15 !important;
       }
       #selectorModuloOverlay #hubMotivationalBox {
-        padding: 6px 9px !important;
-        margin: 5px 0 7px !important;
-        font-size: 11px !important;
-        line-height: 1.3 !important;
+        padding: 13px 13px !important;
+        margin: 6px 0 9px !important;
+        font-size: 13.5px !important;
+        line-height: 1.42 !important;
+        border-radius: 15px !important;
+        border-width: 2px !important;
+        box-shadow: 0 4px 14px rgba(22, 163, 74, 0.13) !important;
       }
       #selectorModuloOverlay #hubMotivationalBox strong {
-        font-size: 11.5px !important;
-        margin-bottom: 1px !important;
+        font-size: 14.5px !important;
+        margin-bottom: 4px !important;
       }
       #selectorModuloOverlay #hubWelcomeSub {
-        font-size: 11.5px !important;
-        margin-bottom: 7px !important;
+        font-size: 13px !important;
+        margin-bottom: 8px !important;
       }
       .hub-cards-grid {
         grid-template-columns: 1fr 1fr !important;
-        gap: 7px !important;
-        margin-top: 6px !important;
+        gap: 10px !important;
+        margin-top: 4px !important;
+        flex: 1 !important;
       }
       .hub-cards-grid .hub-card-btn {
-        padding: 9px 7px !important;
-        border-radius: 13px !important;
-        gap: 3px !important;
+        padding: 13px 9px !important;
+        border-radius: 16px !important;
+        gap: 5px !important;
+        justify-content: center !important;
       }
       .hub-cards-grid .hub-card-btn img,
       .hub-cards-grid .hub-card-btn .hub-milla-icon {
-        width: 34px !important;
-        height: 34px !important;
-        font-size: 18px !important;
-        border-radius: 10px !important;
+        width: 46px !important;
+        height: 46px !important;
+        font-size: 23px !important;
+        border-radius: 13px !important;
       }
       .hub-cards-grid .hub-card-btn strong {
-        font-size: 11.5px !important;
-        line-height: 1.15 !important;
-        margin-top: 1px !important;
+        font-size: 13.5px !important;
+        line-height: 1.2 !important;
+        margin-top: 2px !important;
       }
       .hub-cards-grid .hub-card-btn .hub-card-desc {
-        font-size: 9.5px !important;
-        line-height: 1.2 !important;
+        font-size: 11px !important;
+        line-height: 1.28 !important;
         display: -webkit-box;
-        -webkit-line-clamp: 2;
+        -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
       .hub-cards-grid .hub-card-btn .hub-card-cta {
-        padding: 3px 8px !important;
-        font-size: 9.8px !important;
-        margin-top: 2px !important;
-        border-radius: 8px !important;
+        padding: 5px 11px !important;
+        font-size: 11px !important;
+        margin-top: 4px !important;
+        border-radius: 10px !important;
       }
       #selectorModuloOverlay .hub-logout-btn {
-        margin-top: 9px !important;
-        padding: 7px !important;
-        font-size: 11.5px !important;
+        margin-top: 12px !important;
+        padding: 10px !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        border-radius: 13px !important;
       }
     }
     .hub-card-btn {
@@ -9513,7 +9525,42 @@ function actualizarEstadoRed(online) {
       "Enfócate en avanzar un paso a la vez; al final del día verás todo lo que lograste.",
       "Tienes el talento, la fuerza y la actitud para hacer de hoy un día inolvidable.",
       "El orgullo de cumplir tu deber con excelencia no tiene comparación. ¡Éxitos hoy!",
-      "Cada jornada bien trabajada es un escalón más hacia tus sueños."
+      "Cada jornada bien trabajada es un escalón más hacia tus sueños.",
+      "Quien siembra esfuerzo y honestidad en su camino, siempre cosecha abundancia.",
+      "Hoy no busques excusas, busca soluciones y demuestra tu liderazgo en terreno.",
+      "La diferencia entre lo ordinario y lo extraordinario es ese pequeño esfuerzo extra que tú das.",
+      "Tu determinación de hoy es el motor que impulsa tus sueños más grandes.",
+      "No importa qué tan largo sea el recorrido, cada predio visitado es una victoria.",
+      "Mantén la mente enfocada y el corazón firme: tienes todo para conquistar este día.",
+      "Las metas grandes se alcanzan con pasos firmes, paciencia y mucha convicción.",
+      "Haz que cada minuto de esta jornada tenga propósito, calidad y buena energía.",
+      "El verdadero éxito empieza cuando decides dar lo mejor incluso cuando nadie te mira.",
+      "Tu capacidad para resolver retos en campo te convierte en un profesional imparable.",
+      "Hoy es un buen día para superar tus propios récords y sentirte orgulloso de ti.",
+      "La gratitud y la buena actitud convierten cualquier jornada en una bendición.",
+      "Nunca subestimes el poder de una sonrisa y una atención amable en cada puerta.",
+      "Los sueños no funcionan a menos que tú trabajes por ellos con pasión cada día.",
+      "Cada obstáculo superado hoy te hace más fuerte, más sabio y más capaz.",
+      "Tu familia y tu futuro agradecen cada gota de esfuerzo que pones en tu labor.",
+      "El secreto de avanzar es comenzar con determinación y no rendirse hasta lograrlo.",
+      "Eres capaz de lograr cosas increíbles cuando confías en ti y mantienes el enfoque.",
+      "Que hoy tu compromiso brille más fuerte que cualquier dificultad en el camino.",
+      "La calidad de tu trabajo es tu mejor carta de presentación ante el mundo.",
+      "Avanza con seguridad: cada visita cumplida te acerca a la cima de tus objetivos.",
+      "Transforma cada reto del día en una oportunidad para demostrar tu profesionalismo.",
+      "El éxito no llega por casualidad, llega por la constancia que demuestras hoy.",
+      "Respira, enfócate y ve por esa milla extra que te distingue de los demás.",
+      "Hoy tienes el poder de hacer que las cosas sucedan con orden, actitud y alegría.",
+      "Tu dedicación diaria construye un camino sólido lleno de logros y bienestar.",
+      "No pares cuando estés cansado, para cuando hayas cumplido tu meta del día.",
+      "Con fe, disciplina y buena energía, hoy todo saldrá mejor de lo que imaginas.",
+      "Eres protagonista de tus resultados; haz que este día sea digno de recordar.",
+      "La constancia vence lo que la dicha no alcanza. ¡Sigue firme hacia tus metas!",
+      "Cada día trae nuevas oportunidades para crecer, aprender y triunfar.",
+      "Ponle corazón a lo que haces hoy y verás cómo los resultados hablan por sí solos.",
+      "Tu esfuerzo de hoy es la llave que abre las puertas de tus próximas metas.",
+      "Sigue adelante con optimismo: lo mejor está por llegar para quien trabaja con fe.",
+      "Hoy es tu momento de brillar, sumar logros y sentirte orgulloso de tu camino."
     ];
 
     function obtenerSaludoYFraseMotivacional() {
@@ -9522,17 +9569,23 @@ function actualizarEstadoRed(online) {
       if (hora >= 12 && hora < 18) saludoHora = "☀️ ¡Buenas tardes!";
       else if (hora >= 18 || hora < 5) saludoHora = "🌙 ¡Buenas noches!";
 
-      let ultimoIdx = -1;
+      let historial = [];
       try {
-        ultimoIdx = parseInt(localStorage.getItem('gr_ultimo_mensaje_idx') || '-1', 10);
-      } catch (e) {}
+        historial = JSON.parse(localStorage.getItem('gr_historial_mensajes_idx') || '[]');
+        if (!Array.isArray(historial)) historial = [];
+      } catch (e) { historial = []; }
 
-      let nuevoIdx = Math.floor(Math.random() * MENSAJES_SUPERACION.length);
-      if (nuevoIdx === ultimoIdx && MENSAJES_SUPERACION.length > 1) {
-        nuevoIdx = (nuevoIdx + 1) % MENSAJES_SUPERACION.length;
+      const disponibles = [];
+      for (let i = 0; i < MENSAJES_SUPERACION.length; i++) {
+        if (!historial.includes(i)) disponibles.push(i);
       }
+      const pool = disponibles.length > 0 ? disponibles : MENSAJES_SUPERACION.map((_, i) => i);
+      const nuevoIdx = pool[Math.floor(Math.random() * pool.length)];
+
+      historial.push(nuevoIdx);
+      if (historial.length > 35) historial = historial.slice(-35);
       try {
-        localStorage.setItem('gr_ultimo_mensaje_idx', String(nuevoIdx));
+        localStorage.setItem('gr_historial_mensajes_idx', JSON.stringify(historial));
       } catch (e) {}
 
       return {
