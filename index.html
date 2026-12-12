@@ -1239,11 +1239,12 @@
         flex-shrink: 0 !important;
       }
       #seccionGestionRutero .header {
-        position: static !important;
+        position: relative !important;
         top: auto !important;
         margin: 8px 12px 0 !important;
         gap: 8px !important;
-        overflow: hidden !important;
+        overflow: visible !important;
+        z-index: 600 !important;
       }
       #seccionGestionRutero .header-brand {
         min-width: 0 !important;
@@ -1258,9 +1259,16 @@
       }
       #seccionGestionRutero .header-actions {
         flex: 0 0 auto !important;
+        position: relative !important;
       }
       #seccionGestionRutero .user-pill {
-        max-width: 96px !important;
+        display: none !important;
+      }
+      #seccionGestionRutero .dropdown-menu {
+        z-index: 950 !important;
+        right: 0 !important;
+        top: 46px !important;
+        box-shadow: 0 14px 34px rgba(0,0,0,0.32) !important;
       }
       .workspace,
       #seccionGestionRutero .container,
@@ -1667,7 +1675,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v94)
+          🔄 Actualizar App (v95)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -8951,7 +8959,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v94=" + Date.now());
+      window.location.replace(window.location.pathname + "?v95=" + Date.now());
     }
   
 
