@@ -1459,6 +1459,9 @@
       <button type="button" onclick="verificarYActivarGpsObligatorio()" class="btn b-green" style="width:100%; justify-content:center; padding:12px; font-size:13.5px;">
         📍 Ubicación activada • Continuar
       </button>
+      <button type="button" onclick="document.getElementById('gpsRequiredOverlay').classList.add('hidden')" class="btn b-amber" style="width:100%; justify-content:center; padding:10px; margin-top:8px; font-size:12.5px;">
+        ✈️ Continuar en Modo Avión / Sin GPS
+      </button>
       <button type="button" onclick="cerrarSesion()" class="btn b-call" style="width:100%; justify-content:center; padding:9px; margin-top:8px; font-size:12px;">
         Cerrar sesión
       </button>
@@ -1619,6 +1622,7 @@
           <button id="btnSubirExcel" type="button" onclick="cerrarMenuHerramientasTop(); document.getElementById('modalExcel').classList.remove('hidden')" class="tools-dd-item">📥 Cargar Base (Excel)</button>
           <button id="btnExportarExcel" type="button" onclick="cerrarMenuHerramientasTop(); exportarReporteExcel()" class="tools-dd-item">📤 Descargar Reporte Excel</button>
           <button id="btnRecuperarDrive" type="button" onclick="cerrarMenuHerramientasTop(); recuperarFotosDesdeDrive()" class="tools-dd-item">🔗 Recuperar Fotos Drive</button>
+          <button type="button" onclick="cerrarMenuHerramientasTop(); descargarCopiaOfflineHtml()" class="tools-dd-item" style="color:#0369a1;">✈️ Guardar App Modo Avión</button>
           <button id="btnCredenciales" type="button" onclick="cerrarMenuHerramientasTop(); document.getElementById('modalCredenciales').classList.remove('hidden')" class="tools-dd-item">🔑 Usuarios y Contraseñas</button>
           <button id="btnCrearPrueba" type="button" onclick="cerrarMenuHerramientasTop(); crearCasoDePrueba()" class="tools-dd-item qa-item">🧪 + Crear Caso Prueba (QA)</button>
           <div class="tools-dd-divider"></div>
@@ -2975,19 +2979,28 @@
       await guardarItemColaIDB(item);
     }
 
+    function obtenerTotalPendientesTodasLasColas() {
+      const colaPqr = obtenerColaOffline().length;
+      let colaCat = 0;
+      try {
+        colaCat = JSON.parse(localStorage.getItem('rutero_cola_offline') || '[]').length;
+      } catch (e) {}
+      return colaPqr + colaCat;
+    }
+
     function actualizarIndicadorRedYCola() {
       const sinRed = !navigator.onLine;
-      const cola = obtenerColaOffline();
+      const totalPend = obtenerTotalPendientesTodasLasColas();
       const banner = document.getElementById('offlineBanner');
       const badge = document.getElementById('offlineQueueBadge');
 
-      if (sinRed || cola.length > 0) {
+      if (sinRed || totalPend > 0) {
         banner.classList.remove('hidden');
-        badge.textContent = `${cola.length} pendiente(s) por subir`;
+        badge.textContent = `${totalPend} pendiente(s) por subir`;
         if (sinRed) {
-          setSync('warn', `📴 Sin internet (Web + Terreno) • ${cola.length} pendiente(s) en BD local`);
+          setSync('warn', `📴 Sin internet • ${totalPend} registro(s) guardados en el dispositivo`);
         } else {
-          setSync('warn', `🔄 Internet recuperado • Subiendo ${cola.length} pendiente(s)...`);
+          setSync('warn', `🔄 Señal detectada • Sincronizando ${totalPend} registro(s)...`);
         }
       } else {
         banner.classList.add('hidden');
@@ -3122,6 +3135,10 @@
 
     async function sincronizarTodoAhora() {
       await procesarColaOffline();
+      if (typeof intentarSincronizarPendientes === 'function') {
+        await intentarSincronizarPendientes();
+      }
+      actualizarIndicadorRedYCola();
       await cargarDatos(false);
     }
 
@@ -3132,6 +3149,44 @@
     window.addEventListener('offline', () => {
       actualizarIndicadorRedYCola();
     });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        actualizarIndicadorRedYCola();
+        if (obtenerTotalPendientesTodasLasColas() > 0) {
+          sincronizarTodoAhora();
+        }
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (obtenerTotalPendientesTodasLasColas() > 0) {
+        sincronizarTodoAhora();
+      }
+    });
+    if (navigator.connection && typeof navigator.connection.addEventListener === 'function') {
+      navigator.connection.addEventListener('change', () => {
+        actualizarIndicadorRedYCola();
+        if (navigator.onLine && obtenerTotalPendientesTodasLasColas() > 0) {
+          sincronizarTodoAhora();
+        }
+      });
+    }
+
+    // Vigilante rápido cada 8 segundos: si hay registros pendientes en cualquiera de las colas y vuelve algo de señal, los sube de inmediato sin esperar 30s
+    setInterval(async () => {
+      const pendientes = obtenerTotalPendientesTodasLasColas();
+      if (pendientes > 0) {
+        actualizarIndicadorRedYCola();
+        await procesarColaOffline();
+        if (typeof intentarSincronizarPendientes === 'function') {
+          await intentarSincronizarPendientes();
+        }
+        actualizarIndicadorRedYCola();
+        if (obtenerTotalPendientesTodasLasColas() === 0) {
+          setSync('ok', '✅ Todos los datos offline se sincronizaron automáticamente con la nube');
+          cargarDatos(true);
+        }
+      }
+    }, 8000);
 
     const ALMUERZO_INICIO_MIN = 13 * 60;
     const ALMUERZO_FIN_MIN    = 14 * 60 + 20;
@@ -3685,6 +3740,11 @@
           renderAll();
         },
         (err) => {
+          if (!navigator.onLine) {
+            document.getElementById('gpsRequiredOverlay').classList.add('hidden');
+            banner.textContent = '📴 Modo Sin Internet / Avión • Trabajando con datos locales descargados';
+            return;
+          }
           document.getElementById('gpsRequiredOverlay').classList.remove('hidden');
           banner.textContent = '📍 Activa la ubicación en tu teléfono para visualizar tu ruta en el mapa.';
         },
@@ -5712,6 +5772,7 @@ Nota rápida (opcional):`,
       } catch (e) {
         cargarCacheLocalCasos();
         actualizarIndicadorRedYCola();
+        setSync('warn', `📴 Modo Sin Señal • Trabajando con ${casos.length} casos locales`);
         renderAll();
       }
     }
@@ -7599,6 +7660,8 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
       reader.readAsBinaryString(file);
     }
 
+    cargarColaOfflineDesdeIDB();
+    actualizarIndicadorRedYCola();
     activarEjecutadasHoy();
     seleccionarDiaRapido('HOY');
 
@@ -7616,6 +7679,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
 
     setInterval(() => {
       procesarColaOffline();
+      if (typeof intentarSincronizarPendientes === 'function') intentarSincronizarPendientes();
       cargarDatos(true);
     }, 30000);
     setInterval(actualizarCronometroEnVivo, 1000);
@@ -7673,9 +7737,9 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
             db.createObjectStore("energia", { keyPath: "id", autoIncrement: true });
           }
         };
-        req.onsuccess = (e) => {
+        req.onsuccess = async (e) => {
           dbOffline = e.target.result;
-          actualizarContadorOffline();
+          await actualizarContadorOffline();
           resolve(dbOffline);
         };
         req.onerror = (e) => reject(e);
@@ -7683,25 +7747,29 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
     }
 
     function actualizarContadorOffline() {
-      if (!dbOffline) return;
-      const tx = dbOffline.transaction(["predios", "energia"], "readonly");
-      const reqP = tx.objectStore("predios").count();
-      const reqE = tx.objectStore("energia").count();
+      return new Promise((resolve) => {
+        if (!dbOffline) return resolve();
+        const tx = dbOffline.transaction(["predios", "energia"], "readonly");
+        const reqP = tx.objectStore("predios").count();
+        const reqE = tx.objectStore("energia").count();
 
-      reqP.onsuccess = () => {
-        totalPrediosLocales = reqP.result || 0;
-        pintarContadores();
-      };
-      reqE.onsuccess = () => {
-        totalEnergiaLocales = reqE.result || 0;
-        pintarContadores();
-      };
+        reqP.onsuccess = () => {
+          totalPrediosLocales = reqP.result || 0;
+          pintarContadores();
+        };
+        reqE.onsuccess = () => {
+          totalEnergiaLocales = reqE.result || 0;
+          pintarContadores();
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
 
-      const cola = JSON.parse(localStorage.getItem("rutero_cola_offline") || "[]");
-      const syncLbl = document.getElementById("pendingSyncLabel");
-      if (syncLbl) {
-        syncLbl.innerText = cola.length > 0 ? `⏳ ${cola.length} pendientes` : "";
-      }
+        const cola = JSON.parse(localStorage.getItem("rutero_cola_offline") || "[]");
+        const syncLbl = document.getElementById("pendingSyncLabel");
+        if (syncLbl) {
+          syncLbl.innerText = cola.length > 0 ? `⏳ ${cola.length} pendientes` : "";
+        }
+      });
     }
 
     function pintarContadores() {
@@ -8312,6 +8380,10 @@ function actualizarEstadoRed(online) {
       const cont = document.getElementById("resultsContainer");
       loader.style.display = "block";
 
+      if (!dbOffline) {
+        try { await abrirBaseLocalIDB(); } catch (e) {}
+      }
+
       if (modoBusqueda === "energia" && totalEnergiaLocales > 0) {
         const resEnLocal = await buscarEnEnergiaLocal(texto);
         loader.style.display = "none";
@@ -8577,6 +8649,7 @@ function actualizarEstadoRed(online) {
       cola.push({ fecha: Date.now(), datos: payload });
       localStorage.setItem("rutero_cola_offline", JSON.stringify(cola));
       actualizarContadorOffline();
+      actualizarIndicadorRedYCola();
     }
 
     async function intentarSincronizarPendientes() {
@@ -9049,27 +9122,40 @@ function actualizarEstadoRed(online) {
       setSync('ok', `✅ Novedad "${tipoNov}" registrada ✔`);
     }
 
-    function enviarRegistroNovedadGestorNube(reg) {
-      if (!navigator.onLine) return;
-      // Enviar respaldo estructurado a Google Apps Script sin afectar la hoja principal de casos PQR
-      fetch(API_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          accion: 'REGISTRAR_NOVEDAD_GESTOR',
-          id: reg.id,
-          categoria: reg.categoria,
-          tipo: reg.tipo,
-          gestor: reg.gestor,
-          fechaHora: reg.fechaHora,
-          coords: reg.coordsTexto,
-          direccion: reg.direccionTexto,
-          casoRelacionado: reg.casoRelacionado || '',
-          descripcion: reg.descripcion,
-          fotoBase64: reg.fotoBase64 || ''
-        })
-      }).catch(() => {});
+    async function enviarRegistroNovedadGestorNube(reg) {
+      const payload = {
+        accion: 'REGISTRAR_NOVEDAD_GESTOR',
+        id: reg.id,
+        categoria: reg.categoria,
+        tipo: reg.tipo,
+        gestor: reg.gestor,
+        fechaHora: reg.fechaHora,
+        coords: reg.coordsTexto,
+        direccion: reg.direccionTexto,
+        casoRelacionado: reg.casoRelacionado || '',
+        descripcion: reg.descripcion,
+        fotoBase64: reg.fotoBase64 || ''
+      };
+      const opId = `NOV_GESTOR_${reg.id}`;
+      await guardarItemColaIDB({ ...payload, opId, _guardadoEn: Date.now() });
+
+      if (!navigator.onLine) {
+        actualizarIndicadorRedYCola();
+        return;
+      }
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        await eliminarItemColaIDB(opId);
+        actualizarIndicadorRedYCola();
+      } catch (e) {
+        actualizarIndicadorRedYCola();
+      }
     }
 
     function verFotoMarcaDeAguaCompleta(regId) {
@@ -9449,6 +9535,48 @@ function actualizarEstadoRed(online) {
     }
 
     pintarMensajesMotivacionalesInicio();
+
+
+    // === MODO OFFLINE / AVIÓN 100% AUTOCONTENIDO EN INDEX.HTML (SIN ARCHIVOS EXTERNOS) ===
+    function guardarCopiaLocalAppOffline() {
+      try {
+        const htmlCompleto = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        localStorage.setItem('gestion_renovadora_app_offline_html_v1', htmlCompleto);
+      } catch (e) {}
+    }
+
+    function descargarCopiaOfflineHtml() {
+      try {
+        const htmlCompleto = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlCompleto], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Gestion_Renovadora_Offline.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        setSync('ok', '📥 Copia Offline descargada en tu celular (Ábrela cuando no tengas internet)');
+      } catch (e) {
+        alert('No se pudo generar la descarga local.');
+      }
+    }
+
+    (async function cachearInterfazParaModoAvion() {
+      try {
+        guardarCopiaLocalAppOffline();
+        if ('caches' in window && navigator.onLine) {
+          const cache = await caches.open('gestion-renovadora-offline-v80');
+          await cache.add(window.location.href.split('#')[0]);
+          await Promise.allSettled([
+            cache.add('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'),
+            cache.add('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'),
+            cache.add('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')
+          ]);
+        }
+      } catch (e) {}
+    })();
 
     // Manifiesto APK / PWA auto-contenido (Sin necesidad de subir archivos extra a GitHub)
     (function configurarAppNativaAutocontenida() {
