@@ -1110,6 +1110,27 @@
       .mb-nav-btn.active.novedad-tab { border-top-color: #f59e0b; }
     }
 
+
+    .saludo-motivacional-box {
+      background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+      border: 1.5px solid #86efac;
+      border-left: 4px solid #16a34a;
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin: 8px 0 14px;
+      text-align: left;
+      font-size: 12px;
+      color: #064e3b;
+      line-height: 1.4;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.08);
+    }
+    .saludo-motivacional-box strong {
+      display: block;
+      font-size: 12.5px;
+      color: #1B4332;
+      margin-bottom: 2px;
+    }
+
   </style>
 </head>
 <body>
@@ -1149,7 +1170,8 @@
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20320%2096%22%20width%3D%22320%22%20height%3D%2296%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231B4332%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%232D6A4F%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230284C7%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g2%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2310B981%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338BDF8%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%226%22%20width%3D%22312%22%20height%3D%2284%22%20rx%3D%2220%22%20fill%3D%22%23F0FDF4%22%20stroke%3D%22%23A7F3D0%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%2230%22%20fill%3D%22url%28%23g1%29%22/%3E%0A%20%20%3Cpath%20d%3D%22M48%2026%20C38%2026%2031%2033%2031%2043%20C31%2055%2048%2070%2048%2070%20C48%2070%2065%2055%2065%2043%20C65%2033%2058%2026%2048%2026%20Z%22%20fill%3D%22url%28%23g2%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2243%22%20r%3D%226.5%22%20fill%3D%22%23FFFFFF%22/%3E%0A%20%20%3Ctext%20x%3D%2290%22%20y%3D%2244%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2221%22%20fill%3D%22%231B4332%22%20letter-spacing%3D%220.5%22%3EGESTI%C3%93N%3C/text%3E%0A%20%20%3Ctext%20x%3D%2290%22%20y%3D%2268%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2220%22%20fill%3D%22%230284C7%22%20letter-spacing%3D%220.5%22%3ERENOVADORA%3C/text%3E%0A%20%20%3Crect%20x%3D%22242%22%20y%3D%2218%22%20width%3D%2260%22%20height%3D%2218%22%20rx%3D%229%22%20fill%3D%22%231B4332%22/%3E%0A%20%20%3Ctext%20x%3D%22272%22%20y%3D%2230%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%229.5%22%20fill%3D%22%23FFFFFF%22%3EGPS%20%E2%80%A2%20APP%3C/text%3E%0A%3C/svg%3E" alt="Logo Gestión Renovadora" onerror="this.style.display='none'" />
         </div>
         <h2 style="font-size:20px;">Ingreso Unificado</h2>
-        <p style="margin-bottom:14px;">Ingresa tus credenciales asignadas para iniciar:</p>
+        <div id="loginMotivationalBox" class="saludo-motivacional-box"></div>
+        <p style="margin-bottom:12px;">Ingresa tus credenciales asignadas para iniciar:</p>
       </div>
 
       <div id="loginError" class="login-err hidden">Usuario o contraseña incorrectos.</div>
@@ -1191,36 +1213,30 @@
   </div>
 
 
-  <!-- PANTALLA DE VINCULACIÓN GPS Y SELECCIÓN DE MÓDULO (RUTA PQR vs GESTIONRUTERO) -->
+  <!-- PANTALLA DE SELECCIÓN DE MÓDULO (RUTA PQR vs GESTIÓN CATASTRAL vs NOVEDAD GESTOR) -->
   <div id="selectorModuloOverlay" class="login-overlay hidden" style="z-index:1050;">
     <div class="login-box" style="max-width:480px; text-align:center;">
       <span class="brand-pill" style="background:linear-gradient(135deg,#0f172a,#0284c7);">✅ SESIÓN INICIADA • PLATAFORMA UNIFICADA</span>
       <h2 id="hubWelcomeTitle" style="margin-top:2px;">Bienvenido</h2>
-      <p id="hubWelcomeSub" style="margin-bottom:8px;">Tu ubicación GPS ya está vinculada en vivo. Selecciona la sección en la que vas a trabajar:</p>
-
-      <div id="hubGpsStatusBadge" class="gps-vinculado-pill" style="background:#ecfdf5; color:#065f46; border:1px solid #6ee7b7;">
-        📡 Vinculando antena GPS...
-      </div>
+      <div id="hubMotivationalBox" class="saludo-motivacional-box" style="text-align:center; border-left:1.5px solid #86efac;"></div>
+      <p id="hubWelcomeSub" style="margin-bottom:12px;">Selecciona la sección en la que vas a trabajar:</p>
 
       <div class="hub-cards-grid">
         <button type="button" onclick="seleccionarSeccionTrabajo('PQR')" class="hub-card-btn hub-card-pqr">
-          <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2080%22%20width%3D%2280%22%20height%3D%2280%22%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2218%22%20fill%3D%22%23EFF6FF%22%20stroke%3D%22%2393C5FD%22%20stroke-width%3D%223%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2016%20C28.5%2016%2020%2024.5%2020%2035.5%20C20%2049%2040%2065%2040%2065%20C40%2065%2060%2049%2060%2035.5%20C60%2024.5%2051.5%2016%2040%2016%20Z%22%20fill%3D%22%230284C7%22/%3E%0A%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2235%22%20r%3D%228%22%20fill%3D%22%23FFFFFF%22/%3E%0A%3C/svg%3E" class="hub-icon-img" alt="Ruta PQR" onerror="this.style.display='none'" />
-          <strong style="font-size:15px; color:#0369a1;">RUTA PQR</strong>
-          <span style="font-size:11.5px; color:#475569; line-height:1.35;">Citas del día, mapa satelital, Radar Mapa 2 y evidencias fotográficas.</span>
-          <span style="background:#0284c7; color:#fff; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Ruta PQR →</span>
+          <strong style="font-size:16px; color:#0369a1; margin-top:4px;">TU RUTA PQR</strong>
+          <span style="background:#0284c7; color:#fff; padding:5px 12px; border-radius:99px; font-size:11px; font-weight:800; margin-top:6px;">Entrar a Ruta PQR →</span>
         </button>
 
         <button type="button" onclick="seleccionarSeccionTrabajo('GESTIONRUTERO')" class="hub-card-btn hub-card-rutero">
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2080%22%20width%3D%2280%22%20height%3D%2280%22%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2218%22%20fill%3D%22%23ECFDF5%22%20stroke%3D%22%236EE7B7%22%20stroke-width%3D%223%22/%3E%0A%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2240%22%20r%3D%2222%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23059669%22%20stroke-width%3D%224%22/%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%2231%22%20width%3D%2224%22%20height%3D%229%22%20rx%3D%222%22%20fill%3D%22%23D1FAE5%22%20stroke%3D%22%23059669%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Ctext%20x%3D%2240%22%20y%3D%2238%22%20text-anchor%3D%22middle%22%20font-family%3D%22monospace%22%20font-weight%3D%22900%22%20font-size%3D%227.5%22%20fill%3D%22%23065F46%22%3E04829%3C/text%3E%0A%20%20%3Cpath%20d%3D%22M40%2046%20L48%2042%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2246%22%20r%3D%222.5%22%20fill%3D%22%23065F46%22/%3E%0A%3C/svg%3E" class="hub-icon-img" alt="Gestión Catastral" onerror="this.style.display='none'" />
           <strong style="font-size:15px; color:#065f46;">GESTIÓN CATASTRAL</strong>
-          <span style="font-size:11.5px; color:#475569; line-height:1.35;">Aumento de novedades catastrales, unidades habitacionales (UH), cambio de uso, 600k medidores y consola de escritorio.</span>
+          <span style="font-size:11.5px; color:#475569; line-height:1.35;">Aumento de novedades, medidor nuevo, unidad nueva, cambio de uso.</span>
           <span style="background:#059669; color:#fff; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Catastral →</span>
         </button>
 
         <button type="button" onclick="seleccionarSeccionTrabajo('NOVEDAD_GESTOR')" class="hub-card-btn hub-card-novedad" style="grid-column: 1 / -1;">
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%2080%22%20width%3D%2280%22%20height%3D%2280%22%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2218%22%20fill%3D%22%23FFFBEB%22%20stroke%3D%22%23FCD34D%22%20stroke-width%3D%223%22/%3E%0A%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2240%22%20r%3D%2223%22%20fill%3D%22%23FEF3C7%22%20stroke%3D%22%23D97706%22%20stroke-width%3D%223%22/%3E%0A%20%20%3Cpolygon%20points%3D%2243%2C19%2027%2C42%2039%2C42%2036%2C61%2053%2C37%2041%2C37%22%20fill%3D%22%23D97706%22/%3E%0A%3C/svg%3E" class="hub-icon-img" alt="Novedad Gestor" onerror="this.style.display='none'" />
-          <strong style="font-size:15px; color:#92400e;">NOVEDAD GESTOR (Jornada &amp; Reportes GPS)</strong>
-          <span style="font-size:11.5px; color:#475569; line-height:1.35;">Foto obligatoria con marca de agua (Fecha, Hora, GPS y Dirección exacta) para Ingreso/Fin Terreno, Almuerzo y Novedades (Moto, App, Usuario espera, Lluvia).</span>
+          <strong style="font-size:15.5px; color:#92400e;">NOVEDAD GESTOR</strong>
           <span style="background:#d97706; color:#fff; padding:4px 12px; border-radius:99px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Novedad Gestor →</span>
         </button>
       </div>
@@ -3196,7 +3212,7 @@
 
       if (!esGestorTerreno) {
         document.getElementById('gpsRequiredOverlay').classList.add('hidden');
-        banner.textContent = '📡 Modo Monitoreo GPS: Visualizando ubicación en vivo de todos los gestores';
+        banner.textContent = '📍 Mapa operativo y rutas del día';
         return;
       }
 
@@ -3206,7 +3222,7 @@
         return;
       }
 
-      banner.textContent = '📡 Conectando antena GPS del móvil (Funciona incluso sin señal móvil)...';
+      banner.textContent = '📍 Ruta operativa del día';
       if (watchIdGps !== null) navigator.geolocation.clearWatch(watchIdGps);
 
       watchIdGps = navigator.geolocation.watchPosition(
@@ -3222,12 +3238,9 @@
           const infoEstadoModulo = `${acc}m • ${moduloTrabajoActual}${ultimaActividadRutero ? ' (' + ultimaActividadRutero + ')' : ''}`;
           gpsGestores[gestorNombre] = { gestor: gestorNombre, lat, lng, precision: infoEstadoModulo, actualizado: horaAhora };
 
-          const hubGpsBadge = document.getElementById('hubGpsStatusBadge');
-          if (hubGpsBadge) {
-            hubGpsBadge.innerHTML = `🟢 <strong>GPS Vinculado en Vivo</strong> (±${acc} m • ${horaAhora})`;
-          }
 
-          banner.innerHTML = `🟢 <strong>GPS Satelital Activo</strong> (Precisión: ±${acc} m • ${horaAhora})`;
+
+          banner.innerHTML = `📍 <strong>Ubicación lista</strong> (${horaAhora})`;
 
           const ahoraMs = Date.now();
           if (navigator.onLine && ahoraMs - ultimoEnvioGps > 30000) {
@@ -3328,20 +3341,7 @@
     function mostrarSelectorDeModulo(ses) {
       document.getElementById('loginOverlay').classList.add('hidden');
       document.getElementById('hubWelcomeTitle').textContent = `Hola, ${ses.nombreDisplay}`;
-      const badgeGps = document.getElementById('hubGpsStatusBadge');
-      const esPrueba = ses.user === 'prueba' || ses.user === 'pruebas' || ses.perfil === 'GESTOR PRUEBA';
-
-      if (esPrueba) {
-        badgeGps.style.background = '#f3e8ff';
-        badgeGps.style.color = '#6b21a8';
-        badgeGps.style.borderColor = '#d8b4fe';
-        badgeGps.textContent = '🧪 Usuario de Prueba (QA): GPS exento • Acceso libre a ambos módulos';
-      } else if (ses.rol === 'TERRENO' && ses.perfil !== 'SUPERVISOR') {
-        badgeGps.textContent = '📡 Vinculando tu ubicación GPS satelital...';
-      } else {
-        badgeGps.textContent = '🖥️ Modo Monitoreo y Despacho • Seguimiento GPS de todos los gestores';
-      }
-
+      pintarMensajesMotivacionalesInicio();
       document.getElementById('selectorModuloOverlay').classList.remove('hidden');
       iniciarRastreoGPS();
     }
@@ -3611,6 +3611,7 @@
       document.getElementById('inpClave').value = '';
       document.getElementById('inpNombreAgendador').value = '';
       verificarCampoNombreOficina();
+      pintarMensajesMotivacionalesInicio();
       document.getElementById('loginOverlay').classList.remove('hidden');
     }
 
@@ -8890,6 +8891,80 @@ function actualizarEstadoRed(online) {
         alert('📲 Para instalar como App en Android:\n1. Toca los 3 puntos (⋮) arriba a la derecha en Chrome.\n2. Selecciona "Instalar aplicación" o "Agregar a pantalla principal".\n3. Se instalará con el ícono de Gestión Renovadora y abrirá sin barra de navegador.');
       }
     }
+
+
+    // === SALUDO EMOTIVO Y MENSAJES CORTOS DE SUPERACIÓN PERSONAL (SIN REPETIR) ===
+    const MENSAJES_SUPERACION = [
+      "Cada paso que das hoy con disciplina construye el éxito que mañana celebrarás.",
+      "Tu actitud y compromiso hacen la diferencia en cada lugar al que llegas. ¡Vamos con toda!",
+      "No cuentes los días, haz que cada jornada cuente y te acerque a tus metas.",
+      "El esfuerzo silencioso de hoy es el orgullo y la recompensa de tu familia mañana.",
+      "Hoy es una nueva oportunidad para demostrar de qué estás hecho. ¡Confía en tu talento!",
+      "La excelencia no es un acto, es un hábito que tú demuestras en cada visita.",
+      "Cuando trabajas con pasión y propósito, ningún obstáculo es más grande que tus ganas.",
+      "Tu energía positiva abre puertas y transforma cualquier reto en un logro más.",
+      "Cree en tu capacidad: has superado días difíciles y hoy vas a brillar aún más.",
+      "Los grandes resultados nacen de hacer con amor las pequeñas tareas de cada día.",
+      "Hoy tienes 24 horas nuevas para superarte a ti mismo. ¡Haz que sea un gran día!",
+      "Tu constancia es tu superpoder; sigue firme, que cada meta cumplida vale la pena.",
+      "Sal con la frente en alto y la certeza de que tu trabajo deja huella positiva.",
+      "El éxito es la suma de pequeños esfuerzos repetidos día tras día con buena actitud.",
+      "Donde otros ven rutina, tú ves una oportunidad para crecer y salir adelante.",
+      "Que tus ganas de triunfar hoy sean más fuertes que cualquier cansancio.",
+      "Eres pieza clave de este equipo; tu dedicación impulsa grandes resultados.",
+      "Cada meta cumplida empieza con la decisión de intentarlo con entusiasmo hoy.",
+      "La disciplina te llevará a lugares donde la motivación por sí sola no alcanza.",
+      "Sonríe, respira profundo y da lo mejor de ti: hoy será una jornada extraordinaria.",
+      "Tu trabajo honrado y dedicado es la semilla de todas tus bendiciones futuras.",
+      "No te detengas hasta sentirte orgulloso de lo que lograste en el día.",
+      "Cada cliente atendido con respeto y calidad habla de la gran persona que eres.",
+      "Hoy es el día perfecto para dar ese paso extra que marca la diferencia.",
+      "La perseverancia convierte lo imposible en inevitable. ¡Sigue adelante!",
+      "Tu compromiso diario inspira y demuestra que querer es poder.",
+      "Enfócate en avanzar un paso a la vez; al final del día verás todo lo que lograste.",
+      "Tienes el talento, la fuerza y la actitud para hacer de hoy un día inolvidable.",
+      "El orgullo de cumplir tu deber con excelencia no tiene comparación. ¡Éxitos hoy!",
+      "Cada jornada bien trabajada es un escalón más hacia tus sueños."
+    ];
+
+    function obtenerSaludoYFraseMotivacional() {
+      const hora = new Date().getHours();
+      let saludoHora = "🌅 ¡Buenos días!";
+      if (hora >= 12 && hora < 18) saludoHora = "☀️ ¡Buenas tardes!";
+      else if (hora >= 18 || hora < 5) saludoHora = "🌙 ¡Buenas noches!";
+
+      let ultimoIdx = -1;
+      try {
+        ultimoIdx = parseInt(localStorage.getItem('gr_ultimo_mensaje_idx') || '-1', 10);
+      } catch (e) {}
+
+      let nuevoIdx = Math.floor(Math.random() * MENSAJES_SUPERACION.length);
+      if (nuevoIdx === ultimoIdx && MENSAJES_SUPERACION.length > 1) {
+        nuevoIdx = (nuevoIdx + 1) % MENSAJES_SUPERACION.length;
+      }
+      try {
+        localStorage.setItem('gr_ultimo_mensaje_idx', String(nuevoIdx));
+      } catch (e) {}
+
+      return {
+        saludo: saludoHora,
+        frase: MENSAJES_SUPERACION[nuevoIdx]
+      };
+    }
+
+    function pintarMensajesMotivacionalesInicio() {
+      const data = obtenerSaludoYFraseMotivacional();
+      const loginBox = document.getElementById('loginMotivationalBox');
+      if (loginBox) {
+        loginBox.innerHTML = `<strong>${data.saludo}</strong><span>“${data.frase}”</span>`;
+      }
+      const hubBox = document.getElementById('hubMotivationalBox');
+      if (hubBox) {
+        hubBox.innerHTML = `<strong>${data.saludo} ¡A dar lo mejor hoy!</strong><span>“${data.frase}”</span>`;
+      }
+    }
+
+    pintarMensajesMotivacionalesInicio();
 
     // Manifiesto APK / PWA auto-contenido (Sin necesidad de subir archivos extra a GitHub)
     (function configurarAppNativaAutocontenida() {
