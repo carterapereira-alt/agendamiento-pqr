@@ -1611,9 +1611,14 @@
         </button>
       </div>
 
-      <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="width:100%; justify-content:center; padding:10px; margin-top:16px; font-size:12.5px; border:1px solid #cbd5e1; background:#ffffff;">
-        Cerrar sesión / Cambiar usuario
-      </button>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
+          🔄 Actualizar App (v89)
+        </button>
+        <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
+          Cerrar sesión
+        </button>
+      </div>
     </div>
   </div>
 
@@ -3003,12 +3008,16 @@
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length) {
-          casos = parsed.map(c => ({
-            ...c,
-            'Funcionario Asignado': normalizarGestorCanonico(c['Funcionario Asignado']),
-            'Estado Gestion': normalizarEstadoGestion(c['Estado Gestion']),
-            'Fecha Cita': normalizarFechaCitaColombia(c['Fecha Cita'])
-          }));
+          casos = parsed.map(rawRow => {
+            const c = {};
+            Object.keys(rawRow || {}).forEach(k => { c[String(k).trim()] = rawRow[k]; });
+            return {
+              ...c,
+              'Funcionario Asignado': normalizarGestorCanonico(c['Funcionario Asignado']),
+              'Estado Gestion': normalizarEstadoGestion(c['Estado Gestion']),
+              'Fecha Cita': normalizarFechaCitaColombia(c['Fecha Cita'])
+            };
+          });
           const ord = [...casos].sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
           ord.forEach((x, i) => x._seq = i + 1);
           return true;
@@ -5864,8 +5873,12 @@ Nota rápida (opcional):`,
         const mapaPendientes = {};
         colaPendiente.forEach(p => { mapaPendientes[String(p.Caso)] = p; });
 
-        casos = listaCasos.map(c => {
-          const id = String(c['Caso'] || c['Caso '] || '').trim();
+        casos = listaCasos.map(rawRow => {
+          const c = {};
+          Object.keys(rawRow || {}).forEach(k => {
+            c[String(k).trim()] = rawRow[k];
+          });
+          const id = String(c['Caso'] || '').trim();
           const estLimpio = normalizarEstadoGestion(c['Estado Gestion']);
           const gestorNorm = normalizarGestorCanonico(c['Funcionario Asignado']);
           const tieneCitaActiva = ['Agendado', 'Ejecutado'].includes(estLimpio);
@@ -6440,18 +6453,17 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             const subCasos = casos.filter(c => !esCasoDePrueba(c) && normalizarGestorCanonico(c['Funcionario Asignado']) === ga.key);
             const ejecDia = subCasos.filter(c => c['Estado Gestion'] === 'Ejecutado' && !esCierreEnEscritorio(c) && (!fEjec || normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEvalEjec)).length;
             const agendDia = subCasos.filter(c => c['Estado Gestion'] === 'Agendado' && (!fFecha || normalizarFechaCitaColombia(c['Fecha Cita']) === fFecha)).length;
-            const totalAct = ejecDia + agendDia;
             const isSel = g === ga.key;
-            return `<button type="button" onclick="seleccionarUsuarioMapa('${ga.key}')" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800; border:${isSel ? '2px solid #0f172a' : '1px solid #cbd5e1'}; background:${isSel ? '#eef2ff' : '#fff'}; color:#0f172a;" title="Clic para ver ruta y ejecutados en terreno de ${ga.corto}">
+            return `<button type="button" onclick="seleccionarUsuarioMapa('${ga.key}')" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800; border:${isSel ? '2px solid #0f172a' : '1px solid #cbd5e1'}; background:${isSel ? '#eef2ff' : '#fff'}; color:#0f172a;" title="Clic para filtrar ruta de ${ga.corto}">
               <span style="width:9px; height:9px; border-radius:50%; background:${ga.color}; display:inline-block;"></span>
               <span>${ga.corto}:</span>
+              <span style="background:#0284c7; color:#fff; padding:1px 6px; border-radius:99px; font-size:10.5px;">🗓️ ${agendDia}</span>
               <span style="background:#4f46e5; color:#fff; padding:1px 6px; border-radius:99px; font-size:10.5px;">✔ ${ejecDia}</span>
-              <span style="color:#64748b; font-size:10px; font-weight:700;">/${totalAct}</span>
             </button>`;
           }).join('');
           const cerradosEscDia = casos.filter(c => !esCasoDePrueba(c) && esCierreEnEscritorio(c) && c['Fecha Cita'] === fechaEvalEjec).length;
           const badgeEscHtml = `<span style="display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:8px; font-size:11px; font-weight:800; background:#e0e7ff; border:1px solid #818cf8; color:#312e81;" title="Casos cerrados desde Oficina/Supervisor (no suman al conteo de terreno)">🖥️ Escritorio: <strong>${cerradosEscDia}</strong></span>`;
-          contEjecGestorBox.innerHTML = `<span style="font-weight:800; color:#312e81; margin-right:2px;">📊 Ejecutados Terreno (${sanitizarTexto(fechaEvalEjec)}):</span>` + tarjetasCont + badgeEscHtml;
+          contEjecGestorBox.innerHTML = `<span style="font-weight:800; color:#312e81; margin-right:2px;">📊 Rutas (${fFecha ? sanitizarTexto(fFecha) : 'Todos los días'}):</span>` + tarjetasCont + badgeEscHtml;
           contEjecGestorBox.classList.remove('hidden');
         } else {
           contEjecGestorBox.classList.add('hidden');
@@ -8864,7 +8876,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace("/?actualizar=" + Date.now());
+      window.location.replace(window.location.pathname + "?v89=" + Date.now());
     }
   
 
