@@ -1675,7 +1675,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v96)
+          🔄 Actualizar App (v97)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -5906,8 +5906,21 @@ Nota rápida (opcional):`,
 
       if (!silencioso) setSync('warn', 'Actualizando información...');
       try {
-        const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
-        const rawData = await res.json();
+        let rawData = null;
+        let ultimoErr = null;
+        for (let intento = 1; intento <= 3; intento++) {
+          try {
+            const sep = API_URL.includes('?') ? '&' : '?';
+            const res = await fetch(`${API_URL}${sep}t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            rawData = await res.json();
+            break;
+          } catch (errInt) {
+            ultimoErr = errInt;
+            if (intento < 3) await new Promise(r => setTimeout(r, 1400 * intento));
+          }
+        }
+        if (!rawData) throw ultimoErr || new Error('Sin respuesta de Google Apps Script');
 
         const listaCasos = Array.isArray(rawData) ? rawData : (rawData.casos || []);
         const listaGps = Array.isArray(rawData) ? [] : (rawData.gps || []);
@@ -5976,9 +5989,15 @@ Nota rápida (opcional):`,
         renderAll();
         sincronizarFotosBDMovilEnSegundoPlano(false);
       } catch (e) {
+        console.warn('Error cargando datos desde Apps Script:', e);
         cargarCacheLocalCasos();
         actualizarIndicadorRedYCola();
-        setSync('warn', `📴 Modo Sin Señal • Trabajando con ${casos.length} casos locales`);
+        if (navigator.onLine) {
+          setSync('warn', `⚠️ Demora en Google Sheets (${casos.length} casos en caché) • Reintentando...`);
+          setTimeout(() => cargarDatos(true), 5000);
+        } else {
+          setSync('warn', `📴 Modo Sin Señal • Trabajando con ${casos.length} casos locales`);
+        }
         renderAll();
       }
     }
@@ -8945,7 +8964,6 @@ function actualizarEstadoRed(online) {
         return;
       }
       try {
-        localStorage.removeItem(KEY_CACHE_CASOS);
         if ('caches' in window) {
           const nombresCache = await caches.keys();
           await Promise.all(nombresCache.map(nombre => caches.delete(nombre)));
@@ -8957,7 +8975,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v96=" + Date.now());
+      window.location.replace(window.location.pathname + "?v97=" + Date.now());
     }
   
 
