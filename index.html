@@ -2238,8 +2238,19 @@
 
     function iniciarRastreoGPS() {
       if (!sesionActual) return;
-      const esGestorTerreno = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      const esUsuarioPrueba = sesionActual.user === 'prueba' || sesionActual.perfil === 'GESTOR PRUEBA';
+      const esGestorTerreno = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR' && !esUsuarioPrueba;
       const banner = document.getElementById('txtGpsBanner');
+
+      if (esUsuarioPrueba) {
+        document.getElementById('gpsRequiredOverlay').classList.add('hidden');
+        if (watchIdGps !== null) {
+          navigator.geolocation.clearWatch(watchIdGps);
+          watchIdGps = null;
+        }
+        banner.textContent = '🧪 Modo Prueba (QA): GPS desactivado y sin solicitud de ubicación';
+        return;
+      }
 
       if (!esGestorTerreno) {
         document.getElementById('gpsRequiredOverlay').classList.add('hidden');
