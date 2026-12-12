@@ -4128,7 +4128,11 @@
         cambiarModo('ESCRITORIO');
       }
 
-      seleccionarDiaRapido('HOY');
+      if (ses.perfil === 'SUPERVISOR') {
+        seleccionarDiaRapido('TODOS');
+      } else {
+        seleccionarDiaRapido('HOY');
+      }
 
       cargarTodasLasFotosDeBDMovil().then(() => renderAll());
 
@@ -6353,7 +6357,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           const fechaEvalEjec = fEjec || hoyISO;
           const tarjetasCont = gestoresActivos.map(ga => {
             const subCasos = casos.filter(c => !esCasoDePrueba(c) && String(c['Funcionario Asignado'] || '').toUpperCase().trim() === ga.key);
-            const ejecDia = subCasos.filter(c => c['Estado Gestion'] === 'Ejecutado' && !esCierreEnEscritorio(c) && c['Fecha Cita'] === fechaEvalEjec).length;
+            const ejecDia = subCasos.filter(c => c['Estado Gestion'] === 'Ejecutado' && !esCierreEnEscritorio(c) && (!fEjec || c['Fecha Cita'] === fechaEvalEjec)).length;
             const agendDia = subCasos.filter(c => c['Estado Gestion'] === 'Agendado' && (!fFecha || c['Fecha Cita'] === fFecha)).length;
             const totalAct = ejecDia + agendDia;
             const isSel = g === ga.key;
