@@ -1675,7 +1675,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v98)
+          🔄 Actualizar App (v99)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1747,6 +1747,32 @@
     <div style="display:flex; gap:6px; align-items:center;">
       <button type="button" onclick="filtrarAgendadosEnTerreno()" class="btn b-amber" style="padding:4px 10px; font-size:11px;">👁️ Ver en Lista</button>
       <button type="button" onclick="descartarAlertaTerrenoOficina()" class="btn b-call" style="padding:4px 9px; font-size:11px;">✓ Enterado</button>
+    </div>
+  </div>
+
+  <!-- SELECTOR RÁPIDO DE GESTOR AL INICIO (VISIBLE EN MÓVIL Y ESCRITORIO PARA OFICINA / SUPERVISOR) -->
+  <div id="barraGestorInicioMovil" class="hidden" style="max-width:1500px; margin:10px auto 0; padding:0 16px;">
+    <div style="background:#ffffff; border:1.5px solid #93c5fd; border-radius:14px; padding:10px 12px; box-shadow:0 3px 10px rgba(2,132,199,0.08); display:flex; flex-direction:column; gap:7px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:12px; font-weight:800; color:#0369a1;">👤 Selecciona el Gestor para Agendar:</span>
+        <select id="selGestorInicioRapido" onchange="seleccionarUsuarioMapa(this.value)" class="inp" style="flex:1; min-width:190px; font-weight:800; border-color:#0284c7; background:#f0f9ff; color:#0f172a;">
+          <option value="JUAN CAMILO MORA RENGIFO">🔵 Juan Camilo Mora</option>
+          <option value="JEFERSON TOLOZA TOLOZA">🟢 Jeferson Toloza</option>
+          <option value="ELIANA RUIZ">🟠 Eliana Ruiz</option>
+          <option value="MARTHA BENITEZ">🩷 Martha Benítez</option>
+          <option value="DEIVIS BALZA">🩵 Deivis Balza</option>
+          <option value="TODOS">🌐 Todos los Gestores</option>
+          <option value="GESTOR PRUEBA">🧪 Gestor Prueba (QA)</option>
+        </select>
+      </div>
+      <div id="chipsGestorInicioRapido" style="display:flex; flex-wrap:wrap; gap:5px;">
+        <button type="button" data-gestor-top="JUAN CAMILO MORA RENGIFO" onclick="seleccionarUsuarioMapa('JUAN CAMILO MORA RENGIFO')" class="legend-chip active"><span class="legend-dot" style="background:#2563eb;"></span> Juan Camilo</button>
+        <button type="button" data-gestor-top="JEFERSON TOLOZA TOLOZA" onclick="seleccionarUsuarioMapa('JEFERSON TOLOZA TOLOZA')" class="legend-chip"><span class="legend-dot" style="background:#059669;"></span> Jeferson</button>
+        <button type="button" data-gestor-top="ELIANA RUIZ" onclick="seleccionarUsuarioMapa('ELIANA RUIZ')" class="legend-chip"><span class="legend-dot" style="background:#ea580c;"></span> Eliana</button>
+        <button type="button" data-gestor-top="MARTHA BENITEZ" onclick="seleccionarUsuarioMapa('MARTHA BENITEZ')" class="legend-chip"><span class="legend-dot" style="background:#db2777;"></span> Martha</button>
+        <button type="button" data-gestor-top="DEIVIS BALZA" onclick="seleccionarUsuarioMapa('DEIVIS BALZA')" class="legend-chip"><span class="legend-dot" style="background:#0891b2;"></span> Deivis</button>
+        <button type="button" data-gestor-top="TODOS" onclick="seleccionarUsuarioMapa('TODOS')" class="legend-chip">🌐 Todos</button>
+      </div>
     </div>
   </div>
 
@@ -4079,6 +4105,8 @@
       if (mbNov) mbNov.classList.toggle('active', moduloTrabajoActual === 'NOVEDAD_GESTOR');
       if (mbMil) mbMil.classList.toggle('active', moduloTrabajoActual === 'MI_MILLA_EXTRA');
 
+      const barraTopGestor = document.getElementById('barraGestorInicioMovil');
+      if (barraTopGestor && moduloTrabajoActual !== 'PQR') barraTopGestor.classList.add('hidden');
       const kpiBar = document.querySelector('.kpi-bar');
       const panelAud = document.getElementById('panelAuditoria');
       const ws = document.getElementById('workspace');
@@ -4190,6 +4218,7 @@
           document.getElementById('barSelectorDia').classList.remove('hidden');
           document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
           document.getElementById('barraUsuariosMapa').classList.remove('hidden');
+          document.getElementById('barraGestorInicioMovil').classList.remove('hidden');
           document.getElementById('contadorEjecutadosPorGestor').classList.remove('hidden');
           document.getElementById('seccionCronometro').classList.remove('hidden');
           document.getElementById('barraMapa2Terreno').classList.remove('hidden');
@@ -4213,6 +4242,7 @@
           document.getElementById('barSelectorDia').classList.add('hidden');
           document.getElementById('barFiltroEjecutadas').classList.add('hidden');
           document.getElementById('barraUsuariosMapa').classList.add('hidden');
+          document.getElementById('barraGestorInicioMovil').classList.add('hidden');
           document.getElementById('contadorEjecutadosPorGestor').classList.add('hidden');
           document.getElementById('seccionCronometro').classList.add('hidden');
           document.getElementById('barraMapa2Terreno').classList.remove('hidden');
@@ -4242,6 +4272,7 @@
         document.getElementById('barSelectorDia').classList.remove('hidden');
         document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
         document.getElementById('barraUsuariosMapa').classList.remove('hidden');
+          document.getElementById('barraGestorInicioMovil').classList.remove('hidden');
         document.getElementById('contadorEjecutadosPorGestor').classList.add('hidden');
         document.getElementById('seccionCronometro').classList.remove('hidden');
         document.getElementById('barraMapa2Terreno').classList.remove('hidden');
@@ -4270,6 +4301,7 @@
         document.getElementById('barSelectorDia').classList.remove('hidden');
         document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
         document.getElementById('barraUsuariosMapa').classList.remove('hidden');
+          document.getElementById('barraGestorInicioMovil').classList.remove('hidden');
         document.getElementById('contadorEjecutadosPorGestor').classList.remove('hidden');
         document.getElementById('seccionCronometro').classList.remove('hidden');
         document.getElementById('barraMapa2Terreno').classList.remove('hidden');
@@ -6032,9 +6064,10 @@ Nota rápida (opcional):`,
       if (s.includes('T')) {
         const d = new Date(s);
         if (!isNaN(d)) {
-          // Convertir siempre usando UTC-5 (hora oficial de Colombia) para evitar desfase de +5h en fechas serializadas de Google Sheets
-          const colombiaMs = d.getTime() - (5 * 60 * 60 * 1000);
-          const dc = new Date(colombiaMs);
+          // Google Sheets serializa horas como 1899-12-30 en zona horaria de la hoja (por defecto GMT-08:00 en hojas nuevas, causando +3h si se resta 5h)
+          const offsetSheetHoras = (s.startsWith('1899-') || s.startsWith('1900-')) ? 8 : 5;
+          const sheetMs = d.getTime() - (offsetSheetHoras * 60 * 60 * 1000);
+          const dc = new Date(sheetMs);
           return `${String(dc.getUTCHours()).padStart(2, '0')}:${String(dc.getUTCMinutes()).padStart(2, '0')}`;
         }
       }
@@ -6263,6 +6296,13 @@ Nota rápida (opcional):`,
         } else {
           btn.style.display = 'inline-flex';
         }
+      });
+      const selRapido = document.getElementById('selGestorInicioRapido');
+      if (selRapido) selRapido.value = gestorVal;
+      const chipsTop = document.querySelectorAll('#chipsGestorInicioRapido .legend-chip');
+      chipsTop.forEach(btn => {
+        const val = btn.getAttribute('data-gestor-top');
+        btn.classList.toggle('active', val === gestorVal);
       });
     }
 
@@ -8979,7 +9019,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v98=" + Date.now());
+      window.location.replace(window.location.pathname + "?v99=" + Date.now());
     }
   
 
