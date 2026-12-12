@@ -1166,7 +1166,6 @@
         <option value="ELIANA RUIZ">🟠 Eliana Ruiz</option>
         <option value="MARTHA BENITEZ">🩷 Martha Benítez</option>
         <option value="DEIVIS BALZA">🩵 Deivis Balza</option>
-        <option value="NESTOR GAITAN MOLINA">🟣 Néstor Gaitán</option>
         <option value="GESTOR PRUEBA">🧪 Gestor Prueba (QA)</option>
       </select>
 
@@ -1397,7 +1396,6 @@
           <button type="button" data-gestor-mapa="ELIANA RUIZ" onclick="seleccionarUsuarioMapa('ELIANA RUIZ')" class="legend-chip"><span class="legend-dot" style="background:#ea580c;"></span> Eliana Ruiz</button>
           <button type="button" data-gestor-mapa="MARTHA BENITEZ" onclick="seleccionarUsuarioMapa('MARTHA BENITEZ')" class="legend-chip"><span class="legend-dot" style="background:#db2777;"></span> Martha Benítez</button>
           <button type="button" data-gestor-mapa="DEIVIS BALZA" onclick="seleccionarUsuarioMapa('DEIVIS BALZA')" class="legend-chip"><span class="legend-dot" style="background:#0891b2;"></span> Deivis Balza</button>
-          <button type="button" data-gestor-mapa="NESTOR GAITAN MOLINA" onclick="seleccionarUsuarioMapa('NESTOR GAITAN MOLINA')" class="legend-chip"><span class="legend-dot" style="background:#4f46e5;"></span> Néstor Gaitán</button>
           <button type="button" data-gestor-mapa="GESTOR PRUEBA" onclick="seleccionarUsuarioMapa('GESTOR PRUEBA')" class="legend-chip"><span class="legend-dot" style="background:#7c3aed;"></span> Prueba QA</button>
           <span style="margin-left:auto; display:inline-flex; gap:9px; align-items:center;">
             <span class="legend-item"><strong style="color:rgba(79,70,229,0.75); font-size:14px; line-height:1;">✔</strong> Ejec.</span>
@@ -1982,7 +1980,6 @@
               <option value="ELIANA RUIZ">ELIANA RUIZ</option>
               <option value="MARTHA BENITEZ">MARTHA BENITEZ</option>
               <option value="DEIVIS BALZA">DEIVIS BALZA</option>
-              <option value="NESTOR GAITAN MOLINA">NESTOR GAITAN MOLINA</option>
               <option value="GESTOR PRUEBA">GESTOR PRUEBA (QA)</option>
             </select>
           </div>
@@ -2624,8 +2621,8 @@
       'mbeniteza':   { pass: '1234',        rol: 'TERRENO',    perfil: 'MARTHA BENITEZ', nombreDisplay: 'Martha Benítez', userRutero: 'mbeniteza' },
       'deivis':      { pass: 'db2026',      rol: 'TERRENO',    perfil: 'DEIVIS BALZA', nombreDisplay: 'Deivis Balza', userRutero: 'dbalzas' },
       'dbalzas':     { pass: '1234',        rol: 'TERRENO',    perfil: 'DEIVIS BALZA', nombreDisplay: 'Deivis Balza', userRutero: 'dbalzas' },
-      'nestor':      { pass: 'ng2026',      rol: 'TERRENO',    perfil: 'NESTOR GAITAN MOLINA', nombreDisplay: 'Néstor Gaitán', userRutero: 'ngaitanm' },
-      'ngaitanm':    { pass: '1234',        rol: 'TERRENO',    perfil: 'NESTOR GAITAN MOLINA', nombreDisplay: 'Néstor Gaitán', userRutero: 'ngaitanm' },
+      'nestor':      { pass: 'ng2026',      rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Néstor Gaitán (Supervisor)', userRutero: 'ngaitanm' },
+      'ngaitanm':    { pass: '1234',        rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Néstor Gaitán (Supervisor)', userRutero: 'ngaitanm' },
       'prueba':      { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', userRutero: 'pruebas' },
       'pruebas':     { pass: '1234',        rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', userRutero: 'pruebas' },
       'auditoria':   { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Auditoría & Control Calidad', userRutero: 'auditoria' }
@@ -2863,7 +2860,6 @@
       'ELIANA RUIZ': '#ea580c',
       'MARTHA BENITEZ': '#db2777',
       'DEIVIS BALZA': '#0891b2',
-      'NESTOR GAITAN MOLINA': '#4f46e5',
       'GESTOR PRUEBA': '#7c3aed'
     };
 
@@ -4621,6 +4617,7 @@ Nota rápida (opcional):`,
       Object.values(gpsGestores).forEach(g => {
         if (!g || !g.lat || !g.lng) return;
         const gKey = String(g.gestor || '').toUpperCase().trim();
+        if (gKey === 'NESTOR GAITAN MOLINA' || gKey === 'SUPERVISOR') return;
 
         if (esGestorIndividual && gKey !== sesionActual.perfil) return;
         if (!esGestorIndividual && filtroG !== 'TODOS' && gKey !== filtroG) return;
@@ -5660,8 +5657,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
             { key: 'JEFERSON TOLOZA TOLOZA', corto: 'Jeferson', color: '#059669' },
             { key: 'ELIANA RUIZ', corto: 'Eliana', color: '#ea580c' },
             { key: 'MARTHA BENITEZ', corto: 'Martha', color: '#db2777' },
-            { key: 'DEIVIS BALZA', corto: 'Deivis', color: '#0891b2' },
-            { key: 'NESTOR GAITAN MOLINA', corto: 'Néstor', color: '#4f46e5' }
+            { key: 'DEIVIS BALZA', corto: 'Deivis', color: '#0891b2' }
           ];
           const fechaEvalEjec = fEjec || hoyISO;
           const tarjetasCont = gestoresActivos.map(ga => {
@@ -5870,8 +5866,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
         'JEFERSON TOLOZA TOLOZA',
         'ELIANA RUIZ',
         'MARTHA BENITEZ',
-        'DEIVIS BALZA',
-        'NESTOR GAITAN MOLINA'
+        'DEIVIS BALZA'
       ];
 
       const statsGestores = gestoresLista.map(gName => {
