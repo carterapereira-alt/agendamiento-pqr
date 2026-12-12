@@ -3003,7 +3003,12 @@
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length) {
-          casos = parsed;
+          casos = parsed.map(c => ({
+            ...c,
+            'Funcionario Asignado': normalizarGestorCanonico(c['Funcionario Asignado']),
+            'Estado Gestion': normalizarEstadoGestion(c['Estado Gestion']),
+            'Fecha Cita': normalizarFechaCitaColombia(c['Fecha Cita'])
+          }));
           const ord = [...casos].sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
           ord.forEach((x, i) => x._seq = i + 1);
           return true;
@@ -3342,6 +3347,79 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function normalizarFechaCitaColombia(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (typeof val === 'number' && val > 20000) {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(d)) return d.toISOString().split('T')[0];
+      }
+      const s = String(val).trim();
+      if (!s) return '';
+      // Formato ISO YYYY-MM-DD o YYYY-MM-DDTHH:mm:ss.sssZ
+      const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](.*))?$/);
+      if (mIso) {
+        const y = mIso[1];
+        const mo = mIso[2].padStart(2, '0');
+        const da = mIso[3].padStart(2, '0');
+        const resto = mIso[4] || '';
+        if (resto && (resto.endsWith('Z') || /[+-]\d{2}:?\d{2}$/.test(resto))) {
+          const d = new Date(s);
+          if (!isNaN(d)) {
+            if (d.getUTCHours() === 0 && d.getUTCMinutes() === 0) return `${y}-${mo}-${da}`;
+            const dc = new Date(d.getTime() - (5 * 60 * 60 * 1000));
+            return `${dc.getUTCFullYear()}-${String(dc.getUTCMonth() + 1).padStart(2, '0')}-${String(dc.getUTCDate()).padStart(2, '0')}`;
+          }
+        }
+        return `${y}-${mo}-${da}`;
+      }
+      // Formato DD/MM/YYYY o DD-MM-YYYY (común en Colombia / Google Sheets)
+      const mLat = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (mLat) {
+        const p1 = parseInt(mLat[1], 10);
+        const p2 = parseInt(mLat[2], 10);
+        const y = mLat[3];
+        // En Colombia siempre es DD/MM/YYYY (si p2 > 12 sería MM/DD/YYYY)
+        const dia = p2 > 12 ? p2 : p1;
+        const mes = p2 > 12 ? p1 : p2;
+        return `${y}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+      }
+      // Cadena Date estándar (ej: "Sat Dec 12 2026 00:00:00 GMT-0500")
+      const dParsed = new Date(s);
+      if (!isNaN(dParsed)) {
+        return `${dParsed.getFullYear()}-${String(dParsed.getMonth() + 1).padStart(2, '0')}-${String(dParsed.getDate()).padStart(2, '0')}`;
+      }
+      return s.slice(0, 10);
+    }
+
+    function normalizarGestorCanonico(raw) {
+      const s = String(raw || '')
+        .toUpperCase()
+        .normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!s) return '';
+      if (s.includes('JUAN CAMILO') || s.includes('MORA')) return 'JUAN CAMILO MORA RENGIFO';
+      if (s.includes('JEFERSON') || s.includes('JEFFERSON') || s.includes('TOLOZA')) return 'JEFERSON TOLOZA TOLOZA';
+      if (s.includes('ELIANA') || s.includes('RUIZ')) return 'ELIANA RUIZ';
+      if (s.includes('MARTHA') || s.includes('BENITEZ')) return 'MARTHA BENITEZ';
+      if (s.includes('DEIVIS') || s.includes('BALZA')) return 'DEIVIS BALZA';
+      if (s.includes('PRUEBA')) return 'GESTOR PRUEBA';
+      return s;
+    }
+
+    function normalizarEstadoGestion(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return 'Por Llamar';
+      const up = s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      if (up === 'AGENDADO' || up === 'AGENDADA') return 'Agendado';
+      if (up === 'EJECUTADO' || up === 'EJECUTADA') return 'Ejecutado';
+      if (up.includes('DESISTE')) return 'Cliente Desiste';
+      if (up.includes('REAGENDAR')) return 'Reagendar +3 días';
+      if (up.includes('PENDIENTE')) return 'Pendiente Validar';
+      if (up.includes('POR LLAMAR')) return 'Por Llamar';
+      return s;
     }
 
     function normalizarFechaExcel(val) {
@@ -5788,12 +5866,15 @@ Nota rápida (opcional):`,
 
         casos = listaCasos.map(c => {
           const id = String(c['Caso'] || c['Caso '] || '').trim();
-          const estLimpio = c['Estado Gestion'] || 'Por Llamar';
+          const estLimpio = normalizarEstadoGestion(c['Estado Gestion']);
+          const gestorNorm = normalizarGestorCanonico(c['Funcionario Asignado']);
           const tieneCitaActiva = ['Agendado', 'Ejecutado'].includes(estLimpio);
+          const fechaNorm = normalizarFechaCitaColombia(c['Fecha Cita']);
           const baseObj = {
             ...c,
             'Caso': id,
-            'Fecha Cita': tieneCitaActiva || estLimpio === 'Reagendar +3 días' ? String(c['Fecha Cita'] || '').split('T')[0].slice(0, 10) : '',
+            'Funcionario Asignado': gestorNorm,
+            'Fecha Cita': (tieneCitaActiva || estLimpio === 'Reagendar +3 días' || fechaNorm) ? fechaNorm : '',
             'Hora Cita': tieneCitaActiva ? parseHora(c['Hora Cita']) : '',
             'Hora_Ejecucion': (c['Hora_Ejecucion'] || c['Hora Ejecucion']) ? parseHora(c['Hora_Ejecucion'] || c['Hora Ejecucion']) : '',
             'Estado Gestion': estLimpio,
@@ -6162,7 +6243,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         ? casos.filter(c => esCasoDePrueba(c))
         : (g === 'TODOS'
             ? casos.filter(c => !esCasoDePrueba(c))
-            : casos.filter(c => !esCasoDePrueba(c) && String(c['Funcionario Asignado'] || '').toUpperCase().trim() === g));
+            : casos.filter(c => !esCasoDePrueba(c) && normalizarGestorCanonico(c['Funcionario Asignado']) === g));
 
       const esGestorIndividualTerreno = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
       const hoyISO = obtenerFechaLocalISO(0);
@@ -6296,7 +6377,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       const fFecha = document.getElementById('fechaRuta').value;
       const rutaActiva = agend
-        .filter(c => !fFecha || c['Fecha Cita'] === fFecha)
+        .filter(c => !fFecha || normalizarFechaCitaColombia(c['Fecha Cita']) === fFecha)
         .sort((a, b) => {
           const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
           const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
@@ -6356,9 +6437,9 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           ];
           const fechaEvalEjec = fEjec || hoyISO;
           const tarjetasCont = gestoresActivos.map(ga => {
-            const subCasos = casos.filter(c => !esCasoDePrueba(c) && String(c['Funcionario Asignado'] || '').toUpperCase().trim() === ga.key);
-            const ejecDia = subCasos.filter(c => c['Estado Gestion'] === 'Ejecutado' && !esCierreEnEscritorio(c) && (!fEjec || c['Fecha Cita'] === fechaEvalEjec)).length;
-            const agendDia = subCasos.filter(c => c['Estado Gestion'] === 'Agendado' && (!fFecha || c['Fecha Cita'] === fFecha)).length;
+            const subCasos = casos.filter(c => !esCasoDePrueba(c) && normalizarGestorCanonico(c['Funcionario Asignado']) === ga.key);
+            const ejecDia = subCasos.filter(c => c['Estado Gestion'] === 'Ejecutado' && !esCierreEnEscritorio(c) && (!fEjec || normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEvalEjec)).length;
+            const agendDia = subCasos.filter(c => c['Estado Gestion'] === 'Agendado' && (!fFecha || normalizarFechaCitaColombia(c['Fecha Cita']) === fFecha)).length;
             const totalAct = ejecDia + agendDia;
             const isSel = g === ga.key;
             return `<button type="button" onclick="seleccionarUsuarioMapa('${ga.key}')" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800; border:${isSel ? '2px solid #0f172a' : '1px solid #cbd5e1'}; background:${isSel ? '#eef2ff' : '#fff'}; color:#0f172a;" title="Clic para ver ruta y ejecutados en terreno de ${ga.corto}">
