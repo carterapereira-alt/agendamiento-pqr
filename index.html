@@ -4513,9 +4513,11 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
       const desistidos = base.filter(c => c['Estado Gestion'] === 'Cliente Desiste');
 
       const fEjec = esGestorIndividualTerreno ? hoyISO : document.getElementById('fechaEjecutadas').value;
+      const ejecTerrenoTodas = todasEjec.filter(c => !esCierreEnEscritorio(c));
+      const ejecEscritorioTodas = todasEjec.filter(c => esCierreEnEscritorio(c));
       const ejecFiltradas = !fEjec
         ? []
-        : todasEjec
+        : ejecTerrenoTodas
             .filter(c => c['Fecha Cita'] === fEjec)
             .sort((a, b) => {
               const heA = parseHora(a['Hora_Ejecucion'] || a['Hora Ejecucion'] || '') || '99:99';
@@ -4527,7 +4529,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
       const pct = Math.round(((agend.length + todasEjec.length + desistidos.length) / tot) * 100);
 
       const kpiAgendCount = esGestorIndividualTerreno ? agendHoy.length : agend.length;
-      const kpiEjecCount = esGestorIndividualTerreno ? ejecFiltradas.length : (modoFiltroEjecutadas === 'NINGUNO' ? todasEjec.length : ejecFiltradas.length);
+      const kpiEjecCount = esGestorIndividualTerreno ? ejecFiltradas.length : (modoFiltroEjecutadas === 'NINGUNO' ? ejecTerrenoTodas.length : ejecFiltradas.length);
       document.getElementById('k-pend').textContent = pend.length;
       document.getElementById('k-agend').textContent = kpiAgendCount;
       document.getElementById('k-reag').textContent = reag.length;
@@ -4683,18 +4685,20 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
           const fechaEvalEjec = fEjec || hoyISO;
           const tarjetasCont = gestoresActivos.map(ga => {
             const subCasos = casos.filter(c => !esCasoDePrueba(c) && String(c['Funcionario Asignado'] || '').toUpperCase().trim() === ga.key);
-            const ejecDia = subCasos.filter(c => c['Estado Gestion'] === 'Ejecutado' && c['Fecha Cita'] === fechaEvalEjec).length;
+            const ejecDia = subCasos.filter(c => c['Estado Gestion'] === 'Ejecutado' && !esCierreEnEscritorio(c) && c['Fecha Cita'] === fechaEvalEjec).length;
             const agendDia = subCasos.filter(c => c['Estado Gestion'] === 'Agendado' && (!fFecha || c['Fecha Cita'] === fFecha)).length;
             const totalAct = ejecDia + agendDia;
             const isSel = g === ga.key;
-            return `<button type="button" onclick="seleccionarUsuarioMapa('${ga.key}')" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800; border:${isSel ? '2px solid #0f172a' : '1px solid #cbd5e1'}; background:${isSel ? '#eef2ff' : '#fff'}; color:#0f172a;" title="Clic para ver ruta y ejecutados de ${ga.corto}">
+            return `<button type="button" onclick="seleccionarUsuarioMapa('${ga.key}')" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800; border:${isSel ? '2px solid #0f172a' : '1px solid #cbd5e1'}; background:${isSel ? '#eef2ff' : '#fff'}; color:#0f172a;" title="Clic para ver ruta y ejecutados en terreno de ${ga.corto}">
               <span style="width:9px; height:9px; border-radius:50%; background:${ga.color}; display:inline-block;"></span>
               <span>${ga.corto}:</span>
               <span style="background:#4f46e5; color:#fff; padding:1px 6px; border-radius:99px; font-size:10.5px;">✔ ${ejecDia}</span>
               <span style="color:#64748b; font-size:10px; font-weight:700;">/${totalAct}</span>
             </button>`;
           }).join('');
-          contEjecGestorBox.innerHTML = `<span style="font-weight:800; color:#312e81; margin-right:2px;">📊 Ejecutados (${sanitizarTexto(fechaEvalEjec)}):</span>` + tarjetasCont;
+          const cerradosEscDia = casos.filter(c => !esCasoDePrueba(c) && esCierreEnEscritorio(c) && c['Fecha Cita'] === fechaEvalEjec).length;
+          const badgeEscHtml = `<span style="display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:8px; font-size:11px; font-weight:800; background:#e0e7ff; border:1px solid #818cf8; color:#312e81;" title="Casos cerrados desde Oficina/Supervisor (no suman al conteo de terreno)">🖥️ Escritorio: <strong>${cerradosEscDia}</strong></span>`;
+          contEjecGestorBox.innerHTML = `<span style="font-weight:800; color:#312e81; margin-right:2px;">📊 Ejecutados Terreno (${sanitizarTexto(fechaEvalEjec)}):</span>` + tarjetasCont + badgeEscHtml;
           contEjecGestorBox.classList.remove('hidden');
         } else {
           contEjecGestorBox.classList.add('hidden');
@@ -5211,6 +5215,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
                 ? `<span style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 6px; border-radius:99px; font-size:10px; font-weight:800; margin-left:3px;">✅ Cabe en tu hueco (${metaOportunidad.durMin}m)</span>`
                 : `<span style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:2px 6px; border-radius:99px; font-size:10px; font-weight:700; margin-left:3px;">⏳ Requiere ${metaOportunidad.durMin}m</span>`) : ''}
               ${String(c['Observacion'] || '').toUpperCase().includes('AGENDADO EN TERRENO') ? `<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">🛵 Agendado en Terreno</span>` : ''}
+              ${esCierreEnEscritorio(c) ? `<span style="background:#e0e7ff; color:#312e81; border:1.5px solid #6366f1; padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:900; margin-left:4px;">🖥️ Cerrada en Escritorio • Por: ${sanitizarTexto(extraerInfoCierreEscritorio(c))}</span>` : ''}
               ${radBadgeHtml}
               ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
             </div>
@@ -5444,6 +5449,19 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
       renderAll();
     }
 
+    function esCierreEnEscritorio(c) {
+      if (!c || c['Estado Gestion'] !== 'Ejecutado') return false;
+      const obsUp = String(c['Observacion'] || '').toUpperCase();
+      if (obsUp.includes('AGENDADO EN TERRENO')) return false;
+      return obsUp.includes('CERRADO EN ESCRITORIO');
+    }
+
+    function extraerInfoCierreEscritorio(c) {
+      const obs = String(c['Observacion'] || '');
+      const m = obs.match(/\[CERRADO EN ESCRITORIO\s*•\s*Por:\s*([^\]]+)\]/i);
+      return m ? m[1].trim() : 'Oficina';
+    }
+
     function obtenerSelloGeocercaEjecucion(c) {
       const distM = obtenerDistanciaGestorAPredio(c);
       if (distM === null || distM === undefined || isNaN(distM)) {
@@ -5458,14 +5476,29 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
     async function marcarEjecutadaRapido(id) {
       const c = casos.find(x => String(x['Caso']) === String(id));
       if (!c) return;
+      const esGestorTerrenoReal = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      const operadorNombre = sesionActual ? sesionActual.nombreDisplay : 'Oficina';
+      const textoDefault = esGestorTerrenoReal ? 'Visita ejecutada en terreno.' : 'Caso cerrado y validado en escritorio.';
       const obsRaw = prompt(`Confirmar ejecución del Caso #${c['Caso']} (${c['Dirección']}).
-Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecutada en terreno.');
+Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
       if (obsRaw === null) return;
-      const obsLimpia = String(obsRaw).replace(/[<>"']/g, '').trim();
-      const selloGps = obtenerSelloGeocercaEjecucion(c);
-      const obs = obsLimpia.includes('Geocerca OK') || obsLimpia.includes('fuera de radio') || obsLimpia.includes('Sin señal satelital')
-        ? obsLimpia
-        : `${obsLimpia} ${selloGps}`.trim();
+      const obsLimpia = String(obsRaw).replace(/[<>"']/g, '').trim() || textoDefault;
+
+      let obs = obsLimpia;
+      let selloFeedback = '';
+      if (esGestorTerrenoReal) {
+        const selloGps = obtenerSelloGeocercaEjecucion(c);
+        selloFeedback = selloGps;
+        if (!obsLimpia.includes('Geocerca OK') && !obsLimpia.includes('fuera de radio') && !obsLimpia.includes('Sin señal satelital')) {
+          obs = `${obsLimpia} ${selloGps}`.trim();
+        }
+      } else {
+        const selloEsc = `[CERRADO EN ESCRITORIO • Por: ${operadorNombre}]`;
+        selloFeedback = selloEsc;
+        if (!obsLimpia.toUpperCase().includes('CERRADO EN ESCRITORIO')) {
+          obs = `${obsLimpia} ${selloEsc}`.trim();
+        }
+      }
 
       const ahora = new Date().toTimeString().slice(0, 5);
       const hoy = obtenerFechaLocalISO(0);
@@ -5487,7 +5520,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       if (res.offline) {
         setSync('warn', `📴 Ejecución Caso #${c['Caso']} guardada localmente (se subirá al volver señal)`);
       } else {
-        setSync('ok', `✓ Caso #${c['Caso']} ejecutado hoy a las ${ahora} • ${selloGps}`);
+        setSync('ok', `✓ Caso #${c['Caso']} ejecutado hoy a las ${ahora} • ${selloFeedback}`);
       }
     }
 
@@ -5817,8 +5850,18 @@ Escribe una observación breve (opcional):`, c['Observacion'] || 'Visita ejecuta
       } else if (operadorNombre && !obsTexto.includes(operadorNombre)) {
         obsTexto = obsTexto ? `${obsTexto} (Agendado por: ${operadorNombre})` : `Agendado por: ${operadorNombre}`;
       }
-      if (est === 'Ejecutado' && !obsTexto.includes('Geocerca OK') && !obsTexto.includes('fuera de radio') && !obsTexto.includes('Sin señal satelital')) {
-        obsTexto = `${obsTexto} ${obtenerSelloGeocercaEjecucion(current)}`.trim();
+      if (est === 'Ejecutado') {
+        const esGestorTerrenoReal = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+        if (esGestorTerrenoReal) {
+          if (!obsTexto.includes('Geocerca OK') && !obsTexto.includes('fuera de radio') && !obsTexto.includes('Sin señal satelital')) {
+            obsTexto = `${obsTexto} ${obtenerSelloGeocercaEjecucion(current)}`.trim();
+          }
+        } else {
+          const selloEsc = `[CERRADO EN ESCRITORIO • Por: ${operadorNombre || 'Oficina'}]`;
+          if (!obsTexto.toUpperCase().includes('CERRADO EN ESCRITORIO')) {
+            obsTexto = `${obsTexto} ${selloEsc}`.trim();
+          }
+        }
       }
 
       const esEstadoConCita = ['Agendado', 'Ejecutado'].includes(est);
