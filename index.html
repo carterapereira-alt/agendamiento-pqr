@@ -1166,15 +1166,13 @@
       display: none;
     }
     html {
-      overflow-y: auto !important;
+      overflow-x: clip;
       max-width: 100%;
     }
     body {
-      overflow-x: clip !important;
-      overflow-y: auto !important;
+      overflow: visible !important;
       max-width: 100% !important;
       width: 100% !important;
-      -webkit-overflow-scrolling: touch;
     }
     @media (max-width: 820px) {
       body {
@@ -1669,7 +1667,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v92)
+          🔄 Actualizar App (v93)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -8933,7 +8931,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v92=" + Date.now());
+      window.location.replace(window.location.pathname + "?v93=" + Date.now());
     }
   
 
