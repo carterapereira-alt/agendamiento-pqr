@@ -708,7 +708,82 @@
     .hub-cards-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px;
     }
-    @media (max-width: 480px) { .hub-cards-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 540px) {
+      .login-overlay {
+        align-items: flex-start !important;
+        padding: 10px 10px 22px !important;
+      }
+      #selectorModuloOverlay .login-box {
+        padding: 13px 12px 14px !important;
+        border-radius: 18px !important;
+        margin: 0 auto !important;
+      }
+      #selectorModuloOverlay .hub-header-row {
+        margin-bottom: 4px !important;
+      }
+      #selectorModuloOverlay .hub-header-logo {
+        width: 34px !important;
+        height: 34px !important;
+      }
+      #selectorModuloOverlay #hubWelcomeTitle {
+        font-size: 16px !important;
+      }
+      #selectorModuloOverlay #hubMotivationalBox {
+        padding: 6px 9px !important;
+        margin: 5px 0 7px !important;
+        font-size: 11px !important;
+        line-height: 1.3 !important;
+      }
+      #selectorModuloOverlay #hubMotivationalBox strong {
+        font-size: 11.5px !important;
+        margin-bottom: 1px !important;
+      }
+      #selectorModuloOverlay #hubWelcomeSub {
+        font-size: 11.5px !important;
+        margin-bottom: 7px !important;
+      }
+      .hub-cards-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 7px !important;
+        margin-top: 6px !important;
+      }
+      .hub-cards-grid .hub-card-btn {
+        padding: 9px 7px !important;
+        border-radius: 13px !important;
+        gap: 3px !important;
+      }
+      .hub-cards-grid .hub-card-btn img,
+      .hub-cards-grid .hub-card-btn .hub-milla-icon {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 18px !important;
+        border-radius: 10px !important;
+      }
+      .hub-cards-grid .hub-card-btn strong {
+        font-size: 11.5px !important;
+        line-height: 1.15 !important;
+        margin-top: 1px !important;
+      }
+      .hub-cards-grid .hub-card-btn .hub-card-desc {
+        font-size: 9.5px !important;
+        line-height: 1.2 !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .hub-cards-grid .hub-card-btn .hub-card-cta {
+        padding: 3px 8px !important;
+        font-size: 9.8px !important;
+        margin-top: 2px !important;
+        border-radius: 8px !important;
+      }
+      #selectorModuloOverlay .hub-logout-btn {
+        margin-top: 9px !important;
+        padding: 7px !important;
+        font-size: 11.5px !important;
+      }
+    }
     .hub-card-btn {
       border: 2px solid #cbd5e1; border-radius: 16px; padding: 16px 12px; background: #f8fafc;
       cursor: pointer; text-align: center; transition: all 0.16s ease;
@@ -1450,8 +1525,8 @@
   <!-- PANTALLA DE SELECCIÓN DE MÓDULO (RUTA PQR vs GESTIÓN CATASTRAL vs NOVEDAD GESTOR vs MI MILLA EXTRA) -->
   <div id="selectorModuloOverlay" class="login-overlay hidden" style="z-index:1050;">
     <div class="login-box" style="max-width:480px; text-align:center; padding:22px 20px;">
-      <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:6px;">
-        <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo" style="width:44px; height:44px; border-radius:50%; background:#fff; padding:2px; box-shadow:0 2px 8px rgba(27,67,50,0.18);" />
+      <div class="hub-header-row" style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:6px;">
+        <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo" class="hub-header-logo" style="width:44px; height:44px; border-radius:50%; background:#fff; padding:2px; box-shadow:0 2px 8px rgba(27,67,50,0.18);" />
         <div style="text-align:left;">
           <div style="font-size:11px; font-weight:800; color:#235d3a; letter-spacing:0.6px; text-transform:uppercase;">GESTIÓN RENOVADORA</div>
           <h2 id="hubWelcomeTitle" style="margin:0; font-size:19px; color:#1b3b2b;">Bienvenido</h2>
@@ -1465,33 +1540,33 @@
         <button type="button" onclick="seleccionarSeccionTrabajo('PQR')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:18px; padding:16px 12px;">
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%20width%3D%2296%22%20height%3D%2296%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bgPqr%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23EFF6FF%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DBEAFE%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22motoGrad%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284C7%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231D4ED8%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url%28%23bgPqr%29%22%20stroke%3D%22%2393C5FD%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Cpath%20d%3D%22M16%2074%20C28%2056%2C%2052%2064%2C%2062%2044%20C68%2032%2C%2074%2026%2C%2080%2022%22%20fill%3D%22none%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M16%2074%20C28%2056%2C%2052%2064%2C%2062%2044%20C68%2032%2C%2074%2026%2C%2080%2022%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.6%22%20stroke-dasharray%3D%224%204%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M74%2012%20C67.5%2012%2063%2016.5%2063%2022.5%20C63%2030%2074%2039%2074%2039%20C74%2039%2085%2030%2085%2022.5%20C85%2016.5%2080.5%2012%2074%2012%20Z%22%20fill%3D%22%2310B981%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.8%22/%3E%0A%20%20%3Ctext%20x%3D%2274%22%20y%3D%2225.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22900%22%20font-size%3D%229.5%22%20fill%3D%22%23FFFFFF%22%20letter-spacing%3D%22-0.3%22%3E15%3C/text%3E%0A%20%20%3Cg%20transform%3D%22translate%2814%2C%2034%29%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2211%22%20cy%3D%2227%22%20r%3D%226.5%22%20fill%3D%22%230F172A%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2211%22%20cy%3D%2227%22%20r%3D%222.5%22%20fill%3D%22%2394A3B8%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2237%22%20cy%3D%2227%22%20r%3D%226.5%22%20fill%3D%22%230F172A%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2237%22%20cy%3D%2227%22%20r%3D%222.5%22%20fill%3D%22%2394A3B8%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M11%2027%20L19%2018%20L31%2018%20L37%2027%20M27%2012%20L33%2018%22%20fill%3D%22none%22%20stroke%3D%22url%28%23motoGrad%29%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2213%22%20y%3D%2215%22%20width%3D%2211%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%231E3A8A%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224.5%22%20fill%3D%22%230284C7%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%205%20L28%205.5%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M21%2011%20L19%2017%20L28%2016%22%20fill%3D%22none%22%20stroke%3D%22%231B4332%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%220%22%20y1%3D%2219%22%20x2%3D%226%22%20y2%3D%2219%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%222%22%20y1%3D%2224%22%20x2%3D%227%22%20y2%3D%2224%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E" class="hub-icon-img" style="width:56px; height:56px; mix-blend-mode:normal;" alt="Ruta PQR en moto" />
           <strong style="font-size:15.5px; color:#1b3b2b; margin-top:2px;">TU RUTA PQR</strong>
-          <span style="font-size:11px; color:#475569; line-height:1.3;">Recorrido en ruta, mapa de visitas y programación del día.</span>
-          <span style="background:#0d6efd; color:#fff; padding:5px 13px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Ruta PQR →</span>
+          <span class="hub-card-desc" style="font-size:11px; color:#475569; line-height:1.3;">Recorrido en ruta, mapa de visitas y programación del día.</span>
+          <span class="hub-card-cta" style="background:#0d6efd; color:#fff; padding:5px 13px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Ruta PQR →</span>
         </button>
 
         <button type="button" onclick="seleccionarSeccionTrabajo('GESTIONRUTERO')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:18px; padding:16px 12px;">
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%20width%3D%2296%22%20height%3D%2296%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bgCat%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F291E%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%231B4332%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23235D3A%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22goldAcc%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2334D399%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23059669%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22roofGrad%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFFFF%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23D1FAE5%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url%28%23bgCat%29%22%20stroke%3D%22%236EE7B7%22%20stroke-width%3D%222%22/%3E%0A%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%2235%22%20fill%3D%22none%22%20stroke%3D%22%2334D399%22%20stroke-width%3D%221.2%22%20stroke-dasharray%3D%223%203%22%20opacity%3D%220.65%22/%3E%0A%20%20%3Cpolygon%20points%3D%2248%2C54%2076%2C66%2048%2C78%2020%2C66%22%20fill%3D%22%23064E3B%22%20stroke%3D%22%2334D399%22%20stroke-width%3D%221.8%22/%3E%0A%20%20%3Cline%20x1%3D%2234%22%20y1%3D%2260%22%20x2%3D%2262%22%20y2%3D%2272%22%20stroke%3D%22%236EE7B7%22%20stroke-width%3D%221%22%20opacity%3D%220.5%22/%3E%0A%20%20%3Cline%20x1%3D%2262%22%20y1%3D%2260%22%20x2%3D%2234%22%20y2%3D%2272%22%20stroke%3D%22%236EE7B7%22%20stroke-width%3D%221%22%20opacity%3D%220.5%22/%3E%0A%20%20%3Cpolygon%20points%3D%2248%2C34%2066%2C43%2066%2C61%2048%2C70%22%20fill%3D%22%23A7F3D0%22/%3E%0A%20%20%3Cpolygon%20points%3D%2248%2C34%2030%2C43%2030%2C61%2048%2C70%22%20fill%3D%22url%28%23roofGrad%29%22/%3E%0A%20%20%3Cpolygon%20points%3D%2248%2C25%2068%2C36%2048%2C46%2028%2C36%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%2310B981%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Crect%20x%3D%2235%22%20y%3D%2246%22%20width%3D%224.5%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%231B4332%22/%3E%0A%20%20%3Crect%20x%3D%2241.5%22%20y%3D%2249%22%20width%3D%224.5%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%231B4332%22/%3E%0A%20%20%3Crect%20x%3D%2251%22%20y%3D%2249%22%20width%3D%224.5%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%23065F46%22/%3E%0A%20%20%3Crect%20x%3D%2257.5%22%20y%3D%2246%22%20width%3D%224.5%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%23065F46%22/%3E%0A%20%20%3Ccircle%20cx%3D%2269%22%20cy%3D%2224%22%20r%3D%2210%22%20fill%3D%22url%28%23goldAcc%29%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.8%22/%3E%0A%20%20%3Cpath%20d%3D%22M65%2024%20L68%2027%20L74%2021%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E" class="hub-icon-img" style="width:56px; height:56px; mix-blend-mode:normal;" alt="Gestión Catastral" />
           <strong style="font-size:15px; color:#1b3b2b; margin-top:2px;">GESTIÓN CATASTRAL</strong>
-          <span style="font-size:11px; color:#475569; line-height:1.3;">Aumento de novedades, medidor, unidad nueva y uso.</span>
-          <span style="background:#235d3a; color:#fff; padding:5px 12px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Catastral →</span>
+          <span class="hub-card-desc" style="font-size:11px; color:#475569; line-height:1.3;">Aumento de novedades, medidor, unidad nueva y uso.</span>
+          <span class="hub-card-cta" style="background:#235d3a; color:#fff; padding:5px 12px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Catastral →</span>
         </button>
 
         <button type="button" onclick="seleccionarSeccionTrabajo('NOVEDAD_GESTOR')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:18px; padding:16px 12px;">
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%20width%3D%2296%22%20height%3D%2296%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bgNov%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFBEB%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FEF3C7%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url%28%23bgNov%29%22%20stroke%3D%22%23FCD34D%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Cpath%20d%3D%22M24%2078%20C24%2062%2C%2034%2055%2C%2045%2055%20C56%2055%2C%2064%2062%2C%2064%2078%20Z%22%20fill%3D%22%231B4332%22/%3E%0A%20%20%3Crect%20x%3D%2233%22%20y%3D%2257%22%20width%3D%224%22%20height%3D%2221%22%20fill%3D%22%23FBBF24%22/%3E%0A%20%20%3Crect%20x%3D%2251%22%20y%3D%2257%22%20width%3D%224%22%20height%3D%2221%22%20fill%3D%22%23FBBF24%22/%3E%0A%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2239%22%20r%3D%2213%22%20fill%3D%22%23FDBA74%22%20stroke%3D%22%239A3412%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2239%22%20r%3D%221.8%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2239%22%20r%3D%221.8%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2044%20Q44%2047.5%2048%2044%22%20fill%3D%22none%22%20stroke%3D%22%239A3412%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M30%2035%20C30%2024%2C%2058%2024%2C%2058%2035%20Z%22%20fill%3D%22%23F59E0B%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Crect%20x%3D%2227%22%20y%3D%2234%22%20width%3D%2234%22%20height%3D%223.5%22%20rx%3D%221.7%22%20fill%3D%22%23D97706%22/%3E%0A%20%20%3Cpath%20d%3D%22M58%2062%20L71%2050%22%20stroke%3D%22%231B4332%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2250%22%20r%3D%224%22%20fill%3D%22%23FDBA74%22/%3E%0A%20%20%3Cg%20transform%3D%22translate%2862%2C%2024%29%20rotate%2825%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%227%22%20y%3D%2210%22%20width%3D%225%22%20height%3D%2222%22%20rx%3D%222%22%20fill%3D%22%23475569%22%20stroke%3D%22%231E293B%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M4%204%20A6%206%200%201%201%2015%204%20L12%209%20L7%209%20Z%22%20fill%3D%22%2364748B%22%20stroke%3D%22%231E293B%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%229.5%22%20cy%3D%2230%22%20r%3D%221.5%22%20fill%3D%22%23CBD5E1%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E" class="hub-icon-img" style="width:56px; height:56px; mix-blend-mode:normal;" alt="Novedad Gestor" />
           <strong style="font-size:15px; color:#1b3b2b; margin-top:2px;">NOVEDAD GESTOR</strong>
-          <span style="font-size:11px; color:#475569; line-height:1.3;">Registro de jornada y novedades técnicas en ruta.</span>
-          <span style="background:#d97706; color:#fff; padding:5px 12px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Novedad →</span>
+          <span class="hub-card-desc" style="font-size:11px; color:#475569; line-height:1.3;">Registro de jornada y novedades técnicas en ruta.</span>
+          <span class="hub-card-cta" style="background:#d97706; color:#fff; padding:5px 12px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Novedad →</span>
         </button>
 
         <button type="button" onclick="seleccionarSeccionTrabajo('MI_MILLA_EXTRA')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:18px; padding:16px 12px;">
-          <div style="width:56px; height:56px; border-radius:15px; background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 4px 10px rgba(124,58,237,0.3);">🏆</div>
+          <div class="hub-milla-icon" style="width:56px; height:56px; border-radius:15px; background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 4px 10px rgba(124,58,237,0.3);">🏆</div>
           <strong style="font-size:15px; color:#1b3b2b; margin-top:2px;">MI MILLA EXTRA</strong>
-          <span style="font-size:11px; color:#475569; line-height:1.3;">Eficacia vs. efectividad: alcanza tus metas y logra tu bono.</span>
-          <span style="background:#7c3aed; color:#fff; padding:5px 12px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Ver Mi Milla Extra →</span>
+          <span class="hub-card-desc" style="font-size:11px; color:#475569; line-height:1.3;">Eficacia vs. efectividad: alcanza tus metas y logra tu bono.</span>
+          <span class="hub-card-cta" style="background:#7c3aed; color:#fff; padding:5px 12px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Ver Mi Milla Extra →</span>
         </button>
       </div>
 
-      <button type="button" onclick="cerrarSesion()" class="btn b-call" style="width:100%; justify-content:center; padding:10px; margin-top:16px; font-size:12.5px; border:1px solid #cbd5e1; background:#ffffff;">
+      <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="width:100%; justify-content:center; padding:10px; margin-top:16px; font-size:12.5px; border:1px solid #cbd5e1; background:#ffffff;">
         Cerrar sesión / Cambiar usuario
       </button>
     </div>
@@ -3718,7 +3793,7 @@
       document.getElementById('loginOverlay').classList.add('hidden');
       document.getElementById('hubWelcomeTitle').textContent = `Hola, ${ses.nombreDisplay}`;
       pintarMensajesMotivacionalesInicio();
-      document.getElementById('selectorModuloOverlay').classList.remove('hidden');
+      const ovHub = document.getElementById('selectorModuloOverlay'); ovHub.classList.remove('hidden'); ovHub.scrollTop = 0;
       iniciarRastreoGPS();
     }
 
