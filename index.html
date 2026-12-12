@@ -995,6 +995,9 @@
           </span>
         </div>
 
+        <!-- CONTADOR EN VIVO DE EJECUTADOS POR GESTOR (SUPERVISOR Y OFICINA) -->
+        <div id="contadorEjecutadosPorGestor" class="hidden" style="padding:8px 12px; background:linear-gradient(90deg, #eef2ff 0%, #f8fafc 100%); border-bottom:1px solid #c7d2fe; display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:11.5px;"></div>
+
         <div id="barraUsuariosMapa" class="legend-bar">
           <span class="legend-item" style="margin-right:2px;">🛵 <strong>Ver en mapa:</strong></span>
           <button type="button" data-gestor-mapa="TODOS" onclick="seleccionarUsuarioMapa('TODOS')" class="legend-chip">🌐 Todos</button>
@@ -2395,9 +2398,9 @@
           document.getElementById('barSelectorDia').classList.remove('hidden');
           document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
           document.getElementById('barraUsuariosMapa').classList.remove('hidden');
+          document.getElementById('contadorEjecutadosPorGestor').classList.remove('hidden');
           document.getElementById('seccionCronometro').classList.remove('hidden');
-        document.getElementById('barraMapa2Terreno').classList.add('hidden');
-        mostrarMapa2Oportunidades = false;
+          document.getElementById('barraMapa2Terreno').classList.remove('hidden');
           actualizarChipsUsuarioMapa('JUAN CAMILO MORA RENGIFO', false);
           document.getElementById('headerTitle').textContent = '🛡️ Supervisión General & GPS • GESTIONPQR';
         } else {
@@ -2420,6 +2423,7 @@
           document.getElementById('barSelectorDia').classList.add('hidden');
           document.getElementById('barFiltroEjecutadas').classList.add('hidden');
           document.getElementById('barraUsuariosMapa').classList.add('hidden');
+          document.getElementById('contadorEjecutadosPorGestor').classList.add('hidden');
           document.getElementById('seccionCronometro').classList.add('hidden');
           document.getElementById('barraMapa2Terreno').classList.remove('hidden');
           actualizarChipsUsuarioMapa(ses.perfil, true);
@@ -2450,6 +2454,7 @@
         document.getElementById('barSelectorDia').classList.remove('hidden');
         document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
         document.getElementById('barraUsuariosMapa').classList.remove('hidden');
+        document.getElementById('contadorEjecutadosPorGestor').classList.add('hidden');
         document.getElementById('seccionCronometro').classList.remove('hidden');
         document.getElementById('barraMapa2Terreno').classList.add('hidden');
         mostrarMapa2Oportunidades = false;
@@ -2480,9 +2485,9 @@
         document.getElementById('barSelectorDia').classList.remove('hidden');
         document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
         document.getElementById('barraUsuariosMapa').classList.remove('hidden');
+        document.getElementById('contadorEjecutadosPorGestor').classList.remove('hidden');
         document.getElementById('seccionCronometro').classList.remove('hidden');
-        document.getElementById('barraMapa2Terreno').classList.add('hidden');
-        mostrarMapa2Oportunidades = false;
+        document.getElementById('barraMapa2Terreno').classList.remove('hidden');
         document.getElementById('headerTitle').textContent = '🖥️ Consola Despacho Inteligente • GESTIONPQR';
         cambiarModo('ESCRITORIO');
       }
@@ -2909,7 +2914,7 @@
 
       const pendientesGestor = casos.filter(c =>
         !esCasoDePrueba(c) &&
-        String(c['Funcionario Asignado'] || '').toUpperCase().trim() === gKey &&
+        (gKey === 'TODOS' || String(c['Funcionario Asignado'] || '').toUpperCase().trim() === gKey) &&
         ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])
       );
       if (!pendientesGestor.length) return [];
@@ -4632,16 +4637,58 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
         return dA.localeCompare(dB);
       });
 
-      let oportunidadesMapa2 = esGestorIndividualTerreno
-        ? obtenerOportunidadesCercanasGestor(sesionActual.perfil, rutaActiva)
+      const esSupervisorOEscritorio = sesionActual && (sesionActual.rol === 'ESCRITORIO' || sesionActual.perfil === 'SUPERVISOR');
+      const puedeVerMapa2 = esGestorIndividualTerreno || esSupervisorOEscritorio;
+      const gestorObjetivoMapa2 = esGestorIndividualTerreno ? sesionActual.perfil : g;
+
+      // Renderizar Contador de Ejecutados por cada Gestor para Supervisor y Usuario de Escritorio
+      const contEjecGestorBox = document.getElementById('contadorEjecutadosPorGestor');
+      if (contEjecGestorBox) {
+        if (esSupervisorOEscritorio) {
+          const gestoresActivos = [
+            { key: 'JUAN CAMILO MORA RENGIFO', corto: 'Juan Camilo', color: '#2563eb' },
+            { key: 'JEFERSON TOLOZA TOLOZA', corto: 'Jeferson', color: '#059669' },
+            { key: 'ELIANA RUIZ', corto: 'Eliana', color: '#ea580c' },
+            { key: 'MARTHA BENITEZ', corto: 'Martha', color: '#db2777' },
+            { key: 'DEIVIS BALZA', corto: 'Deivis', color: '#0891b2' }
+          ];
+          const fechaEvalEjec = fEjec || hoyISO;
+          const tarjetasCont = gestoresActivos.map(ga => {
+            const subCasos = casos.filter(c => !esCasoDePrueba(c) && String(c['Funcionario Asignado'] || '').toUpperCase().trim() === ga.key);
+            const ejecDia = subCasos.filter(c => c['Estado Gestion'] === 'Ejecutado' && c['Fecha Cita'] === fechaEvalEjec).length;
+            const agendDia = subCasos.filter(c => c['Estado Gestion'] === 'Agendado' && (!fFecha || c['Fecha Cita'] === fFecha)).length;
+            const totalAct = ejecDia + agendDia;
+            const isSel = g === ga.key;
+            return `<button type="button" onclick="seleccionarUsuarioMapa('${ga.key}')" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:800; border:${isSel ? '2px solid #0f172a' : '1px solid #cbd5e1'}; background:${isSel ? '#eef2ff' : '#fff'}; color:#0f172a;" title="Clic para ver ruta y ejecutados de ${ga.corto}">
+              <span style="width:9px; height:9px; border-radius:50%; background:${ga.color}; display:inline-block;"></span>
+              <span>${ga.corto}:</span>
+              <span style="background:#4f46e5; color:#fff; padding:1px 6px; border-radius:99px; font-size:10.5px;">✔ ${ejecDia}</span>
+              <span style="color:#64748b; font-size:10px; font-weight:700;">/${totalAct}</span>
+            </button>`;
+          }).join('');
+          contEjecGestorBox.innerHTML = `<span style="font-weight:800; color:#312e81; margin-right:2px;">📊 Ejecutados (${sanitizarTexto(fechaEvalEjec)}):</span>` + tarjetasCont;
+          contEjecGestorBox.classList.remove('hidden');
+        } else {
+          contEjecGestorBox.classList.add('hidden');
+        }
+      }
+
+      let oportunidadesMapa2 = puedeVerMapa2
+        ? obtenerOportunidadesCercanasGestor(gestorObjetivoMapa2, rutaActiva)
         : [];
 
-      if (esGestorIndividualTerreno) {
+      if (puedeVerMapa2) {
         const hueco = calcularHuecoLibreActual(rutaActiva);
         const badgeHuecoEl = document.getElementById('badgeHuecoAgenda');
-        if (badgeHuecoEl) badgeHuecoEl.textContent = hueco.texto;
+        if (badgeHuecoEl) {
+          badgeHuecoEl.textContent = esGestorIndividualTerreno
+            ? hueco.texto
+            : `🧭 Gestor en vista: ${gestorObjetivoMapa2 === 'TODOS' ? 'Todos los gestores' : sanitizarTexto(gestorObjetivoMapa2.split(' ').slice(0, 2).join(' '))}`;
+        }
 
-        verificarProximidadGpsOportunidades(oportunidadesMapa2);
+        if (esGestorIndividualTerreno) {
+          verificarProximidadGpsOportunidades(oportunidadesMapa2);
+        }
 
         const chkHueco = document.getElementById('chkSoloCabenHueco');
         if (chkHueco && chkHueco.checked) {
@@ -4665,7 +4712,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
         return cardHtml(c, 'TERRENO', contadorTarjetasGestor[gKey]);
       }).join('');
 
-      const tarjetasOportunidadesHtml = (esGestorIndividualTerreno && mostrarMapa2Oportunidades && oportunidadesMapa2.length)
+      const tarjetasOportunidadesHtml = (puedeVerMapa2 && mostrarMapa2Oportunidades && oportunidadesMapa2.length)
         ? `<div style="padding:8px 12px; background:#fef3c7; border:1.5px solid #f59e0b; border-radius:10px; font-size:12px; font-weight:800; color:#92400e;">
              🧭 MAPA 2 • ${oportunidadesMapa2.length} Predio(s) por Agendar cerca de tu ruta (Ordenados por Dirección → Barrio → Comuna):
            </div>` +
