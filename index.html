@@ -1296,13 +1296,13 @@
   <!-- PANTALLA DE BLOQUEO OBLIGATORIO SI EL GPS ESTÁ APAGADO (GESTORES DE TERRENO) -->
   <div id="gpsRequiredOverlay" class="login-overlay hidden" style="z-index:1100; background:rgba(9,14,26,0.94);">
     <div class="login-box" style="text-align:center; max-width:400px;">
-      <span class="brand-pill" style="background:linear-gradient(135deg,#dc2626,#ea580c);">📡 GPS OBLIGATORIO EN TERRENO</span>
-      <h2 style="margin-top:4px;">Enciende tu Ubicación (GPS)</h2>
+      <span class="brand-pill" style="background:linear-gradient(135deg,#dc2626,#ea580c);">📍 UBICACIÓN PARA NAVEGACIÓN EN RUTA</span>
+      <h2 style="margin-top:4px;">Activa la Ubicación para tu Mapa</h2>
       <p id="gpsRequiredMsg" style="font-size:13px; color:#334155; margin:10px 0 16px; line-height:1.45;">
-        Para ingresar a tu ruta del día en terreno es <strong>obligatorio mantener encendido el GPS</strong> de tu teléfono. Activa la ubicación en tu dispositivo y presiona el botón de abajo.
+        Para calcular distancias a tus visitas y guiar tu recorrido en el mapa, activa la ubicación en tu dispositivo y presiona el botón de abajo.
       </p>
       <button type="button" onclick="verificarYActivarGpsObligatorio()" class="btn b-green" style="width:100%; justify-content:center; padding:12px; font-size:13.5px;">
-        📍 Ya encendí el GPS • Continuar
+        📍 Ubicación activada • Continuar
       </button>
       <button type="button" onclick="cerrarSesion()" class="btn b-call" style="width:100%; justify-content:center; padding:9px; margin-top:8px; font-size:12px;">
         Cerrar sesión
@@ -1385,7 +1385,7 @@
         <button type="button" onclick="seleccionarSeccionTrabajo('PQR')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:18px; padding:16px 12px;">
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%20width%3D%2296%22%20height%3D%2296%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bgPqr%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23EFF6FF%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DBEAFE%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22motoGrad%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284C7%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231D4ED8%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url%28%23bgPqr%29%22%20stroke%3D%22%2393C5FD%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Cpath%20d%3D%22M16%2074%20C28%2056%2C%2052%2064%2C%2062%2044%20C68%2032%2C%2074%2026%2C%2080%2022%22%20fill%3D%22none%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M16%2074%20C28%2056%2C%2052%2064%2C%2062%2044%20C68%2032%2C%2074%2026%2C%2080%2022%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.6%22%20stroke-dasharray%3D%224%204%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M74%2012%20C67.5%2012%2063%2016.5%2063%2022.5%20C63%2030%2074%2039%2074%2039%20C74%2039%2085%2030%2085%2022.5%20C85%2016.5%2080.5%2012%2074%2012%20Z%22%20fill%3D%22%2310B981%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.8%22/%3E%0A%20%20%3Ctext%20x%3D%2274%22%20y%3D%2225.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22900%22%20font-size%3D%229.5%22%20fill%3D%22%23FFFFFF%22%20letter-spacing%3D%22-0.3%22%3E15%3C/text%3E%0A%20%20%3Cg%20transform%3D%22translate%2814%2C%2034%29%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2211%22%20cy%3D%2227%22%20r%3D%226.5%22%20fill%3D%22%230F172A%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2211%22%20cy%3D%2227%22%20r%3D%222.5%22%20fill%3D%22%2394A3B8%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2237%22%20cy%3D%2227%22%20r%3D%226.5%22%20fill%3D%22%230F172A%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2237%22%20cy%3D%2227%22%20r%3D%222.5%22%20fill%3D%22%2394A3B8%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M11%2027%20L19%2018%20L31%2018%20L37%2027%20M27%2012%20L33%2018%22%20fill%3D%22none%22%20stroke%3D%22url%28%23motoGrad%29%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2213%22%20y%3D%2215%22%20width%3D%2211%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%231E3A8A%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224.5%22%20fill%3D%22%230284C7%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%205%20L28%205.5%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M21%2011%20L19%2017%20L28%2016%22%20fill%3D%22none%22%20stroke%3D%22%231B4332%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%220%22%20y1%3D%2219%22%20x2%3D%226%22%20y2%3D%2219%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%222%22%20y1%3D%2224%22%20x2%3D%227%22%20y2%3D%2224%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E" class="hub-icon-img" style="width:56px; height:56px; mix-blend-mode:normal;" alt="Ruta PQR en moto" />
           <strong style="font-size:15.5px; color:#1b3b2b; margin-top:2px;">TU RUTA PQR</strong>
-          <span style="font-size:11px; color:#475569; line-height:1.3;">Recorrido en moto, GPS en vivo y visitas del día.</span>
+          <span style="font-size:11px; color:#475569; line-height:1.3;">Recorrido en ruta, mapa de visitas y programación del día.</span>
           <span style="background:#0d6efd; color:#fff; padding:5px 13px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Ruta PQR →</span>
         </button>
 
@@ -1399,7 +1399,7 @@
         <button type="button" onclick="seleccionarSeccionTrabajo('NOVEDAD_GESTOR')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:18px; padding:16px 12px;">
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%20width%3D%2296%22%20height%3D%2296%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bgNov%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFBEB%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FEF3C7%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url%28%23bgNov%29%22%20stroke%3D%22%23FCD34D%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Cpath%20d%3D%22M24%2078%20C24%2062%2C%2034%2055%2C%2045%2055%20C56%2055%2C%2064%2062%2C%2064%2078%20Z%22%20fill%3D%22%231B4332%22/%3E%0A%20%20%3Crect%20x%3D%2233%22%20y%3D%2257%22%20width%3D%224%22%20height%3D%2221%22%20fill%3D%22%23FBBF24%22/%3E%0A%20%20%3Crect%20x%3D%2251%22%20y%3D%2257%22%20width%3D%224%22%20height%3D%2221%22%20fill%3D%22%23FBBF24%22/%3E%0A%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2239%22%20r%3D%2213%22%20fill%3D%22%23FDBA74%22%20stroke%3D%22%239A3412%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2239%22%20r%3D%221.8%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2239%22%20r%3D%221.8%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2044%20Q44%2047.5%2048%2044%22%20fill%3D%22none%22%20stroke%3D%22%239A3412%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M30%2035%20C30%2024%2C%2058%2024%2C%2058%2035%20Z%22%20fill%3D%22%23F59E0B%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Crect%20x%3D%2227%22%20y%3D%2234%22%20width%3D%2234%22%20height%3D%223.5%22%20rx%3D%221.7%22%20fill%3D%22%23D97706%22/%3E%0A%20%20%3Cpath%20d%3D%22M58%2062%20L71%2050%22%20stroke%3D%22%231B4332%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2250%22%20r%3D%224%22%20fill%3D%22%23FDBA74%22/%3E%0A%20%20%3Cg%20transform%3D%22translate%2862%2C%2024%29%20rotate%2825%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%227%22%20y%3D%2210%22%20width%3D%225%22%20height%3D%2222%22%20rx%3D%222%22%20fill%3D%22%23475569%22%20stroke%3D%22%231E293B%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M4%204%20A6%206%200%201%201%2015%204%20L12%209%20L7%209%20Z%22%20fill%3D%22%2364748B%22%20stroke%3D%22%231E293B%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%229.5%22%20cy%3D%2230%22%20r%3D%221.5%22%20fill%3D%22%23CBD5E1%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E" class="hub-icon-img" style="width:56px; height:56px; mix-blend-mode:normal;" alt="Novedad Gestor" />
           <strong style="font-size:15px; color:#1b3b2b; margin-top:2px;">NOVEDAD GESTOR</strong>
-          <span style="font-size:11px; color:#475569; line-height:1.3;">Control de jornada con sello GPS y reportes técnicos.</span>
+          <span style="font-size:11px; color:#475569; line-height:1.3;">Registro de jornada y novedades técnicas en ruta.</span>
           <span style="background:#d97706; color:#fff; padding:5px 12px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Novedad →</span>
         </button>
 
@@ -1425,7 +1425,7 @@
         <span>GESTIÓN RENOVADORA</span>
       </div>
       <div>
-        <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Despacho Inteligente, GPS & Evidencias</div>
+        <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
         <div class="sync-txt"><span id="dotSync" class="dot warn"></span><span id="txtSync">Sincronizando...</span></div>
       </div>
     </div>
@@ -1506,8 +1506,8 @@
   <section id="panelAuditoria" class="audit-dashboard hidden">
     <div class="audit-banner">
       <div>
-        <div style="font-size:15.5px; font-weight:900; letter-spacing:-0.2px;">🔍 Tablero de Productividad, Cumplimiento SLA y Auditoría Satelital</div>
-        <div style="font-size:12px; opacity:0.9; margin-top:2px;">Modo Solo Lectura • Cumplimiento ANS (≤ 6 días hábiles), geocercas &lt;150m, efectividad al 1.er intento y ranking de gestores.</div>
+        <div style="font-size:15.5px; font-weight:900; letter-spacing:-0.2px;">📊 Tablero de Productividad, Indicadores y Gestión Operativa</div>
+        <div style="font-size:12px; opacity:0.9; margin-top:2px;">Vista de Consulta • Cumplimiento ANS (≤ 6 días hábiles), visitas en punto, efectividad al 1.er intento y avance por gestor.</div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <span id="badgeAuditHealth" style="background:rgba(255,255,255,0.16); padding:6px 12px; border-radius:99px; font-size:12px; font-weight:800;">Analizando calidad...</span>
@@ -1527,9 +1527,9 @@
         <div style="font-size:11px; color:var(--muted);" id="sla-tiempo-visita-sub">Hora cita vs. cierre real</div>
       </div>
       <div class="kpi">
-        <div class="kpi-lbl"><span>Geocerca &lt; 150 m</span><span>🎯</span></div>
+        <div class="kpi-lbl"><span>Visitas en Punto</span><span>🎯</span></div>
         <div class="kpi-val" id="sla-geocerca-ok" style="color:#059669;">0%</div>
-        <div style="font-size:11px; color:var(--muted);" id="sla-geocerca-sub">Cierres verificados en punto</div>
+        <div style="font-size:11px; color:var(--muted);" id="sla-geocerca-sub">Visitas cerradas en el predio</div>
       </div>
       <div class="kpi">
         <div class="kpi-lbl"><span>Cumplimiento ANS (≤6d)</span><span>🛡️</span></div>
@@ -1582,7 +1582,7 @@
     <!-- Detector Automático de Errores, Geocercas y Riesgos ANS -->
     <div class="audit-card" style="margin-bottom:14px;">
       <div class="audit-card-head">
-        <h3>🚨 Detector de Hallazgos, Geocercas (&gt;150m), Riesgos ANS y Errores</h3>
+        <h3>📋 Alertas de Plazos ANS, Evidencias y Novedades Operativas</h3>
         <span id="auditAlertCount" class="count-pill" style="background:#dc2626;">0</span>
       </div>
       <div id="auditAlertsList" class="audit-alert-list"></div>
@@ -1625,13 +1625,13 @@
     <section id="panelTerreno" class="panel">
       <div class="map-card">
         <div class="gps-status-bar">
-          <span id="txtGpsBanner">📡 Iniciando antena GPS...</span>
+          <span id="txtGpsBanner">📍 Preparando mapa de ruta...</span>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <button type="button" id="btnBajarFotosBD" onclick="sincronizarFotosBDMovilEnSegundoPlano(true)" class="btn b-dark hidden" style="padding:4px 9px; font-size:11px; background:#0369a1;" title="Descargar todas las fotos de evidencia al celular">💾 Bajar Fotos BD</button>
             <a id="btnRutaGoogleMaps" href="#" target="_blank" rel="noopener noreferrer" class="btn b-map" style="padding:4px 9px; font-size:11px;">
               🧭 Ruta Google Maps
             </a>
-            <button type="button" onclick="centrarEnMiGps()" class="btn b-green" style="padding:4px 9px; font-size:11px;">🎯 Centrar GPS</button>
+            <button type="button" onclick="centrarEnMiGps()" class="btn b-green" style="padding:4px 9px; font-size:11px;">🎯 Centrar Mapa</button>
             <button type="button" id="btnToggleMapaVisibilidad" onclick="toggleVisibilidadMapa()" class="btn b-dark" style="padding:4px 9px; font-size:11px; background:#334155;">🗺️ Ocultar Mapa</button>
           </div>
         </div>
@@ -1652,7 +1652,7 @@
 
         <div id="barFiltroEjecutadas" class="exec-filter-bar" style="background:#eef2ff; border-bottom-color:#c7d2fe;">
           <div class="day-chips">
-            <span style="font-size:11.5px; font-weight:800; color:#312e81;">✔ Ejecutadas en vivo:</span>
+            <span style="font-size:11.5px; font-weight:800; color:#312e81;">✔ Ejecutadas del día:</span>
             <button type="button" id="btnExecHoy" onclick="activarEjecutadasHoy()" class="exec-chip-btn active" style="border-color:#a5b4fc;" title="Ver en el mapa las ejecutadas hoy con su hora de cierre">Hoy</button>
             <input type="date" id="fechaEjecutadas" onchange="seleccionarDiaEjecutadas()" class="inp" style="padding:4px 8px; font-size:12px;" title="Selecciona una fecha en el calendario para ver las ejecutadas de ese día" />
             <button type="button" id="btnLimpiarExec" onclick="limpiarFechaEjecutadas()" class="exec-chip-btn" style="border-color:#a5b4fc; color:#312e81;" title="Ocultar ejecutadas del mapa">🙈 Ocultar</button>
@@ -1724,7 +1724,7 @@
       <!-- HISTORIAL CRONOLÓGICO DE AGENDADOS -->
       <div id="seccionCronometro" class="crono-section">
         <div class="crono-head">
-          <div style="font-size:13px; font-weight:800;">⏱️ Itinerario Cronológico, Duración Multicontrato y Retrasos</div>
+          <div style="font-size:13px; font-weight:800;">⏱️ Itinerario de Visitas y Tiempos Estimados</div>
           <div class="reloj-vivo" id="relojVivo">🕒 --:--:--</div>
         </div>
         <div class="crono-table-wrap">
@@ -1733,7 +1733,7 @@
               <tr>
                 <th>Orden / Ventana</th>
                 <th>Caso, Dirección y Contratos</th>
-                <th>Distancia GPS</th>
+                <th>Distancia al predio</th>
                 <th>Cronómetro / Alerta</th>
               </tr>
             </thead>
@@ -1813,8 +1813,8 @@
     <div id="catastralConsolaEscritorio" class="hidden" style="background:#fff; border:1.5px solid #a7f3d0; border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 4px 14px rgba(5,150,105,0.08);">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
         <div>
-          <h3 style="font-size:15px; font-weight:900; color:#065f46;">📊 Seguimiento Independiente y Reportes • Gestión Catastral</h3>
-          <p style="font-size:12px; color:#475569;">Control en vivo de aumentos de novedades catastrales, cambios de UH, uso y medidores reportados desde terreno.</p>
+          <h3 style="font-size:15px; font-weight:900; color:#065f46;">📊 Resumen y Reportes • Gestión Catastral</h3>
+          <p style="font-size:12px; color:#475569;">Consolidado de novedades catastrales, cambios de UH, uso y medidores registrados en ruta.</p>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <input type="date" id="catFiltroFecha" onchange="renderSeguimientoCatastral()" class="inp" style="padding:5px 8px; font-size:12px;" />
@@ -2077,12 +2077,12 @@
       <div>
         <div style="font-size:16px; font-weight:900; letter-spacing:-0.2px;">📸 Novedad Gestor • Control de Jornada y Reportes en Terreno</div>
         <div style="font-size:12px; opacity:0.92; margin-top:3px;" id="ngHeroSub">
-          Cada foto estampa automáticamente Fecha, Hora exacta, Coordenadas GPS y Dirección geocodificada.
+          Cada registro incluye fecha, hora y dirección de referencia de la novedad en ruta.
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <span id="ngGpsLivePill" style="background:rgba(255,255,255,0.16); padding:6px 12px; border-radius:99px; font-size:11.5px; font-weight:800;">
-          📡 Verificando GPS y Dirección...
+          📍 Verificando dirección de referencia...
         </span>
       </div>
     </div>
@@ -2094,8 +2094,8 @@
     <div class="ng-panel">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <div>
-          <h3 style="font-size:14.5px; font-weight:900; color:#0f172a;">🕒 1. Control Fotográfico Obligatorio de Jornada (Hoy)</h3>
-          <p style="font-size:12px; color:var(--muted);">Toma la fotografía en tiempo real en cada momento de tu jornada. Se estampará fecha, hora, GPS y dirección.</p>
+          <h3 style="font-size:14.5px; font-weight:900; color:#0f172a;">🕒 1. Registro de Jornada del Día (Hoy)</h3>
+          <p style="font-size:12px; color:var(--muted);">Registra la fotografía en cada momento de tu jornada con fecha, hora y dirección.</p>
         </div>
         <span id="ngJornadaProgressBadge" style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:4px 10px; border-radius:99px; font-size:11.5px; font-weight:800;">
           0 / 4 registros hoy
@@ -2138,10 +2138,10 @@
           <input type="text" id="ngCasoRelacionado" maxlength="40" class="fc" placeholder="Ej: Caso #12345 o Contrato..." />
         </div>
         <div class="fg" style="margin-top:0;">
-          <label>Evidencia Fotográfica con Marca de Agua *</label>
+          <label>Evidencia Fotográfica *</label>
           <div style="display:flex; gap:6px; align-items:center;">
             <button type="button" onclick="iniciarCapturaNovedadOperativa()" class="btn b-amber" style="width:100%; justify-content:center; padding:9px;">
-              📷 Tomar / Adjuntar Foto con Sello GPS
+              📷 Tomar / Adjuntar Foto
             </button>
           </div>
         </div>
@@ -2150,7 +2150,7 @@
       <div id="ngPreviewNovedadOperativa" class="hidden" style="margin-top:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
         <img id="ngPreviewImg" src="" alt="Vista previa con marca de agua" style="width:150px; height:112px; object-fit:cover; border-radius:8px; border:1px solid #94a3b8;" />
         <div style="flex:1; min-width:200px; font-size:12px;">
-          <div style="font-weight:800; color:#059669;">✅ Foto estampada con Marca de Agua GPS</div>
+          <div style="font-weight:800; color:#059669;">✅ Foto lista con fecha, hora y dirección</div>
           <div id="ngPreviewMeta" style="color:#334155; margin-top:4px; line-height:1.4;"></div>
           <button type="button" onclick="limpiarFotoNovedadOperativa()" class="btn b-call" style="margin-top:6px; padding:4px 9px; font-size:11px;">🗑️ Quitar foto</button>
         </div>
@@ -2163,7 +2163,7 @@
 
       <div style="margin-top:12px; display:flex; justify-content:flex-end;">
         <button type="button" id="btnGuardarNovedadGestor" onclick="guardarNovedadOperativaGestor()" class="btn b-dark" style="padding:11px 18px; background:linear-gradient(135deg,#d97706,#ea580c); font-size:13px;">
-          💾 Registrar Novedad con Ubicación y Sello GPS
+          💾 Registrar Novedad
         </button>
       </div>
     </div>
@@ -2171,7 +2171,7 @@
     <!-- 3. BITÁCORA DEL DÍA (VISIÓN DEL GESTOR Y AUDITORÍA DE SUPERVISOR / OFICINA) -->
     <div class="ng-panel">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-        <h3 style="font-size:14.5px; font-weight:900; color:#0f172a;">📋 3. Bitácora en Vivo de Jornada y Novedades (<span id="ngFechaBitacoraLbl">Hoy</span>)</h3>
+        <h3 style="font-size:14.5px; font-weight:900; color:#0f172a;">📋 3. Historial de Jornada y Novedades (<span id="ngFechaBitacoraLbl">Hoy</span>)</h3>
         <div style="display:flex; gap:6px; align-items:center;">
           <input type="date" id="ngFechaFiltro" onchange="renderSeccionNovedadGestor()" class="inp" style="padding:4px 8px; font-size:12px;" />
           <button type="button" onclick="exportarNovedadesGestorCSV()" class="btn b-call" style="padding:5px 10px; font-size:11.5px;">📤 Exportar CSV</button>
@@ -2466,7 +2466,7 @@
           <tr><td><strong>🩷 Martha Benítez</strong></td><td><code>martha</code></td><td><code>mb2026</code></td><td>Solo su ruta + su GPS</td></tr>
           <tr><td><strong>🩵 Deivis Balza</strong></td><td><code>deivis</code></td><td><code>db2026</code></td><td>Solo su ruta + su GPS</td></tr>
           <tr style="background:#f5f3ff;"><td><strong>🧪 Gestor Prueba (QA)</strong></td><td><code>prueba</code></td><td><code>test2026</code></td><td>Aislado (No suma KPIs/Excel)</td></tr>
-          <tr style="background:#eef2ff;"><td><strong>🔍 Auditoría Integral</strong></td><td><code>auditoria</code></td><td><code>audit2026</code></td><td>Solo lectura + Alertas y Estadísticas</td></tr>
+          <tr style="background:#eef2ff;"><td><strong>📊 Consulta e Indicadores</strong></td><td><code>auditoria</code></td><td><code>audit2026</code></td><td>Solo lectura + Alertas y Estadísticas</td></tr>
         </tbody>
       </table>
       <div style="margin-top:12px; text-align:right;">
@@ -2987,7 +2987,7 @@
       'ngaitanm':    { pass: '1234',        rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Néstor Gaitán (Supervisor)', userRutero: 'ngaitanm' },
       'prueba':      { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', userRutero: 'pruebas' },
       'pruebas':     { pass: '1234',        rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', userRutero: 'pruebas' },
-      'auditoria':   { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Auditoría & Control Calidad', userRutero: 'auditoria' }
+      'auditoria':   { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Coordinación e Indicadores', userRutero: 'auditoria' }
     };
 
     function generarOpcionesHorarias() {
@@ -3434,7 +3434,7 @@
         if (msgEl) msgEl.textContent = '⚠️ Tu dispositivo o navegador no soporta geolocalización GPS.';
         return;
       }
-      if (msgEl) msgEl.textContent = '⏳ Verificando señal satelital GPS...';
+      if (msgEl) msgEl.textContent = '⏳ Verificando ubicación para el mapa...';
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           document.getElementById('gpsRequiredOverlay').classList.add('hidden');
@@ -3442,7 +3442,7 @@
         },
         (err) => {
           if (msgEl) {
-            msgEl.innerHTML = '🚨 <strong>El GPS sigue desactivado o bloqueado.</strong><br/>Por favor enciende la Ubicación en la barra superior de tu teléfono o permite el acceso en el navegador y vuelve a intentar.';
+            msgEl.innerHTML = '📍 <strong>La ubicación aún no está activa.</strong><br/>Activa la ubicación en la barra superior de tu teléfono o permite el acceso en el navegador y vuelve a intentar.';
           }
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -3473,7 +3473,7 @@
 
       if (!('geolocation' in navigator)) {
         document.getElementById('gpsRequiredOverlay').classList.remove('hidden');
-        banner.textContent = '⚠️ Este navegador no soporta GPS en vivo.';
+        banner.textContent = '⚠️ Este navegador no soporta ubicación en mapa.';
         return;
       }
 
@@ -3495,7 +3495,7 @@
 
 
 
-          banner.innerHTML = `📍 <strong>Ubicación lista</strong> (${horaAhora})`;
+          banner.innerHTML = `📍 <strong>Mapa de ruta listo</strong> (${horaAhora})`;
 
           const ahoraMs = Date.now();
           if (navigator.onLine && ahoraMs - ultimoEnvioGps > 30000) {
@@ -3517,7 +3517,7 @@
         },
         (err) => {
           document.getElementById('gpsRequiredOverlay').classList.remove('hidden');
-          banner.textContent = '🚨 GPS desactivado: Enciende tu ubicación para trabajar en terreno.';
+          banner.textContent = '📍 Activa la ubicación en tu teléfono para visualizar tu ruta en el mapa.';
         },
         { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
       );
@@ -3643,7 +3643,7 @@
         if (secNov) secNov.classList.add('hidden');
         if (secMil) secMil.classList.add('hidden');
         if (secRut) secRut.classList.remove('hidden');
-        document.getElementById('headerTitle').textContent = '🏛️ GESTIÓN CATASTRAL • Aumentos, Novedades y Seguimiento';
+        document.getElementById('headerTitle').textContent = '🏛️ GESTIÓN CATASTRAL • Actualización Catastral y Novedades';
         inicializarModuloRutero(sesionActual);
         reportarActividadRuteroAlMapa('Ingresó a sección GESTIONRUTERO');
       } else if (moduloTrabajoActual === 'NOVEDAD_GESTOR') {
@@ -3653,7 +3653,7 @@
         if (secRut) secRut.classList.add('hidden');
         if (secMil) secMil.classList.add('hidden');
         if (secNov) secNov.classList.remove('hidden');
-        document.getElementById('headerTitle').textContent = '📸 Novedad Gestor • Control de Jornada y Reportes GPS';
+        document.getElementById('headerTitle').textContent = '📸 Novedad Gestor • Registro de Jornada y Novedades en Ruta';
         inicializarModuloNovedadGestor();
         reportarActividadRuteroAlMapa('En sección Novedad Gestor');
       } else if (moduloTrabajoActual === 'MI_MILLA_EXTRA') {
@@ -3744,7 +3744,7 @@
           document.getElementById('seccionCronometro').classList.remove('hidden');
           document.getElementById('barraMapa2Terreno').classList.remove('hidden');
           actualizarChipsUsuarioMapa('JUAN CAMILO MORA RENGIFO', false);
-          document.getElementById('headerTitle').textContent = '🛡️ Supervisión General & GPS • GESTIONPQR';
+          document.getElementById('headerTitle').textContent = '🛡️ Coordinación Operativa y Rutas • GESTIONPQR';
         } else {
           // Vista exclusiva simplificada para Gestor Individual en Terreno
           sel.value = ses.perfil;
@@ -3776,7 +3776,7 @@
         sel.value = 'JUAN CAMILO MORA RENGIFO';
         sel.classList.remove('hidden');
         actualizarChipsUsuarioMapa('JUAN CAMILO MORA RENGIFO', false);
-        badgeFijo.textContent = `🔍 AUDITORÍA (SOLO LECTURA)`;
+        badgeFijo.textContent = `📊 CONSULTA E INDICADORES`;
         badgeFijo.style.background = '#312e81';
         badgeFijo.style.borderColor = '#818cf8';
         badgeFijo.classList.remove('hidden');
@@ -3799,7 +3799,7 @@
         document.getElementById('contadorEjecutadosPorGestor').classList.add('hidden');
         document.getElementById('seccionCronometro').classList.remove('hidden');
         document.getElementById('barraMapa2Terreno').classList.remove('hidden');
-        document.getElementById('headerTitle').textContent = '🔍 Consola de Auditoría Integral & Control • GESTIONPQR';
+        document.getElementById('headerTitle').textContent = '📊 Consola de Indicadores y Gestión Operativa • GESTIONPQR';
         cambiarModo('ESCRITORIO');
       } else {
         bloqueoTerreno = false;
@@ -3829,7 +3829,7 @@
         document.getElementById('contadorEjecutadosPorGestor').classList.remove('hidden');
         document.getElementById('seccionCronometro').classList.remove('hidden');
         document.getElementById('barraMapa2Terreno').classList.remove('hidden');
-        document.getElementById('headerTitle').textContent = '🖥️ Consola Despacho Inteligente • GESTIONPQR';
+        document.getElementById('headerTitle').textContent = '🖥️ Consola de Programación y Rutas • GESTIONPQR';
         cambiarModo('ESCRITORIO');
       }
 
@@ -4517,7 +4517,7 @@ Nota rápida (opcional):`,
       const operadorNombre = sesionActual ? sesionActual.nombreDisplay : (c['Funcionario Asignado'] || 'Gestor');
       const nuevoIntento = Number(c['Intentos_Llamada'] || 0) + 1;
       const distM = obtenerDistanciaGestorAPredio(c);
-      const selloGeo = (distM !== null && !isNaN(distM)) ? `GPS a ${distM} m` : 'Sin GPS';
+      const selloGeo = (distM !== null && !isNaN(distM)) ? `GPS a ${distM} m` : 'Sin distancia calc.';
 
       const descripcionDefecto = motivo === 'CERRADO'
         ? 'Predio cerrado al momento de la visita en terreno.'
@@ -5035,14 +5035,14 @@ Nota rápida (opcional):`,
 
         const popupGps = `
           <div style="font-family:Inter,sans-serif; min-width:210px;">
-            <span style="background:${colorMoto}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">📡 GPS EN VIVO</span>${badgeModHtml}<br/>
-            <strong style="display:inline-block; margin-top:4px; font-size:13px;">${esGestorIndividual ? 'Tu Ubicación Actual' : nombreCorto}</strong><br/>
-            <span style="font-size:11.5px; color:#475569;">🕒 Último reporte: ${sanitizarTexto(g.actualizado || 'Ahora')}</span>
+            <span style="background:${colorMoto}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">📍 EN RUTA</span>${badgeModHtml}<br/>
+            <strong style="display:inline-block; margin-top:4px; font-size:13px;">${esGestorIndividual ? 'Tu punto en ruta' : nombreCorto}</strong><br/>
+            <span style="font-size:11.5px; color:#475569;">🕒 Actualizado: ${sanitizarTexto(g.actualizado || 'Ahora')}</span>
             ${detalleActHtml}
             ${esAuditoria ? `
               <div style="margin-top:8px; padding-top:7px; border-top:1px solid #e2e8f0;">
                 <button type="button" onclick="retirarGpsUsuarioAuditoria('${gKeySafe}')" style="background:#dc2626; color:#fff; border:none; padding:5px 9px; border-radius:7px; font-size:11px; font-weight:800; cursor:pointer; width:100%;">
-                  🗑️ Retirar moto del GPS
+                  🗑️ Quitar punto del mapa
                 </button>
               </div>
             ` : ''}
@@ -5088,7 +5088,7 @@ Nota rápida (opcional):`,
                 ${sesionActual && sesionActual.rol === 'ESCRITORIO'
                   ? `<button onclick="abrirDrawer('${casoSafe}', false)" style="background:#0284c7; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📅 Agendar desde Oficina</button>`
                   : (sesionActual && sesionActual.rol === 'AUDITORIA'
-                      ? `<button onclick="verCasoDesdeMapa('${casoSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">👁️ Auditar Caso</button>`
+                      ? `<button onclick="verCasoDesdeMapa('${casoSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">👁️ Ver Caso</button>`
                       : `<button onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" style="background:#059669; color:#fff; border:none; padding:4px 7px; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">⚡ Ejecutar Ya</button>
                          <button onclick="abrirDrawer('${casoSafe}', 'TERRENO_OPORTUNIDAD')" style="background:#d97706; color:#fff; border:none; padding:4px 7px; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">📅 Agendar</button>
                          <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'CERRADO')" style="background:#475569; color:#fff; border:none; padding:4px 6px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;">🔒 Cerrado</button>
@@ -5455,7 +5455,7 @@ Nota rápida (opcional):`,
         return;
       }
 
-      if (!silencioso) setSync('warn', 'Sincronizando en vivo...');
+      if (!silencioso) setSync('warn', 'Actualizando información...');
       try {
         const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
         const rawData = await res.json();
@@ -5749,7 +5749,7 @@ Nota rápida (opcional):`,
         const distFmt = formatearDistancia(distM);
         const distHtml = distFmt
           ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>`
-          : `<span style="font-size:11px; color:#94a3b8;">${c['Estado Gestion'] === 'Ejecutado' ? 'Completada' : 'Sin GPS'}</span>`;
+          : `<span style="font-size:11px; color:#94a3b8;">${c['Estado Gestion'] === 'Ejecutado' ? 'Completada' : 'Sin distancia calc.'}</span>`;
 
         const casoSafe = sanitizarTexto(c['Caso']);
         return `
@@ -5804,9 +5804,9 @@ Nota rápida (opcional):`,
       if (!gpsActual) return;
 
       const nombreCorto = keyNorm.split(' ').slice(0, 2).join(' ');
-      if (!confirm(`¿Retirar la moto GPS de ${nombreCorto} del mapa de Auditoría?
+      if (!confirm(`¿Quitar el punto de ${nombreCorto} del mapa?
 
-Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cuando el gestor real georreferencie en su zona.`)) {
+Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         return;
       }
 
@@ -5818,7 +5818,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
       localStorage.setItem('gestionpqr_gps_retirados_auditoria', JSON.stringify(gpsRetiradosAuditoria));
       delete gpsGestores[keyNorm];
       renderAll();
-      setSync('ok', `🗑️ GPS de ${nombreCorto} retirado de Auditoría (se reactivará al georreferenciar en terreno)`);
+      setSync('ok', `📍 Punto de ${nombreCorto} retirado del mapa`);
 
       if (navigator.onLine) {
         try {
@@ -6235,7 +6235,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
       const elGeo = document.getElementById('sla-geocerca-ok');
       if (elGeo) {
         elGeo.textContent = `${pctGeo}%`;
-        document.getElementById('sla-geocerca-sub').textContent = `${conGeocercaOk.length} en punto (<150m) • ${conGeocercaFuera.length} fuera`;
+        document.getElementById('sla-geocerca-sub').textContent = `${conGeocercaOk.length} en predio • ${conGeocercaFuera.length} fuera`;
       }
 
       // Cumplimiento ANS <= 6 días hábiles
@@ -6412,7 +6412,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
         hallazgos.push({
           nivel: 'warn',
           caso: c['Caso'],
-          msg: `📍 <strong>Cierre fuera de geocerca (&gt;150m):</strong> Caso #${sanitizarTexto(c['Caso'])} cerrado por ${gCorto} (${sanitizarTexto(c['Barrio'])}).`
+          msg: `📍 <strong>Cierre con distancia de referencia mayor a 150m:</strong> Caso #${sanitizarTexto(c['Caso'])} cerrado por ${gCorto} (${sanitizarTexto(c['Barrio'])}).`
         });
       });
 
@@ -6457,7 +6457,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
                 <button type="button" onclick="document.getElementById('buscador').value='${sanitizarTexto(h.caso)}'; renderAll();" class="btn b-dark" style="padding:4px 8px; font-size:11px;">🔎 Ver Caso</button>
               </div>
             `).join('')
-          : '<div style="text-align:center; color:#059669; font-weight:700; padding:24px;">✅ Excelente: No hay casos vencidos, ni agendados sin foto, ni cierres fuera de geocerca.</div>';
+          : '<div style="text-align:center; color:#059669; font-weight:700; padding:24px;">✅ Excelente: Todos los casos están al día, con evidencia completa y sin novedades pendientes.</div>';
       }
     }
 
@@ -6650,7 +6650,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
               <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn b-map">🗺️ Mapa</a>
 
               ${sesionActual && sesionActual.rol === 'AUDITORIA' ? `
-                <button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-call" style="background:#eef2ff; color:#312e81; border:1px solid #c7d2fe;">👁️ Auditar Detalle</button>
+                <button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-call" style="background:#eef2ff; color:#312e81; border:1px solid #c7d2fe;">👁️ Ver Detalle</button>
               ` : `
                 ${esOportunidad ? `
                   <button onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" class="btn b-green" title="Capturar y marcar ejecutado ahora mismo con GPS">⚡ Ejecutar Ya</button>
@@ -6796,7 +6796,7 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
           'Orden_Ruta': c['Orden Ruta'],
           'Estado_Gestion': c['Estado Gestion'],
           'Hora_Ejecucion_Terreno': c['Hora_Ejecucion'] || '',
-          'Validacion_Geocerca': String(c['Observacion'] || '').includes('Geocerca OK') ? 'EN EL PUNTO (<150m)' : (String(c['Observacion'] || '').includes('fuera de radio') ? 'FUERA DE RADIO (>150m)' : ''),
+          'Referencia_Punto_Visita': String(c['Observacion'] || '').includes('Geocerca OK') ? 'EN EL PREDIO' : (String(c['Observacion'] || '').includes('fuera de radio') ? 'REFERENCIA EXTERNA' : ''),
           'Intentos_Llamada': c['Intentos_Llamada'] || 0,
           'Cantidad_Fotos_Evidencia': obtenerUrlsEvidenciaExistentes(c).length,
           'Evidencia_Llamada_URL': c['Evidencia_URL'] || '',
@@ -6839,12 +6839,12 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
     function obtenerSelloGeocercaEjecucion(c) {
       const distM = obtenerDistanciaGestorAPredio(c);
       if (distM === null || distM === undefined || isNaN(distM)) {
-        return '[GPS: Sin señal satelital al cerrar]';
+        return '[Cierre registrado en ruta]';
       }
       if (distM <= 150) {
-        return `[🎯 EN EL PUNTO • Geocerca OK: ${distM} m]`;
+        return `[🎯 Visita completada en predio (${distM} m)]`;
       }
-      return `[⚠️ Cierre fuera de radio: ${distM} m del predio]`;
+      return `[📍 Visita completada (${distM} m del punto de referencia)]`;
     }
 
     async function marcarEjecutadaRapido(id) {
@@ -7181,7 +7181,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
     async function guardarCaso() {
       if (!current) return;
       if (sesionActual && sesionActual.rol === 'AUDITORIA') {
-        alert('🔍 Perfil de Auditoría en modo Solo Lectura: No se permiten modificaciones en la base operativa.');
+        alert('📊 Perfil en modo Consulta: No se permiten modificaciones en la base operativa.');
         return;
       }
       const est = document.getElementById('dr-estado').value;
@@ -8551,7 +8551,7 @@ function actualizarEstadoRed(online) {
           lat: null,
           lng: null,
           coordsTexto: 'Sin señal GPS (Modo Offline / QA)',
-          direccionTexto: 'Ubicación satelital no disponible en este instante'
+          direccionTexto: 'Ubicación de referencia no disponible en este momento'
         };
       }
 
@@ -8674,7 +8674,7 @@ function actualizarEstadoRed(online) {
         const geo = await obtenerCoordenadasYDireccionActual();
         pill.innerHTML = geo.lat
           ? `🟢 <strong>GPS Listo</strong> • 📍 ${sanitizarTexto(geo.direccionTexto.slice(0, 48))}`
-          : `⚠️ Sin GPS activo (Se guardará con sello de hora)`;
+          : `⚠️ Sin distancia calc. activo (Se guardará con sello de hora)`;
       }
     }
 
@@ -8721,7 +8721,7 @@ function actualizarEstadoRed(online) {
         ? (sesionActual.perfil !== 'TODOS' && sesionActual.perfil !== 'SUPERVISOR' ? sesionActual.perfil : sesionActual.nombreDisplay)
         : 'GESTOR';
 
-      setSync('warn', '📍 Geolocalizando dirección y estampando marca de agua en la foto...');
+      setSync('warn', '📍 Preparando fotografía con fecha, hora y dirección...');
       const geo = await obtenerCoordenadasYDireccionActual();
 
       if (modoCapturaNovedadActual.categoria === 'JORNADA') {
@@ -8756,7 +8756,7 @@ function actualizarEstadoRed(online) {
         reportarActividadRuteroAlMapa(`${hitoDef.titulo} (${horaStr.slice(0, 5)})`);
         enviarRegistroNovedadGestorNube(reg);
         renderSeccionNovedadGestor();
-        setSync('ok', `✅ ${hitoDef.titulo} registrado con marca de agua GPS (${horaStr.slice(0, 5)})`);
+        setSync('ok', `✅ ${hitoDef.titulo} registrado (${horaStr.slice(0, 5)})`);
       } else {
         const tipoNov = document.getElementById('ngTipoSeleccionado').value || 'NOVEDAD';
         const fotoEstampada = await estamparMarcaDeAguaEnFoto(file, {
@@ -8853,10 +8853,10 @@ function actualizarEstadoRed(online) {
       document.getElementById('ngDescripcionNovedad').value = '';
       limpiarFotoNovedadOperativa();
       btn.disabled = false;
-      btn.textContent = '💾 Registrar Novedad con Ubicación y Sello GPS';
+      btn.textContent = '💾 Registrar Novedad';
 
       renderSeccionNovedadGestor();
-      setSync('ok', `✅ Novedad "${tipoNov}" registrada con sello GPS y dirección ✔`);
+      setSync('ok', `✅ Novedad "${tipoNov}" registrada ✔`);
     }
 
     function enviarRegistroNovedadGestorNube(reg) {
