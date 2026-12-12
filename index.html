@@ -1019,6 +1019,17 @@
           <div id="btnsAlertaProximidadGps" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
         </div>
 
+        <!-- CONTADOR EN VIVO DE NOVEDADES EN SITIO (CERRADO / DESOCUPADO / NO ATIENDE) -->
+        <div id="barraConteoNovedadesTerreno" style="padding:7px 14px; background:#fff7ed; border-bottom:1px solid #fed7aa; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px;">
+          <span style="font-weight:800; color:#9a3412;">🚪 Novedades en Sitio (Terreno):</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <span style="background:#fff; border:1px solid #fdba74; color:#9a3412; padding:2px 9px; border-radius:99px; font-weight:800;">🔒 Cerrado: <strong id="cnt-nov-cerrado">0</strong></span>
+            <span style="background:#fff; border:1px solid #fdba74; color:#9a3412; padding:2px 9px; border-radius:99px; font-weight:800;">🏚️ Desocupado: <strong id="cnt-nov-desocupado">0</strong></span>
+            <span style="background:#fff; border:1px solid #fdba74; color:#9a3412; padding:2px 9px; border-radius:99px; font-weight:800;">📵 No atiende: <strong id="cnt-nov-noatiende">0</strong></span>
+            <span style="background:#9a3412; color:#fff; padding:2px 9px; border-radius:99px; font-weight:800;">Total: <strong id="cnt-nov-total">0</strong></span>
+          </div>
+        </div>
+
         <!-- BARRA MAPA 2: OPORTUNIDADES POR AGENDAR EN ZONA (SOLO TERRENO) -->
         <div id="barraMapa2Terreno" class="mapa2-bar hidden">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -3047,7 +3058,9 @@
       btns.innerHTML = `
         <button type="button" onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" class="btn b-green" style="padding:5px 9px; font-size:11px; border:1px solid #fff;">⚡ Capturar y Ejecutar Ya</button>
         <button type="button" onclick="agendarExpressEnTerreno('${casoSafe}', 'AGENDAR_HOY')" class="btn b-amber" style="padding:5px 9px; font-size:11px;">📅 Agendar Hoy</button>
-        <button type="button" onclick="registrarVisitaFallidaTerreno('${casoSafe}')" class="btn b-call" style="padding:5px 9px; font-size:11px;">🚪 Nadie en casa</button>
+        <button type="button" onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'CERRADO')" class="btn b-call" style="padding:5px 8px; font-size:11px;">🔒 Cerrado</button>
+        <button type="button" onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'DESOCUPADO')" class="btn b-call" style="padding:5px 8px; font-size:11px;">🏚️ Desocupado</button>
+        <button type="button" onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'NO ATIENDE')" class="btn b-call" style="padding:5px 8px; font-size:11px;">📵 No atiende</button>
       `;
       box.classList.remove('hidden');
     }
@@ -3137,22 +3150,12 @@ Nota rápida (opcional):`,
       }
     }
 
-    // 5. Registro de Visita Fallida / Predio Cerrado desde Terreno
-    async function registrarVisitaFallidaTerreno(id) {
+    // 5. Registro Directo en 1 Toque desde Terreno (Sin abrir ventanas): Cerrado / Desocupado / No atiende
+    async function registrarNovedadTerrenoDirecto(id, motivoRaw) {
       const c = casos.find(x => String(x['Caso']) === String(id));
       if (!c) return;
+      const motivo = String(motivoRaw || 'CERRADO').toUpperCase().trim();
 
-      const obsRaw = prompt(
-        `🚪 REGISTRAR VISITA EN SITIO • NADIE EN CASA
-Caso #${c['Caso']} (${c['Dirección']})
-
-Se dejará constancia GPS de tu visita presencial y se sumará +1 intento de contacto para respaldo ante Veolia.
-Detalle de la novedad:`,
-        'Se pasó por el predio en ruta, se timbró pero no se encontró nadie en casa / predio cerrado.'
-      );
-      if (obsRaw === null) return;
-
-      const nota = String(obsRaw).replace(/[<>"']/g, '').trim() || 'Predio cerrado / nadie en casa.';
       const hoy = obtenerFechaLocalISO(0);
       const horaNowStr = new Date().toTimeString().slice(0, 5);
       const operadorNombre = sesionActual ? sesionActual.nombreDisplay : (c['Funcionario Asignado'] || 'Gestor');
@@ -3160,7 +3163,11 @@ Detalle de la novedad:`,
       const distM = obtenerDistanciaGestorAPredio(c);
       const selloGeo = (distM !== null && !isNaN(distM)) ? `GPS a ${distM} m` : 'Sin GPS';
 
-      const registro = `[VISITA FALLIDA TERRENO • Intento ${nuevoIntento} • ${hoy} ${horaNowStr} • ${operadorNombre} • ${selloGeo}]: ${nota}`;
+      const descripcionDefecto = motivo === 'CERRADO'
+        ? 'Predio cerrado al momento de la visita en terreno.'
+        : (motivo === 'DESOCUPADO' ? 'Predio desocupado / sin habitantes.' : 'Se timbró / llamó en el predio pero no atiende.');
+
+      const registro = `[NOVEDAD TERRENO: ${motivo} • Intento ${nuevoIntento} • ${hoy} ${horaNowStr} • ${operadorNombre} • ${selloGeo}]: ${descripcionDefecto}`;
       const obsPrev = String(c['Observacion'] || '').trim();
       const obsFinal = obsPrev ? `${obsPrev} | ${registro}` : registro;
 
@@ -3179,7 +3186,7 @@ Detalle de la novedad:`,
       };
 
       const res = await enviarPayloadConRespaldoOffline(payload, c);
-      setSync(res.offline ? 'warn' : 'ok', `🚪 Visita fallida registrada en Caso #${c['Caso']} (${selloGeo}) ✔`);
+      setSync(res.offline ? 'warn' : 'ok', `🚪 "${motivo}" guardado en Caso #${c['Caso']} (${selloGeo}) ✔`);
     }
 
     function toggleMapaCalor() {
@@ -3714,7 +3721,9 @@ Detalle de la novedad:`,
                 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p['Dirección'] + ', ' + p['Barrio'] + ', Cali, Colombia')}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 7px; border-radius:6px; text-decoration:none; font-size:10.5px; font-weight:700;">🗺️ Ir</a>
                 <button onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" style="background:#059669; color:#fff; border:none; padding:4px 7px; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">⚡ Ejecutar Ya</button>
                 <button onclick="abrirDrawer('${casoSafe}', 'TERRENO_OPORTUNIDAD')" style="background:#d97706; color:#fff; border:none; padding:4px 7px; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">📅 Agendar</button>
-                <button onclick="registrarVisitaFallidaTerreno('${casoSafe}')" style="background:#475569; color:#fff; border:none; padding:4px 7px; border-radius:6px; font-size:10.5px; font-weight:700; cursor:pointer;">🚪 Nadie</button>
+                <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'CERRADO')" style="background:#475569; color:#fff; border:none; padding:4px 6px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;">🔒 Cerrado</button>
+                <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'DESOCUPADO')" style="background:#64748b; color:#fff; border:none; padding:4px 6px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;">🏚️ Desocupado</button>
+                <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'NO ATIENDE')" style="background:#334155; color:#fff; border:none; padding:4px 6px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;">📵 No atiende</button>
               </div>
             </div>
           `;
@@ -4637,6 +4646,25 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
         return dA.localeCompare(dB);
       });
 
+      // Conteo en vivo de Novedades en Sitio desde Terreno (Cerrado / Desocupado / No atiende)
+      let cntCerrado = 0;
+      let cntDesocupado = 0;
+      let cntNoAtiende = 0;
+      base.forEach(c => {
+        const obsUp = String(c['Observacion'] || '').toUpperCase();
+        if (obsUp.includes('NOVEDAD TERRENO: CERRADO') || obsUp.includes('VISITA FALLIDA TERRENO')) cntCerrado++;
+        if (obsUp.includes('NOVEDAD TERRENO: DESOCUPADO')) cntDesocupado++;
+        if (obsUp.includes('NOVEDAD TERRENO: NO ATIENDE')) cntNoAtiende++;
+      });
+      const elNovC = document.getElementById('cnt-nov-cerrado');
+      const elNovD = document.getElementById('cnt-nov-desocupado');
+      const elNovN = document.getElementById('cnt-nov-noatiende');
+      const elNovT = document.getElementById('cnt-nov-total');
+      if (elNovC) elNovC.textContent = cntCerrado;
+      if (elNovD) elNovD.textContent = cntDesocupado;
+      if (elNovN) elNovN.textContent = cntNoAtiende;
+      if (elNovT) elNovT.textContent = cntCerrado + cntDesocupado + cntNoAtiende;
+
       const esSupervisorOEscritorio = sesionActual && (sesionActual.rol === 'ESCRITORIO' || sesionActual.perfil === 'SUPERVISOR');
       const puedeVerMapa2 = esGestorIndividualTerreno || esSupervisorOEscritorio;
       const gestorObjetivoMapa2 = esGestorIndividualTerreno ? sesionActual.perfil : g;
@@ -4976,13 +5004,18 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
         });
       });
 
-      // B3. Trazabilidad de visitas presenciales fallidas ("Nadie en casa") desde Mapa 2
-      reales.filter(c => String(c['Observacion'] || '').toUpperCase().includes('VISITA FALLIDA TERRENO')).forEach(c => {
+      // B3. Trazabilidad de novedades en sitio (Cerrado / Desocupado / No atiende) desde Terreno
+      reales.filter(c => {
+        const o = String(c['Observacion'] || '').toUpperCase();
+        return o.includes('NOVEDAD TERRENO:') || o.includes('VISITA FALLIDA TERRENO');
+      }).forEach(c => {
         const gCorto = sanitizarTexto(String(c['Funcionario Asignado'] || '').split(' ')[0]);
+        const oUp = String(c['Observacion'] || '').toUpperCase();
+        const tipoNov = oUp.includes('DESOCUPADO') ? '🏚️ Desocupado' : (oUp.includes('NO ATIENDE') ? '📵 No atiende' : '🔒 Cerrado');
         hallazgos.push({
           nivel: 'info',
           caso: c['Caso'],
-          msg: `🚪 <strong>Presencia GPS sin contacto en sitio:</strong> <strong>${gCorto}</strong> pasó por Caso #${sanitizarTexto(c['Caso'])} (${sanitizarTexto(c['Barrio'])}) pero el predio estaba cerrado / nadie en casa.`
+          msg: `🚪 <strong>Novedad en Sitio (${tipoNov}):</strong> <strong>${gCorto}</strong> reportó Caso #${sanitizarTexto(c['Caso'])} (${sanitizarTexto(c['Barrio'])}) con sello GPS.`
         });
       });
 
@@ -5244,7 +5277,9 @@ Se limpiará el punto actual de prueba y volverá a aparecer automáticamente cu
                   <button onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" class="btn b-green" title="Capturar y marcar ejecutado ahora mismo con GPS">⚡ Ejecutar Ya</button>
                   <button onclick="agendarExpressEnTerreno('${casoSafe}', 'AGENDAR_HOY')" class="btn b-amber" title="Agendar hoy en 1 clic sin foto obligatoria">📅 Agendar Hoy</button>
                   <button onclick="abrirDrawer('${casoSafe}', 'TERRENO_OPORTUNIDAD')" class="btn b-dark" style="background:#d97706;" title="Elegir fecha, jornada u hora específica">🕒 Elegir Hora</button>
-                  <button onclick="registrarVisitaFallidaTerreno('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar visita presencial sin nadie en casa">🚪 Nadie en casa</button>
+                  <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'CERRADO')" class="btn b-call" style="border:1px solid #cbd5e1; padding:6px 8px;" title="Marcar predio Cerrado">🔒 Cerrado</button>
+                  <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'DESOCUPADO')" class="btn b-call" style="border:1px solid #cbd5e1; padding:6px 8px;" title="Marcar predio Desocupado">🏚️ Desocupado</button>
+                  <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'NO ATIENDE')" class="btn b-call" style="border:1px solid #cbd5e1; padding:6px 8px;" title="Marcar No atiende en predio">📵 No atiende</button>
                 ` : ''}
                 ${esTerreno && est === 'Agendado' && (!sesionActual || sesionActual.perfil === 'SUPERVISOR') ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir fecha, hora, gestor o datos de esta cita">✏️ Modificar</button>` : ''}
                 ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
