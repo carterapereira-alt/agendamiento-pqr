@@ -1675,7 +1675,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v95)
+          🔄 Actualizar App (v96)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -6324,9 +6324,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const esGestorIndividualTerreno = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
       const hoyISO = obtenerFechaLocalISO(0);
       if (esGestorIndividualTerreno) {
-        const inpRuta = document.getElementById('fechaRuta');
         const inpEjec = document.getElementById('fechaEjecutadas');
-        if (inpRuta) inpRuta.value = hoyISO;
         if (inpEjec) inpEjec.value = hoyISO;
         mostrarEjecEnMapa = true;
       }
@@ -6462,7 +6460,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       // Si el Supervisor entra en "Hoy" y hoy tiene 0 citas programadas pero sí existen rutas agendadas activas en la base,
       // mostrar automáticamente todas las rutas agendadas activas en el mapa para que nunca vea el mapa vacío.
-      if (sesionActual && sesionActual.perfil === 'SUPERVISOR' && fFecha === hoyISO && rutaActiva.length === 0 && agend.length > 0) {
+      if (sesionActual && sesionActual.rol === 'TERRENO' && fFecha === hoyISO && rutaActiva.length === 0 && agend.length > 0) {
         fFecha = '';
         const inpR = document.getElementById('fechaRuta');
         if (inpR) inpR.value = '';
@@ -8959,7 +8957,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v95=" + Date.now());
+      window.location.replace(window.location.pathname + "?v96=" + Date.now());
     }
   
 
