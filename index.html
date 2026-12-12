@@ -1675,7 +1675,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v97)
+          🔄 Actualizar App (v98)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -5910,10 +5910,13 @@ Nota rápida (opcional):`,
         let ultimoErr = null;
         for (let intento = 1; intento <= 3; intento++) {
           try {
-            const sep = API_URL.includes('?') ? '&' : '?';
-            const res = await fetch(`${API_URL}${sep}t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            rawData = await res.json();
+            const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
+            const txtResp = await res.text();
+            try {
+              rawData = JSON.parse(txtResp);
+            } catch (parseErr) {
+              throw new Error('Apps Script devolvió HTML en vez de JSON (verifica implementación o permisos)');
+            }
             break;
           } catch (errInt) {
             ultimoErr = errInt;
@@ -5993,7 +5996,8 @@ Nota rápida (opcional):`,
         cargarCacheLocalCasos();
         actualizarIndicadorRedYCola();
         if (navigator.onLine) {
-          setSync('warn', `⚠️ Demora en Google Sheets (${casos.length} casos en caché) • Reintentando...`);
+          const detalleErr = e && e.message ? ` [${e.message}]` : '';
+          setSync('warn', `⚠️ Reintentando Google Sheets (${casos.length} en caché)${detalleErr}...`);
           setTimeout(() => cargarDatos(true), 5000);
         } else {
           setSync('warn', `📴 Modo Sin Señal • Trabajando con ${casos.length} casos locales`);
@@ -8975,7 +8979,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v97=" + Date.now());
+      window.location.replace(window.location.pathname + "?v98=" + Date.now());
     }
   
 
