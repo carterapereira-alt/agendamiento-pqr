@@ -1784,7 +1784,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v102)
+          🔄 Actualizar App (v104)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1841,7 +1841,7 @@
           <button id="btnExportarExcel" type="button" onclick="cerrarMenuHerramientasTop(); exportarReporteExcel()" class="tools-dd-item solo-reporte-escritorio">📤 Descargar Reporte Excel</button>
           <button id="btnRecuperarDrive" type="button" onclick="cerrarMenuHerramientasTop(); recuperarFotosDesdeDrive()" class="tools-dd-item">🔗 Recuperar Fotos Drive</button>
           <button type="button" onclick="cerrarMenuHerramientasTop(); descargarCopiaOfflineHtml()" class="tools-dd-item" style="color:#0369a1;">✈️ Guardar App Modo Avión</button>
-          <button id="btnCredenciales" type="button" onclick="cerrarMenuHerramientasTop(); document.getElementById('modalCredenciales').classList.remove('hidden')" class="tools-dd-item">🔑 Usuarios y Contraseñas</button>
+          <button id="btnCredenciales" type="button" onclick="cerrarMenuHerramientasTop(); abrirModalGestionUsuariosEscritorio()" class="tools-dd-item solo-reporte-escritorio">👥 Usuarios y Placas</button>
           <button id="btnCrearPrueba" type="button" onclick="cerrarMenuHerramientasTop(); crearCasoDePrueba()" class="tools-dd-item qa-item">🧪 + Crear Caso Prueba (QA)</button>
           <div class="tools-dd-divider"></div>
           <button type="button" onclick="cerrarMenuHerramientasTop(); cerrarSesion()" class="tools-dd-item" style="color:#dc2626;">🚪 Cerrar Sesión</button>
@@ -2974,31 +2974,72 @@
     </div>
   </div>
 
-  <!-- MODAL CREDENCIALES DE ACCESO -->
+  <!-- MODAL GESTIÓN DE USUARIOS, PLACAS Y CONFIGURACIÓN (SOLO MÓDULO ESCRITORIO) -->
   <div id="modalCredenciales" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <h3 style="font-size:16px; font-weight:800;">🔑 Usuarios y Contraseñas • GESTIONPQR</h3>
-        <button onclick="document.getElementById('modalCredenciales').classList.add('hidden')" style="border:none; background:none; font-size:20px; cursor:pointer;">&times;</button>
+    <div class="modal-box" style="max-width:760px; max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <div>
+          <h3 style="font-size:16.5px; font-weight:900; color:#0f172a;">👥 Administración de Usuarios, Contraseñas y Placas (Escritorio)</h3>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:2px;">Crea usuarios nuevos, asigna o edita su placa de moto/vehículo, cambia contraseñas o elimina cuentas.</p>
+        </div>
+        <button onclick="document.getElementById('modalCredenciales').classList.add('hidden')" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
       </div>
-      <p style="font-size:12px; color:var(--muted);">Todos ingresan al mismo enlace maestro. Al escribir <code>oficina</code>, el sistema exige el nombre completo de quien agenda:</p>
-      <table class="cred-table">
-        <thead>
-          <tr><th>Perfil</th><th>Usuario</th><th>Contraseña</th><th>Acceso</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>🖥️ Oficina / Escritorio</strong></td><td><code>oficina</code></td><td><code>gestion2026</code></td><td>Pide nombre obligatorio</td></tr>
-          <tr><td><strong>🛡️ Supervisor Terreno</strong></td><td><code>supervisor</code></td><td><code>sup2026</code></td><td>Mapa completo + GPS</td></tr>
-          <tr><td><strong>🔵 Juan Camilo Mora</strong></td><td><code>juancamilo</code></td><td><code>jc2026</code></td><td>Solo su ruta + su GPS</td></tr>
-          <tr><td><strong>🟢 Jeferson Toloza</strong></td><td><code>jeferson</code></td><td><code>jt2026</code></td><td>Solo su ruta + su GPS</td></tr>
-          <tr><td><strong>🟠 Eliana Ruiz</strong></td><td><code>eliana</code></td><td><code>er2026</code></td><td>Solo su ruta + su GPS</td></tr>
-          <tr><td><strong>🩷 Martha Benítez</strong></td><td><code>martha</code></td><td><code>mb2026</code></td><td>Solo su ruta + su GPS</td></tr>
-          <tr><td><strong>🩵 Deivis Balza</strong></td><td><code>deivis</code></td><td><code>db2026</code></td><td>Solo su ruta + su GPS</td></tr>
-          <tr style="background:#f5f3ff;"><td><strong>🧪 Gestor Prueba (QA)</strong></td><td><code>prueba</code></td><td><code>test2026</code></td><td>Aislado (No suma KPIs/Excel)</td></tr>
-          <tr style="background:#eef2ff;"><td><strong>📊 Consulta e Indicadores</strong></td><td><code>auditoria</code></td><td><code>audit2026</code></td><td>Solo lectura + Alertas y Estadísticas</td></tr>
-        </tbody>
-      </table>
-      <div style="margin-top:12px; text-align:right;">
+
+      <!-- Formulario Crear / Editar Usuario + Placa -->
+      <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:12px; font-weight:900; color:#0369a1; margin-bottom:8px;" id="tituloFormUsuarioAdmin">➕ Crear o Configurar Usuario y Placa</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:8px;">
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:3px;">USUARIO (LOGIN) *</label>
+            <input type="text" id="admUsrLogin" maxlength="25" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9._-]/g,'')" class="fc" placeholder="ej: carlosm" />
+          </div>
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:3px;">NOMBRE COMPLETO *</label>
+            <input type="text" id="admUsrNombre" maxlength="50" class="fc" placeholder="Ej: Carlos Mora" />
+          </div>
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:3px;">CONTRASEÑA *</label>
+            <input type="text" id="admUsrClave" maxlength="25" class="fc" placeholder="Ej: cm2026" />
+          </div>
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:3px;">PLACA MOTO / VEHÍCULO</label>
+            <input type="text" id="admUsrPlaca" maxlength="10" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')" class="fc" placeholder="Ej: ABC-12D" style="font-weight:800;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:3px;">ROL / ACCESO *</label>
+            <select id="admUsrRol" class="fc" style="font-weight:700;">
+              <option value="TERRENO">🛵 Gestor Terreno</option>
+              <option value="SUPERVISOR">🛡️ Supervisor Terreno</option>
+              <option value="ESCRITORIO">🖥️ Oficina / Escritorio</option>
+              <option value="AUDITORIA">📊 Consulta / Auditoría</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:7px; margin-top:10px;">
+          <button type="button" onclick="limpiarFormularioUsuarioAdmin()" class="btn b-call" style="padding:7px 12px;">Limpiar</button>
+          <button type="button" onclick="guardarUsuarioDesdeEscritorio()" class="btn b-green" style="padding:7px 14px;">💾 Guardar Usuario y Placa</button>
+        </div>
+      </div>
+
+      <!-- Listado de Usuarios Configurados -->
+      <div style="overflow-x:auto; max-height:310px; border:1px solid var(--border); border-radius:12px;">
+        <table class="cred-table" style="margin-top:0;">
+          <thead>
+            <tr>
+              <th>Nombre / Perfil</th>
+              <th>Usuario</th>
+              <th>Clave</th>
+              <th>Placa</th>
+              <th>Rol</th>
+              <th style="text-align:right;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyUsuariosAdmin"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:11px; color:#64748b;">* Los cambios se sincronizan con Google Sheets y aplican al iniciar sesión.</span>
         <button onclick="copiarTexto(window.location.origin + window.location.pathname, '🔗 Enlace único GESTIONPQR copiado')" class="btn b-dark">📋 Copiar Enlace Único</button>
       </div>
     </div>
@@ -3574,10 +3615,216 @@
       'dbalzas':     { pass: '1234',        rol: 'TERRENO',    perfil: 'DEIVIS BALZA', nombreDisplay: 'Deivis Balza', userRutero: 'dbalzas' },
       'nestor':      { pass: 'ng2026',      rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Néstor Gaitán (Supervisor)', userRutero: 'ngaitanm' },
       'ngaitanm':    { pass: '1234',        rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Néstor Gaitán (Supervisor)', userRutero: 'ngaitanm' },
-      'prueba':      { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', userRutero: 'pruebas' },
-      'pruebas':     { pass: '1234',        rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', userRutero: 'pruebas' },
+      'prueba':      { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', placa: '2026', userRutero: 'pruebas' },
+      'pruebas':     { pass: '1234',        rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', placa: '2026', userRutero: 'pruebas' },
       'auditoria':   { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Coordinación e Indicadores', userRutero: 'auditoria' }
     };
+
+
+    const KEY_USUARIOS_CUSTOM = 'gestionpqr_usuarios_custom_v1';
+    const KEY_USUARIOS_ELIMINADOS = 'gestionpqr_usuarios_eliminados_v1';
+    let usuariosCustomMap = JSON.parse(localStorage.getItem(KEY_USUARIOS_CUSTOM) || '{}');
+    let usuariosEliminadosSet = new Set(JSON.parse(localStorage.getItem(KEY_USUARIOS_ELIMINADOS) || '[]'));
+
+    function obtenerUsuariosActivos() {
+      const combinados = {};
+      Object.entries(USUARIOS_SISTEMA).forEach(([k, v]) => {
+        if (!usuariosEliminadosSet.has(k)) {
+          combinados[k] = { ...v, placa: v.placa || '' };
+        }
+      });
+      Object.entries(usuariosCustomMap).forEach(([k, v]) => {
+        if (!usuariosEliminadosSet.has(k) && v && v.activo !== false) {
+          combinados[k] = {
+            ...(combinados[k] || {}),
+            ...v,
+            placa: String(v.placa || '').toUpperCase().trim()
+          };
+        }
+      });
+      return combinados;
+    }
+
+    function sincronizarUsuariosDesdeNube(listaNube) {
+      if (!Array.isArray(listaNube) || !listaNube.length) return;
+      listaNube.forEach(u => {
+        const key = String(u.usuario || '').toLowerCase().trim();
+        if (!key) return;
+        if (u.activo === false) {
+          usuariosEliminadosSet.add(key);
+          delete usuariosCustomMap[key];
+        } else {
+          usuariosEliminadosSet.delete(key);
+          usuariosCustomMap[key] = {
+            pass: String(u.pass || '1234').trim(),
+            rol: u.rol === 'SUPERVISOR' ? 'TERRENO' : (u.rol || 'TERRENO'),
+            perfil: u.rol === 'SUPERVISOR' ? 'SUPERVISOR' : (u.rol === 'ESCRITORIO' || u.rol === 'AUDITORIA' ? 'TODOS' : String(u.perfil || u.nombreDisplay || key).toUpperCase().trim()),
+            nombreDisplay: String(u.nombreDisplay || key).trim(),
+            placa: String(u.placa || '').toUpperCase().trim(),
+            userRutero: key,
+            activo: true
+          };
+        }
+      });
+      localStorage.setItem(KEY_USUARIOS_CUSTOM, JSON.stringify(usuariosCustomMap));
+      localStorage.setItem(KEY_USUARIOS_ELIMINADOS, JSON.stringify(Array.from(usuariosEliminadosSet)));
+      if (!document.getElementById('modalCredenciales').classList.contains('hidden')) {
+        renderTablaUsuariosAdmin();
+      }
+    }
+
+    function abrirModalGestionUsuariosEscritorio() {
+      if (!esModoReporteEscritorioPermitido()) {
+        return alert('🖥️ La gestión de usuarios y placas solo está disponible desde el módulo de Escritorio.');
+      }
+      limpiarFormularioUsuarioAdmin();
+      renderTablaUsuariosAdmin();
+      document.getElementById('modalCredenciales').classList.remove('hidden');
+    }
+
+    function limpiarFormularioUsuarioAdmin() {
+      document.getElementById('tituloFormUsuarioAdmin').textContent = '➕ Crear o Configurar Usuario y Placa';
+      const inpU = document.getElementById('admUsrLogin');
+      inpU.value = '';
+      inpU.readOnly = false;
+      inpU.style.background = '#fff';
+      document.getElementById('admUsrNombre').value = '';
+      document.getElementById('admUsrClave').value = '';
+      document.getElementById('admUsrPlaca').value = '';
+      document.getElementById('admUsrRol').value = 'TERRENO';
+    }
+
+    function editarUsuarioAdmin(uKey) {
+      const activos = obtenerUsuariosActivos();
+      const u = activos[uKey];
+      if (!u) return;
+      document.getElementById('tituloFormUsuarioAdmin').textContent = `✏️ Editando Usuario: ${uKey}`;
+      const inpU = document.getElementById('admUsrLogin');
+      inpU.value = uKey;
+      inpU.readOnly = true;
+      inpU.style.background = '#f1f5f9';
+      document.getElementById('admUsrNombre').value = u.nombreDisplay || '';
+      document.getElementById('admUsrClave').value = u.pass || '';
+      document.getElementById('admUsrPlaca').value = u.placa || localStorage.getItem(`gestionpqr_placa_${u.perfil}`) || localStorage.getItem(`gestionpqr_placa_${u.nombreDisplay}`) || '';
+      if (u.rol === 'ESCRITORIO') document.getElementById('admUsrRol').value = 'ESCRITORIO';
+      else if (u.rol === 'AUDITORIA') document.getElementById('admUsrRol').value = 'AUDITORIA';
+      else if (u.perfil === 'SUPERVISOR') document.getElementById('admUsrRol').value = 'SUPERVISOR';
+      else document.getElementById('admUsrRol').value = 'TERRENO';
+    }
+
+    async function guardarUsuarioDesdeEscritorio() {
+      if (!esModoReporteEscritorioPermitido()) return;
+      const uKey = document.getElementById('admUsrLogin').value.trim().toLowerCase();
+      const nombre = document.getElementById('admUsrNombre').value.trim().replace(/[<>"']/g, '');
+      const clave = document.getElementById('admUsrClave').value.trim();
+      const placa = document.getElementById('admUsrPlaca').value.trim().toUpperCase();
+      const rolSel = document.getElementById('admUsrRol').value;
+
+      if (!uKey || uKey.length < 3) return alert('⚠️ Ingresa un nombre de usuario válido (mínimo 3 caracteres).');
+      if (!nombre || nombre.length < 3) return alert('⚠️ Ingresa el nombre completo del funcionario.');
+      if (!clave || clave.length < 3) return alert('⚠️ Ingresa una contraseña válida.');
+
+      const existente = obtenerUsuariosActivos()[uKey];
+      const rolReal = (rolSel === 'SUPERVISOR') ? 'TERRENO' : rolSel;
+      const perfilReal = (rolSel === 'SUPERVISOR')
+        ? 'SUPERVISOR'
+        : ((rolSel === 'ESCRITORIO' || rolSel === 'AUDITORIA')
+            ? 'TODOS'
+            : (existente && existente.perfil && existente.perfil !== 'TODOS' && existente.perfil !== 'SUPERVISOR'
+                ? existente.perfil
+                : nombre.toUpperCase()));
+
+      const objUsuario = {
+        pass: clave,
+        rol: rolReal,
+        perfil: perfilReal,
+        nombreDisplay: nombre,
+        placa: placa,
+        userRutero: (existente && existente.userRutero) ? existente.userRutero : uKey,
+        activo: true
+      };
+
+      usuariosEliminadosSet.delete(uKey);
+      usuariosCustomMap[uKey] = objUsuario;
+      localStorage.setItem(KEY_USUARIOS_CUSTOM, JSON.stringify(usuariosCustomMap));
+      localStorage.setItem(KEY_USUARIOS_ELIMINADOS, JSON.stringify(Array.from(usuariosEliminadosSet)));
+      if (placa) {
+        localStorage.setItem(`gestionpqr_placa_${perfilReal}`, placa);
+        localStorage.setItem(`gestionpqr_placa_${nombre}`, placa);
+      }
+
+      renderTablaUsuariosAdmin();
+      limpiarFormularioUsuarioAdmin();
+      setSync('ok', `✅ Usuario "${uKey}" ${placa ? '(Placa ' + placa + ')' : ''} guardado`);
+
+      if (navigator.onLine) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              accion: 'GUARDAR_USUARIO_CONFIG',
+              usuario: uKey,
+              pass: clave,
+              rol: rolSel,
+              perfil: perfilReal,
+              nombreDisplay: nombre,
+              placa: placa,
+              activo: true
+            })
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function eliminarUsuarioAdmin(uKey) {
+      if (!esModoReporteEscritorioPermitido()) return;
+      if (uKey === 'oficina') return alert('🛡️ El usuario maestro "oficina" no se puede eliminar.');
+      if (!confirm(`¿Eliminar el usuario "${uKey}" del sistema?`)) return;
+
+      usuariosEliminadosSet.add(uKey);
+      delete usuariosCustomMap[uKey];
+      localStorage.setItem(KEY_USUARIOS_CUSTOM, JSON.stringify(usuariosCustomMap));
+      localStorage.setItem(KEY_USUARIOS_ELIMINADOS, JSON.stringify(Array.from(usuariosEliminadosSet)));
+      renderTablaUsuariosAdmin();
+      setSync('ok', `🗑️ Usuario "${uKey}" eliminado`);
+
+      if (navigator.onLine) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ accion: 'ELIMINAR_USUARIO_CONFIG', usuario: uKey })
+          });
+        } catch (e) {}
+      }
+    }
+
+    function renderTablaUsuariosAdmin() {
+      const tbody = document.getElementById('tbodyUsuariosAdmin');
+      if (!tbody) return;
+      const activos = obtenerUsuariosActivos();
+      const entries = Object.entries(activos);
+      tbody.innerHTML = entries.map(([uKey, u]) => {
+        const placaAsignada = u.placa || localStorage.getItem(`gestionpqr_placa_${u.perfil}`) || localStorage.getItem(`gestionpqr_placa_${u.nombreDisplay}`) || '';
+        const rolEtiqueta = u.rol === 'ESCRITORIO' ? '🖥️ Oficina' : (u.rol === 'AUDITORIA' ? '📊 Auditoría' : (u.perfil === 'SUPERVISOR' ? '🛡️ Supervisor' : '🛵 Gestor'));
+        return `
+          <tr>
+            <td><strong>${sanitizarTexto(u.nombreDisplay)}</strong></td>
+            <td><code>${sanitizarTexto(uKey)}</code></td>
+            <td><code>${sanitizarTexto(u.pass)}</code></td>
+            <td>${placaAsignada ? `<span style="background:#0f172a; color:#fff; padding:2px 7px; border-radius:6px; font-weight:800; font-size:11px;">${sanitizarTexto(placaAsignada)}</span>` : '<span style="color:#94a3b8; font-size:11px;">Sin placa</span>'}</td>
+            <td style="font-size:11px; font-weight:700;">${rolEtiqueta}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              <button type="button" onclick="editarUsuarioAdmin('${sanitizarTexto(uKey)}')" class="btn b-map" style="padding:3px 7px; font-size:11px;">✏️ Editar</button>
+              ${uKey !== 'oficina' ? `<button type="button" onclick="eliminarUsuarioAdmin('${sanitizarTexto(uKey)}')" class="btn b-call" style="padding:3px 7px; font-size:11px; background:#fee2e2; color:#991b1b;">🗑️</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
 
     function generarOpcionesHorarias() {
       const opciones = [];
@@ -4239,7 +4486,7 @@
       const user = document.getElementById('inpUsuario').value.trim().toLowerCase();
       const pass = document.getElementById('inpClave').value.trim();
       const errBox = document.getElementById('loginError');
-      const cuenta = USUARIOS_SISTEMA[user];
+      const cuenta = obtenerUsuariosActivos()[user];
 
       if (!cuenta || cuenta.pass !== pass) {
         errBox.textContent = 'Usuario o contraseña incorrectos.';
@@ -4269,6 +4516,7 @@
         rol: cuenta.rol,
         perfil: cuenta.perfil,
         nombreDisplay: nombreFinal,
+        placa: cuenta.placa || '',
         moduloActivo: ''
       };
       localStorage.setItem('gestionpqr_sesion', JSON.stringify(sesionActual));
@@ -6145,6 +6393,9 @@ Nota rápida (opcional):`,
 
         const listaCasos = Array.isArray(rawData) ? rawData : (rawData.casos || []);
         const listaGps = Array.isArray(rawData) ? [] : (rawData.gps || []);
+        if (!Array.isArray(rawData) && Array.isArray(rawData.usuarios)) {
+          sincronizarUsuariosDesdeNube(rawData.usuarios);
+        }
 
         listaGps.forEach(item => {
           const gKey = String(item.gestor || '').toUpperCase().trim();
@@ -9248,7 +9499,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v102=" + Date.now());
+      window.location.replace(window.location.pathname + "?v104=" + Date.now());
     }
   
 
@@ -9723,7 +9974,9 @@ function actualizarEstadoRed(online) {
 
       const inpPlacaPreop = document.getElementById('preopPlaca');
       if (inpPlacaPreop && !inpPlacaPreop.value) {
-        const placaGuardada = localStorage.getItem(`gestionpqr_placa_${gestorActivo}`) || '';
+        const usrCfg = sesionActual ? obtenerUsuariosActivos()[sesionActual.user] : null;
+        const placaCfg = (usrCfg && usrCfg.placa) ? usrCfg.placa : (sesionActual && sesionActual.placa ? sesionActual.placa : '');
+        const placaGuardada = placaCfg || localStorage.getItem(`gestionpqr_placa_${gestorActivo}`) || '';
         if (placaGuardada) inpPlacaPreop.value = placaGuardada;
       }
 
