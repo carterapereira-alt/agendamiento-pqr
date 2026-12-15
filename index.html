@@ -1784,7 +1784,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v104)
+          🔄 Actualizar App (v105)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -2569,8 +2569,8 @@
       <div id="preopChecklistGrid" class="preop-checklist-grid"></div>
 
       <div class="fg">
-        <label>Observaciones mecánicas / Hallazgos del vehículo (Obligatorio si hay falla)</label>
-        <input type="text" id="preopObs" maxlength="300" class="fc" placeholder="Ej: Todo en óptimas condiciones / Luz direccional izquierda intermitente..." />
+        <label>📝 Observaciones Automáticas según el Estado Marcado (Editable si deseas agregar detalle)</label>
+        <textarea id="preopObs" rows="2" maxlength="350" class="fc" style="background:#f8fafc; font-weight:600; color:#0f172a;" placeholder="Se genera automáticamente al marcar Bueno o Falla en cada elemento..."></textarea>
       </div>
 
       <!-- Dictamen / Aval automático para utilizar el vehículo -->
@@ -9499,7 +9499,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v104=" + Date.now());
+      window.location.replace(window.location.pathname + "?v105=" + Date.now());
     }
   
 
@@ -9695,6 +9695,318 @@ function actualizarEstadoRed(online) {
       });
     }
 
+
+    // === PREOPERACIONAL MOTO / VEHÍCULO, ESTADO DE ELEMENTOS Y OBSERVACIONES AUTOMÁTICAS ===
+    const ELEMENTOS_PREOP_DEF = [
+      { id: 'LLANTAS', icono: '🛞', nombre: 'Llantas (Presión y labrado)', critico: true },
+      { id: 'FRENOS', icono: '🛑', nombre: 'Frenos (Delantero y trasero)', critico: true },
+      { id: 'LUCES', icono: '💡', nombre: 'Luces (Farola, stop, direcc.)', critico: true },
+      { id: 'ESPEJOS_PITO', icono: '🪞', nombre: 'Espejos y Pito / Claxon', critico: false },
+      { id: 'ACEITE_FUGAS', icono: '🛢️', nombre: 'Nivel de Aceite y Sin Fugas', critico: true },
+      { id: 'ARRASTRE_GUAYAS', icono: '⛓️', nombre: 'Kit de Arrastre y Guayas', critico: false },
+      { id: 'EPP_CASCO', icono: '🪖', nombre: 'Casco, Chaleco y EPP', critico: true },
+      { id: 'DOCUMENTOS', icono: '📄', nombre: 'SOAT, Tecnomecánica y Licencia', critico: true }
+    ];
+
+    let estadoElementosPreop = {};
+    let fotoPreopEstampadaTemp = null;
+
+    function inicializarEstadoElementosPreop() {
+      estadoElementosPreop = {};
+      ELEMENTOS_PREOP_DEF.forEach(el => { estadoElementosPreop[el.id] = 'OK'; });
+    }
+    inicializarEstadoElementosPreop();
+
+    function generarObservacionAutomaticaPreop() {
+      const fallasCriticas = ELEMENTOS_PREOP_DEF.filter(el => el.critico && estadoElementosPreop[el.id] === 'FALLA');
+      const fallasMenores = ELEMENTOS_PREOP_DEF.filter(el => !el.critico && estadoElementosPreop[el.id] === 'FALLA');
+      const todasFallas = [...fallasCriticas, ...fallasMenores];
+
+      if (todasFallas.length === 0) {
+        return 'Vehículo en óptimas condiciones mecánicas y de seguridad. Todos los elementos verificados en BUEN ESTADO (OK); apto para operar en ruta.';
+      }
+      const listaNombres = todasFallas.map(f => f.nombre.replace(/\s*\([^)]*\)/g, '').trim()).join(', ');
+      if (fallasCriticas.length > 0) {
+        return `ALERTA CRÍTICA PREOPERACIONAL: Se reporta falla en ${listaNombres}. Vehículo SIN AVAL para operar hasta revisión/reparación en taller.`;
+      }
+      return `PREOPERACIONAL CON OBSERVACIÓN MENOR: Novedad detectada en ${listaNombres}. Apto condicionado; programar ajuste preventivo.`;
+    }
+
+    function actualizarObservacionAutomaticaPreop() {
+      const inpObs = document.getElementById('preopObs');
+      if (!inpObs) return;
+      inpObs.value = generarObservacionAutomaticaPreop();
+    }
+
+    function renderChecklistPreoperacional() {
+      const grid = document.getElementById('preopChecklistGrid');
+      if (!grid) return;
+      grid.innerHTML = ELEMENTOS_PREOP_DEF.map(el => {
+        const st = estadoElementosPreop[el.id] || 'OK';
+        const esOk = st === 'OK';
+        return `
+          <div class="preop-item-card ${esOk ? 'estado-ok' : 'estado-falla'}">
+            <div style="font-size:12px; font-weight:700; color:#0f172a; line-height:1.25;">
+              <span>${el.icono}</span> ${el.nombre}
+              ${el.critico ? '<span style="color:#dc2626; font-weight:900;">*</span>' : ''}
+            </div>
+            <div class="preop-toggle-group">
+              <button type="button" onclick="cambiarEstadoElementoPreop('${el.id}', 'OK')" class="preop-btn-st ${esOk ? 'sel-ok' : ''}">✅ Bueno</button>
+              <button type="button" onclick="cambiarEstadoElementoPreop('${el.id}', 'FALLA')" class="preop-btn-st ${!esOk ? 'sel-falla' : ''}">⚠️ Falla</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      evaluarAvalAutomaticoPreop();
+      actualizarObservacionAutomaticaPreop();
+    }
+
+    function cambiarEstadoElementoPreop(id, nuevoEstado) {
+      estadoElementosPreop[id] = nuevoEstado;
+      renderChecklistPreoperacional();
+    }
+
+    function marcarTodosElementosPreopOk() {
+      inicializarEstadoElementosPreop();
+      renderChecklistPreoperacional();
+    }
+
+    function evaluarAvalAutomaticoPreop() {
+      const fallasCriticas = ELEMENTOS_PREOP_DEF.filter(el => el.critico && estadoElementosPreop[el.id] === 'FALLA');
+      const fallasMenores = ELEMENTOS_PREOP_DEF.filter(el => !el.critico && estadoElementosPreop[el.id] === 'FALLA');
+      const selAval = document.getElementById('preopAvalManual');
+      if (!selAval) return;
+
+      if (fallasCriticas.length > 0) {
+        selAval.value = 'NO APTO - SIN AVAL';
+      } else if (fallasMenores.length > 0) {
+        selAval.value = 'APTO CON OBSERVACIÓN';
+      } else {
+        selAval.value = 'APTO - CON AVAL';
+      }
+      actualizarBannerAvalPreop(fallasCriticas, fallasMenores);
+    }
+
+    function actualizarBannerAvalPreop(fallasCriticas = null, fallasMenores = null) {
+      const box = document.getElementById('preopAvalBox');
+      const tit = document.getElementById('preopAvalTitulo');
+      const det = document.getElementById('preopAvalDetalle');
+      const selAval = document.getElementById('preopAvalManual');
+      if (!box || !tit || !det || !selAval) return;
+
+      const crit = fallasCriticas || ELEMENTOS_PREOP_DEF.filter(el => el.critico && estadoElementosPreop[el.id] === 'FALLA');
+      const men = fallasMenores || ELEMENTOS_PREOP_DEF.filter(el => !el.critico && estadoElementosPreop[el.id] === 'FALLA');
+      const val = selAval.value;
+
+      if (val === 'NO APTO - SIN AVAL') {
+        box.className = 'preop-aval-box no-apto';
+        tit.textContent = '🚫 SIN AVAL: VEHÍCULO NO APTO PARA OPERAR EN RUTA';
+        det.textContent = crit.length
+          ? `Falla crítica detectada en: ${crit.map(x => x.nombre).join(', ')}. Reportar a supervisión/taller antes de rodar.`
+          : 'Vehículo marcado sin aval operativo. Requiere revisión previa.';
+      } else if (val === 'APTO CON OBSERVACIÓN') {
+        box.className = 'preop-aval-box apto';
+        box.style.background = '#fef3c7';
+        box.style.borderColor = '#f59e0b';
+        box.style.color = '#78350f';
+        tit.textContent = '⚠️ AVAL CONDICIONADO: APTO CON NOVEDAD MENOR';
+        det.textContent = men.length
+          ? `Observación en: ${men.map(x => x.nombre).join(', ')}. Programar ajuste preventivo.`
+          : 'Aval concedido con observación registrada.';
+      } else {
+        box.className = 'preop-aval-box apto';
+        box.style.background = '';
+        box.style.borderColor = '';
+        box.style.color = '';
+        tit.textContent = '✅ AVAL CONCEDIDO: VEHÍCULO APTO PARA UTILIZAR EN RUTA';
+        det.textContent = 'Todos los elementos de seguridad y documentos verificados correctamente.';
+      }
+    }
+
+    function calcularDiasHabilesEntreFechas(fechaIniStr, fechaFinStr) {
+      if (!fechaIniStr || !fechaFinStr) return 1;
+      const d1 = new Date(fechaIniStr.slice(0, 10) + 'T00:00:00');
+      const d2 = new Date(fechaFinStr.slice(0, 10) + 'T00:00:00');
+      if (isNaN(d1) || isNaN(d2) || d2 <= d1) return 1;
+      let dias = 0;
+      const cur = new Date(d1);
+      while (cur < d2) {
+        cur.setDate(cur.getDate() + 1);
+        if (!esDiaNoHabilColombia(cur)) dias++;
+      }
+      return Math.max(1, dias);
+    }
+
+    function obtenerHistorialPreopOrdenado(gestorFiltro = null, placaFiltro = null) {
+      return registrosNovedadGestor
+        .filter(r => r.categoria === 'PREOPERACIONAL')
+        .filter(r => !gestorFiltro || gestorFiltro === 'TODOS' || String(r.gestor || '').toUpperCase().trim() === String(gestorFiltro).toUpperCase().trim())
+        .filter(r => !placaFiltro || String(r.placa || '').toUpperCase().trim() === String(placaFiltro).toUpperCase().trim())
+        .sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '') || (a.timestamp || 0) - (b.timestamp || 0));
+    }
+
+    function recalcularDiferenciaKilometraje() {
+      const box = document.getElementById('preopKmDiffBox');
+      if (!box) return;
+      const usuarioVal = document.getElementById('preopUsuario').value.trim();
+      const placaVal = document.getElementById('preopPlaca').value.trim().toUpperCase();
+      const kmHoyRaw = document.getElementById('preopKmActual').value.trim();
+      const kmHoy = kmHoyRaw !== '' ? Number(kmHoyRaw) : null;
+      const hoyISO = obtenerFechaLocalISO(0);
+
+      const hist = obtenerHistorialPreopOrdenado(null, placaVal || null)
+        .filter(r => r.fecha < hoyISO && Number(r.kmActual) > 0);
+      const ultimo = hist.length ? hist[hist.length - 1] : null;
+
+      if (!ultimo) {
+        if (kmHoy !== null && kmHoy > 0) {
+          box.innerHTML = `🆕 <strong>Primer registro base para ${sanitizarTexto(placaVal || usuarioVal)}:</strong> Odómetro inicial en <strong>${kmHoy.toLocaleString('es-CO')} km</strong>. A partir del próximo día laborado se calculará la diferencia automáticamente.`;
+        } else {
+          box.innerHTML = `📊 Ingresa la <strong>placa</strong> y el <strong>kilometraje actual</strong> para calcular la diferencia según tus días laborados.`;
+        }
+        return;
+      }
+
+      const kmAnt = Number(ultimo.kmActual || 0);
+      const diasLab = calcularDiasHabilesEntreFechas(ultimo.fecha, hoyISO);
+
+      if (kmHoy === null || isNaN(kmHoy)) {
+        box.innerHTML = `📌 <strong>Último reporte (${sanitizarTexto(ultimo.fecha)}):</strong> <strong>${kmAnt.toLocaleString('es-CO')} km</strong> (hace <strong>${diasLab} día(s) laborado(s)</strong>). Ingresa el kilometraje de hoy para ver la diferencia.`;
+        return;
+      }
+
+      const diffKm = kmHoy - kmAnt;
+      const promDia = diasLab > 0 ? (diffKm / diasLab).toFixed(1) : diffKm;
+
+      if (diffKm < 0) {
+        box.innerHTML = `⚠️ <strong>Alerta de Odómetro:</strong> El kilometraje ingresado (<strong>${kmHoy.toLocaleString('es-CO')} km</strong>) es menor al último registrado el ${sanitizarTexto(ultimo.fecha)} (<strong>${kmAnt.toLocaleString('es-CO')} km</strong>). Verifica el número del tablero.`;
+      } else {
+        box.innerHTML = `
+          🛣️ <strong>Recorrido calculado:</strong> +<strong>${diffKm.toLocaleString('es-CO')} km</strong> respecto al ${sanitizarTexto(ultimo.fecha)} (${kmAnt.toLocaleString('es-CO')} km) •
+          📅 <strong>${diasLab} día(s) laborado(s)</strong> •
+          ⚡ Promedio: <strong>${promDia} km/día laborado</strong>
+        `;
+      }
+    }
+
+    function iniciarCapturaFotoPreoperacional() {
+      modoCapturaNovedadActual = { categoria: 'PREOPERACIONAL', hito: 'ODOMETRO' };
+      const inp = document.getElementById('ngCameraInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function limpiarFotoPreoperacional() {
+      fotoPreopEstampadaTemp = null;
+      const box = document.getElementById('preopPreviewFotoBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    async function guardarPreoperacionalVehiculo() {
+      const usuarioVal = document.getElementById('preopUsuario').value.trim();
+      const placaVal = document.getElementById('preopPlaca').value.trim().toUpperCase();
+      const kmRaw = document.getElementById('preopKmActual').value.trim();
+      const kmHoy = Number(kmRaw);
+      let obsVal = document.getElementById('preopObs').value.trim().replace(/[<>"']/g, '');
+      if (!obsVal) {
+        obsVal = generarObservacionAutomaticaPreop();
+        document.getElementById('preopObs').value = obsVal;
+      }
+      const avalVal = document.getElementById('preopAvalManual').value;
+
+      if (!placaVal || placaVal.length < 4) {
+        alert('⚠️ Ingresa la placa válida de tu moto o vehículo (Ej: ABC-12D o 2026).');
+        document.getElementById('preopPlaca').focus();
+        return;
+      }
+      if (!kmRaw || isNaN(kmHoy) || kmHoy <= 0) {
+        alert('⚠️ Debes registrar el kilometraje actual del tablero.');
+        document.getElementById('preopKmActual').focus();
+        return;
+      }
+
+      const fallas = ELEMENTOS_PREOP_DEF.filter(el => estadoElementosPreop[el.id] === 'FALLA');
+
+      const btn = document.getElementById('btnGuardarPreoperacional');
+      btn.disabled = true;
+      btn.textContent = 'Guardando preoperacional...';
+
+      localStorage.setItem(`gestionpqr_placa_${usuarioVal}`, placaVal);
+
+      const ahora = new Date();
+      const fechaISO = obtenerFechaLocalISO(0);
+      const horaStr = ahora.toTimeString().slice(0, 5);
+      const fechaHoraFmt = `${fechaISO} ${ahora.toTimeString().slice(0, 8)}`;
+
+      const histPrev = obtenerHistorialPreopOrdenado(null, placaVal)
+        .filter(r => r.fecha < fechaISO && Number(r.kmActual) > 0);
+      const ultimo = histPrev.length ? histPrev[histPrev.length - 1] : null;
+      const kmAnterior = ultimo ? Number(ultimo.kmActual) : kmHoy;
+      const diasLaboradosDiff = ultimo ? calcularDiasHabilesEntreFechas(ultimo.fecha, fechaISO) : 1;
+      const diferenciaKm = ultimo ? (kmHoy - kmAnterior) : 0;
+      const promedioKmDia = diasLaboradosDiff > 0 ? Number((diferenciaKm / diasLaboradosDiff).toFixed(1)) : 0;
+
+      let geo = fotoPreopEstampadaTemp;
+      if (!geo) {
+        const gActual = await obtenerCoordenadasYDireccionActual();
+        geo = {
+          fotoBase64: '',
+          coordsTexto: gActual.coordsTexto,
+          direccionTexto: gActual.direccionTexto,
+          lat: gActual.lat,
+          lng: gActual.lng
+        };
+      }
+
+      const resumenChecklist = ELEMENTOS_PREOP_DEF.map(el => `${el.id}:${estadoElementosPreop[el.id]}`).join(', ');
+      const descCompleta = `Placa: ${placaVal} | Km Hoy: ${kmHoy} (Ant: ${kmAnterior}, Dif: +${diferenciaKm} km en ${diasLaboradosDiff}d lab., Prom: ${promedioKmDia} km/d) | Dictamen: ${avalVal}${fallas.length ? ' | Fallas: ' + fallas.map(f => f.nombre).join(', ') : ''} | Obs: ${obsVal}`;
+
+      const reg = {
+        id: `PREOP_${fechaISO}_${usuarioVal}_${placaVal}`,
+        categoria: 'PREOPERACIONAL',
+        tipo: `PREOPERACIONAL (${avalVal})`,
+        gestor: usuarioVal,
+        placa: placaVal,
+        kmActual: kmHoy,
+        kmAnterior: kmAnterior,
+        diferenciaKm: diferenciaKm,
+        diasLaborados: diasLaboradosDiff,
+        promedioKmDia: promedioKmDia,
+        aval: avalVal,
+        checklist: { ...estadoElementosPreop },
+        checklistTexto: resumenChecklist,
+        fecha: fechaISO,
+        hora: horaStr,
+        fechaHora: fechaHoraFmt,
+        coordsTexto: geo.coordsTexto,
+        direccionTexto: geo.direccionTexto,
+        lat: geo.lat,
+        lng: geo.lng,
+        descripcion: descCompleta,
+        fotoBase64: geo.fotoBase64 || '',
+        timestamp: Date.now()
+      };
+
+      await guardarRegistroNovedadGestorLocal(reg);
+      reportarActividadRuteroAlMapa(`Preoperacional ${placaVal}: ${avalVal} (${kmHoy} km)`);
+      enviarRegistroNovedadGestorNube(reg);
+
+      limpiarFotoPreoperacional();
+      btn.disabled = false;
+      btn.textContent = '🛡️ Guardar Preoperacional, Kilometraje y Aval';
+
+      renderSeccionNovedadGestor();
+      setSync('ok', `✅ Preoperacional de ${placaVal} guardado (${avalVal} • +${diferenciaKm} km)`);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderChecklistPreoperacional);
+    } else {
+      renderChecklistPreoperacional();
+    }
+
     async function inicializarModuloNovedadGestor() {
       const inpFecha = document.getElementById('ngFechaFiltro');
       if (inpFecha && !inpFecha.value) {
@@ -9792,6 +10104,33 @@ function actualizarEstadoRed(online) {
         enviarRegistroNovedadGestorNube(reg);
         renderSeccionNovedadGestor();
         setSync('ok', `✅ ${hitoDef.titulo} registrado (${horaStr.slice(0, 5)})`);
+      } else if (modoCapturaNovedadActual.categoria === 'PREOPERACIONAL') {
+        const placaAct = (document.getElementById('preopPlaca').value || 'VEHICULO').toUpperCase();
+        const kmAct = document.getElementById('preopKmActual').value || 'S/N';
+        const fotoEstampada = await estamparMarcaDeAguaEnFoto(file, {
+          titulo: `PREOPERACIONAL ${placaAct} • KM ${kmAct}`,
+          gestor: gestorNombre,
+          fechaHora: fechaHoraFmt,
+          coordsTexto: geo.coordsTexto,
+          direccionTexto: geo.direccionTexto
+        });
+
+        fotoPreopEstampadaTemp = {
+          fotoBase64: fotoEstampada,
+          fechaHora: fechaHoraFmt,
+          fecha: fechaISO,
+          hora: horaStr.slice(0, 5),
+          coordsTexto: geo.coordsTexto,
+          direccionTexto: geo.direccionTexto,
+          lat: geo.lat,
+          lng: geo.lng
+        };
+
+        const prevBox = document.getElementById('preopPreviewFotoBox');
+        document.getElementById('preopPreviewImg').src = fotoEstampada;
+        document.getElementById('preopPreviewMeta').innerHTML = `🕒 ${sanitizarTexto(fechaHoraFmt)} • 📍 ${sanitizarTexto(geo.direccionTexto)}`;
+        if (prevBox) prevBox.classList.remove('hidden');
+        setSync('ok', '✅ Foto de odómetro lista con sello GPS');
       } else if (modoCapturaNovedadActual.categoria === 'PREOPERACIONAL') {
         const placaAct = (document.getElementById('preopPlaca').value || 'VEHICULO').toUpperCase();
         const kmAct = document.getElementById('preopKmActual').value || 'S/N';
