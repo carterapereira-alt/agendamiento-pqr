@@ -1784,7 +1784,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v111)
+          🔄 Actualizar App (v112)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -2281,6 +2281,74 @@
       </div>
     </div>
 
+    <!-- MÓDULO DE RUTA CATASTRAL ASIGNADA, VERIFICACIÓN DE PRODUCTOS SIN CARGAR Y GESTIÓN POR UNIDAD -->
+    <div id="catastroRutaAsignadaPanel" class="hidden" style="background:#ffffff; border:1.8px solid #2d6a4f; border-radius:18px; padding:14px; margin-bottom:14px; box-shadow:0 4px 16px rgba(27,67,50,0.08);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #d8e5dc; padding-bottom:10px; margin-bottom:10px;">
+        <div>
+          <h3 style="font-size:15px; font-weight:900; color:#1b4332;">🗺️ Ruta Catastral Asignada y Productos por Gestionar</h3>
+          <p style="font-size:11.5px; color:#4b5563;">Consulta tu ruta asignada, verifica si algún producto quedó sin cargar y registra Georreferenciación o Novedad unidad por unidad.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <button type="button" id="btnToggleAsignarRutaCat" onclick="toggleFormAsignarRutaCatastro()" class="btn b-amber hidden" style="padding:6px 11px; font-size:11.5px;">➕ Asignar Ruta a Gestor</button>
+          <button type="button" onclick="verificarProductosSinCargarEnRuta()" class="btn b-map" style="padding:6px 11px; font-size:11.5px;">🔍 Verificar Productos Sin Cargar</button>
+        </div>
+      </div>
+
+      <!-- Formulario de Asignación de Ruta Catastral (Para Supervisor / Oficina / Escritorio) -->
+      <div id="formAsignarRutaCatastroBox" class="hidden" style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:13px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:12.5px; font-weight:900; color:#166534; margin-bottom:8px;">📋 Asignar Ruta / Sector Catastral a Gestor</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin-bottom:8px;">
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#166534; margin-bottom:3px;">GESTOR ASIGNADO *</label>
+            <select id="catAsigGestor" class="fc" style="font-weight:700;">
+              <option value="JUAN CAMILO MORA RENGIFO">JUAN CAMILO MORA RENGIFO</option>
+              <option value="JEFERSON TOLOZA TOLOZA">JEFERSON TOLOZA TOLOZA</option>
+              <option value="ELIANA RUIZ">ELIANA RUIZ</option>
+              <option value="MARTHA BENITEZ">MARTHA BENITEZ</option>
+              <option value="DEIVIS BALZA">DEIVIS BALZA</option>
+              <option value="GESTOR PRUEBA">GESTOR PRUEBA (QA)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#166534; margin-bottom:3px;">NOMBRE RUTA / SECTOR / BARRIO *</label>
+            <input type="text" id="catAsigSector" class="fc" placeholder="Ej: RUTA 15 - CIUDAD CORDOBA" />
+          </div>
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#166534; margin-bottom:3px;">FECHA DE RUTA *</label>
+            <input type="date" id="catAsigFecha" class="fc" />
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label style="display:block; font-size:10.5px; font-weight:800; color:#166534; margin-bottom:3px;">CONTRATOS O PRODUCTOS DE LA RUTA (Opcional — si lo dejas vacío carga automáticamente los predios del barrio/sector desde la Base Maestra Offline)</label>
+          <textarea id="catAsigContratosLista" rows="2" class="fc" placeholder="Ej: 1029384, 1029385, 1029386 (separados por coma o línea) o deja en blanco para cargar por Sector/Barrio..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:7px;">
+          <button type="button" onclick="document.getElementById('formAsignarRutaCatastroBox').classList.add('hidden')" class="btn b-call" style="padding:6px 12px;">Cancelar</button>
+          <button type="button" onclick="guardarAsignacionRutaCatastro()" class="btn b-green" style="padding:7px 14px;">💾 Asignar Ruta Catastral</button>
+        </div>
+      </div>
+
+      <!-- Alerta / Resultado de Consulta: Productos Sin Cargar en la Ruta -->
+      <div id="boxProductosSinCargarCat" class="hidden" style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
+
+      <!-- Filtros de Ruta Catastral -->
+      <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-bottom:10px;">
+        <select id="catRutaFiltroSector" onchange="renderListaRutaCatastral()" class="inp" style="flex:1; min-width:170px; font-weight:700; border-color:#86efac; background:#f0fdf4; color:#14532d;">
+          <option value="TODAS">🗺️ Todas las Rutas Asignadas</option>
+        </select>
+        <select id="catRutaFiltroEstado" onchange="renderListaRutaCatastral()" class="inp" style="font-weight:700;">
+          <option value="TODOS">Todos los productos</option>
+          <option value="PENDIENTE">⏳ Pendientes por gestionar</option>
+          <option value="GEOREFERENCIADO">📍 Solo Georeferenciados</option>
+          <option value="CON_NOVEDAD">📝 Con Novedad Registrada</option>
+          <option value="SIN_CARGAR">⚠️ Productos Sin Cargar en Base</option>
+        </select>
+      </div>
+
+      <!-- Listado de Productos / Gestiones a Realizar en la Ruta -->
+      <div id="listaProductosRutaCatastro" style="display:flex; flex-direction:column; gap:9px; max-height:460px; overflow-y:auto;"></div>
+    </div>
+
     <div id="searchView" class="hidden">
 
       <div class="emcali-links-bar">
@@ -2367,63 +2435,198 @@
           <div class="info-item"><span>Amarre</span><strong id="detAmarre"></strong></div>
         </div>
 
-        <div class="edit-section-title">🏛️ Registro de Aumento / Novedad Catastral</div>
+        <div class="edit-section-title">⚡ Acción sobre el Producto / Gestión en Terreno</div>
 
-        <div class="field-edit-row">
-          <label>Tipo de Aumento / Novedad Catastral *</label>
-          <select id="editTipoAumentoCatastral" style="width:100%; padding:10px 12px; border:1.5px solid #059669; border-radius:10px; font-size:0.92rem; font-weight:700; background:#f0fdf4; color:#065f46;">
-            <option value="AUMENTO UNIDADES HABITACIONALES (UH)">🏢 Aumento de Unidades Habitacionales (UH)</option>
-            <option value="CAMBIO DE USO (RESIDENCIAL A COMERCIAL)">🏪 Cambio de Uso (Residencial ↔ Comercial / Industrial)</option>
-            <option value="PREDIO NUEVO / SUBDIVISIÓN">🆕 Predio Nuevo / Subdivisión Catastral</option>
-            <option value="ACTUALIZACIÓN MEDIDOR / DIRECCIÓN">⚡ Actualización Serial Medidor / Nomenclatura</option>
-            <option value="PREDIO DESOCUPADO / DEMOLICIÓN">🏚️ Predio Desocupado / Demolición</option>
-          </select>
+        <!-- DOS BOTONES PRINCIPALES: GEOREFERENCIAR vs NOVEDAD -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+          <button type="button" id="btnAccionCatGeoref" onclick="ejecutarGeoreferenciacionDirectaCatastro()" style="padding:13px 10px; border-radius:13px; border:2px solid #0284c7; background:#eff6ff; color:#0369a1; font-weight:900; font-size:0.92rem; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px;">
+            <span style="font-size:20px;">📍</span>
+            <span>Georeferenciar</span>
+            <span style="font-size:10.5px; font-weight:600; color:#475569;">Solo punto GPS (Sin novedad)</span>
+          </button>
+
+          <button type="button" id="btnAccionCatNovedad" onclick="abrirFormularioNovedadCatastral()" style="padding:13px 10px; border-radius:13px; border:2px solid #059669; background:#ecfdf5; color:#065f46; font-weight:900; font-size:0.92rem; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px;">
+            <span style="font-size:20px;">📝</span>
+            <span>Novedad</span>
+            <span style="font-size:10.5px; font-weight:600; color:#475569;">Unidad / Medidor / Cambio uso</span>
+          </button>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-          <div>
-            <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--verde-oscuro); margin-bottom:4px;">Unidades (UH) Nuevas</label>
-            <input type="number" id="editUhNueva" min="0" max="500" placeholder="Ej: 3" style="width:100%; padding:10px 12px; border:1.5px solid var(--borde); border-radius:10px; font-size:0.92rem; background:#fff;" />
-          </div>
-          <div>
-            <label style="display:block; font-size:0.8rem; font-weight:600; color:var(--verde-oscuro); margin-bottom:4px;">Uso / Categoría Nueva</label>
-            <select id="editUsoNueva" style="width:100%; padding:10px 12px; border:1.5px solid var(--borde); border-radius:10px; font-size:0.92rem; background:#fff;">
-              <option value="">-- Mantener actual --</option>
-              <option value="RESIDENCIAL">RESIDENCIAL</option>
-              <option value="COMERCIAL">COMERCIAL</option>
-              <option value="INDUSTRIAL">INDUSTRIAL</option>
-              <option value="OFICIAL / ESPECIAL">OFICIAL / ESPECIAL</option>
-              <option value="MIXTO (RESIDENCIAL + COMERCIAL)">MIXTO (RESID. + COMERC.)</option>
+        <!-- RESULTADO CUANDO SE MARCA GEOREFERENCIAR (NO SIGUE AL FORMULARIO DE NOVEDAD) -->
+        <div id="boxConfirmacionGeorefCatastro" class="hidden" style="background:#dcfce7; border:2px solid #16a34a; border-radius:13px; padding:12px; margin-bottom:12px; color:#14532d; font-size:0.88rem;">
+          <strong>✅ Predio Georeferenciado correctamente</strong>
+          <div id="txtDetalleGeorefCatastro" style="margin-top:4px; font-size:0.82rem;"></div>
+          <div style="margin-top:6px; font-size:0.78rem; color:#166534;">No requiere diligenciar el formulario de novedades. Puedes volver a tu ruta.</div>
+        </div>
+
+        <!-- FORMULARIO DE NOVEDAD CATASTRAL (SOLO SE DESPLIEGA SI PULSA "NOVEDAD") -->
+        <div id="formNovedadCatastralUnidades" class="hidden" style="background:#f8fafc; border:1.8px solid #10b981; border-radius:15px; padding:14px;">
+          <div class="field-edit-row" style="margin-top:0;">
+            <label>1. Motivo Novedad *</label>
+            <select id="catMotivoNovedad" onchange="alCambiarMotivoNovedadCatastro()" style="width:100%; padding:11px 12px; border:1.5px solid #059669; border-radius:10px; font-size:0.95rem; font-weight:800; background:#ffffff; color:#065f46;">
+              <option value="">-- Seleccionar Motivo de Novedad --</option>
+              <option value="Unidad nueva">🏢 Unidad nueva</option>
+              <option value="Medidor nuevo">⚡ Medidor nuevo</option>
+              <option value="Cambio de uso">🏪 Cambio de uso</option>
             </select>
           </div>
-        </div>
 
-        <div class="field-edit-row">
-          <label>Dirección Verificada</label>
-          <div class="edit-wrapper">
-            <input type="text" id="editDireccion" disabled />
-            <button type="button" class="btn-pencil" onclick="habilitarCampo('editDireccion')">✏️</button>
+          <!-- Cantidad de unidades a ingresar (se habilita al elegir motivo novedad) -->
+          <div id="boxCantidadUnidadesCat" class="hidden" style="background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:11px; padding:10px; margin-bottom:12px;">
+            <label style="display:block; font-size:0.82rem; font-weight:800; color:#065f46; margin-bottom:5px;">
+              2. ¿Cuántas unidades va a ingresar? *
+            </label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="number" id="catCantidadUnidades" min="1" max="50" value="1" oninput="inicializarFlujoUnidadesCatastro()" style="width:110px; padding:9px 11px; border:1.5px solid #059669; border-radius:9px; font-size:1rem; font-weight:900; background:#fff;" />
+              <span id="badgeProgresoUnidadesCat" style="background:#065f46; color:#fff; padding:5px 11px; border-radius:99px; font-size:0.78rem; font-weight:800;">
+                Unidad 1 de 1
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div class="field-edit-row">
-          <label>Serial Medidor Encontrado</label>
-          <div class="edit-wrapper">
-            <input type="text" id="editMedidor" disabled />
-            <button type="button" class="btn-pencil" onclick="habilitarCampo('editMedidor')">✏️</button>
+          <!-- Formulario Secuencial por Unidad (Unidad 1 de N, Unidad 2 de N, ...) -->
+          <div id="boxFormularioPorUnidadCat" class="hidden" style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:13px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:7px; margin-bottom:10px;">
+              <strong id="tituloUnidadActualCat" style="font-size:0.96rem; color:#1b4332;">📋 Diligenciando Unidad 1 de 1</strong>
+              <span id="contadorGuardadasUnidadCat" style="font-size:0.76rem; font-weight:800; color:#059669;">0 guardadas</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+              <div>
+                <label style="display:block; font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:3px;">PISO *</label>
+                <select id="catUnidadPiso" class="fc" style="font-weight:700;">
+                  <option value="">-- Seleccionar --</option>
+                  <option value="Sótano">Sótano</option>
+                  <option value="Piso 1">Piso 1</option>
+                  <option value="Piso 2">Piso 2</option>
+                  <option value="Piso 3">Piso 3</option>
+                  <option value="Piso 4">Piso 4</option>
+                  <option value="Piso 5">Piso 5</option>
+                  <option value="Piso 6+">Piso 6+</option>
+                  <option value="Terraza / Azotea">Terraza / Azotea</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:3px;">POSICIÓN *</label>
+                <select id="catUnidadPosicion" class="fc" style="font-weight:700;">
+                  <option value="">-- Seleccionar --</option>
+                  <option value="Frente / Exterior">Frente / Exterior</option>
+                  <option value="Interior">Interior</option>
+                  <option value="Izquierda">Izquierda</option>
+                  <option value="Derecha">Derecha</option>
+                  <option value="Centro">Centro</option>
+                  <option value="Esquinero">Esquinero</option>
+                  <option value="Fondo / Posterior">Fondo / Posterior</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+              <div>
+                <label style="display:block; font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:3px;">ACTIVIDAD ECONÓMICA *</label>
+                <select id="catUnidadActividad" onchange="actualizarSubactividadesCatastro()" class="fc" style="font-weight:700;">
+                  <option value="">-- Seleccionar --</option>
+                  <option value="Residencial">Residencial</option>
+                  <option value="Comercial">Comercial</option>
+                  <option value="Industrial">Industrial</option>
+                  <option value="Servicios">Servicios</option>
+                  <option value="Oficial / Institucional">Oficial / Institucional</option>
+                  <option value="Mixto">Mixto</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:3px;">SUBACTIVIDAD ECONÓMICA *</label>
+                <select id="catUnidadSubactividad" class="fc" style="font-weight:700;">
+                  <option value="">-- Elige actividad primero --</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- SECCIÓN EXCLUSIVA CUANDO MOTIVO NOVEDAD === "Medidor nuevo" -->
+            <div id="boxMedidorNuevoCatastro" class="hidden" style="background:#fffbeb; border:1.8px solid #f59e0b; border-radius:12px; padding:11px; margin-bottom:11px;">
+              <label style="display:block; font-size:0.8rem; font-weight:900; color:#92400e; margin-bottom:6px;">
+                ⚡ Verificación de Medidor Nuevo • ¿Visible Serial? *
+              </label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                <button type="button" id="btnVisibleSerialSi" onclick="seleccionarVisibleSerialCat('SI')" style="padding:8px; border-radius:9px; border:1.5px solid #cbd5e1; background:#fff; font-weight:800; cursor:pointer;">✅ SÍ, Visible</button>
+                <button type="button" id="btnVisibleSerialNo" onclick="seleccionarVisibleSerialCat('NO')" style="padding:8px; border-radius:9px; border:1.5px solid #cbd5e1; background:#fff; font-weight:800; cursor:pointer;">🚫 NO Visible</button>
+              </div>
+              <input type="hidden" id="catVisibleSerialVal" value="" />
+
+              <!-- Si Visible Serial = NO -->
+              <div id="boxMotivoNoVisibleCat" class="hidden" style="margin-top:6px;">
+                <label style="display:block; font-size:0.76rem; font-weight:800; color:#991b1b; margin-bottom:3px;">Motivo por el que NO es visible *</label>
+                <select id="catMotivoNoVisible" class="fc" style="border-color:#f87171; font-weight:700;">
+                  <option value="">-- Seleccionar motivo --</option>
+                  <option value="Medidor alto">Medidor alto</option>
+                  <option value="Obstaculizado">Obstaculizado</option>
+                  <option value="Encerrado">Encerrado</option>
+                  <option value="No visible">No visible</option>
+                  <option value="Sin medidor">Sin medidor</option>
+                </select>
+              </div>
+
+              <!-- Si Visible Serial = SÍ -> Foto con Tecnología Lectora IA -->
+              <div id="boxFotoIaMedidorCat" class="hidden" style="margin-top:8px; background:#eff6ff; border:1.5px solid #38bdf8; border-radius:10px; padding:10px;">
+                <div style="font-size:0.8rem; font-weight:900; color:#0369a1; margin-bottom:4px;">
+                  🤖 Foto del Serial del Medidor con Tecnología Lectora IA *
+                </div>
+                <p style="font-size:0.72rem; color:#334155; margin-bottom:7px;">
+                  Toma la foto enfocando el medidor; la IA extraerá automáticamente el <strong>Serial</strong>, la <strong>Lectura</strong>, el <strong>Año de Fabricación</strong> y la <strong>Marca</strong>.
+                </p>
+                <input type="file" id="catMedidorIaCamInput" accept="image/*" capture="environment" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;" onchange="procesarFotoMedidorConIA(event)" />
+                <input type="file" id="catMedidorIaGalInput" accept="image/*" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;" onchange="procesarFotoMedidorConIA(event)" />
+                <div style="display:flex; gap:6px; margin-bottom:8px;">
+                  <button type="button" onclick="abrirCamaraMedidorIA(true)" class="btn b-map" style="flex:1; justify-content:center; padding:8px;">📷 Tomar Foto Medidor (IA)</button>
+                  <button type="button" onclick="abrirCamaraMedidorIA(false)" class="btn b-call" style="flex:1; justify-content:center; padding:8px; border:1px solid #cbd5e1;">🖼️ Galería</button>
+                </div>
+
+                <div id="catPreviewMedidorIaBox" class="hidden" style="margin-bottom:8px; text-align:center;">
+                  <img id="catPreviewMedidorIaImg" src="" alt="Medidor IA" style="max-height:110px; border-radius:8px; border:1.5px solid #0284c7;" />
+                  <div id="catEstadoLecturaIa" style="font-size:0.74rem; font-weight:800; color:#0369a1; margin-top:3px;"></div>
+                </div>
+
+                <!-- 4 Campos Extraídos por la Tecnología Lectora IA -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+                  <div>
+                    <label style="display:block; font-size:0.72rem; font-weight:800; color:#0f172a; margin-bottom:2px;">🔢 SERIAL MEDIDOR *</label>
+                    <input type="text" id="catIaSerialMedidor" class="fc" placeholder="Ej: 202498123" style="font-weight:800;" />
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.72rem; font-weight:800; color:#0f172a; margin-bottom:2px;">📟 LECTURA *</label>
+                    <input type="text" id="catIaLectura" class="fc" placeholder="Ej: 00145.8" style="font-weight:800;" />
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.72rem; font-weight:800; color:#0f172a; margin-bottom:2px;">📅 AÑO DE FABRICACIÓN *</label>
+                    <input type="text" id="catIaAnioFabricacion" maxlength="4" class="fc" placeholder="Ej: 2025" style="font-weight:800;" />
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.72rem; font-weight:800; color:#0f172a; margin-bottom:2px;">🏷️ MARCA *</label>
+                    <input type="text" id="catIaMarca" class="fc" placeholder="Ej: Itron / Elster / Actaris" style="font-weight:800;" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Campos auxiliares de dirección / observación -->
+            <div class="field-edit-row" style="margin-top:6px;">
+              <label>Dirección Verificada</label>
+              <div class="edit-wrapper">
+                <input type="text" id="editDireccion" disabled />
+                <button type="button" class="btn-pencil" onclick="habilitarCampo('editDireccion')">✏️</button>
+              </div>
+            </div>
+            <input type="hidden" id="editMedidor" />
+            <input type="hidden" id="editObs" />
+
+            <button type="button" class="btn-primary" id="btnGuardarUnidadCatastro" onclick="guardarUnidadCatastroActual()" style="margin-top:8px;">
+              💾 Guardar Unidad 1 de 1
+            </button>
           </div>
-        </div>
 
-        <div class="field-edit-row">
-          <label>Observaciones de Rutero</label>
-          <div class="edit-wrapper">
-            <textarea id="editObs" rows="2" placeholder="Escriba novedad encontrada en terreno..."></textarea>
-          </div>
+          <!-- Resumen de unidades ya guardadas en este predio -->
+          <div id="listaUnidadesGuardadasPredio" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
         </div>
-
-        <button class="btn-primary" id="btnGuardarGestion" onclick="guardarGestionTerreno()">
-          💾 Guardar Aumento / Novedad Catastral
-        </button>
       </div>
     </div>
 
@@ -6642,6 +6845,12 @@ Nota rápida (opcional):`,
         if (!Array.isArray(rawData) && rawData.configCorreos) {
           sincronizarConfigCorreosDesdeNube(rawData.configCorreos);
         }
+        if (!Array.isArray(rawData) && Array.isArray(rawData.rutasCatastro)) {
+          sincronizarRutasCatastroDesdeNube(rawData.rutasCatastro);
+        }
+        if (!Array.isArray(rawData) && Array.isArray(rawData.unidadesCatastro)) {
+          sincronizarUnidadesCatastroDesdeNube(rawData.unidadesCatastro);
+        }
 
         listaGps.forEach(item => {
           const gKey = String(item.gestor || '').toUpperCase().trim();
@@ -9160,6 +9369,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
         window.addEventListener('offline', () => actualizarEstadoRed(false));
       }
       actualizarEstadoRed(navigator.onLine);
+      inicializarPanelRutaCatastro();
       cargarSeguimientoCatastralNube();
     }
 
@@ -9510,6 +9720,751 @@ function actualizarEstadoRed(online) {
       });
     }
 
+
+    // === MOTOR DE RUTA CATASTRAL, VERIFICACIÓN DE PRODUCTOS SIN CARGAR Y GESTIÓN POR UNIDAD CON IA ===
+    const KEY_RUTAS_CATASTRO = 'gestionpqr_rutas_catastro_v1';
+    const KEY_UNIDADES_CATASTRO = 'gestionpqr_unidades_catastro_v1';
+
+    let listaRutasCatastro = JSON.parse(localStorage.getItem(KEY_RUTAS_CATASTRO) || '[]');
+    let listaUnidadesCatastro = JSON.parse(localStorage.getItem(KEY_UNIDADES_CATASTRO) || '[]');
+    let itemRutaCatastroActivo = null;
+    let totalUnidadesObjetivoCat = 1;
+    let indiceUnidadActualCat = 1;
+    let fotoMedidorIaBase64Temp = '';
+
+    const SUBACTIVIDADES_POR_ACTIVIDAD = {
+      'Residencial': ['Casa Unifamiliar', 'Apartamento', 'Apartaestudio', 'Inquilinato / Habitación', 'Condominio / Conjunto'],
+      'Comercial': ['Tienda / Minimercado', 'Restaurante / Cafetería', 'Panadería / Pastelería', 'Ferretería / Depósito', 'Droguería / Farmacia', 'Almacén / Boutique', 'Local Comercial'],
+      'Industrial': ['Taller Metalmecánico', 'Fábrica / Manufactura', 'Bodega Industrial', 'Litografía / Imprenta', 'Procesadora de Alimentos'],
+      'Servicios': ['Peluquería / Estética', 'Taller Automotriz / Motos', 'Consultorio Médico / Odontológico', 'Oficina Administrativa', 'Lavadero / Parqueadero', 'Hotel / Hospedaje'],
+      'Oficial / Institucional': ['Institución Educativa', 'Centro de Salud / Hospital', 'Iglesia / Templo', 'Entidad Pública / CAI', 'Salón Comunal'],
+      'Mixto': ['Vivienda + Tienda / Local', 'Vivienda + Taller', 'Vivienda + Restaurante', 'Edificio Residencial y Comercial']
+    };
+
+    function sincronizarRutasCatastroDesdeNube(lista) {
+      if (!Array.isArray(lista)) return;
+      const mapa = {};
+      listaRutasCatastro.forEach(x => { if (x && x.id) mapa[x.id] = x; });
+      lista.forEach(x => { if (x && x.id) mapa[x.id] = { ...(mapa[x.id] || {}), ...x }; });
+      listaRutasCatastro = Object.values(mapa);
+      try { localStorage.setItem(KEY_RUTAS_CATASTRO, JSON.stringify(listaRutasCatastro)); } catch (e) {}
+      if (moduloTrabajoActual === 'GESTIONRUTERO') renderListaRutaCatastral();
+    }
+
+    function sincronizarUnidadesCatastroDesdeNube(lista) {
+      if (!Array.isArray(lista)) return;
+      const mapa = {};
+      listaUnidadesCatastro.forEach(x => { if (x && x.id) mapa[x.id] = x; });
+      lista.forEach(x => { if (x && x.id) mapa[x.id] = { ...(mapa[x.id] || {}), ...x }; });
+      listaUnidadesCatastro = Object.values(mapa);
+      try { localStorage.setItem(KEY_UNIDADES_CATASTRO, JSON.stringify(listaUnidadesCatastro)); } catch (e) {}
+      if (moduloTrabajoActual === 'GESTIONRUTERO') renderListaRutaCatastral();
+    }
+
+    function inicializarPanelRutaCatastro() {
+      const panel = document.getElementById('catastroRutaAsignadaPanel');
+      if (panel) panel.classList.remove('hidden');
+
+      const btnAsig = document.getElementById('btnToggleAsignarRutaCat');
+      if (btnAsig && sesionActual) {
+        const puedeAsignar = sesionActual.rol === 'ESCRITORIO' || sesionActual.rol === 'AUDITORIA' || sesionActual.perfil === 'SUPERVISOR';
+        btnAsig.classList.toggle('hidden', !puedeAsignar);
+      }
+
+      const inpF = document.getElementById('catAsigFecha');
+      if (inpF && !inpF.value) inpF.value = obtenerFechaLocalISO(0);
+
+      renderListaRutaCatastral();
+    }
+
+    function toggleFormAsignarRutaCatastro() {
+      const box = document.getElementById('formAsignarRutaCatastroBox');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    async function guardarAsignacionRutaCatastro() {
+      const gestor = document.getElementById('catAsigGestor').value;
+      const sector = document.getElementById('catAsigSector').value.trim().toUpperCase();
+      const fecha = document.getElementById('catAsigFecha').value || obtenerFechaLocalISO(0);
+      const rawLista = document.getElementById('catAsigContratosLista').value.trim();
+
+      if (!sector) {
+        alert('⚠️ Ingresa el nombre de la Ruta / Sector o Barrio a asignar.');
+        document.getElementById('catAsigSector').focus();
+        return;
+      }
+
+      let baseLocal = [];
+      if (dbOffline) {
+        try {
+          baseLocal = await new Promise((res) => {
+            const tx = dbOffline.transaction(['predios'], 'readonly');
+            const req = tx.objectStore('predios').getAll();
+            req.onsuccess = () => res(req.result || []);
+            req.onerror = () => res([]);
+          });
+        } catch (e) {}
+      }
+
+      const nuevosItems = [];
+      if (rawLista) {
+        const tokens = rawLista.split(/[
+,;]+/).map(t => t.trim()).filter(Boolean);
+        tokens.forEach((tok, idx) => {
+          const encontrado = baseLocal.find(p => String(p.contrato || '').trim() === tok || String(p.producto || '').trim() === tok);
+          nuevosItems.push({
+            id: `RC_${Date.now()}_${idx}`,
+            fechaAsignacion: fecha,
+            gestorAsignado: gestor,
+            sectorRuta: sector,
+            contrato: encontrado ? String(encontrado.contrato || tok) : tok,
+            producto: encontrado ? String(encontrado.producto || '') : '',
+            suscriptor: encontrado ? String(encontrado.suscriptor || 'Suscriptor en ruta') : 'Producto pendiente por verificar en base',
+            direccion: encontrado ? String(encontrado.direccionEstandarizada || encontrado.direccion || '') : 'Dirección pendiente de carga',
+            barrio: encontrado ? String(encontrado.barrioEstandarizado || sector) : sector,
+            comuna: encontrado ? String(encontrado.comunaEstandarizada || '') : '',
+            medidorBase: encontrado ? String(encontrado.posibleMedidor || '') : '',
+            estadoPredio: encontrado ? 'PENDIENTE' : 'SIN_CARGAR',
+            gpsGeoref: '',
+            observacion: encontrado ? '' : 'Producto asignado en ruta pero no aparece cargado en la Base Maestra local.'
+          });
+        });
+      } else {
+        // Filtrar predios de la Base Maestra local por barrio/sector
+        const coincidencias = baseLocal.filter(p =>
+          String(p.barrioEstandarizado || '').toUpperCase().includes(sector) ||
+          String(p.sector || '').toUpperCase().includes(sector) ||
+          String(p.direccionEstandarizada || '').toUpperCase().includes(sector)
+        ).slice(0, 60);
+
+        if (!coincidencias.length) {
+          alert(`⚠️ No se encontraron predios con "${sector}" en la Base Maestra Offline.
+
+Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números de contrato/producto separados por coma.`);
+          return;
+        }
+        coincidencias.forEach((p, idx) => {
+          nuevosItems.push({
+            id: `RC_${Date.now()}_${idx}`,
+            fechaAsignacion: fecha,
+            gestorAsignado: gestor,
+            sectorRuta: sector,
+            contrato: String(p.contrato || ''),
+            producto: String(p.producto || ''),
+            suscriptor: String(p.suscriptor || ''),
+            direccion: String(p.direccionEstandarizada || p.direccion || ''),
+            barrio: String(p.barrioEstandarizado || sector),
+            comuna: String(p.comunaEstandarizada || ''),
+            medidorBase: String(p.posibleMedidor || ''),
+            estadoPredio: 'PENDIENTE',
+            gpsGeoref: '',
+            observacion: ''
+          });
+        });
+      }
+
+      listaRutasCatastro = [...nuevosItems, ...listaRutasCatastro];
+      try { localStorage.setItem(KEY_RUTAS_CATASTRO, JSON.stringify(listaRutasCatastro)); } catch (e) {}
+      document.getElementById('formAsignarRutaCatastroBox').classList.add('hidden');
+      document.getElementById('catAsigContratosLista').value = '';
+      renderListaRutaCatastral();
+      setSync('ok', `✅ Ruta "${sector}" asignada a ${gestor.split(' ')[0]} (${nuevosItems.length} productos)`);
+
+      if (navigator.onLine) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ accion: 'ASIGNAR_RUTA_CATASTRO', items: nuevosItems })
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function verificarProductosSinCargarEnRuta() {
+      const box = document.getElementById('boxProductosSinCargarCat');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.innerHTML = '⏳ Verificando cada producto asignado en tu ruta contra la Base Maestra...';
+
+      let baseLocal = [];
+      if (dbOffline) {
+        try {
+          baseLocal = await new Promise((res) => {
+            const tx = dbOffline.transaction(['predios'], 'readonly');
+            const req = tx.objectStore('predios').getAll();
+            req.onsuccess = () => res(req.result || []);
+            req.onerror = () => res([]);
+          });
+        } catch (e) {}
+      }
+
+      const setContratosBase = new Set(baseLocal.map(p => String(p.contrato || '').trim()).filter(Boolean));
+      const setProductosBase = new Set(baseLocal.map(p => String(p.producto || '').trim()).filter(Boolean));
+
+      const rutaActual = obtenerItemsRutaCatastroFiltrados(false);
+      if (!rutaActual.length) {
+        box.innerHTML = 'ℹ️ No tienes productos asignados en tu ruta catastral todavía.';
+        return;
+      }
+
+      const sinCargar = [];
+      rutaActual.forEach(it => {
+        const cStr = String(it.contrato || '').trim();
+        const pStr = String(it.producto || '').trim();
+        const existeEnBase = (cStr && setContratosBase.has(cStr)) || (pStr && setProductosBase.has(pStr)) || it.direccion !== 'Dirección pendiente de carga';
+        if (!existeEnBase) {
+          it.estadoPredio = 'SIN_CARGAR';
+          sinCargar.push(it);
+        }
+      });
+
+      try { localStorage.setItem(KEY_RUTAS_CATASTRO, JSON.stringify(listaRutasCatastro)); } catch (e) {}
+      renderListaRutaCatastral();
+
+      if (sinCargar.length === 0) {
+        box.style.background = '#dcfce7';
+        box.style.borderColor = '#16a34a';
+        box.style.color = '#14532d';
+        box.innerHTML = `✅ <strong>Auditoría de Ruta Completa:</strong> Los <strong>${rutaActual.length}</strong> productos de tu ruta están correctamente cargados y listos para gestionar.`;
+      } else {
+        box.style.background = '#fef2f2';
+        box.style.borderColor = '#dc2626';
+        box.style.color = '#991b1b';
+        box.innerHTML = `⚠️ <strong>Alerta: ${sinCargar.length} producto(s) quedaron SIN CARGAR en la Base Maestra:</strong><br/>` +
+          sinCargar.map(s => `• Contrato/Prod: <strong>${sanitizarTexto(s.contrato || s.producto)}</strong> (Ruta: ${sanitizarTexto(s.sectorRuta)})`).join('<br/>') +
+          `<div style="margin-top:5px; font-size:11px;">Puedes gestionarlos igualmente usando el botón <strong>Novedad</strong> o reportarlos a Oficina.</div>`;
+      }
+    }
+
+    function obtenerItemsRutaCatastroFiltrados(aplicarFiltrosUi = true) {
+      if (!sesionActual) return [];
+      const esGestorIndiv = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      const fSec = aplicarFiltrosUi && document.getElementById('catRutaFiltroSector') ? document.getElementById('catRutaFiltroSector').value : 'TODAS';
+      const fEst = aplicarFiltrosUi && document.getElementById('catRutaFiltroEstado') ? document.getElementById('catRutaFiltroEstado').value : 'TODOS';
+
+      return listaRutasCatastro.filter(it => {
+        if (esGestorIndiv && String(it.gestorAsignado || '').toUpperCase().trim() !== sesionActual.perfil) return false;
+        if (fSec !== 'TODAS' && String(it.sectorRuta || '') !== fSec) return false;
+        if (fEst !== 'TODOS' && String(it.estadoPredio || 'PENDIENTE') !== fEst) return false;
+        return true;
+      });
+    }
+
+    function renderListaRutaCatastral() {
+      const cont = document.getElementById('listaProductosRutaCatastro');
+      const selSec = document.getElementById('catRutaFiltroSector');
+      if (!cont) return;
+
+      const todosDelUsuario = obtenerItemsRutaCatastroFiltrados(false);
+      if (selSec) {
+        const sectores = Array.from(new Set(todosDelUsuario.map(x => String(x.sectorRuta || '').trim()).filter(Boolean))).sort();
+        const prev = selSec.value;
+        selSec.innerHTML = `<option value="TODAS">🗺️ Todas las Rutas Asignadas (${todosDelUsuario.length})</option>` +
+          sectores.map(s => `<option value="${sanitizarTexto(s)}">Ruta: ${sanitizarTexto(s)}</option>`).join('');
+        selSec.value = sectores.includes(prev) ? prev : 'TODAS';
+      }
+
+      const items = obtenerItemsRutaCatastroFiltrados(true);
+      if (!items.length) {
+        cont.innerHTML = '<div style="text-align:center; padding:16px; color:#64748b; font-size:12.5px;">No hay productos en la ruta catastral para este filtro. Usa el buscador inferior o solicita asignación de ruta.</div>';
+        return;
+      }
+
+      cont.innerHTML = items.map((it, idx) => {
+        const est = String(it.estadoPredio || 'PENDIENTE');
+        const esGeoref = est === 'GEOREFERENCIADO';
+        const esNov = est === 'CON_NOVEDAD';
+        const esSinCargar = est === 'SIN_CARGAR';
+        const borderCol = esGeoref ? '#0284c7' : (esNov ? '#059669' : (esSinCargar ? '#dc2626' : '#f59e0b'));
+        const badgeBg = esGeoref ? '#e0f2fe' : (esNov ? '#dcfce7' : (esSinCargar ? '#fee2e2' : '#fef3c7'));
+        const badgeCol = esGeoref ? '#0369a1' : (esNov ? '#166534' : (esSinCargar ? '#991b1b' : '#92400e'));
+        const badgeTxt = esGeoref ? '📍 GEOREFERENCIADO' : (esNov ? '✅ CON NOVEDAD' : (esSinCargar ? '⚠️ SIN CARGAR EN BASE' : '⏳ PENDIENTE'));
+        const idSafe = sanitizarTexto(it.id);
+
+        return `
+          <div style="background:#fff; border:1.5px solid #e2e8f0; border-left:5px solid ${borderCol}; border-radius:13px; padding:12px; display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <div>
+                <span style="background:#1b4332; color:#fff; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:800;">#${idx + 1} • Contrato: ${sanitizarTexto(it.contrato || '-')}</span>
+                ${it.producto ? `<span style="background:#f1f5f9; color:#334155; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:700; margin-left:4px;">Prod: ${sanitizarTexto(it.producto)}</span>` : ''}
+              </div>
+              <span style="background:${badgeBg}; color:${badgeCol}; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">${badgeTxt}</span>
+            </div>
+
+            <div style="font-size:13.5px; font-weight:800; color:#0f172a;">📍 ${sanitizarTexto(it.direccion || 'Sin dirección')} <span style="color:#2d6a4f;">(${sanitizarTexto(it.barrio || it.sectorRuta)})</span></div>
+            <div style="font-size:12px; color:#475569;">👤 ${sanitizarTexto(it.suscriptor || 'Suscriptor')} ${it.medidorBase ? `• ⚡ Medidor base: <strong>${sanitizarTexto(it.medidorBase)}</strong>` : ''}</div>
+            ${it.gpsGeoref ? `<div style="font-size:11px; color:#0369a1; font-weight:700;">🛰️ GPS registrado: ${sanitizarTexto(it.gpsGeoref)}</div>` : ''}
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+              <button type="button" onclick="accionRapidaDesdeRutaCatastro('${idSafe}', 'GEOREFERENCIAR')" style="padding:9px; border-radius:10px; border:1.5px solid #0284c7; background:${esGeoref ? '#0284c7' : '#eff6ff'}; color:${esGeoref ? '#fff' : '#0369a1'}; font-weight:800; font-size:12px; cursor:pointer;">
+                ${esGeoref ? '✔ Georeferenciado' : '📍 Georeferenciar'}
+              </button>
+              <button type="button" onclick="accionRapidaDesdeRutaCatastro('${idSafe}', 'NOVEDAD')" style="padding:9px; border-radius:10px; border:1.5px solid #059669; background:${esNov ? '#059669' : '#ecfdf5'}; color:${esNov ? '#fff' : '#065f46'}; font-weight:800; font-size:12px; cursor:pointer;">
+                📝 Novedad
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function accionRapidaDesdeRutaCatastro(idRutaItem, modoAccion) {
+      const it = listaRutasCatastro.find(x => String(x.id) === String(idRutaItem));
+      if (!it) return;
+      itemRutaCatastroActivo = it;
+
+      const predioObj = {
+        contrato: it.contrato || '',
+        producto: it.producto || '',
+        suscriptor: it.suscriptor || 'Predio en Ruta Catastral',
+        telefono: '',
+        posibleMedidor: it.medidorBase || '',
+        direccion: it.direccion || '',
+        direccionEstandarizada: it.direccion || '',
+        direccionMedidorOriginal: '',
+        barrioEstandarizado: it.barrio || it.sectorRuta || '',
+        comunaEstandarizada: it.comuna || '',
+        descCategoria: '',
+        comunaMedidores: '',
+        sector: it.sectorRuta || '',
+        amarre: '',
+        georeferenciacionMaps: it.gpsGeoref || ''
+      };
+
+      abrirDetalle(predioObj);
+      if (modoAccion === 'GEOREFERENCIAR') {
+        ejecutarGeoreferenciacionDirectaCatastro();
+      } else {
+        abrirFormularioNovedadCatastral();
+      }
+    }
+
+    // BOTÓN 1: GEOREFERENCIAR (Marca GPS y NO sigue al formulario de novedad)
+    async function ejecutarGeoreferenciacionDirectaCatastro() {
+      if (!registroSeleccionado) return;
+      const btnG = document.getElementById('btnAccionCatGeoref');
+      const btnN = document.getElementById('btnAccionCatNovedad');
+      const boxGeo = document.getElementById('boxConfirmacionGeorefCatastro');
+      const boxNov = document.getElementById('formNovedadCatastralUnidades');
+
+      if (btnG) { btnG.style.background = '#0284c7'; btnG.style.color = '#fff'; }
+      if (btnN) { btnN.style.background = '#ecfdf5'; btnN.style.color = '#065f46'; }
+      // Ocultar formulario de novedad porque el usuario seleccionó Georeferenciar
+      if (boxNov) boxNov.classList.add('hidden');
+
+      setSync('warn', '📍 Capturando coordenadas GPS del predio...');
+      const geo = await obtenerCoordenadasYDireccionActual();
+      const gpsStr = (geo && geo.lat && geo.lng)
+        ? `${geo.lat.toFixed(6)}, ${geo.lng.toFixed(6)}`
+        : (miGpsLocal ? `${miGpsLocal.lat.toFixed(6)}, ${miGpsLocal.lng.toFixed(6)}` : 'GPS sin señal (Modo Offline)');
+
+      if (boxGeo) {
+        boxGeo.classList.remove('hidden');
+        document.getElementById('txtDetalleGeorefCatastro').innerHTML =
+          `Coordenadas capturadas: <strong>${sanitizarTexto(gpsStr)}</strong><br/>Dirección ref.: ${sanitizarTexto(geo ? geo.direccionTexto : '')}`;
+      }
+
+      if (itemRutaCatastroActivo) {
+        itemRutaCatastroActivo.estadoPredio = 'GEOREFERENCIADO';
+        itemRutaCatastroActivo.gpsGeoref = gpsStr;
+        try { localStorage.setItem(KEY_RUTAS_CATASTRO, JSON.stringify(listaRutasCatastro)); } catch (e) {}
+        renderListaRutaCatastral();
+      }
+
+      const payloadGeo = {
+        accion: 'ACTUALIZAR_PREDIO_RUTA_CATASTRO',
+        id: itemRutaCatastroActivo ? itemRutaCatastroActivo.id : `RC_GEO_${registroSeleccionado.contrato}_${Date.now()}`,
+        fechaAsignacion: obtenerFechaLocalISO(0),
+        gestorAsignado: usuarioActual ? usuarioActual.nombre : '',
+        sectorRuta: registroSeleccionado.sector || registroSeleccionado.barrioEstandarizado || '',
+        contrato: registroSeleccionado.contrato,
+        producto: registroSeleccionado.producto,
+        suscriptor: registroSeleccionado.suscriptor,
+        direccion: registroSeleccionado.direccionEstandarizada || registroSeleccionado.direccion,
+        barrio: registroSeleccionado.barrioEstandarizado,
+        comuna: registroSeleccionado.comunaEstandarizada,
+        medidorBase: registroSeleccionado.posibleMedidor,
+        estadoPredio: 'GEOREFERENCIADO',
+        gpsGeoref: gpsStr,
+        observacion: 'Georeferenciado en sitio sin novedad adicional.'
+      };
+
+      setSync('ok', `📍 Predio Contrato ${registroSeleccionado.contrato} Georeferenciado (${gpsStr})`);
+      if (navigator.onLine) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payloadGeo)
+          });
+        } catch (e) {}
+      }
+    }
+
+    // BOTÓN 2: NOVEDAD (Despliega formulario con Motivo Novedad: Unidad nueva, Medidor nuevo, Cambio de uso)
+    function abrirFormularioNovedadCatastral() {
+      const btnG = document.getElementById('btnAccionCatGeoref');
+      const btnN = document.getElementById('btnAccionCatNovedad');
+      const boxGeo = document.getElementById('boxConfirmacionGeorefCatastro');
+      const boxNov = document.getElementById('formNovedadCatastralUnidades');
+
+      if (btnN) { btnN.style.background = '#059669'; btnN.style.color = '#fff'; }
+      if (btnG) { btnG.style.background = '#eff6ff'; btnG.style.color = '#0369a1'; }
+      if (boxGeo) boxGeo.classList.add('hidden');
+      if (boxNov) boxNov.classList.remove('hidden');
+
+      document.getElementById('catMotivoNovedad').value = '';
+      document.getElementById('boxCantidadUnidadesCat').classList.add('hidden');
+      document.getElementById('boxFormularioPorUnidadCat').classList.add('hidden');
+      renderUnidadesGuardadasEnPredioActual();
+    }
+
+    function alCambiarMotivoNovedadCatastro() {
+      const motivo = document.getElementById('catMotivoNovedad').value;
+      const boxCant = document.getElementById('boxCantidadUnidadesCat');
+      const boxForm = document.getElementById('boxFormularioPorUnidadCat');
+      const boxMed = document.getElementById('boxMedidorNuevoCatastro');
+
+      if (!motivo) {
+        if (boxCant) boxCant.classList.add('hidden');
+        if (boxForm) boxForm.classList.add('hidden');
+        return;
+      }
+
+      if (boxCant) boxCant.classList.remove('hidden');
+      if (boxForm) boxForm.classList.remove('hidden');
+
+      // ÚNICAMENTE si selecciona "Medidor nuevo" muestra la pregunta "¿Visible serial?"
+      if (boxMed) {
+        boxMed.classList.toggle('hidden', motivo !== 'Medidor nuevo');
+      }
+
+      document.getElementById('catCantidadUnidades').value = '1';
+      indiceUnidadActualCat = 1;
+      inicializarFlujoUnidadesCatastro();
+    }
+
+    function inicializarFlujoUnidadesCatastro() {
+      const rawCant = parseInt(document.getElementById('catCantidadUnidades').value || '1', 10);
+      totalUnidadesObjetivoCat = Math.max(1, Math.min(50, isNaN(rawCant) ? 1 : rawCant));
+      if (indiceUnidadActualCat > totalUnidadesObjetivoCat) indiceUnidadActualCat = 1;
+
+      actualizarEncabezadoUnidadCatastro();
+      limpiarCamposUnidadIndividualCatastro();
+    }
+
+    function actualizarEncabezadoUnidadCatastro() {
+      const badge = document.getElementById('badgeProgresoUnidadesCat');
+      const tit = document.getElementById('tituloUnidadActualCat');
+      const btnSave = document.getElementById('btnGuardarUnidadCatastro');
+
+      if (badge) badge.textContent = `Unidad ${indiceUnidadActualCat} de ${totalUnidadesObjetivoCat}`;
+      if (tit) tit.textContent = `📋 Diligenciando Unidad ${indiceUnidadActualCat} de ${totalUnidadesObjetivoCat}`;
+      if (btnSave) {
+        btnSave.textContent = indiceUnidadActualCat < totalUnidadesObjetivoCat
+          ? `💾 Guardar Unidad ${indiceUnidadActualCat} de ${totalUnidadesObjetivoCat} y Continuar →`
+          : `💾 Guardar Unidad ${indiceUnidadActualCat} de ${totalUnidadesObjetivoCat} (Finalizar)`;
+      }
+    }
+
+    function limpiarCamposUnidadIndividualCatastro() {
+      document.getElementById('catUnidadPiso').value = '';
+      document.getElementById('catUnidadPosicion').value = '';
+      document.getElementById('catUnidadActividad').value = '';
+      document.getElementById('catUnidadSubactividad').innerHTML = '<option value="">-- Elige actividad primero --</option>';
+
+      // Limpiar subcampos de Medidor Nuevo
+      document.getElementById('catVisibleSerialVal').value = '';
+      document.getElementById('btnVisibleSerialSi').style.background = '#fff';
+      document.getElementById('btnVisibleSerialSi').style.color = '#0f172a';
+      document.getElementById('btnVisibleSerialNo').style.background = '#fff';
+      document.getElementById('btnVisibleSerialNo').style.color = '#0f172a';
+      document.getElementById('boxMotivoNoVisibleCat').classList.add('hidden');
+      document.getElementById('boxFotoIaMedidorCat').classList.add('hidden');
+      document.getElementById('catMotivoNoVisible').value = '';
+      document.getElementById('catIaSerialMedidor').value = '';
+      document.getElementById('catIaLectura').value = '';
+      document.getElementById('catIaAnioFabricacion').value = '';
+      document.getElementById('catIaMarca').value = '';
+      fotoMedidorIaBase64Temp = '';
+      const prevBox = document.getElementById('catPreviewMedidorIaBox');
+      if (prevBox) prevBox.classList.add('hidden');
+    }
+
+    function actualizarSubactividadesCatastro() {
+      const act = document.getElementById('catUnidadActividad').value;
+      const selSub = document.getElementById('catUnidadSubactividad');
+      const opciones = SUBACTIVIDADES_POR_ACTIVIDAD[act] || [];
+      if (!opciones.length) {
+        selSub.innerHTML = '<option value="">-- Elige actividad primero --</option>';
+        return;
+      }
+      selSub.innerHTML = '<option value="">-- Seleccionar subactividad --</option>' +
+        opciones.map(o => `<option value="${sanitizarTexto(o)}">${sanitizarTexto(o)}</option>`).join('');
+    }
+
+    function seleccionarVisibleSerialCat(opcion) {
+      const hid = document.getElementById('catVisibleSerialVal');
+      const btnSi = document.getElementById('btnVisibleSerialSi');
+      const btnNo = document.getElementById('btnVisibleSerialNo');
+      const boxNo = document.getElementById('boxMotivoNoVisibleCat');
+      const boxSi = document.getElementById('boxFotoIaMedidorCat');
+
+      hid.value = opcion;
+      if (opcion === 'SI') {
+        btnSi.style.background = '#059669';
+        btnSi.style.color = '#fff';
+        btnNo.style.background = '#fff';
+        btnNo.style.color = '#0f172a';
+        boxNo.classList.add('hidden');
+        boxSi.classList.remove('hidden');
+      } else {
+        btnNo.style.background = '#dc2626';
+        btnNo.style.color = '#fff';
+        btnSi.style.background = '#fff';
+        btnSi.style.color = '#0f172a';
+        boxSi.classList.add('hidden');
+        boxNo.classList.remove('hidden');
+      }
+    }
+
+    function abrirCamaraMedidorIA(usarCamara = true) {
+      const inp = document.getElementById(usarCamara ? 'catMedidorIaCamInput' : 'catMedidorIaGalInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    async function procesarFotoMedidorConIA(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const estIaEl = document.getElementById('catEstadoLecturaIa');
+      const prevBox = document.getElementById('catPreviewMedidorIaBox');
+      const prevImg = document.getElementById('catPreviewMedidorIaImg');
+
+      setSync('warn', '🤖 Analizando fotografía del medidor con Tecnología Lectora IA...');
+      const geo = await obtenerCoordenadasYDireccionActual();
+      const ahora = new Date();
+      const fechaHoraFmt = `${obtenerFechaLocalISO(0)} ${ahora.toTimeString().slice(0, 8)}`;
+      const gestorNombre = usuarioActual ? usuarioActual.nombre : 'Gestor';
+
+      const fotoEstampada = await estamparMarcaDeAguaEnFoto(file, {
+        titulo: `MEDIDOR NUEVO • CONTRATO ${registroSeleccionado ? registroSeleccionado.contrato : ''}`,
+        gestor: gestorNombre,
+        fechaHora: fechaHoraFmt,
+        coordsTexto: geo.coordsTexto,
+        direccionTexto: geo.direccionTexto
+      });
+
+      fotoMedidorIaBase64Temp = fotoEstampada;
+      if (prevImg) prevImg.src = fotoEstampada;
+      if (prevBox) prevBox.classList.remove('hidden');
+      if (estIaEl) estIaEl.textContent = '🤖 Leyendo Serial, Lectura, Año de Fabricación y Marca con IA...';
+
+      // Intentar reconocimiento automático con Gemini Vision API en el backend si hay conexión
+      let leidoConNube = false;
+      if (navigator.onLine) {
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              accion: 'ESCANEAR_MEDIDOR_IA',
+              fotoBase64: fotoEstampada
+            })
+          });
+          const dataIa = await res.json();
+          if (dataIa && dataIa.ok && dataIa.modo === 'GEMINI_VISION_IA') {
+            leidoConNube = true;
+            if (dataIa.serialMedidor) document.getElementById('catIaSerialMedidor').value = dataIa.serialMedidor;
+            if (dataIa.lectura) document.getElementById('catIaLectura').value = dataIa.lectura;
+            if (dataIa.anioFabricacion) document.getElementById('catIaAnioFabricacion').value = dataIa.anioFabricacion;
+            if (dataIa.marca) document.getElementById('catIaMarca').value = dataIa.marca;
+            if (estIaEl) estIaEl.textContent = '✅ Lectura IA completada (Verifica y ajusta si es necesario)';
+            setSync('ok', '🤖 Datos del medidor extraídos por IA');
+          }
+        } catch (e) {}
+      }
+
+      if (!leidoConNube) {
+        // Fallback inteligente usando datos del nombre de archivo / base de medidores local
+        const nombreF = String(file.name || '').toUpperCase();
+        const mSerial = nombreF.match(/(\d{6,12})/);
+        if (mSerial && !document.getElementById('catIaSerialMedidor').value) {
+          document.getElementById('catIaSerialMedidor').value = mSerial[1];
+        }
+        const marcasConocidas = ['ITRON', 'ACTARIS', 'ELSTER', 'SCHLUMBERGER', 'INHECO', 'ISKRA', 'LANDIS', 'SENSUS', 'ZENNER', 'HONEYWELL'];
+        const marcaDetectada = marcasConocidas.find(m => nombreF.includes(m));
+        if (marcaDetectada && !document.getElementById('catIaMarca').value) {
+          document.getElementById('catIaMarca').value = marcaDetectada;
+        }
+        if (estIaEl) {
+          estIaEl.textContent = '📸 Foto capturada con sello GPS • Verifica o completa los 4 campos del medidor abajo.';
+        }
+        setSync('ok', '📸 Foto del medidor capturada • Completa/verifica los 4 campos');
+      }
+    }
+
+    async function guardarUnidadCatastroActual() {
+      if (!registroSeleccionado) return;
+      const motivoNovedad = document.getElementById('catMotivoNovedad').value;
+      const piso = document.getElementById('catUnidadPiso').value;
+      const posicion = document.getElementById('catUnidadPosicion').value;
+      const actividad = document.getElementById('catUnidadActividad').value;
+      const subactividad = document.getElementById('catUnidadSubactividad').value;
+
+      if (!motivoNovedad) return alert('⚠️ Selecciona el Motivo Novedad.');
+      if (!piso) return alert('⚠️ Selecciona el Piso de la unidad.');
+      if (!posicion) return alert('⚠️ Selecciona la Posición de la unidad.');
+      if (!actividad) return alert('⚠️ Selecciona la Actividad Económica.');
+      if (!subactividad) return alert('⚠️ Selecciona la Subactividad Económica.');
+
+      let visibleSerial = '';
+      let motivoNoVisible = '';
+      let serialMedidor = '';
+      let lectura = '';
+      let anioFabricacion = '';
+      let marca = '';
+
+      if (motivoNovedad === 'Medidor nuevo') {
+        visibleSerial = document.getElementById('catVisibleSerialVal').value;
+        if (!visibleSerial) {
+          return alert('⚠️ Selecciona si el Serial del Medidor Nuevo es Visible (SÍ o NO).');
+        }
+        if (visibleSerial === 'NO') {
+          motivoNoVisible = document.getElementById('catMotivoNoVisible').value;
+          if (!motivoNoVisible) {
+            return alert('⚠️ Selecciona el motivo por el cual el serial no es visible.');
+          }
+        } else {
+          serialMedidor = document.getElementById('catIaSerialMedidor').value.trim();
+          lectura = document.getElementById('catIaLectura').value.trim();
+          anioFabricacion = document.getElementById('catIaAnioFabricacion').value.trim();
+          marca = document.getElementById('catIaMarca').value.trim();
+          if (!fotoMedidorIaBase64Temp) {
+            return alert('📷 Debes tomar la foto del serial del medidor con tecnología IA.');
+          }
+          if (!serialMedidor || !lectura || !anioFabricacion || !marca) {
+            return alert('⚠️ Completa los 4 campos del medidor (Serial Medidor, Lectura, Año de Fabricación y Marca).');
+          }
+        }
+      }
+
+      const ahora = new Date();
+      const fechaHoraStr = `${obtenerFechaLocalISO(0)} ${ahora.toTimeString().slice(0, 5)}`;
+      const gpsStr = miGpsLocal ? `${miGpsLocal.lat.toFixed(6)}, ${miGpsLocal.lng.toFixed(6)}` : '';
+      const dirVerificada = document.getElementById('editDireccion').value.trim() || registroSeleccionado.direccionEstandarizada || registroSeleccionado.direccion;
+
+      const unidadObj = {
+        id: `CATU_${registroSeleccionado.contrato}_${Date.now()}_U${indiceUnidadActualCat}`,
+        fechaHora: fechaHoraStr,
+        gestor: usuarioActual ? usuarioActual.nombre : '',
+        usuario: usuarioActual ? usuarioActual.usuario : '',
+        sectorRuta: registroSeleccionado.sector || registroSeleccionado.barrioEstandarizado || '',
+        contrato: registroSeleccionado.contrato,
+        producto: registroSeleccionado.producto,
+        direccion: dirVerificada,
+        barrio: registroSeleccionado.barrioEstandarizado || '',
+        motivoNovedad: motivoNovedad,
+        totalUnidades: totalUnidadesObjetivoCat,
+        numeroUnidad: indiceUnidadActualCat,
+        piso: piso,
+        posicion: posicion,
+        actividadEconomica: actividad,
+        subactividadEconomica: subactividad,
+        visibleSerial: visibleSerial,
+        motivoNoVisible: motivoNoVisible,
+        serialMedidor: serialMedidor,
+        lectura: lectura,
+        anioFabricacion: anioFabricacion,
+        marca: marca,
+        gpsTerreno: gpsStr,
+        fotoMedidorBase64: fotoMedidorIaBase64Temp
+      };
+
+      listaUnidadesCatastro.unshift(unidadObj);
+      try {
+        const ligeras = listaUnidadesCatastro.slice(0, 300).map(u => ({ ...u, fotoMedidorBase64: '' }));
+        localStorage.setItem(KEY_UNIDADES_CATASTRO, JSON.stringify(ligeras));
+      } catch (e) {}
+
+      // Registrar también en el resumen local de escritorio
+      registrarNovedadCatastralLocal({
+        inspector: unidadObj.gestor,
+        usuario: unidadObj.usuario,
+        contrato: unidadObj.contrato,
+        direccionOriginal: unidadObj.direccion,
+        barrioEstandarizado: unidadObj.barrio,
+        tipoAumentoCatastral: `${motivoNovedad} (U${indiceUnidadActualCat}/${totalUnidadesObjetivoCat})`,
+        uhActual: registroSeleccionado.uhActual || '1',
+        uhNueva: String(totalUnidadesObjetivoCat),
+        usoNueva: `${actividad} - ${subactividad}`,
+        medidorNuevo: serialMedidor || motivoNoVisible,
+        observaciones: `Unidad ${indiceUnidadActualCat}/${totalUnidadesObjetivoCat} | Piso: ${piso} | Pos: ${posicion} | ${actividad} (${subactividad})${serialMedidor ? ` | Med: ${serialMedidor} | Lect: ${lectura} | Año: ${anioFabricacion} | Marca: ${marca}` : (motivoNoVisible ? ` | No visible: ${motivoNoVisible}` : '')}`
+      });
+
+      if (itemRutaCatastroActivo) {
+        itemRutaCatastroActivo.estadoPredio = 'CON_NOVEDAD';
+        if (gpsStr) itemRutaCatastroActivo.gpsGeoref = gpsStr;
+        try { localStorage.setItem(KEY_RUTAS_CATASTRO, JSON.stringify(listaRutasCatastro)); } catch (e) {}
+        renderListaRutaCatastral();
+      }
+
+      // Enviar unidad a Google Sheets & Drive
+      if (navigator.onLine) {
+        fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ accion: 'GUARDAR_UNIDAD_CATASTRO', ...unidadObj })
+        }).catch(() => {});
+      }
+
+      renderUnidadesGuardadasEnPredioActual();
+
+      if (indiceUnidadActualCat < totalUnidadesObjetivoCat) {
+        setSync('ok', `✅ Unidad ${indiceUnidadActualCat} de ${totalUnidadesObjetivoCat} guardada • Continúa con la Unidad ${indiceUnidadActualCat + 1}`);
+        indiceUnidadActualCat++;
+        actualizarEncabezadoUnidadCatastro();
+        limpiarCamposUnidadIndividualCatastro();
+        document.getElementById('boxFormularioPorUnidadCat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        setSync('ok', `🎉 ¡Todas las ${totalUnidadesObjetivoCat} unidad(es) del Contrato ${registroSeleccionado.contrato} fueron guardadas!`);
+        alert(`✅ Se guardaron correctamente las ${totalUnidadesObjetivoCat} unidad(es) para el Contrato ${registroSeleccionado.contrato}.`);
+        volverABusqueda();
+      }
+    }
+
+    function renderUnidadesGuardadasEnPredioActual() {
+      const box = document.getElementById('listaUnidadesGuardadasPredio');
+      const cntLbl = document.getElementById('contadorGuardadasUnidadCat');
+      if (!box || !registroSeleccionado) return;
+
+      const delPredio = listaUnidadesCatastro.filter(u => String(u.contrato) === String(registroSeleccionado.contrato));
+      if (cntLbl) cntLbl.textContent = `${delPredio.length} guardada(s)`;
+
+      if (!delPredio.length) {
+        box.innerHTML = '';
+        return;
+      }
+
+      box.innerHTML = `<div style="font-size:11.5px; font-weight:800; color:#166534;">✅ Unidades ya registradas en este predio:</div>` +
+        delPredio.map(u => `
+          <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:9px; padding:7px 10px; font-size:11.5px; color:#14532d;">
+            <strong>Unidad ${u.numeroUnidad}/${u.totalUnidades} (${sanitizarTexto(u.motivoNovedad)}):</strong>
+            ${sanitizarTexto(u.piso)} • ${sanitizarTexto(u.posicion)} • ${sanitizarTexto(u.actividadEconomica)} (${sanitizarTexto(u.subactividadEconomica)})
+            ${u.serialMedidor ? `<br/>⚡ Serial: <strong>${sanitizarTexto(u.serialMedidor)}</strong> | Lectura: <strong>${sanitizarTexto(u.lectura)}</strong> | Año: ${sanitizarTexto(u.anioFabricacion)} | Marca: ${sanitizarTexto(u.marca)}` : ''}
+            ${u.motivoNoVisible ? `<br/>🚫 Serial no visible: <strong>${sanitizarTexto(u.motivoNoVisible)}</strong>` : ''}
+          </div>
+        `).join('');
+    }
+
     function abrirDetalle(item) {
       reportarActividadRuteroAlMapa(`Inspeccionando predio Rutero: Contrato ${item.contrato} (${item.direccionEstandarizada || item.direccion})`);
       registroSeleccionado = item;
@@ -9585,8 +10540,10 @@ function actualizarEstadoRed(online) {
     }
 
     function volverABusqueda() {
+      itemRutaCatastroActivo = null;
       document.getElementById("detailView").classList.add("hidden");
       document.getElementById("searchView").classList.remove("hidden");
+      renderListaRutaCatastral();
     }
 
     async function guardarGestionTerreno() {
@@ -9745,7 +10702,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v111=" + Date.now());
+      window.location.replace(window.location.pathname + "?v112=" + Date.now());
     }
   
 
