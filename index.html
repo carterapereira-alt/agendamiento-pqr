@@ -1784,7 +1784,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v108)
+          🔄 Actualizar App (v111)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -2566,6 +2566,106 @@
         📊 Ingresa tu placa y el kilometraje actual para calcular automáticamente el recorrido frente a tu último día laborado.
       </div>
 
+      <!-- BÓVEDA DE DOCUMENTOS LEGALES DE LA MOTO Y CONDUCTOR (SOAT, TECNOMECÁNICA, LICENCIA MOTO Y LICENCIA CONDUCCIÓN) -->
+      <div id="boxDocumentosMotoConductor" style="margin-top:12px; background:#f8fafc; border:1.5px solid #93c5fd; border-radius:14px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <div>
+            <strong style="font-size:12.5px; color:#0c4a6e;">📑 Documentación Legal (SOAT, Tecnomecánica, Licencia Moto y Conducción)</strong>
+            <div style="font-size:11px; color:#475569;">Si ya fueron anexados y aprobados por Oficina, no debes volver a enviarlos hasta su fecha de vencimiento del próximo año.</div>
+          </div>
+          <span id="badgeEstadoDocsGeneral" style="background:#e0f2fe; color:#0369a1; padding:3px 9px; border-radius:99px; font-size:11px; font-weight:800;">Verificando...</span>
+        </div>
+
+        <!-- Configuración de Fecha de Matrícula / Modelo de la Moto (Para exención legal de Tecnomecánica en moto nueva) -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:9px; margin-bottom:10px;">
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#334155; margin-bottom:3px;">🏍️ FECHA MATRÍCULA INICIAL MOTO *</label>
+            <input type="date" id="docFechaMatriculaMoto" onchange="alCambiarDatosMotoDocs()" class="fc" style="padding:6px 8px; font-size:12px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#334155; margin-bottom:3px;">📅 AÑO MODELO MOTO</label>
+            <input type="number" id="docModeloMoto" min="2000" max="2030" placeholder="Ej: 2026" onchange="alCambiarDatosMotoDocs()" class="fc" style="padding:6px 8px; font-size:12px;" />
+          </div>
+          <div style="display:flex; align-items:center;">
+            <div id="infoLeyTecnoMoto" style="font-size:11px; font-weight:700; color:#0369a1; line-height:1.3;">
+              ⚖️ Ley Colombia: Motos nuevas están exentas de Tecnomecánica durante los primeros 2 años desde su matrícula.
+            </div>
+          </div>
+        </div>
+
+        <!-- Input oculto accesible para escanear documentos -->
+        <input type="file" id="docScanInput" accept="image/*" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;" onchange="procesarEscaneoDocumentoVehiculo(event)" />
+
+        <div id="gridDocumentosVehiculoConductor" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(225px, 1fr)); gap:8px;"></div>
+      </div>
+
+      <!-- INSPECCIÓN MENSUAL OBLIGATORIA (CADA 5 DE CADA MES): 1 VIDEO + MÍNIMO 5 FOTOS PARA APROBACIÓN DE PAGO DE RODAMIENTO -->
+      <div id="boxRodamientoMensualMoto" style="margin-top:12px; background:linear-gradient(180deg, #faf5ff 0%, #ffffff 100%); border:2px solid #9333ea; border-radius:14px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <div>
+            <strong style="font-size:13px; color:#581c87;">💰 Inspección Mensual de Moto • Pago de Rodamiento (Corte día 5 de cada mes)</strong>
+            <div style="font-size:11px; color:#475569;">A partir del <strong>día 5 de cada mes</strong> debes anexar <strong>1 video de la moto</strong> y <strong>mínimo 5 fotos</strong> (con sello GPS y fecha) para que el Supervisor apruebe tu pago de rodamiento.</div>
+          </div>
+          <span id="badgeEstadoRodamientoMes" style="background:#f3e8ff; color:#6b21a8; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:800;">Verificando ciclo...</span>
+        </div>
+
+        <div id="rodamientoBannerEstado" style="border-radius:10px; padding:9px 11px; font-size:12px; font-weight:700; margin-bottom:8px; background:#f3e8ff; color:#581c87; border:1px solid #d8b4fe;"></div>
+        <div id="infoCorreosAutomaticosActivo" style="font-size:11px; color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:6px 9px; margin-bottom:10px; font-weight:700;"></div>
+
+        <!-- Formulario de cargue (se muestra desde el día 5 del mes si aún no está APROBADO, o si fue rechazado) -->
+        <div id="rodamientoFormCarga">
+          <input type="file" id="rodVideoCameraInput" accept="video/*" capture="environment" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;" onchange="procesarVideoRodamientoMoto(event)" />
+          <input type="file" id="rodVideoFileInput" accept="video/*" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;" onchange="procesarVideoRodamientoMoto(event)" />
+          <input type="file" id="rodFotosCameraInput" accept="image/*" capture="environment" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;" onchange="procesarFotosRodamientoMoto(event)" />
+          <input type="file" id="rodFotosGalleryInput" accept="image/*" multiple style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;" onchange="procesarFotosRodamientoMoto(event)" />
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px;">
+            <!-- Paso A: Video de la Moto -->
+            <div style="background:#fff; border:1.5px solid #d8b4fe; border-radius:11px; padding:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <strong style="font-size:12px; color:#581c87;">1️⃣ Video de la Moto (Obligatorio) *</strong>
+                <span id="badgeRodVideoCount" style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:99px; font-size:10.5px; font-weight:800;">0 / 1 video</span>
+              </div>
+              <p style="font-size:10.5px; color:#64748b; margin-bottom:7px;">Graba un recorrido 360° de la moto mostrando placa, luces, llantas y sonido del motor (Máx. 25 MB).</p>
+              <div style="display:flex; gap:6px;">
+                <button type="button" onclick="abrirInputRodamiento('rodVideoCameraInput')" class="btn b-amber" style="flex:1; justify-content:center; padding:7px; font-size:11px;">🎥 Grabar Video</button>
+                <button type="button" onclick="abrirInputRodamiento('rodVideoFileInput')" class="btn b-call" style="flex:1; justify-content:center; padding:7px; font-size:11px; border:1px solid #cbd5e1;">📁 Archivo Video</button>
+              </div>
+              <div id="previewRodamientoVideo" style="margin-top:8px;"></div>
+            </div>
+
+            <!-- Paso B: Mínimo 5 Fotos de la Moto -->
+            <div style="background:#fff; border:1.5px solid #d8b4fe; border-radius:11px; padding:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <strong style="font-size:12px; color:#581c87;">2️⃣ Mínimo 5 Fotos de la Moto *</strong>
+                <span id="badgeRodFotosCount" style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:99px; font-size:10.5px; font-weight:800;">0 / 5 mín.</span>
+              </div>
+              <p style="font-size:10.5px; color:#64748b; margin-bottom:7px;">Frente, lateral izq., lateral der., placa/trasera y tablero/llantas (se estampa fecha, hora y GPS).</p>
+              <div style="display:flex; gap:6px;">
+                <button type="button" onclick="abrirInputRodamiento('rodFotosCameraInput')" class="btn b-map" style="flex:1; justify-content:center; padding:7px; font-size:11px;">📷 Cámara</button>
+                <button type="button" onclick="abrirInputRodamiento('rodFotosGalleryInput')" class="btn b-call" style="flex:1; justify-content:center; padding:7px; font-size:11px; border:1px solid #cbd5e1;">🖼️ Galería (Múlt.)</button>
+              </div>
+              <div id="previewRodamientoFotos" class="thumbs-grid" style="margin-top:8px;"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+            <button type="button" id="btnEnviarRodamientoMensual" onclick="enviarInspeccionRodamientoMensual()" class="btn b-dark" style="background:linear-gradient(135deg,#7c3aed,#581c87); padding:10px 16px; font-size:12.5px;">
+              📤 Enviar Video y 5 Fotos para Aprobación de Rodamiento
+            </button>
+          </div>
+        </div>
+
+        <!-- Bandeja de Aprobación del Supervisor (Solo visible para SUPERVISOR / ESCRITORIO / AUDITORIA) -->
+        <div id="bandejaSupervisorRodamiento" class="hidden" style="margin-top:12px; border-top:1.5px dashed #c084fc; padding-top:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <strong style="font-size:13px; color:#581c87;">🛡️ Bandeja del Supervisor • Revisión y Aprobación Pago de Rodamiento</strong>
+            <span id="cntRodamientosPendientesSup" style="background:#7c3aed; color:#fff; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:800;">0 registros</span>
+          </div>
+          <div id="listaSupervisorRodamientos" style="display:flex; flex-direction:column; gap:9px;"></div>
+        </div>
+      </div>
+
       <!-- Checklist de elementos de inspección de la moto / vehículo -->
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:12px;">
         <span style="font-size:11.5px; font-weight:800; color:#0f172a; text-transform:uppercase;">🔍 Revisión de Elementos del Vehículo:</span>
@@ -2994,6 +3094,32 @@
         <button onclick="document.getElementById('modalCredenciales').classList.add('hidden')" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
       </div>
 
+      <!-- Configuración de los 2 Correos Electrónicos Destino para Envío Automático de Videos, Fotos y Documentos -->
+      <div style="background:linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border:1.8px solid #38bdf8; border-radius:14px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <strong style="font-size:12.5px; color:#0369a1;">📧 Correos Electrónicos Seleccionados para Envío Automático (2 Destinatarios)</strong>
+          <span id="badgeEstadoCorreosCfg" style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">Configuración Activa</span>
+        </div>
+        <p style="font-size:11px; color:#334155; margin-bottom:8px;">
+          A estos <strong>2 correos electrónicos</strong> se enviarán de forma automática cada mes el <strong>video y las 5+ fotos de rodamiento</strong>, así como los <strong>documentos legales escaneados</strong> (SOAT, Tecnomecánica, Licencia Moto y Conducción).
+        </p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+          <div>
+            <label style="display:block; font-size:10px; font-weight:800; color:#0369a1; margin-bottom:3px;">CORREO ELECTRÓNICO #1 *</label>
+            <input type="email" id="cfgCorreoDestino1" maxlength="80" class="fc" placeholder="ej: supervisor@empresa.com" />
+          </div>
+          <div>
+            <label style="display:block; font-size:10px; font-weight:800; color:#0369a1; margin-bottom:3px;">CORREO ELECTRÓNICO #2 *</label>
+            <input type="email" id="cfgCorreoDestino2" maxlength="80" class="fc" placeholder="ej: rodamientos@empresa.com" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+          <button type="button" onclick="guardarCorreosDestinoDesdeEscritorio()" class="btn b-dark" style="background:#0284c7; padding:6px 13px; font-size:11.5px;">
+            💾 Guardar los 2 Correos de Envío Automático
+          </button>
+        </div>
+      </div>
+
       <!-- Formulario Crear / Editar Usuario + Placa -->
       <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px; padding:12px; margin-bottom:12px;">
         <div style="font-size:12px; font-weight:900; color:#0369a1; margin-bottom:8px;" id="tituloFormUsuarioAdmin">➕ Crear o Configurar Usuario y Placa</div>
@@ -3030,6 +3156,33 @@
         </div>
       </div>
 
+      <!-- Panel de Validación Documental (SOAT, Tecnomecánica, Licencia Moto y Conducción) en Escritorio -->
+      <div id="panelValidacionDocsEscritorio" class="hidden" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:14px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; border-bottom:1px solid #fde68a; padding-bottom:8px; margin-bottom:10px;">
+          <div>
+            <strong id="tituloValidacionDocsAdmin" style="font-size:13.5px; color:#92400e;">🛡️ Validación Antifraude y Vigencia Documental</strong>
+            <div style="font-size:11px; color:#78350f;">Revisa la imagen escaneada, verifica autenticidad (QR/RUNT) y confirma la fecha de vencimiento anual.</div>
+          </div>
+          <button type="button" onclick="document.getElementById('panelValidacionDocsEscritorio').classList.add('hidden')" class="btn b-call" style="padding:4px 9px; font-size:11px;">Cerrar Panel Docs</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; background:#fff; padding:8px; border-radius:10px; border:1px solid #fcd34d; margin-bottom:10px;">
+          <div>
+            <label style="display:block; font-size:10px; font-weight:800; color:#475569;">FECHA MATRÍCULA MOTO</label>
+            <input type="date" id="admDocMatricula" class="fc" style="padding:5px 7px; font-size:12px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:10px; font-weight:800; color:#475569;">MODELO (AÑO)</label>
+            <input type="number" id="admDocModelo" min="2000" max="2030" class="fc" style="padding:5px 7px; font-size:12px;" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" onclick="guardarFechasMatriculaAdmin()" class="btn b-map" style="width:100%; justify-content:center; padding:6px; font-size:11px;">💾 Guardar Datos Moto</button>
+          </div>
+        </div>
+
+        <div id="gridValidacionDocsAdmin" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:10px;"></div>
+      </div>
+
       <!-- Listado de Usuarios Configurados -->
       <div style="overflow-x:auto; max-height:310px; border:1px solid var(--border); border-radius:12px;">
         <table class="cred-table" style="margin-top:0;">
@@ -3039,7 +3192,7 @@
               <th>Usuario</th>
               <th>Clave</th>
               <th>Placa</th>
-              <th>Rol</th>
+              <th>Docs Moto</th>
               <th style="text-align:right;">Acciones</th>
             </tr>
           </thead>
@@ -3678,7 +3831,84 @@
       localStorage.setItem(KEY_USUARIOS_CUSTOM, JSON.stringify(usuariosCustomMap));
       localStorage.setItem(KEY_USUARIOS_ELIMINADOS, JSON.stringify(Array.from(usuariosEliminadosSet)));
       if (!document.getElementById('modalCredenciales').classList.contains('hidden')) {
-        renderTablaUsuariosAdmin();
+        actualizarVistaCorreosConfigurados();
+      renderTablaUsuariosAdmin();
+      }
+    }
+
+
+    // === CONFIGURACIÓN DE LOS 2 CORREOS ELECTRÓNICOS PARA ENVÍO AUTOMÁTICO (DESDE ESCRITORIO) ===
+    const KEY_CONFIG_CORREOS_VEHICULO = 'gestionpqr_config_correos_vehiculo_v1';
+    let configCorreosVehiculo = JSON.parse(localStorage.getItem(KEY_CONFIG_CORREOS_VEHICULO) || '{"correo1":"","correo2":""}');
+
+    function sincronizarConfigCorreosDesdeNube(cfg) {
+      if (!cfg) return;
+      configCorreosVehiculo = {
+        correo1: String(cfg.correo1 || '').trim().toLowerCase(),
+        correo2: String(cfg.correo2 || '').trim().toLowerCase()
+      };
+      localStorage.setItem(KEY_CONFIG_CORREOS_VEHICULO, JSON.stringify(configCorreosVehiculo));
+      actualizarVistaCorreosConfigurados();
+    }
+
+    function actualizarVistaCorreosConfigurados() {
+      const inp1 = document.getElementById('cfgCorreoDestino1');
+      const inp2 = document.getElementById('cfgCorreoDestino2');
+      if (inp1) inp1.value = configCorreosVehiculo.correo1 || '';
+      if (inp2) inp2.value = configCorreosVehiculo.correo2 || '';
+
+      const badge = document.getElementById('badgeEstadoCorreosCfg');
+      const lista = [configCorreosVehiculo.correo1, configCorreosVehiculo.correo2].filter(Boolean);
+      if (badge) {
+        badge.textContent = lista.length ? `✔ ${lista.length} correo(s) activo(s)` : '⚠️ Sin correos configurados';
+        badge.style.background = lista.length ? '#dcfce7' : '#fef3c7';
+        badge.style.color = lista.length ? '#166534' : '#92400e';
+      }
+
+      const infoMovil = document.getElementById('infoCorreosAutomaticosActivo');
+      if (infoMovil) {
+        infoMovil.innerHTML = lista.length
+          ? `📧 Envío automático activo hacia: <strong>${lista.map(sanitizarTexto).join('</strong> y <strong>')}</strong>`
+          : `📧 Nota: El supervisor de escritorio puede configurar en <em>Usuarios y Placas</em> los 2 correos automáticos de destino.`;
+      }
+    }
+
+    async function guardarCorreosDestinoDesdeEscritorio() {
+      if (!esModoReporteEscritorioPermitido()) return;
+      const c1 = document.getElementById('cfgCorreoDestino1').value.trim().toLowerCase();
+      const c2 = document.getElementById('cfgCorreoDestino2').value.trim().toLowerCase();
+      const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!c1 || !regexEmail.test(c1)) {
+        alert('⚠️ Ingresa un Correo Electrónico #1 válido.');
+        document.getElementById('cfgCorreoDestino1').focus();
+        return;
+      }
+      if (!c2 || !regexEmail.test(c2)) {
+        alert('⚠️ Ingresa un Correo Electrónico #2 válido (se requieren los 2 correos seleccionados).');
+        document.getElementById('cfgCorreoDestino2').focus();
+        return;
+      }
+
+      configCorreosVehiculo = { correo1: c1, correo2: c2 };
+      localStorage.setItem(KEY_CONFIG_CORREOS_VEHICULO, JSON.stringify(configCorreosVehiculo));
+      actualizarVistaCorreosConfigurados();
+      setSync('ok', `📧 Correos automáticos guardados: ${c1} y ${c2}`);
+
+      if (navigator.onLine) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              accion: 'GUARDAR_CONFIG_CORREOS',
+              correo1: c1,
+              correo2: c2,
+              actualizadoPor: sesionActual ? sesionActual.nombreDisplay : 'Escritorio'
+            })
+          });
+        } catch (e) {}
       }
     }
 
@@ -3818,15 +4048,16 @@
       const entries = Object.entries(activos);
       tbody.innerHTML = entries.map(([uKey, u]) => {
         const placaAsignada = u.placa || localStorage.getItem(`gestionpqr_placa_${u.perfil}`) || localStorage.getItem(`gestionpqr_placa_${u.nombreDisplay}`) || '';
-        const rolEtiqueta = u.rol === 'ESCRITORIO' ? '🖥️ Oficina' : (u.rol === 'AUDITORIA' ? '📊 Auditoría' : (u.perfil === 'SUPERVISOR' ? '🛡️ Supervisor' : '🛵 Gestor'));
+        const resumenDocs = obtenerResumenEstadoDocsUsuario(uKey);
         return `
           <tr>
-            <td><strong>${sanitizarTexto(u.nombreDisplay)}</strong></td>
+            <td><strong>${sanitizarTexto(u.nombreDisplay)}</strong><br/><span style="font-size:10px; color:#64748b;">${u.rol === 'ESCRITORIO' ? '🖥️ Oficina' : (u.rol === 'AUDITORIA' ? '📊 Auditoría' : (u.perfil === 'SUPERVISOR' ? '🛡️ Supervisor' : '🛵 Gestor'))}</span></td>
             <td><code>${sanitizarTexto(uKey)}</code></td>
             <td><code>${sanitizarTexto(u.pass)}</code></td>
             <td>${placaAsignada ? `<span style="background:#0f172a; color:#fff; padding:2px 7px; border-radius:6px; font-weight:800; font-size:11px;">${sanitizarTexto(placaAsignada)}</span>` : '<span style="color:#94a3b8; font-size:11px;">Sin placa</span>'}</td>
-            <td style="font-size:11px; font-weight:700;">${rolEtiqueta}</td>
+            <td><span style="font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:99px; background:${resumenDocs.bg}; color:${resumenDocs.color};">${resumenDocs.texto}</span></td>
             <td style="text-align:right; white-space:nowrap;">
+              <button type="button" onclick="abrirValidacionDocsUsuarioAdmin('${sanitizarTexto(uKey)}')" class="btn b-amber" style="padding:3px 7px; font-size:11px;">📄 Docs</button>
               <button type="button" onclick="editarUsuarioAdmin('${sanitizarTexto(uKey)}')" class="btn b-map" style="padding:3px 7px; font-size:11px;">✏️ Editar</button>
               ${uKey !== 'oficina' ? `<button type="button" onclick="eliminarUsuarioAdmin('${sanitizarTexto(uKey)}')" class="btn b-call" style="padding:3px 7px; font-size:11px; background:#fee2e2; color:#991b1b;">🗑️</button>` : ''}
             </td>
@@ -6404,6 +6635,12 @@ Nota rápida (opcional):`,
         const listaGps = Array.isArray(rawData) ? [] : (rawData.gps || []);
         if (!Array.isArray(rawData) && Array.isArray(rawData.usuarios)) {
           sincronizarUsuariosDesdeNube(rawData.usuarios);
+        }
+        if (!Array.isArray(rawData) && Array.isArray(rawData.rodamientos)) {
+          sincronizarRodamientosDesdeNube(rawData.rodamientos);
+        }
+        if (!Array.isArray(rawData) && rawData.configCorreos) {
+          sincronizarConfigCorreosDesdeNube(rawData.configCorreos);
         }
 
         listaGps.forEach(item => {
@@ -9508,7 +9745,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v108=" + Date.now());
+      window.location.replace(window.location.pathname + "?v111=" + Date.now());
     }
   
 
@@ -9750,6 +9987,32 @@ function actualizarEstadoRed(online) {
     inicializarEstadoElementosPreop();
 
     function generarObservacionAutomaticaPreop() {
+      if (sesionActual && sesionActual.perfil !== 'SUPERVISOR' && sesionActual.rol === 'TERRENO') {
+        const cicloRod = obtenerCicloRodamientoActual();
+        const regRodMes = mapaRodamientosMensual[`ROD_${cicloRod.mesAnio}_${sesionActual.user}`];
+        if (cicloRod.esPeriodoSolicitud && (!regRodMes || regRodMes.estadoPago === 'RECHAZADO')) {
+          alert(`💰 CORTE DÍA 5 DEL MES (${cicloRod.fechaCorte}): Debes anexar y enviar el VIDEO de la moto y MÍNIMO 5 FOTOS para aprobación del pago de rodamiento antes de guardar el preoperacional.`);
+          const boxRod = document.getElementById('boxRodamientoMensualMoto');
+          if (boxRod) boxRod.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+
+      if (sesionActual) {
+        const docsUsr = obtenerDocsUsuario(sesionActual.user);
+        const exTec = esMotoExentaTecnomecanica(docsUsr.fechaMatricula, docsUsr.modeloAnio);
+        const docsPendientes = DOCS_DEFINICION.filter(def => {
+          const st = evaluarEstadoDocumentoIndividual(def.id, docsUsr[def.id], exTec);
+          return st.requiereCarga;
+        });
+        if (docsPendientes.length > 0) {
+          alert(`📑 Tienes ${docsPendientes.length} documento(s) pendiente(s) o vencido(s): ${docsPendientes.map(d => d.titulo).join(', ')}. Anéxalos escaneados con su fecha de vencimiento antes de guardar el preoperacional.`);
+          const boxDocs = document.getElementById('boxDocumentosMotoConductor');
+          if (boxDocs) boxDocs.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+
       const sinRevisar = ELEMENTOS_PREOP_DEF.filter(el => !estadoElementosPreop[el.id]);
       const fallasCriticas = ELEMENTOS_PREOP_DEF.filter(el => el.critico && estadoElementosPreop[el.id] === 'FALLA');
       const fallasMenores = ELEMENTOS_PREOP_DEF.filter(el => !el.critico && estadoElementosPreop[el.id] === 'FALLA');
@@ -9782,6 +10045,763 @@ function actualizarEstadoRed(online) {
       inpObs.value = generarObservacionAutomaticaPreop();
     }
 
+
+    // === GESTIÓN DOCUMENTAL MOTO Y CONDUCTOR (SOAT, TECNOMECÁNICA, LICENCIA MOTO, LICENCIA CONDUCCIÓN) ===
+    const KEY_DOCS_VEHICULOS = 'gestionpqr_docs_vehiculos_v1';
+    const DOCS_DEFINICION = [
+      { id: 'soat', titulo: 'SOAT Vigente', icono: '🛡️', requiereVencimiento: true },
+      { id: 'tecno', titulo: 'Revisión Tecnomecánica', icono: '🔧', requiereVencimiento: true, exentaSiNueva: true },
+      { id: 'licMoto', titulo: 'Licencia de Tránsito (Tarjeta Propiedad Moto)', icono: '🏍️', requiereVencimiento: false },
+      { id: 'licConducir', titulo: 'Licencia de Conducción', icono: '🪪', requiereVencimiento: true }
+    ];
+
+    let mapaDocsUsuarios = JSON.parse(localStorage.getItem(KEY_DOCS_VEHICULOS) || '{}');
+    let docTipoCapturaActual = null;
+    let usuarioValidandoDocsAdmin = null;
+
+    function esMotoExentaTecnomecanica(fechaMatricula, modeloAnio) {
+      // Ley Colombia (Ley 2294 de 2023 / CNT): Motocicletas nuevas realizan su primera tecnomecánica a los 2 años de la fecha de matrícula inicial
+      const hoy = new Date();
+      if (fechaMatricula && fechaMatricula.length >= 10) {
+        const dMat = new Date(fechaMatricula.slice(0, 10) + 'T00:00:00');
+        if (!isNaN(dMat)) {
+          const fechaPrimeraTecno = new Date(dMat);
+          fechaPrimeraTecno.setFullYear(fechaPrimeraTecno.getFullYear() + 2);
+          if (hoy < fechaPrimeraTecno) {
+            return {
+              exenta: true,
+              fechaLimite: fechaPrimeraTecno.toISOString().slice(0, 10),
+              motivo: `Exenta por ley hasta ${fechaPrimeraTecno.toISOString().slice(0, 10)} (2 años desde matrícula)`
+            };
+          }
+          return { exenta: false, fechaLimite: fechaPrimeraTecno.toISOString().slice(0, 10), motivo: 'Obligatoria (Superó 2 años desde matrícula)' };
+        }
+      }
+      if (modeloAnio && Number(modeloAnio) >= hoy.getFullYear()) {
+        return {
+          exenta: true,
+          fechaLimite: `${Number(modeloAnio) + 2}-12-31`,
+          motivo: `Exenta por ley (Modelo ${modeloAnio} nuevo)`
+        };
+      }
+      return { exenta: false, fechaLimite: '', motivo: '' };
+    }
+
+    function obtenerDocsUsuario(uKey) {
+      const k = String(uKey || '').toLowerCase().trim();
+      const localObj = mapaDocsUsuarios[k] || {};
+      const nubeUser = usuariosCustomMap[k];
+      const nubeDocs = (nubeUser && nubeUser.docsVehiculo) ? nubeUser.docsVehiculo : {};
+      return {
+        fechaMatricula: localObj.fechaMatricula || nubeDocs.fechaMatricula || '',
+        modeloAnio: localObj.modeloAnio || nubeDocs.modeloAnio || '',
+        soat: { ...(nubeDocs.soat || {}), ...(localObj.soat || {}) },
+        tecno: { ...(nubeDocs.tecno || {}), ...(localObj.tecno || {}) },
+        licMoto: { ...(nubeDocs.licMoto || {}), ...(localObj.licMoto || {}) },
+        licConducir: { ...(nubeDocs.licConducir || {}), ...(localObj.licConducir || {}) }
+      };
+    }
+
+    function evaluarEstadoDocumentoIndividual(docId, docData, exencionTecno) {
+      if (docId === 'tecno' && exencionTecno && exencionTecno.exenta) {
+        return { codigo: 'EXENTO', texto: `🆕 Exenta por Ley (${exencionTecno.motivo})`, bg: '#dbeafe', color: '#1e40af', requiereCarga: false };
+      }
+      const d = docData || {};
+      const tieneArchivo = Boolean(d.base64 || d.urlDrive);
+      if (!tieneArchivo) {
+        return { codigo: 'FALTA', texto: '📤 Pendiente por anexar', bg: '#fef3c7', color: '#92400e', requiereCarga: true };
+      }
+      if (d.estado === 'RECHAZADO') {
+        return { codigo: 'RECHAZADO', texto: `🚫 Rechazado por Oficina: ${d.motivoRechazo || 'Documento inválido/ilegible'}`, bg: '#fee2e2', color: '#991b1b', requiereCarga: true };
+      }
+      const hoyISO = obtenerFechaLocalISO(0);
+      if (d.vencimiento && hoyISO >= d.vencimiento) {
+        return { codigo: 'VENCIDO', texto: `⚠️ VENCIDO el ${d.vencimiento} • Debe anexar renovación`, bg: '#fee2e2', color: '#991b1b', requiereCarga: true };
+      }
+      if (d.estado === 'APROBADO') {
+        return {
+          codigo: 'APROBADO',
+          texto: d.vencimiento ? `✅ Verificado y Vigente (Vence: ${d.vencimiento})` : '✅ Verificado y Vigente',
+          bg: '#dcfce7',
+          color: '#166534',
+          requiereCarga: false
+        };
+      }
+      return {
+        codigo: 'EN_REVISION',
+        texto: d.vencimiento ? `⏳ Anexado • En validación Oficina (Vence: ${d.vencimiento})` : '⏳ Anexado • En validación Oficina',
+        bg: '#e0f2fe',
+        color: '#0369a1',
+        requiereCarga: false
+      };
+    }
+
+    function obtenerResumenEstadoDocsUsuario(uKey) {
+      const docs = obtenerDocsUsuario(uKey);
+      const exTec = esMotoExentaTecnomecanica(docs.fechaMatricula, docs.modeloAnio);
+      let aprobados = 0;
+      let alertas = 0;
+      let enRev = 0;
+      DOCS_DEFINICION.forEach(def => {
+        const st = evaluarEstadoDocumentoIndividual(def.id, docs[def.id], exTec);
+        if (st.codigo === 'APROBADO' || st.codigo === 'EXENTO') aprobados++;
+        else if (st.codigo === 'VENCIDO' || st.codigo === 'RECHAZADO') alertas++;
+        else if (st.codigo === 'EN_REVISION') enRev++;
+      });
+      if (alertas > 0) return { texto: `⚠️ ${alertas} vencido/rech.`, bg: '#fee2e2', color: '#991b1b' };
+      if (aprobados === 4) return { texto: '✅ 4/4 Vigentes', bg: '#dcfce7', color: '#166534' };
+      if (enRev > 0) return { texto: `⏳ ${enRev} por validar`, bg: '#e0f2fe', color: '#0369a1' };
+      return { texto: `${aprobados}/4 aprobados`, bg: '#f1f5f9', color: '#475569' };
+    }
+
+    function alCambiarDatosMotoDocs() {
+      if (!sesionActual) return;
+      const uKey = sesionActual.user;
+      const docs = obtenerDocsUsuario(uKey);
+      docs.fechaMatricula = document.getElementById('docFechaMatriculaMoto').value || '';
+      docs.modeloAnio = document.getElementById('docModeloMoto').value || '';
+      mapaDocsUsuarios[uKey] = docs;
+      localStorage.setItem(KEY_DOCS_VEHICULOS, JSON.stringify(mapaDocsUsuarios));
+      renderDocumentosVehiculoMovil();
+      actualizarVistaCorreosConfigurados();
+      renderSeccionRodamientoMensual();
+      sincronizarDocsUsuarioConNube(uKey, docs);
+    }
+
+
+    // === INSPECCIÓN MENSUAL DE MOTO (CADA 5 DE CADA MES): 1 VIDEO + MÍNIMO 5 FOTOS PARA PAGO DE RODAMIENTO ===
+    const KEY_RODAMIENTOS_MENSUAL = 'gestionpqr_rodamientos_mensual_v1';
+    let mapaRodamientosMensual = JSON.parse(localStorage.getItem(KEY_RODAMIENTOS_MENSUAL) || '{}');
+    let rodVideoBase64Temp = '';
+    let rodFotosListaTemp = [];
+
+    function obtenerCicloRodamientoActual() {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dia = hoy.getDate();
+      const mesAnio = `${anio}-${mes}`;
+      // Se solicita cada 5 de cada mes (activo desde el día 5 hasta fin de mes)
+      const esPeriodoSolicitud = dia >= 5;
+      return { anio, mes, dia, mesAnio, esPeriodoSolicitud, fechaCorte: `${mesAnio}-05` };
+    }
+
+    function sincronizarRodamientosDesdeNube(listaRod) {
+      if (!Array.isArray(listaRod) || !listaRod.length) return;
+      listaRod.forEach(r => {
+        if (!r || !r.id) return;
+        const previo = mapaRodamientosMensual[r.id] || {};
+        mapaRodamientosMensual[r.id] = {
+          ...previo,
+          ...r,
+          videoBase64: previo.videoBase64 || '',
+          fotosLocales: previo.fotosLocales || []
+        };
+      });
+      try { localStorage.setItem(KEY_RODAMIENTOS_MENSUAL, JSON.stringify(mapaRodamientosMensual)); } catch (e) {}
+      if (moduloTrabajoActual === 'NOVEDAD_GESTOR') {
+        renderSeccionRodamientoMensual();
+      }
+    }
+
+    function abrirInputRodamiento(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = '';
+        el.click();
+      }
+    }
+
+    function procesarVideoRodamientoMoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('video/')) {
+        return alert('⚠️ Por favor selecciona o graba un archivo de video válido.');
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        return alert('⚠️ El video supera los 25 MB. Graba un video corto (15 a 30 segundos) mostrando la moto completa.');
+      }
+      setSync('warn', '🎥 Cargando video de la moto...');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        rodVideoBase64Temp = ev.target.result;
+        renderPreviewsRodamientoTemp();
+        setSync('ok', '✅ Video de la moto listo');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function procesarFotosRodamientoMoto(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      setSync('warn', '📸 Estampando sello GPS y fecha en fotos de rodamiento...');
+      const geo = await obtenerCoordenadasYDireccionActual();
+      const ahora = new Date();
+      const fechaHoraFmt = `${obtenerFechaLocalISO(0)} ${ahora.toTimeString().slice(0, 8)}`;
+      const placa = (document.getElementById('preopPlaca') ? document.getElementById('preopPlaca').value.trim().toUpperCase() : '') || 'SIN PLACA';
+      const gestorNombre = sesionActual ? sesionActual.nombreDisplay : 'GESTOR';
+
+      for (const f of files) {
+        if (rodFotosListaTemp.length >= 8) {
+          alert('⚠️ Máximo 8 fotos por inspección mensual.');
+          break;
+        }
+        if (!f.type.startsWith('image/')) continue;
+        const estampada = await estamparMarcaDeAguaEnFoto(f, {
+          titulo: `RODAMIENTO MENSUAL • PLACA ${placa}`,
+          gestor: gestorNombre,
+          fechaHora: fechaHoraFmt,
+          coordsTexto: geo.coordsTexto,
+          direccionTexto: geo.direccionTexto
+        });
+        rodFotosListaTemp.push(estampada);
+      }
+      renderPreviewsRodamientoTemp();
+      setSync('ok', `✅ ${rodFotosListaTemp.length} foto(s) listas (Mínimo 5 requeridas)`);
+    }
+
+    function quitarFotoRodamientoTemp(idx) {
+      rodFotosListaTemp.splice(idx, 1);
+      renderPreviewsRodamientoTemp();
+    }
+
+    function renderPreviewsRodamientoTemp() {
+      const bVid = document.getElementById('badgeRodVideoCount');
+      const pVid = document.getElementById('previewRodamientoVideo');
+      if (bVid) {
+        bVid.textContent = rodVideoBase64Temp ? '1 / 1 video ✔' : '0 / 1 video';
+        bVid.style.background = rodVideoBase64Temp ? '#dcfce7' : '#fef3c7';
+        bVid.style.color = rodVideoBase64Temp ? '#166534' : '#92400e';
+      }
+      if (pVid) {
+        pVid.innerHTML = rodVideoBase64Temp
+          ? `<video src="${rodVideoBase64Temp}" controls style="width:100%; max-height:135px; border-radius:8px; background:#000;"></video>
+             <button type="button" onclick="rodVideoBase64Temp=''; renderPreviewsRodamientoTemp();" class="btn b-call" style="margin-top:4px; padding:3px 8px; font-size:10.5px;">🗑️ Quitar video</button>`
+          : '';
+      }
+
+      const bFot = document.getElementById('badgeRodFotosCount');
+      const pFot = document.getElementById('previewRodamientoFotos');
+      if (bFot) {
+        const cumple5 = rodFotosListaTemp.length >= 5;
+        bFot.textContent = `${rodFotosListaTemp.length} / 5 mín.${cumple5 ? ' ✔' : ''}`;
+        bFot.style.background = cumple5 ? '#dcfce7' : '#fef3c7';
+        bFot.style.color = cumple5 ? '#166534' : '#92400e';
+      }
+      if (pFot) {
+        pFot.innerHTML = rodFotosListaTemp.map((src, i) => `
+          <div class="thumb-card">
+            <img src="${src}" onclick="verFotoNovedadGestorFull('${src}', 'Foto Rodamiento #${i + 1}')" style="cursor:pointer;" alt="Foto ${i + 1}" />
+            <button type="button" onclick="quitarFotoRodamientoTemp(${i})" class="thumb-del">×</button>
+            <div class="thumb-lbl">Foto ${i + 1}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function enviarInspeccionRodamientoMensual() {
+      if (!sesionActual) return;
+      const ciclo = obtenerCicloRodamientoActual();
+      const placa = (document.getElementById('preopPlaca') ? document.getElementById('preopPlaca').value.trim().toUpperCase() : '') || sesionActual.placa || '';
+      if (!placa) {
+        alert('⚠️ Ingresa la Placa de la Moto en la parte superior antes de enviar la inspección de rodamiento.');
+        document.getElementById('preopPlaca').focus();
+        return;
+      }
+      if (!rodVideoBase64Temp) {
+        alert('🎥 Falta el VIDEO de la moto. Debes grabar o adjuntar 1 video de la moto para el pago de rodamiento.');
+        return;
+      }
+      if (rodFotosListaTemp.length < 5) {
+        alert(`📸 Faltan fotos: llevas ${rodFotosListaTemp.length} foto(s) y se requieren MÍNIMO 5 FOTOS de la moto.`);
+        return;
+      }
+
+      const uKey = sesionActual.user;
+      const gestorNombre = sesionActual.perfil !== 'TODOS' && sesionActual.perfil !== 'SUPERVISOR' ? sesionActual.perfil : sesionActual.nombreDisplay;
+      const idRod = `ROD_${ciclo.mesAnio}_${uKey}`;
+      const fechaEnvio = `${obtenerFechaLocalISO(0)} ${new Date().toTimeString().slice(0, 5)}`;
+
+      const reg = {
+        id: idRod,
+        mesAnio: ciclo.mesAnio,
+        usuario: uKey,
+        gestor: gestorNombre,
+        placa: placa,
+        fechaEnvio: fechaEnvio,
+        videoUrl: '',
+        videoBase64: rodVideoBase64Temp,
+        fotosUrls: '',
+        fotosLocales: [...rodFotosListaTemp],
+        estadoPago: 'PENDIENTE SUPERVISOR',
+        supervisorAprueba: '',
+        observacionSupervisor: ''
+      };
+
+      mapaRodamientosMensual[idRod] = reg;
+      try {
+        // Guardar metadatos en localStorage (sin saturar cuota con video gigante si excede)
+        const copiaLigera = { ...reg, videoBase64: '', fotosLocales: reg.fotosLocales.slice(0, 5) };
+        const mapaCopia = { ...mapaRodamientosMensual, [idRod]: copiaLigera };
+        localStorage.setItem(KEY_RODAMIENTOS_MENSUAL, JSON.stringify(mapaCopia));
+      } catch (e) {}
+
+      rodVideoBase64Temp = '';
+      rodFotosListaTemp = [];
+      renderSeccionRodamientoMensual();
+      setSync('warn', '📤 Subiendo video y 5 fotos de rodamiento a Drive para aprobación del Supervisor...');
+
+      if (navigator.onLine) {
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              accion: 'GUARDAR_RODAMIENTO_MENSUAL',
+              id: idRod,
+              mesAnio: ciclo.mesAnio,
+              usuario: uKey,
+              gestor: gestorNombre,
+              placa: placa,
+              fechaEnvio: fechaEnvio,
+              videoBase64: reg.videoBase64,
+              fotosLista: reg.fotosLocales
+            })
+          });
+          const json = await res.json();
+          if (json && json.ok) {
+            mapaRodamientosMensual[idRod].videoUrl = json.videoUrl || '';
+            mapaRodamientosMensual[idRod].fotosUrls = json.fotosUrls || '';
+            try { localStorage.setItem(KEY_RODAMIENTOS_MENSUAL, JSON.stringify(mapaRodamientosMensual)); } catch (e) {}
+            renderSeccionRodamientoMensual();
+            setSync('ok', '✅ Video y 5 fotos enviados • Pendiente aprobación del Supervisor para pago de rodamiento');
+          }
+        } catch (e) {
+          setSync('warn', '📴 Guardado localmente • Se subirá al recuperar señal');
+        }
+      }
+    }
+
+    async function dictaminarRodamientoSupervisor(idRod, nuevoEstado) {
+      const reg = mapaRodamientosMensual[idRod];
+      if (!reg || !sesionActual) return;
+
+      let obsSup = 'Inspección visual aprobada. Autorizado pago de rodamiento del mes.';
+      if (nuevoEstado !== 'APROBADO PARA PAGO') {
+        const mot = prompt('Motivo de rechazo (Ej: Video incompleto, falta foto de placa/llantas, moto con falla visible):', 'Falta mostrar encendido/luces en el video o ángulo de la moto.');
+        if (mot === null) return;
+        obsSup = String(mot).replace(/[<>"']/g, '').trim() || 'Evidencia rechazada por Supervisor.';
+      }
+
+      reg.estadoPago = nuevoEstado;
+      reg.supervisorAprueba = sesionActual.nombreDisplay;
+      reg.observacionSupervisor = obsSup;
+      mapaRodamientosMensual[idRod] = reg;
+      try { localStorage.setItem(KEY_RODAMIENTOS_MENSUAL, JSON.stringify(mapaRodamientosMensual)); } catch (e) {}
+      renderSeccionRodamientoMensual();
+
+      setSync('ok', nuevoEstado === 'APROBADO PARA PAGO'
+        ? `✅ Pago de rodamiento APROBADO para ${reg.gestor} (${reg.placa})`
+        : `🚫 Inspección rechazada • Se solicitó nueva carga a ${reg.gestor}`);
+
+      if (navigator.onLine) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              accion: 'DICTAMINAR_RODAMIENTO_SUPERVISOR',
+              id: idRod,
+              estadoPago: nuevoEstado,
+              supervisorAprueba: sesionActual.nombreDisplay,
+              observacionSupervisor: obsSup
+            })
+          });
+        } catch (e) {}
+      }
+    }
+
+    function renderSeccionRodamientoMensual() {
+      if (!sesionActual) return;
+      const ciclo = obtenerCicloRodamientoActual();
+      const uKey = sesionActual.user;
+      const idActual = `ROD_${ciclo.mesAnio}_${uKey}`;
+      const regMes = mapaRodamientosMensual[idActual] || null;
+
+      const badgeMes = document.getElementById('badgeEstadoRodamientoMes');
+      const bannerEst = document.getElementById('rodamientoBannerEstado');
+      const formCarga = document.getElementById('rodamientoFormCarga');
+
+      if (!ciclo.esPeriodoSolicitud && !regMes) {
+        if (badgeMes) {
+          badgeMes.textContent = `⏳ Próximo corte: ${ciclo.fechaCorte}`;
+          badgeMes.style.background = '#e0f2fe';
+          badgeMes.style.color = '#0369a1';
+        }
+        if (bannerEst) {
+          bannerEst.innerHTML = `📅 La solicitud mensual de <strong>1 video + mínimo 5 fotos</strong> para pago de rodamiento se habilita automáticamente el <strong>día 5 de cada mes</strong> (próxima fecha: <strong>${ciclo.fechaCorte}</strong>).`;
+        }
+        if (formCarga) formCarga.classList.add('hidden');
+      } else if (regMes && regMes.estadoPago === 'APROBADO PARA PAGO') {
+        if (badgeMes) {
+          badgeMes.textContent = `✅ APROBADO (${ciclo.mesAnio})`;
+          badgeMes.style.background = '#dcfce7';
+          badgeMes.style.color = '#166534';
+        }
+        if (bannerEst) {
+          bannerEst.style.background = '#dcfce7';
+          bannerEst.style.borderColor = '#16a34a';
+          bannerEst.style.color = '#14532d';
+          bannerEst.innerHTML = `✅ <strong>PAGO DE RODAMIENTO APROBADO (${ciclo.mesAnio})</strong> por <strong>${sanitizarTexto(regMes.supervisorAprueba || 'Supervisor')}</strong>.<br/>No necesitas volver a enviar video ni fotos hasta el <strong>5 del próximo mes</strong>.`;
+        }
+        if (formCarga) formCarga.classList.add('hidden');
+      } else if (regMes && regMes.estadoPago === 'PENDIENTE SUPERVISOR') {
+        if (badgeMes) {
+          badgeMes.textContent = `⏳ En revisión Supervisor`;
+          badgeMes.style.background = '#fef3c7';
+          badgeMes.style.color = '#92400e';
+        }
+        if (bannerEst) {
+          bannerEst.style.background = '#fffbeb';
+          bannerEst.style.borderColor = '#f59e0b';
+          bannerEst.style.color = '#92400e';
+          bannerEst.innerHTML = `⏳ <strong>Evidencia enviada el ${sanitizarTexto(regMes.fechaEnvio)}</strong> (1 video + ${(regMes.fotosLocales && regMes.fotosLocales.length) || (regMes.fotosUrls ? regMes.fotosUrls.split('|').length : 5)} fotos).<br/>Esperando aprobación del <strong>Supervisor</strong> para autorizar tu pago de rodamiento.`;
+        }
+        if (formCarga) formCarga.classList.add('hidden');
+      } else {
+        // Día >= 5 y aún sin enviar, o rechazado por Supervisor
+        const esRechazado = regMes && regMes.estadoPago === 'RECHAZADO';
+        if (badgeMes) {
+          badgeMes.textContent = esRechazado ? '🚫 Rechazado • Reenviar' : `🚨 Corte día 5 activo (${ciclo.mesAnio})`;
+          badgeMes.style.background = '#fee2e2';
+          badgeMes.style.color = '#991b1b';
+        }
+        if (bannerEst) {
+          bannerEst.style.background = '#fef2f2';
+          bannerEst.style.borderColor = '#ef4444';
+          bannerEst.style.color = '#991b1b';
+          bannerEst.innerHTML = esRechazado
+            ? `🚫 <strong>RECHAZADO POR SUPERVISOR:</strong> ${sanitizarTexto(regMes.observacionSupervisor)}<br/>Vuelve a anexar el <strong>video</strong> y las <strong>5 fotos</strong> corregidas para aprobar el pago.`
+            : `🚨 <strong>CORTE MENSUAL ACTIVO (${ciclo.fechaCorte}):</strong> Debes anexar <strong>1 video de la moto</strong> y <strong>mínimo 5 fotos</strong> para que el Supervisor apruebe tu pago de rodamiento de este mes.`;
+        }
+        if (formCarga) formCarga.classList.remove('hidden');
+        renderPreviewsRodamientoTemp();
+      }
+
+      // Bandeja de Aprobación para Supervisor / Escritorio / Auditoría
+      const esSupervisorOAdmin = sesionActual.perfil === 'SUPERVISOR' || sesionActual.rol === 'ESCRITORIO' || sesionActual.rol === 'AUDITORIA';
+      const bandejaSup = document.getElementById('bandejaSupervisorRodamiento');
+      const listaSup = document.getElementById('listaSupervisorRodamientos');
+      const cntSup = document.getElementById('cntRodamientosPendientesSup');
+      if (bandejaSup && listaSup) {
+        if (!esSupervisorOAdmin) {
+          bandejaSup.classList.add('hidden');
+        } else {
+          bandejaSup.classList.remove('hidden');
+          const todosRod = Object.values(mapaRodamientosMensual).sort((a, b) => String(b.fechaEnvio || '').localeCompare(String(a.fechaEnvio || '')));
+          if (cntSup) cntSup.textContent = `${todosRod.length} envío(s)`;
+
+          if (!todosRod.length) {
+            listaSup.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:10px;">Aún no hay envíos mensuales de video y 5 fotos registrados por los gestores.</div>';
+          } else {
+            listaSup.innerHTML = todosRod.map(r => {
+              const aprobado = r.estadoPago === 'APROBADO PARA PAGO';
+              const rechazado = r.estadoPago === 'RECHAZADO';
+              const urlsDrive = r.fotosUrls ? r.fotosUrls.split('|').map(u => u.trim()).filter(Boolean) : [];
+              const thumbsHtml = (r.fotosLocales && r.fotosLocales.length)
+                ? r.fotosLocales.map((b, i) => `<img src="${b}" onclick="verFotoNovedadGestorFull('${b}', 'Rodamiento ${sanitizarTexto(r.placa)} - Foto ${i + 1}')" style="width:52px; height:40px; object-fit:cover; border-radius:6px; border:1px solid #94a3b8; cursor:pointer;" />`).join('')
+                : urlsDrive.map((u, i) => `<a href="${sanitizarTexto(u)}" target="_blank" class="btn b-call" style="padding:3px 7px; font-size:10.5px;">🖼️ Foto ${i + 1}</a>`).join('');
+
+              const videoHtml = r.videoBase64
+                ? `<video src="${r.videoBase64}" controls style="width:170px; height:105px; border-radius:8px; background:#000;"></video>`
+                : (r.videoUrl ? `<a href="${sanitizarTexto(r.videoUrl)}" target="_blank" class="btn b-amber" style="padding:5px 9px; font-size:11px;">🎥 Ver Video Moto en Drive</a>` : '<span style="font-size:11px; color:#94a3b8;">Video sincronizando...</span>');
+
+              return `
+                <div style="background:#fff; border:1.5px solid ${aprobado ? '#86efac' : (rechazado ? '#fca5a5' : '#c084fc')}; border-radius:12px; padding:11px; display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                    <div>
+                      <strong style="font-size:13px; color:#0f172a;">🏍️ ${sanitizarTexto(r.gestor)} • Placa: <span style="background:#0f172a; color:#fff; padding:1px 7px; border-radius:5px;">${sanitizarTexto(r.placa)}</span></strong>
+                      <div style="font-size:11px; color:#64748b;">Mes: <strong>${sanitizarTexto(r.mesAnio)}</strong> • Enviado: ${sanitizarTexto(r.fechaEnvio)}</div>
+                    </div>
+                    <span style="padding:3px 9px; border-radius:99px; font-size:11px; font-weight:800; background:${aprobado ? '#dcfce7' : (rechazado ? '#fee2e2' : '#fef3c7')}; color:${aprobado ? '#166534' : (rechazado ? '#991b1b' : '#92400e')};">
+                      ${sanitizarTexto(r.estadoPago)}
+                    </span>
+                  </div>
+
+                  <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                    ${videoHtml}
+                    <div style="display:flex; flex-wrap:wrap; gap:5px; flex:1;">${thumbsHtml}</div>
+                  </div>
+
+                  ${r.observacionSupervisor ? `<div style="font-size:11px; color:#334155; background:#f8fafc; padding:5px 8px; border-radius:7px;">💬 <strong>Dictamen (${sanitizarTexto(r.supervisorAprueba)}):</strong> ${sanitizarTexto(r.observacionSupervisor)}</div>` : ''}
+
+                  <div style="display:flex; gap:7px; justify-content:flex-end; flex-wrap:wrap;">
+                    <button type="button" onclick="dictaminarRodamientoSupervisor('${sanitizarTexto(r.id)}', 'APROBADO PARA PAGO')" class="btn b-green" style="padding:6px 12px; font-size:11.5px;">✅ Aprobar Pago de Rodamiento</button>
+                    <button type="button" onclick="dictaminarRodamientoSupervisor('${sanitizarTexto(r.id)}', 'RECHAZADO')" class="btn b-call" style="padding:6px 12px; font-size:11.5px; background:#fee2e2; color:#991b1b;">🚫 Rechazar / Pedir Nuevos</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      }
+    }
+
+    function renderDocumentosVehiculoMovil() {
+      const grid = document.getElementById('gridDocumentosVehiculoConductor');
+      if (!grid || !sesionActual) return;
+      const uKey = sesionActual.user;
+      const docs = obtenerDocsUsuario(uKey);
+
+      const inpMat = document.getElementById('docFechaMatriculaMoto');
+      const inpMod = document.getElementById('docModeloMoto');
+      if (inpMat && !inpMat.value && docs.fechaMatricula) inpMat.value = docs.fechaMatricula;
+      if (inpMod && !inpMod.value && docs.modeloAnio) inpMod.value = docs.modeloAnio;
+
+      const exTec = esMotoExentaTecnomecanica(
+        inpMat ? inpMat.value : docs.fechaMatricula,
+        inpMod ? inpMod.value : docs.modeloAnio
+      );
+      const infoLeyEl = document.getElementById('infoLeyTecnoMoto');
+      if (infoLeyEl) {
+        infoLeyEl.innerHTML = exTec.exenta
+          ? `<span style="color:#059669;">✅ Moto Nueva: Tecnomecánica <strong>EXENTA POR LEY</strong> hasta ${exTec.fechaLimite}.</span>`
+          : `⚖️ Ley Colombia: Motos nuevas están exentas de Tecnomecánica los primeros 2 años desde su matrícula.`;
+      }
+
+      let okCount = 0;
+      grid.innerHTML = DOCS_DEFINICION.map(def => {
+        const dItem = docs[def.id] || {};
+        const st = evaluarEstadoDocumentoIndividual(def.id, dItem, exTec);
+        if (!st.requiereCarga) okCount++;
+
+        const imgSrc = dItem.base64 || dItem.urlDrive || '';
+        const esAprobadoYNoVencido = st.codigo === 'APROBADO';
+
+        // Si ya está APROBADO por Escritorio y NO está vencido, NO vuelve a pedir enviarlo (solo muestra el sello de aprobado y opción de ver)
+        const controlesCargaHtml = st.codigo === 'EXENTO'
+          ? `<div style="font-size:11px; color:#1e40af; font-weight:700; margin-top:4px;">No requiere cargue por ser moto nueva según ley.</div>`
+          : (esAprobadoYNoVencido
+              ? `<div style="font-size:11px; color:#166534; font-weight:700; margin-top:5px;">
+                   🔒 Documento aprobado por Oficina. Se solicitará nuevamente al vencer${dItem.vencimiento ? ' el <strong>' + sanitizarTexto(dItem.vencimiento) + '</strong>' : ''}.
+                 </div>`
+              : `<div style="margin-top:6px; display:flex; flex-direction:column; gap:5px;">
+                   ${def.requiereVencimiento ? `
+                     <div>
+                       <label style="display:block; font-size:10px; font-weight:800; color:#475569;">FECHA VENCIMIENTO DOCUMENTO *</label>
+                       <input type="date" id="venc_movil_${def.id}" value="${sanitizarTexto(dItem.vencimiento || '')}" class="fc" style="padding:5px 7px; font-size:11.5px;" />
+                     </div>
+                   ` : ''}
+                   <button type="button" onclick="iniciarEscaneoDocumento('${def.id}')" class="btn b-map" style="width:100%; justify-content:center; padding:7px; font-size:11.5px;">
+                     📄 ${imgSrc ? 'Reemplazar / Escanear Renovado' : 'Anexar Escaneado'}
+                   </button>
+                 </div>`);
+
+        return `
+          <div style="background:#fff; border:1.5px solid ${st.codigo === 'APROBADO' || st.codigo === 'EXENTO' ? '#86efac' : (st.codigo === 'VENCIDO' || st.codigo === 'RECHAZADO' ? '#fca5a5' : '#cbd5e1')}; border-radius:12px; padding:10px;">
+            <div style="font-size:12px; font-weight:800; color:#0f172a;">${def.icono} ${def.titulo}</div>
+            <div style="margin-top:4px; display:inline-block; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800; background:${st.bg}; color:${st.color};">
+              ${sanitizarTexto(st.texto)}
+            </div>
+            ${imgSrc ? `
+              <div style="margin-top:6px; display:flex; align-items:center; gap:8px;">
+                ${dItem.base64 ? `<img src="${dItem.base64}" onclick="verFotoNovedadGestorFull(this.src, '${sanitizarTexto(def.titulo)}')" style="width:54px; height:42px; object-fit:cover; border-radius:6px; border:1px solid #94a3b8; cursor:pointer;" />` : ''}
+                <button type="button" onclick="${dItem.base64 ? `verFotoNovedadGestorFull('${dItem.base64}', '${sanitizarTexto(def.titulo)}')` : `window.open('${sanitizarTexto(dItem.urlDrive)}', '_blank')`}" class="btn b-call" style="padding:4px 8px; font-size:10.5px;">👁️ Ver Escaneo</button>
+              </div>
+            ` : ''}
+            ${controlesCargaHtml}
+          </div>
+        `;
+      }).join('');
+
+      const badgeGen = document.getElementById('badgeEstadoDocsGeneral');
+      if (badgeGen) {
+        badgeGen.textContent = `${okCount} / 4 al día`;
+        badgeGen.style.background = okCount === 4 ? '#dcfce7' : '#fef3c7';
+        badgeGen.style.color = okCount === 4 ? '#166534' : '#92400e';
+      }
+    }
+
+    function iniciarEscaneoDocumento(docId) {
+      const def = DOCS_DEFINICION.find(x => x.id === docId);
+      if (def && def.requiereVencimiento) {
+        const inpV = document.getElementById(`venc_movil_${docId}`);
+        if (inpV && !inpV.value) {
+          alert(`⚠️ Primero selecciona la fecha de vencimiento del ${def.titulo} antes de anexar el escaneo.`);
+          inpV.focus();
+          return;
+        }
+      }
+      docTipoCapturaActual = docId;
+      const inp = document.getElementById('docScanInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    async function procesarEscaneoDocumentoVehiculo(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !docTipoCapturaActual || !sesionActual) return;
+
+      const uKey = sesionActual.user;
+      const def = DOCS_DEFINICION.find(x => x.id === docTipoCapturaActual);
+      const inpV = document.getElementById(`venc_movil_${docTipoCapturaActual}`);
+      const vencVal = inpV ? inpV.value : '';
+
+      setSync('warn', `📄 Procesando escaneo de ${def ? def.titulo : docTipoCapturaActual}...`);
+      const b64 = await comprimirImagenFile(file);
+      const docs = obtenerDocsUsuario(uKey);
+      docs.fechaMatricula = document.getElementById('docFechaMatriculaMoto').value || docs.fechaMatricula || '';
+      docs.modeloAnio = document.getElementById('docModeloMoto').value || docs.modeloAnio || '';
+      docs[docTipoCapturaActual] = {
+        base64: b64,
+        vencimiento: vencVal,
+        estado: 'EN_REVISION',
+        motivoRechazo: '',
+        fechaCarga: obtenerFechaLocalISO(0)
+      };
+
+      mapaDocsUsuarios[uKey] = docs;
+      localStorage.setItem(KEY_DOCS_VEHICULOS, JSON.stringify(mapaDocsUsuarios));
+      renderDocumentosVehiculoMovil();
+      setSync('ok', `✅ ${def ? def.titulo : 'Documento'} anexado y enviado a revisión de Oficina`);
+      sincronizarDocsUsuarioConNube(uKey, docs);
+    }
+
+    async function sincronizarDocsUsuarioConNube(uKey, docsObj) {
+      if (!navigator.onLine) return;
+      const uInfo = obtenerUsuariosActivos()[uKey] || {};
+      const placa = (document.getElementById('preopPlaca') ? document.getElementById('preopPlaca').value : '') || uInfo.placa || '';
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            accion: 'GUARDAR_DOCUMENTOS_VEHICULO',
+            usuario: uKey,
+            nombreDisplay: uInfo.nombreDisplay || uKey,
+            rol: uInfo.rol || 'TERRENO',
+            perfil: uInfo.perfil || uKey.toUpperCase(),
+            placa: placa,
+            docs: docsObj
+          })
+        });
+      } catch (e) {}
+    }
+
+    // === VALIDACIÓN DE DOCUMENTOS DESDE ESCRITORIO (ANTIFRAUDE Y FECHAS DE VENCIMIENTO) ===
+    function abrirValidacionDocsUsuarioAdmin(uKey) {
+      if (!esModoReporteEscritorioPermitido()) return;
+      usuarioValidandoDocsAdmin = uKey;
+      const u = obtenerUsuariosActivos()[uKey] || { nombreDisplay: uKey };
+      const docs = obtenerDocsUsuario(uKey);
+
+      document.getElementById('tituloValidacionDocsAdmin').textContent = `🛡️ Validación Documental • ${u.nombreDisplay} (${uKey})`;
+      document.getElementById('admDocMatricula').value = docs.fechaMatricula || '';
+      document.getElementById('admDocModelo').value = docs.modeloAnio || '';
+
+      renderGridValidacionDocsAdmin();
+      document.getElementById('panelValidacionDocsEscritorio').classList.remove('hidden');
+    }
+
+    function guardarFechasMatriculaAdmin() {
+      if (!usuarioValidandoDocsAdmin) return;
+      const docs = obtenerDocsUsuario(usuarioValidandoDocsAdmin);
+      docs.fechaMatricula = document.getElementById('admDocMatricula').value || '';
+      docs.modeloAnio = document.getElementById('admDocModelo').value || '';
+      mapaDocsUsuarios[usuarioValidandoDocsAdmin] = docs;
+      localStorage.setItem(KEY_DOCS_VEHICULOS, JSON.stringify(mapaDocsUsuarios));
+      renderGridValidacionDocsAdmin();
+      renderTablaUsuariosAdmin();
+      sincronizarDocsUsuarioConNube(usuarioValidandoDocsAdmin, docs);
+      setSync('ok', '✅ Fecha de matrícula / modelo guardada');
+    }
+
+    function renderGridValidacionDocsAdmin() {
+      const grid = document.getElementById('gridValidacionDocsAdmin');
+      if (!grid || !usuarioValidandoDocsAdmin) return;
+      const uKey = usuarioValidandoDocsAdmin;
+      const docs = obtenerDocsUsuario(uKey);
+      const exTec = esMotoExentaTecnomecanica(docs.fechaMatricula, docs.modeloAnio);
+
+      grid.innerHTML = DOCS_DEFINICION.map(def => {
+        const dItem = docs[def.id] || {};
+        const st = evaluarEstadoDocumentoIndividual(def.id, dItem, exTec);
+        const imgSrc = dItem.base64 || dItem.urlDrive || '';
+
+        return `
+          <div style="background:#fff; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="font-size:12.5px; color:#0f172a;">${def.icono} ${def.titulo}</strong>
+              <span style="padding:2px 8px; border-radius:99px; font-size:10px; font-weight:800; background:${st.bg}; color:${st.color};">${sanitizarTexto(st.codigo)}</span>
+            </div>
+            <div style="font-size:11px; color:#475569; margin-top:3px;">${sanitizarTexto(st.texto)}</div>
+
+            ${imgSrc ? `
+              <div style="margin-top:8px; text-align:center; background:#0f172a; border-radius:8px; padding:4px;">
+                ${dItem.base64
+                  ? `<img src="${dItem.base64}" onclick="verFotoNovedadGestorFull(this.src, '${sanitizarTexto(def.titulo)} - ${sanitizarTexto(uKey)}')" style="max-height:115px; max-width:100%; object-fit:contain; cursor:pointer;" title="Clic para ampliar y verificar autenticidad" />`
+                  : `<a href="${sanitizarTexto(dItem.urlDrive)}" target="_blank" style="color:#38bdf8; font-size:12px; font-weight:800; display:inline-block; padding:16px;">🔗 Abrir Escaneo en Drive</a>`}
+              </div>
+            ` : `<div style="margin-top:8px; padding:12px; background:#f8fafc; border-radius:8px; text-align:center; font-size:11px; color:#94a3b8;">Sin documento escaneado aún</div>`}
+
+            <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+              ${def.requiereVencimiento ? `
+                <div>
+                  <label style="display:block; font-size:10px; font-weight:800; color:#475569;">FECHA VENCIMIENTO OFICIAL (Renovación anual)</label>
+                  <input type="date" id="adm_venc_${def.id}" value="${sanitizarTexto(dItem.vencimiento || '')}" class="fc" style="padding:5px 7px; font-size:11.5px;" />
+                </div>
+              ` : ''}
+              <div style="display:flex; gap:6px;">
+                <button type="button" onclick="dictaminarDocumentoAdmin('${def.id}', 'APROBADO')" class="btn b-green" style="flex:1; justify-content:center; padding:6px; font-size:11px;">✅ Aprobar (Válido)</button>
+                <button type="button" onclick="dictaminarDocumentoAdmin('${def.id}', 'RECHAZADO')" class="btn b-call" style="flex:1; justify-content:center; padding:6px; font-size:11px; background:#fee2e2; color:#991b1b;">🚫 Rechazar / Falso</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function dictaminarDocumentoAdmin(docId, nuevoEstado) {
+      if (!usuarioValidandoDocsAdmin) return;
+      const uKey = usuarioValidandoDocsAdmin;
+      const docs = obtenerDocsUsuario(uKey);
+      const dItem = docs[docId] || {};
+      const inpV = document.getElementById(`adm_venc_${docId}`);
+      const vencVal = inpV ? inpV.value : (dItem.vencimiento || '');
+
+      if (nuevoEstado === 'APROBADO') {
+        const def = DOCS_DEFINICION.find(x => x.id === docId);
+        if (def && def.requiereVencimiento && !vencVal) {
+          alert(`⚠️ Debes asignar la Fecha de Vencimiento oficial del ${def.titulo} antes de aprobarlo, para que el sistema lo vuelva a solicitar al vencer el próximo año.`);
+          if (inpV) inpV.focus();
+          return;
+        }
+        dItem.estado = 'APROBADO';
+        dItem.vencimiento = vencVal;
+        dItem.motivoRechazo = '';
+      } else {
+        const motivo = prompt('Motivo del rechazo (Ej: Documento alterado/falso, QR no coincide en RUNT, foto borrosa, vencido):', 'Documento ilegible o inconsistente en verificación RUNT');
+        if (motivo === null) return;
+        dItem.estado = 'RECHAZADO';
+        dItem.motivoRechazo = String(motivo).replace(/[<>"']/g, '').trim() || 'Documento rechazado por Oficina';
+      }
+
+      docs[docId] = dItem;
+      mapaDocsUsuarios[uKey] = docs;
+      localStorage.setItem(KEY_DOCS_VEHICULOS, JSON.stringify(mapaDocsUsuarios));
+      renderGridValidacionDocsAdmin();
+      renderTablaUsuariosAdmin();
+      sincronizarDocsUsuarioConNube(uKey, docs);
+      setSync('ok', nuevoEstado === 'APROBADO'
+        ? `✅ Documento aprobado (Vence: ${vencVal || 'Sin vencimiento'})`
+        : '🚫 Documento rechazado • Se solicitará uno nuevo al gestor');
+    }
+
     function renderChecklistPreoperacional() {
       const grid = document.getElementById('preopChecklistGrid');
       if (!grid) return;
@@ -9809,6 +10829,7 @@ function actualizarEstadoRed(online) {
 
     function cambiarEstadoElementoPreop(id, nuevoEstado) {
       estadoElementosPreop[id] = (estadoElementosPreop[id] === nuevoEstado) ? '' : nuevoEstado;
+      renderDocumentosVehiculoMovil();
       renderChecklistPreoperacional();
     }
 
