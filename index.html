@@ -1784,7 +1784,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v112)
+          🔄 Actualizar App (v113)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -9808,8 +9808,7 @@ function actualizarEstadoRed(online) {
 
       const nuevosItems = [];
       if (rawLista) {
-        const tokens = rawLista.split(/[
-,;]+/).map(t => t.trim()).filter(Boolean);
+        const tokens = rawLista.split(/[\r\n,;]+/).map(t => t.trim()).filter(Boolean);
         tokens.forEach((tok, idx) => {
           const encontrado = baseLocal.find(p => String(p.contrato || '').trim() === tok || String(p.producto || '').trim() === tok);
           nuevosItems.push({
@@ -10702,7 +10701,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v112=" + Date.now());
+      window.location.replace(window.location.pathname + "?v113=" + Date.now());
     }
   
 
@@ -10944,32 +10943,6 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     inicializarEstadoElementosPreop();
 
     function generarObservacionAutomaticaPreop() {
-      if (sesionActual && sesionActual.perfil !== 'SUPERVISOR' && sesionActual.rol === 'TERRENO') {
-        const cicloRod = obtenerCicloRodamientoActual();
-        const regRodMes = mapaRodamientosMensual[`ROD_${cicloRod.mesAnio}_${sesionActual.user}`];
-        if (cicloRod.esPeriodoSolicitud && (!regRodMes || regRodMes.estadoPago === 'RECHAZADO')) {
-          alert(`💰 CORTE DÍA 5 DEL MES (${cicloRod.fechaCorte}): Debes anexar y enviar el VIDEO de la moto y MÍNIMO 5 FOTOS para aprobación del pago de rodamiento antes de guardar el preoperacional.`);
-          const boxRod = document.getElementById('boxRodamientoMensualMoto');
-          if (boxRod) boxRod.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          return;
-        }
-      }
-
-      if (sesionActual) {
-        const docsUsr = obtenerDocsUsuario(sesionActual.user);
-        const exTec = esMotoExentaTecnomecanica(docsUsr.fechaMatricula, docsUsr.modeloAnio);
-        const docsPendientes = DOCS_DEFINICION.filter(def => {
-          const st = evaluarEstadoDocumentoIndividual(def.id, docsUsr[def.id], exTec);
-          return st.requiereCarga;
-        });
-        if (docsPendientes.length > 0) {
-          alert(`📑 Tienes ${docsPendientes.length} documento(s) pendiente(s) o vencido(s): ${docsPendientes.map(d => d.titulo).join(', ')}. Anéxalos escaneados con su fecha de vencimiento antes de guardar el preoperacional.`);
-          const boxDocs = document.getElementById('boxDocumentosMotoConductor');
-          if (boxDocs) boxDocs.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          return;
-        }
-      }
-
       const sinRevisar = ELEMENTOS_PREOP_DEF.filter(el => !estadoElementosPreop[el.id]);
       const fallasCriticas = ELEMENTOS_PREOP_DEF.filter(el => el.critico && estadoElementosPreop[el.id] === 'FALLA');
       const fallasMenores = ELEMENTOS_PREOP_DEF.filter(el => !el.critico && estadoElementosPreop[el.id] === 'FALLA');
@@ -11957,6 +11930,32 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
         alert('⚠️ Debes registrar el kilometraje actual del tablero.');
         document.getElementById('preopKmActual').focus();
         return;
+      }
+
+      if (sesionActual && sesionActual.perfil !== 'SUPERVISOR' && sesionActual.rol === 'TERRENO') {
+        const cicloRod = obtenerCicloRodamientoActual();
+        const regRodMes = mapaRodamientosMensual[`ROD_${cicloRod.mesAnio}_${sesionActual.user}`];
+        if (cicloRod.esPeriodoSolicitud && (!regRodMes || regRodMes.estadoPago === 'RECHAZADO')) {
+          alert(`💰 CORTE DÍA 5 DEL MES (${cicloRod.fechaCorte}): Debes anexar y enviar el VIDEO de la moto y MÍNIMO 5 FOTOS para aprobación del pago de rodamiento antes de guardar el preoperacional.`);
+          const boxRod = document.getElementById('boxRodamientoMensualMoto');
+          if (boxRod) boxRod.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+
+      if (sesionActual) {
+        const docsUsr = obtenerDocsUsuario(sesionActual.user);
+        const exTec = esMotoExentaTecnomecanica(docsUsr.fechaMatricula, docsUsr.modeloAnio);
+        const docsPendientes = DOCS_DEFINICION.filter(def => {
+          const st = evaluarEstadoDocumentoIndividual(def.id, docsUsr[def.id], exTec);
+          return st.requiereCarga;
+        });
+        if (docsPendientes.length > 0) {
+          alert(`📑 Tienes ${docsPendientes.length} documento(s) pendiente(s) o vencido(s): ${docsPendientes.map(d => d.titulo).join(', ')}. Anéxalos escaneados con su fecha de vencimiento antes de guardar el preoperacional.`);
+          const boxDocs = document.getElementById('boxDocumentosMotoConductor');
+          if (boxDocs) boxDocs.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
       }
 
       const sinRevisar = ELEMENTOS_PREOP_DEF.filter(el => !estadoElementosPreop[el.id]);
