@@ -1784,7 +1784,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v107)
+          🔄 Actualizar App (v108)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -9508,7 +9508,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v107=" + Date.now());
+      window.location.replace(window.location.pathname + "?v108=" + Date.now());
     }
   
 
@@ -9745,14 +9745,26 @@ function actualizarEstadoRed(online) {
 
     function inicializarEstadoElementosPreop() {
       estadoElementosPreop = {};
-      ELEMENTOS_PREOP_DEF.forEach(el => { estadoElementosPreop[el.id] = 'OK'; });
+      ELEMENTOS_PREOP_DEF.forEach(el => { estadoElementosPreop[el.id] = ''; });
     }
     inicializarEstadoElementosPreop();
 
     function generarObservacionAutomaticaPreop() {
+      const sinRevisar = ELEMENTOS_PREOP_DEF.filter(el => !estadoElementosPreop[el.id]);
       const fallasCriticas = ELEMENTOS_PREOP_DEF.filter(el => el.critico && estadoElementosPreop[el.id] === 'FALLA');
       const fallasMenores = ELEMENTOS_PREOP_DEF.filter(el => !el.critico && estadoElementosPreop[el.id] === 'FALLA');
       const todasFallas = [...fallasCriticas, ...fallasMenores];
+      const revisadosCount = ELEMENTOS_PREOP_DEF.length - sinRevisar.length;
+
+      if (sinRevisar.length > 0) {
+        if (todasFallas.length > 0) {
+          const listaExacta = todasFallas.map(f => f.nombre.replace(/\s*\([^)]*\)/g, '').trim()).join(' | ');
+          return `En revisión (${revisadosCount}/${ELEMENTOS_PREOP_DEF.length} verificados). Falla(s) marcada(s): ${listaExacta}. Faltan ${sinRevisar.length} elemento(s) por seleccionar.`;
+        }
+        return revisadosCount === 0
+          ? 'Pendiente de verificación: selecciona Bueno o Falla en cada uno de los 22 elementos de la moto.'
+          : `En revisión (${revisadosCount}/${ELEMENTOS_PREOP_DEF.length} elementos verificados en BUEN ESTADO). Faltan ${sinRevisar.length} por marcar.`;
+      }
 
       if (todasFallas.length === 0) {
         return 'Moto en óptimas condiciones mecánicas y de seguridad. Los 22 elementos individuales verificados en BUEN ESTADO (OK); apta para operar en ruta.';
@@ -9774,17 +9786,19 @@ function actualizarEstadoRed(online) {
       const grid = document.getElementById('preopChecklistGrid');
       if (!grid) return;
       grid.innerHTML = ELEMENTOS_PREOP_DEF.map(el => {
-        const st = estadoElementosPreop[el.id] || 'OK';
+        const st = estadoElementosPreop[el.id] || '';
         const esOk = st === 'OK';
+        const esFalla = st === 'FALLA';
+        const cardCls = esOk ? 'estado-ok' : (esFalla ? 'estado-falla' : '');
         return `
-          <div class="preop-item-card ${esOk ? 'estado-ok' : 'estado-falla'}">
+          <div id="preop_card_${el.id}" class="preop-item-card ${cardCls}">
             <div style="font-size:12px; font-weight:700; color:#0f172a; line-height:1.25;">
               <span>${el.icono}</span> ${el.nombre}
               ${el.critico ? '<span style="color:#dc2626; font-weight:900;">*</span>' : ''}
             </div>
             <div class="preop-toggle-group">
               <button type="button" onclick="cambiarEstadoElementoPreop('${el.id}', 'OK')" class="preop-btn-st ${esOk ? 'sel-ok' : ''}">✅ Bueno</button>
-              <button type="button" onclick="cambiarEstadoElementoPreop('${el.id}', 'FALLA')" class="preop-btn-st ${!esOk ? 'sel-falla' : ''}">⚠️ Falla</button>
+              <button type="button" onclick="cambiarEstadoElementoPreop('${el.id}', 'FALLA')" class="preop-btn-st ${esFalla ? 'sel-falla' : ''}">⚠️ Falla</button>
             </div>
           </div>
         `;
@@ -9794,16 +9808,17 @@ function actualizarEstadoRed(online) {
     }
 
     function cambiarEstadoElementoPreop(id, nuevoEstado) {
-      estadoElementosPreop[id] = nuevoEstado;
+      estadoElementosPreop[id] = (estadoElementosPreop[id] === nuevoEstado) ? '' : nuevoEstado;
       renderChecklistPreoperacional();
     }
 
     function marcarTodosElementosPreopOk() {
-      inicializarEstadoElementosPreop();
+      ELEMENTOS_PREOP_DEF.forEach(el => { estadoElementosPreop[el.id] = 'OK'; });
       renderChecklistPreoperacional();
     }
 
     function evaluarAvalAutomaticoPreop() {
+      const sinRevisar = ELEMENTOS_PREOP_DEF.filter(el => !estadoElementosPreop[el.id]);
       const fallasCriticas = ELEMENTOS_PREOP_DEF.filter(el => el.critico && estadoElementosPreop[el.id] === 'FALLA');
       const fallasMenores = ELEMENTOS_PREOP_DEF.filter(el => !el.critico && estadoElementosPreop[el.id] === 'FALLA');
       const selAval = document.getElementById('preopAvalManual');
@@ -9813,29 +9828,40 @@ function actualizarEstadoRed(online) {
         selAval.value = 'NO APTO - SIN AVAL';
       } else if (fallasMenores.length > 0) {
         selAval.value = 'APTO CON OBSERVACIÓN';
-      } else {
+      } else if (sinRevisar.length === 0) {
         selAval.value = 'APTO - CON AVAL';
       }
-      actualizarBannerAvalPreop(fallasCriticas, fallasMenores);
+      actualizarBannerAvalPreop(fallasCriticas, fallasMenores, sinRevisar);
     }
 
-    function actualizarBannerAvalPreop(fallasCriticas = null, fallasMenores = null) {
+    function actualizarBannerAvalPreop(fallasCriticas = null, fallasMenores = null, sinRevisarParam = null) {
       const box = document.getElementById('preopAvalBox');
       const tit = document.getElementById('preopAvalTitulo');
       const det = document.getElementById('preopAvalDetalle');
       const selAval = document.getElementById('preopAvalManual');
       if (!box || !tit || !det || !selAval) return;
 
+      const sinRev = sinRevisarParam || ELEMENTOS_PREOP_DEF.filter(el => !estadoElementosPreop[el.id]);
       const crit = fallasCriticas || ELEMENTOS_PREOP_DEF.filter(el => el.critico && estadoElementosPreop[el.id] === 'FALLA');
       const men = fallasMenores || ELEMENTOS_PREOP_DEF.filter(el => !el.critico && estadoElementosPreop[el.id] === 'FALLA');
       const val = selAval.value;
 
-      if (val === 'NO APTO - SIN AVAL') {
+      if (val === 'NO APTO - SIN AVAL' || crit.length > 0) {
         box.className = 'preop-aval-box no-apto';
+        box.style.background = '';
+        box.style.borderColor = '';
+        box.style.color = '';
         tit.textContent = '🚫 SIN AVAL: VEHÍCULO NO APTO PARA OPERAR EN RUTA';
         det.textContent = crit.length
           ? `Falla crítica detectada en: ${crit.map(x => x.nombre).join(', ')}. Reportar a supervisión/taller antes de rodar.`
           : 'Vehículo marcado sin aval operativo. Requiere revisión previa.';
+      } else if (sinRev.length > 0) {
+        box.className = 'preop-aval-box apto';
+        box.style.background = '#f8fafc';
+        box.style.borderColor = '#94a3b8';
+        box.style.color = '#334155';
+        tit.textContent = `⏳ REVISIÓN INCOMPLETA (${ELEMENTOS_PREOP_DEF.length - sinRev.length} / ${ELEMENTOS_PREOP_DEF.length} verificados)`;
+        det.textContent = `Faltan ${sinRev.length} elemento(s) por marcar como Bueno o Falla para emitir el aval definitivo.`;
       } else if (val === 'APTO CON OBSERVACIÓN') {
         box.className = 'preop-aval-box apto';
         box.style.background = '#fef3c7';
@@ -9952,6 +9978,14 @@ function actualizarEstadoRed(online) {
       if (!kmRaw || isNaN(kmHoy) || kmHoy <= 0) {
         alert('⚠️ Debes registrar el kilometraje actual del tablero.');
         document.getElementById('preopKmActual').focus();
+        return;
+      }
+
+      const sinRevisar = ELEMENTOS_PREOP_DEF.filter(el => !estadoElementosPreop[el.id]);
+      if (sinRevisar.length > 0) {
+        alert(`⚠️ Faltan ${sinRevisar.length} elemento(s) por verificar (Ej: ${sinRevisar[0].nombre}). Debes marcar ✅ Bueno o ⚠️ Falla en todos los elementos antes de guardar.`);
+        const cardPend = document.getElementById(`preop_card_${sinRevisar[0].id}`);
+        if (cardPend) cardPend.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
 
