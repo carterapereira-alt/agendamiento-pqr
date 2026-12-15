@@ -1784,7 +1784,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v105)
+          🔄 Actualizar App (v107)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -2507,8 +2507,9 @@
       </div>
     </div>
 
-    <!-- Input oculto de cámara directa para captura rápida con marca de agua -->
-    <input type="file" id="ngCameraInput" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoCapturadaNovedadGestor(event)" />
+    <!-- Inputs de cámara y archivo accesibles (sin display:none para compatibilidad total iOS/Android/PC) -->
+    <input type="file" id="ngCameraInput" accept="image/*" capture="environment" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;" onchange="procesarFotoCapturadaNovedadGestor(event)" />
+    <input type="file" id="ngGalleryInput" accept="image/*" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0;" onchange="procesarFotoCapturadaNovedadGestor(event)" />
 
     <!-- 0. PREOPERACIONAL DIARIO DE MOTO / VEHÍCULO, KILOMETRAJE Y AVAL DE OPERACIÓN -->
     <div id="ngBoxPreoperacional" class="preop-panel">
@@ -2539,15 +2540,20 @@
           <input type="number" id="preopKmActual" min="0" max="999999" step="1" oninput="recalcularDiferenciaKilometraje()" class="fc" placeholder="Ej: 24580" style="font-weight:800; font-size:14px;" />
         </div>
         <div class="fg">
-          <label>📸 Foto del Tablero / Odómetro (Opcional)</label>
-          <button type="button" onclick="iniciarCapturaFotoPreoperacional()" class="btn b-map" style="width:100%; justify-content:center; padding:9px;">
-            📷 Tomar Foto Odómetro (Con GPS)
-          </button>
+          <label>📸 Foto Tablero / Moto con Marca de Agua GPS</label>
+          <div style="display:flex; gap:6px;">
+            <button type="button" onclick="iniciarCapturaFotoPreoperacional(true)" class="btn b-map" style="flex:1; justify-content:center; padding:9px;">
+              📷 Cámara
+            </button>
+            <button type="button" onclick="iniciarCapturaFotoPreoperacional(false)" class="btn b-call" style="flex:1; justify-content:center; padding:9px; border:1px solid #cbd5e1;">
+              🖼️ Galería / Archivo
+            </button>
+          </div>
         </div>
       </div>
 
       <div id="preopPreviewFotoBox" class="hidden" style="margin-top:8px; background:#f8fafc; border:1.5px solid #93c5fd; border-radius:11px; padding:8px 10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <img id="preopPreviewImg" src="" alt="Foto odómetro" style="width:110px; height:82px; object-fit:cover; border-radius:8px; border:1px solid #94a3b8;" />
+        <img id="preopPreviewImg" src="" alt="Foto odómetro" onclick="verFotoNovedadGestorFull(this.src, 'Evidencia Preoperacional con Sello GPS')" title="Clic para ampliar foto y ver marca de agua" style="width:130px; height:96px; object-fit:cover; border-radius:8px; border:1.5px solid #0284c7; cursor:pointer;" />
         <div style="flex:1; font-size:11.5px;">
           <strong style="color:#0369a1;">✅ Foto de odómetro lista con fecha, hora y ubicación</strong>
           <div id="preopPreviewMeta" style="color:#475569; margin-top:2px;"></div>
@@ -2669,8 +2675,11 @@
         <div class="fg" style="margin-top:0;">
           <label>Evidencia Fotográfica *</label>
           <div style="display:flex; gap:6px; align-items:center;">
-            <button type="button" onclick="iniciarCapturaNovedadOperativa()" class="btn b-amber" style="width:100%; justify-content:center; padding:9px;">
-              📷 Tomar / Adjuntar Foto
+            <button type="button" onclick="iniciarCapturaNovedadOperativa(true)" class="btn b-amber" style="flex:1; justify-content:center; padding:9px;">
+              📷 Cámara
+            </button>
+            <button type="button" onclick="iniciarCapturaNovedadOperativa(false)" class="btn b-call" style="flex:1; justify-content:center; padding:9px; border:1px solid #cbd5e1;">
+              🖼️ Galería
             </button>
           </div>
         </div>
@@ -9499,7 +9508,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v105=" + Date.now());
+      window.location.replace(window.location.pathname + "?v107=" + Date.now());
     }
   
 
@@ -9599,8 +9608,11 @@ function actualizarEstadoRed(online) {
       let direccionTexto = '';
       if (navigator.onLine) {
         try {
+          const ctrl = new AbortController();
+          const tId = setTimeout(() => ctrl.abort(), 3000);
           const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
-          const res = await fetch(url);
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(tId);
           const data = await res.json();
           if (data && data.address) {
             const a = data.address;
@@ -9698,14 +9710,34 @@ function actualizarEstadoRed(online) {
 
     // === PREOPERACIONAL MOTO / VEHÍCULO, ESTADO DE ELEMENTOS Y OBSERVACIONES AUTOMÁTICAS ===
     const ELEMENTOS_PREOP_DEF = [
-      { id: 'LLANTAS', icono: '🛞', nombre: 'Llantas (Presión y labrado)', critico: true },
-      { id: 'FRENOS', icono: '🛑', nombre: 'Frenos (Delantero y trasero)', critico: true },
-      { id: 'LUCES', icono: '💡', nombre: 'Luces (Farola, stop, direcc.)', critico: true },
-      { id: 'ESPEJOS_PITO', icono: '🪞', nombre: 'Espejos y Pito / Claxon', critico: false },
-      { id: 'ACEITE_FUGAS', icono: '🛢️', nombre: 'Nivel de Aceite y Sin Fugas', critico: true },
-      { id: 'ARRASTRE_GUAYAS', icono: '⛓️', nombre: 'Kit de Arrastre y Guayas', critico: false },
-      { id: 'EPP_CASCO', icono: '🪖', nombre: 'Casco, Chaleco y EPP', critico: true },
-      { id: 'DOCUMENTOS', icono: '📄', nombre: 'SOAT, Tecnomecánica y Licencia', critico: true }
+      // Llantas independientes
+      { id: 'LLANTA_DELANTERA', icono: '🛞', nombre: 'Llanta Delantera (Presión y labrado)', critico: true },
+      { id: 'LLANTA_TRASERA', icono: '🛞', nombre: 'Llanta Trasera (Presión y labrado)', critico: true },
+      // Frenos independientes
+      { id: 'FRENO_DELANTERO', icono: '🛑', nombre: 'Freno Delantero', critico: true },
+      { id: 'FRENO_TRASERO', icono: '🛑', nombre: 'Freno Trasero', critico: true },
+      // Luces y direccionales independientes
+      { id: 'LUZ_FAROLA', icono: '💡', nombre: 'Luz Farola (Altas y bajas)', critico: true },
+      { id: 'LUZ_STOP', icono: '🔴', nombre: 'Luz de Stop / Freno', critico: true },
+      { id: 'DIR_DEL_IZQ', icono: '⬅️', nombre: 'Direccional Delantera Izquierda', critico: false },
+      { id: 'DIR_DEL_DER', icono: '➡️', nombre: 'Direccional Delantera Derecha', critico: false },
+      { id: 'DIR_TRAS_IZQ', icono: '↙️', nombre: 'Direccional Trasera Izquierda', critico: false },
+      { id: 'DIR_TRAS_DER', icono: '↘️', nombre: 'Direccional Trasera Derecha', critico: false },
+      // Espejos y pito independientes
+      { id: 'ESPEJO_IZQUIERDO', icono: '🪞', nombre: 'Espejo Retrovisor Izquierdo', critico: false },
+      { id: 'ESPEJO_DERECHO', icono: '🪞', nombre: 'Espejo Retrovisor Derecho', critico: false },
+      { id: 'PITO_CLAXON', icono: '📢', nombre: 'Pito / Claxon', critico: false },
+      // Motor, aceite, fugas y transmisión independientes
+      { id: 'NIVEL_ACEITE', icono: '🛢️', nombre: 'Nivel de Aceite de Motor', critico: true },
+      { id: 'FUGAS_LIQUIDOS', icono: '💧', nombre: 'Sin Fugas (Aceite / Gasolina / Líquidos)', critico: true },
+      { id: 'KIT_ARRASTRE', icono: '⛓️', nombre: 'Kit de Arrastre (Cadena, piñón y tensión)', critico: false },
+      { id: 'GUAYAS_ACEL_CLUTCH', icono: '🔌', nombre: 'Guayas de Acelerador y Clutch', critico: true },
+      // EPP y Documentos independientes
+      { id: 'CASCO_VISOR', icono: '🪖', nombre: 'Casco Certificado y Visor', critico: true },
+      { id: 'CHALECO_REFLECTIVO', icono: '🦺', nombre: 'Chaleco Reflectivo / Impermeable', critico: false },
+      { id: 'SOAT_VIGENTE', icono: '📄', nombre: 'SOAT Vigente', critico: true },
+      { id: 'TECNOMECANICA', icono: '🔧', nombre: 'Revisión Tecnomecánica Vigente', critico: true },
+      { id: 'LICENCIA_CONDUCCION', icono: '🪪', nombre: 'Licencia de Conducción Vigente', critico: true }
     ];
 
     let estadoElementosPreop = {};
@@ -9723,13 +9755,13 @@ function actualizarEstadoRed(online) {
       const todasFallas = [...fallasCriticas, ...fallasMenores];
 
       if (todasFallas.length === 0) {
-        return 'Vehículo en óptimas condiciones mecánicas y de seguridad. Todos los elementos verificados en BUEN ESTADO (OK); apto para operar en ruta.';
+        return 'Moto en óptimas condiciones mecánicas y de seguridad. Los 22 elementos individuales verificados en BUEN ESTADO (OK); apta para operar en ruta.';
       }
-      const listaNombres = todasFallas.map(f => f.nombre.replace(/\s*\([^)]*\)/g, '').trim()).join(', ');
+      const listaExacta = todasFallas.map(f => f.nombre.replace(/\s*\([^)]*\)/g, '').trim()).join(' | ');
       if (fallasCriticas.length > 0) {
-        return `ALERTA CRÍTICA PREOPERACIONAL: Se reporta falla en ${listaNombres}. Vehículo SIN AVAL para operar hasta revisión/reparación en taller.`;
+        return `ALERTA CRÍTICA PREOPERACIONAL (${todasFallas.length} novedad/es): Falla reportada en: ${listaExacta}. Vehículo SIN AVAL para operar hasta revisión o reparación.`;
       }
-      return `PREOPERACIONAL CON OBSERVACIÓN MENOR: Novedad detectada en ${listaNombres}. Apto condicionado; programar ajuste preventivo.`;
+      return `PREOPERACIONAL CON OBSERVACIÓN MENOR (${todasFallas.length} novedad/es): Falla detectada en: ${listaExacta}. Apto condicionado; programar ajuste preventivo.`;
     }
 
     function actualizarObservacionAutomaticaPreop() {
@@ -9889,13 +9921,9 @@ function actualizarEstadoRed(online) {
       }
     }
 
-    function iniciarCapturaFotoPreoperacional() {
+    function iniciarCapturaFotoPreoperacional(usarCamara = true) {
       modoCapturaNovedadActual = { categoria: 'PREOPERACIONAL', hito: 'ODOMETRO' };
-      const inp = document.getElementById('ngCameraInput');
-      if (inp) {
-        inp.value = '';
-        inp.click();
-      }
+      abrirSelectorArchivoCamara(usarCamara);
     }
 
     function limpiarFotoPreoperacional() {
@@ -10025,22 +10053,22 @@ function actualizarEstadoRed(online) {
       }
     }
 
-    function iniciarCapturaHitoJornada(hitoId) {
-      modoCapturaNovedadActual = { categoria: 'JORNADA', hito: hitoId };
-      const inp = document.getElementById('ngCameraInput');
+    function abrirSelectorArchivoCamara(usarCamara = true) {
+      const inp = document.getElementById(usarCamara ? 'ngCameraInput' : 'ngGalleryInput');
       if (inp) {
         inp.value = '';
         inp.click();
       }
     }
 
-    function iniciarCapturaNovedadOperativa() {
+    function iniciarCapturaHitoJornada(hitoId) {
+      modoCapturaNovedadActual = { categoria: 'JORNADA', hito: hitoId };
+      abrirSelectorArchivoCamara(true);
+    }
+
+    function iniciarCapturaNovedadOperativa(usarCamara = true) {
       modoCapturaNovedadActual = { categoria: 'OPERATIVA', hito: document.getElementById('ngTipoSeleccionado').value };
-      const inp = document.getElementById('ngCameraInput');
-      if (inp) {
-        inp.value = '';
-        inp.click();
-      }
+      abrirSelectorArchivoCamara(usarCamara);
     }
 
     function seleccionarTipoNovedadGestor(tipo) {
