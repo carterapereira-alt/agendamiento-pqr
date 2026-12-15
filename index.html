@@ -870,6 +870,108 @@
     #seccionNovedadGestor .ng-bitacora-item.es-jornada {
       border-left-color: #059669; background: #f8fafc;
     }
+
+    /* === PREOPERACIONAL MOTO / VEHÍCULO Y CONTROL DE KILOMETRAJE === */
+    #seccionNovedadGestor .preop-panel {
+      background: #ffffff;
+      border: 2px solid #0284c7;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    #seccionNovedadGestor .preop-header-banner {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 60%, #0284c7 100%);
+      color: #fff;
+      border-radius: 13px;
+      padding: 12px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    #seccionNovedadGestor .preop-checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    #seccionNovedadGestor .preop-item-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.14s ease;
+    }
+    #seccionNovedadGestor .preop-item-card.estado-ok {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+    #seccionNovedadGestor .preop-item-card.estado-falla {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+    #seccionNovedadGestor .preop-toggle-group {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    #seccionNovedadGestor .preop-btn-st {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #seccionNovedadGestor .preop-btn-st.sel-ok {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+    #seccionNovedadGestor .preop-btn-st.sel-falla {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+    #seccionNovedadGestor .preop-aval-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    #seccionNovedadGestor .preop-aval-box.apto {
+      background: #dcfce7;
+      border: 2px solid #16a34a;
+      color: #14532d;
+    }
+    #seccionNovedadGestor .preop-aval-box.no-apto {
+      background: #fee2e2;
+      border: 2px solid #dc2626;
+      color: #7f1d1d;
+    }
+    #seccionNovedadGestor .km-diff-card {
+      background: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 11px;
+      padding: 9px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #0c4a6e;
+    }
+
     #seccionNovedadGestor .ng-thumb-wm {
       width: 116px; height: 86px; object-fit: cover; border-radius: 9px;
       border: 1.5px solid #cbd5e1; cursor: pointer; flex-shrink: 0;
@@ -1187,7 +1289,14 @@
       #seccionMiMillaExtra {
         max-width: 100% !important;
       }
-      .mod-switch-bar { display: none !important; }
+      .mod-switch-bar,
+      .solo-reporte-escritorio,
+      #btnExportarExcel,
+      #btnToggleResumenCatastro,
+      #catastralConsolaEscritorio,
+      #menuDescargarCSV,
+      #preopHistorialReportesBox,
+      #panelAuditoria { display: none !important; }
       .topbar {
         padding-top: max(10px, env(safe-area-inset-top, 10px)) !important;
         padding-bottom: 10px !important;
@@ -1675,7 +1784,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v100)
+          🔄 Actualizar App (v102)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1729,7 +1838,7 @@
           </div>
           <button type="button" onclick="cerrarMenuHerramientasTop(); volverAlSelectorDeModulo()" class="tools-dd-item" style="color:#1b4332; background:#f0fdf4; margin-bottom:3px;">⬅️ Volver al Menú Principal</button>
           <button id="btnSubirExcel" type="button" onclick="cerrarMenuHerramientasTop(); document.getElementById('modalExcel').classList.remove('hidden')" class="tools-dd-item">📥 Cargar Base (Excel)</button>
-          <button id="btnExportarExcel" type="button" onclick="cerrarMenuHerramientasTop(); exportarReporteExcel()" class="tools-dd-item">📤 Descargar Reporte Excel</button>
+          <button id="btnExportarExcel" type="button" onclick="cerrarMenuHerramientasTop(); exportarReporteExcel()" class="tools-dd-item solo-reporte-escritorio">📤 Descargar Reporte Excel</button>
           <button id="btnRecuperarDrive" type="button" onclick="cerrarMenuHerramientasTop(); recuperarFotosDesdeDrive()" class="tools-dd-item">🔗 Recuperar Fotos Drive</button>
           <button type="button" onclick="cerrarMenuHerramientasTop(); descargarCopiaOfflineHtml()" class="tools-dd-item" style="color:#0369a1;">✈️ Guardar App Modo Avión</button>
           <button id="btnCredenciales" type="button" onclick="cerrarMenuHerramientasTop(); document.getElementById('modalCredenciales').classList.remove('hidden')" class="tools-dd-item">🔑 Usuarios y Contraseñas</button>
@@ -2085,7 +2194,7 @@
         <button id="menuCrearUsuario" class="dropdown-item hidden" onclick="abrirModalCrearUsuario()">
           ➕ Crear Usuario
         </button>
-        <button id="menuDescargarCSV" class="dropdown-item hidden" onclick="descargarNovedadesCSV()">
+        <button id="menuDescargarCSV" class="dropdown-item solo-reporte-escritorio hidden" onclick="descargarNovedadesCSV()">
           📊 Descargar Gestionado (.CSV)
         </button>
 
@@ -2118,7 +2227,7 @@
 
     
     <!-- CONSOLA INDEPENDIENTE DE SEGUIMIENTO Y REPORTES DE GESTIÓN CATASTRAL (COLAPSADA EN MÓVIL) -->
-    <div id="catastralConsolaEscritorio" class="hidden" style="background:#fff; border:1.5px solid #a7f3d0; border-radius:16px; padding:14px; margin-bottom:12px; box-shadow:0 4px 14px rgba(5,150,105,0.08);">
+    <div id="catastralConsolaEscritorio" class="solo-reporte-escritorio hidden" style="background:#fff; border:1.5px solid #a7f3d0; border-radius:16px; padding:14px; margin-bottom:12px; box-shadow:0 4px 14px rgba(5,150,105,0.08);">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
         <div>
           <h3 style="font-size:15px; font-weight:900; color:#065f46;">📊 Resumen y Reportes • Gestión Catastral</h3>
@@ -2187,7 +2296,7 @@
         <span id="offlineCountLabel">📦 Maestra: <strong>0</strong> | ⚡ Medidores: <strong>0</strong></span>
         <div style="display:flex; align-items:center; gap:6px;">
           <span id="pendingSyncLabel" style="color:#B45309; font-weight:700;"></span>
-          <button type="button" id="btnToggleResumenCatastro" onclick="toggleConsolaCatastral()" class="hidden" style="background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; border-radius:8px; padding:3px 8px; font-size:11px; font-weight:800; cursor:pointer;">📊 Ver Resumen</button>
+          <button type="button" id="btnToggleResumenCatastro" onclick="toggleConsolaCatastral()" class="solo-reporte-escritorio hidden" style="background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; border-radius:8px; padding:3px 8px; font-size:11px; font-weight:800; cursor:pointer;">📊 Ver Resumen</button>
         </div>
       </div>
 
@@ -2401,6 +2510,115 @@
     <!-- Input oculto de cámara directa para captura rápida con marca de agua -->
     <input type="file" id="ngCameraInput" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoCapturadaNovedadGestor(event)" />
 
+    <!-- 0. PREOPERACIONAL DIARIO DE MOTO / VEHÍCULO, KILOMETRAJE Y AVAL DE OPERACIÓN -->
+    <div id="ngBoxPreoperacional" class="preop-panel">
+      <div class="preop-header-banner">
+        <div>
+          <div style="font-size:14.5px; font-weight:900;">🏍️ 0. Preoperacional Diario de Moto / Vehículo y Control de Kilometraje</div>
+          <div style="font-size:11.5px; opacity:0.92; margin-top:2px;">Verifica los elementos de seguridad, registra placa y kilometraje diario para obtener el aval de operación.</div>
+        </div>
+        <span id="preopEstadoHoyBadge" style="background:rgba(255,255,255,0.2); padding:5px 11px; border-radius:99px; font-size:11.5px; font-weight:800;">
+          ⏳ Pendiente hoy
+        </span>
+      </div>
+
+      <div class="r2">
+        <div class="fg" style="margin-top:0;">
+          <label>👤 Usuario / Gestor *</label>
+          <input type="text" id="preopUsuario" class="fc" readonly style="background:#f1f5f9; font-weight:800; color:#0f172a;" />
+        </div>
+        <div class="fg" style="margin-top:0;">
+          <label>🪪 Placa de la Moto / Vehículo *</label>
+          <input type="text" id="preopPlaca" maxlength="10" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9-]/g,''); recalcularDiferenciaKilometraje();" class="fc" placeholder="Ej: ABC-12D" style="font-weight:900; text-transform:uppercase; letter-spacing:0.6px;" />
+        </div>
+      </div>
+
+      <div class="r2">
+        <div class="fg">
+          <label>📟 Kilometraje Actual (Odómetro del día) *</label>
+          <input type="number" id="preopKmActual" min="0" max="999999" step="1" oninput="recalcularDiferenciaKilometraje()" class="fc" placeholder="Ej: 24580" style="font-weight:800; font-size:14px;" />
+        </div>
+        <div class="fg">
+          <label>📸 Foto del Tablero / Odómetro (Opcional)</label>
+          <button type="button" onclick="iniciarCapturaFotoPreoperacional()" class="btn b-map" style="width:100%; justify-content:center; padding:9px;">
+            📷 Tomar Foto Odómetro (Con GPS)
+          </button>
+        </div>
+      </div>
+
+      <div id="preopPreviewFotoBox" class="hidden" style="margin-top:8px; background:#f8fafc; border:1.5px solid #93c5fd; border-radius:11px; padding:8px 10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <img id="preopPreviewImg" src="" alt="Foto odómetro" style="width:110px; height:82px; object-fit:cover; border-radius:8px; border:1px solid #94a3b8;" />
+        <div style="flex:1; font-size:11.5px;">
+          <strong style="color:#0369a1;">✅ Foto de odómetro lista con fecha, hora y ubicación</strong>
+          <div id="preopPreviewMeta" style="color:#475569; margin-top:2px;"></div>
+          <button type="button" onclick="limpiarFotoPreoperacional()" class="btn b-call" style="margin-top:4px; padding:3px 8px; font-size:10.5px;">🗑️ Quitar foto</button>
+        </div>
+      </div>
+
+      <!-- Resumen automático de diferencia de kilometraje por días laborados -->
+      <div id="preopKmDiffBox" class="km-diff-card">
+        📊 Ingresa tu placa y el kilometraje actual para calcular automáticamente el recorrido frente a tu último día laborado.
+      </div>
+
+      <!-- Checklist de elementos de inspección de la moto / vehículo -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:12px;">
+        <span style="font-size:11.5px; font-weight:800; color:#0f172a; text-transform:uppercase;">🔍 Revisión de Elementos del Vehículo:</span>
+        <button type="button" onclick="marcarTodosElementosPreopOk()" class="btn b-green" style="padding:4px 10px; font-size:11px;">✅ Marcar Todos OK</button>
+      </div>
+
+      <div id="preopChecklistGrid" class="preop-checklist-grid"></div>
+
+      <div class="fg">
+        <label>Observaciones mecánicas / Hallazgos del vehículo (Obligatorio si hay falla)</label>
+        <input type="text" id="preopObs" maxlength="300" class="fc" placeholder="Ej: Todo en óptimas condiciones / Luz direccional izquierda intermitente..." />
+      </div>
+
+      <!-- Dictamen / Aval automático para utilizar el vehículo -->
+      <div id="preopAvalBox" class="preop-aval-box apto">
+        <div>
+          <strong id="preopAvalTitulo" style="font-size:13.5px;">✅ AVAL CONCEDIDO: VEHÍCULO APTO PARA OPERAR EN RUTA</strong>
+          <div id="preopAvalDetalle" style="font-size:11.5px; margin-top:2px;">Todos los elementos de seguridad verificados correctamente.</div>
+        </div>
+        <select id="preopAvalManual" onchange="actualizarBannerAvalPreop()" class="inp" style="font-weight:800; border-color:#16a34a;">
+          <option value="APTO - CON AVAL">✅ AVAL APROBADO (Operar)</option>
+          <option value="APTO CON OBSERVACIÓN">⚠️ AVAL CONDICIONADO (Novedad menor)</option>
+          <option value="NO APTO - SIN AVAL">🚫 SIN AVAL (Detener vehículo / Taller)</option>
+        </select>
+      </div>
+
+      <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="btnGuardarPreoperacional" onclick="guardarPreoperacionalVehiculo()" class="btn b-dark" style="padding:11px 18px; background:linear-gradient(135deg,#0284c7,#0369a1); font-size:13px;">
+          🛡️ Guardar Preoperacional, Kilometraje y Aval
+        </button>
+      </div>
+
+      <!-- Tabla histórica de kilometraje y diferencias por días laborados (Solo módulo de escritorio) -->
+      <div id="preopHistorialReportesBox" class="solo-reporte-escritorio hidden" style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <strong style="font-size:12.5px; color:#0f172a;">📈 Control de Kilometraje y Diferencias por Días Laborados</strong>
+          <button type="button" onclick="exportarPreoperacionalCSV()" class="btn b-call" style="padding:4px 10px; font-size:11px;">📤 Exportar Preoperacional CSV</button>
+        </div>
+        <div style="overflow-x:auto; max-height:220px; border:1px solid #e2e8f0; border-radius:10px;">
+          <table class="audit-table" style="font-size:11.5px;">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Usuario</th>
+                <th>Placa</th>
+                <th>Km Ant.</th>
+                <th>Km Hoy</th>
+                <th>Diferencia</th>
+                <th>Días Lab.</th>
+                <th>Prom. Km/Día</th>
+                <th>Aval</th>
+              </tr>
+            </thead>
+            <tbody id="preopTablaKmBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- 1. REGISTRO OBLIGATORIO DE JORNADA (4 HITOS CON FOTO Y MARCA DE AGUA) -->
     <div class="ng-panel">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
@@ -2485,7 +2703,7 @@
         <h3 style="font-size:14.5px; font-weight:900; color:#0f172a;">📋 3. Historial de Jornada y Novedades (<span id="ngFechaBitacoraLbl">Hoy</span>)</h3>
         <div style="display:flex; gap:6px; align-items:center;">
           <input type="date" id="ngFechaFiltro" onchange="renderSeccionNovedadGestor()" class="inp" style="padding:4px 8px; font-size:12px;" />
-          <button type="button" onclick="exportarNovedadesGestorCSV()" class="btn b-call" style="padding:5px 10px; font-size:11.5px;">📤 Exportar CSV</button>
+          <button type="button" id="btnExportarNovedadesGestorCSV" onclick="exportarNovedadesGestorCSV()" class="btn b-call solo-reporte-escritorio hidden" style="padding:5px 10px; font-size:11.5px;">📤 Exportar CSV</button>
         </div>
       </div>
       <div id="ngListaBitacora" style="display:flex; flex-direction:column; gap:9px;"></div>
@@ -4114,6 +4332,7 @@
       const secNov = document.getElementById('seccionNovedadGestor');
       const secMil = document.getElementById('seccionMiMillaExtra');
 
+      aplicarVisibilidadReportesSoloEscritorio();
       if (moduloTrabajoActual === 'GESTIONRUTERO') {
         if (kpiBar) kpiBar.classList.add('hidden');
         if (panelAud) panelAud.classList.add('hidden');
@@ -4208,7 +4427,8 @@
         document.getElementById('kpiCardReag').classList.add('hidden');
         document.getElementById('kpiCardDesiste').classList.add('hidden');
 
-        if (ses.perfil === 'SUPERVISOR') {
+        aplicarVisibilidadReportesSoloEscritorio();
+      if (ses.perfil === 'SUPERVISOR') {
           sel.value = 'TODOS';
           sel.classList.remove('hidden');
           badgeFijo.classList.add('hidden');
@@ -7279,7 +7499,49 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       }
     }
 
+
+    function esModoReporteEscritorioPermitido() {
+      if (!sesionActual) return false;
+      const esPerfilOficina = sesionActual.rol === 'ESCRITORIO' || sesionActual.rol === 'AUDITORIA';
+      const esPantallaEscritorio = window.innerWidth > 820;
+      return esPerfilOficina && esPantallaEscritorio;
+    }
+
+    function aplicarVisibilidadReportesSoloEscritorio() {
+      const permitido = esModoReporteEscritorioPermitido();
+      document.querySelectorAll('.solo-reporte-escritorio').forEach(el => {
+        el.classList.toggle('hidden', !permitido);
+      });
+    }
+
+    function exportarPreoperacionalCSV() {
+      if (!esModoReporteEscritorioPermitido()) return alert('🖥️ Los reportes solo se ejecutan desde el módulo de Escritorio (no desde móvil).');
+      const lista = obtenerHistorialPreopOrdenado('TODOS', null);
+      if (!lista.length) {
+        alert('Aún no hay registros preoperacionales guardados.');
+        return;
+      }
+      const filas = [
+        ['FECHA_HORA', 'USUARIO_GESTOR', 'PLACA', 'KM_ANTERIOR', 'KM_ACTUAL', 'DIFERENCIA_KM', 'DIAS_LABORADOS', 'PROMEDIO_KM_DIA', 'AVAL_VEHICULO', 'DIRECCION_GPS', 'DESCRIPCION'],
+        ...lista.map(r => [
+          r.fechaHora, r.gestor, r.placa, r.kmAnterior, r.kmActual, r.diferenciaKm, r.diasLaborados, r.promedioKmDia, r.aval, r.direccionTexto, r.descripcion
+        ])
+      ];
+      const csv = filas.map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Preoperacional_Vehiculos_Kilometraje_${obtenerFechaLocalISO(0)}.csv`;
+      a.click();
+    }
+
+    window.addEventListener('resize', () => {
+      if (sesionActual) aplicarVisibilidadReportesSoloEscritorio();
+    });
+
     function exportarReporteExcel() {
+      if (!esModoReporteEscritorioPermitido()) return alert('🖥️ Los reportes solo se ejecutan desde el módulo de Escritorio (no desde móvil).');
       const casosReales = casos.filter(c => !esCasoDePrueba(c));
       if (!casosReales.length) return alert('No hay datos reales cargados para exportar.');
       const datosExport = casosReales.map(c => {
@@ -8934,6 +9196,7 @@ function actualizarEstadoRed(online) {
     }
 
     async function descargarNovedadesCSV() {
+      if (!esModoReporteEscritorioPermitido()) return alert('🖥️ Los reportes solo se ejecutan desde el módulo de Escritorio (no desde móvil).');
       document.getElementById("topDropdownMenu").classList.add("hidden");
       if (usuarioActual.permisos !== "ADMON") {
         alert("Acceso denegado: Solo administradores pueden descargar reportes.");
@@ -8985,7 +9248,7 @@ function actualizarEstadoRed(online) {
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v100=" + Date.now());
+      window.location.replace(window.location.pathname + "?v102=" + Date.now());
     }
   
 
@@ -9278,6 +9541,33 @@ function actualizarEstadoRed(online) {
         enviarRegistroNovedadGestorNube(reg);
         renderSeccionNovedadGestor();
         setSync('ok', `✅ ${hitoDef.titulo} registrado (${horaStr.slice(0, 5)})`);
+      } else if (modoCapturaNovedadActual.categoria === 'PREOPERACIONAL') {
+        const placaAct = (document.getElementById('preopPlaca').value || 'VEHICULO').toUpperCase();
+        const kmAct = document.getElementById('preopKmActual').value || 'S/N';
+        const fotoEstampada = await estamparMarcaDeAguaEnFoto(file, {
+          titulo: `PREOPERACIONAL ${placaAct} • KM ${kmAct}`,
+          gestor: gestorNombre,
+          fechaHora: fechaHoraFmt,
+          coordsTexto: geo.coordsTexto,
+          direccionTexto: geo.direccionTexto
+        });
+
+        fotoPreopEstampadaTemp = {
+          fotoBase64: fotoEstampada,
+          fechaHora: fechaHoraFmt,
+          fecha: fechaISO,
+          hora: horaStr.slice(0, 5),
+          coordsTexto: geo.coordsTexto,
+          direccionTexto: geo.direccionTexto,
+          lat: geo.lat,
+          lng: geo.lng
+        };
+
+        const prevBox = document.getElementById('preopPreviewFotoBox');
+        document.getElementById('preopPreviewImg').src = fotoEstampada;
+        document.getElementById('preopPreviewMeta').innerHTML = `🕒 ${sanitizarTexto(fechaHoraFmt)} • 📍 ${sanitizarTexto(geo.direccionTexto)}`;
+        if (prevBox) prevBox.classList.remove('hidden');
+        setSync('ok', '✅ Foto de odómetro lista con sello GPS');
       } else {
         const tipoNov = document.getElementById('ngTipoSeleccionado').value || 'NOVEDAD';
         const fotoEstampada = await estamparMarcaDeAguaEnFoto(file, {
@@ -9425,6 +9715,69 @@ function actualizarEstadoRed(online) {
     }
 
     function renderSeccionNovedadGestor() {
+      const gestorActivo = sesionActual
+        ? (sesionActual.perfil !== 'TODOS' && sesionActual.perfil !== 'SUPERVISOR' ? sesionActual.perfil : sesionActual.nombreDisplay)
+        : 'GESTOR';
+      const inpUserPreop = document.getElementById('preopUsuario');
+      if (inpUserPreop) inpUserPreop.value = gestorActivo;
+
+      const inpPlacaPreop = document.getElementById('preopPlaca');
+      if (inpPlacaPreop && !inpPlacaPreop.value) {
+        const placaGuardada = localStorage.getItem(`gestionpqr_placa_${gestorActivo}`) || '';
+        if (placaGuardada) inpPlacaPreop.value = placaGuardada;
+      }
+
+      const hoyISO = obtenerFechaLocalISO(0);
+      const preopHoy = registrosNovedadGestor.find(r =>
+        r.categoria === 'PREOPERACIONAL' &&
+        r.fecha === hoyISO &&
+        String(r.gestor || '').toUpperCase().trim() === String(gestorActivo).toUpperCase().trim()
+      );
+      const badgeHoyPreop = document.getElementById('preopEstadoHoyBadge');
+      if (badgeHoyPreop) {
+        if (preopHoy) {
+          badgeHoyPreop.textContent = `✔ ${preopHoy.aval} (${preopHoy.placa} • ${Number(preopHoy.kmActual).toLocaleString('es-CO')} km)`;
+          badgeHoyPreop.style.background = preopHoy.aval === 'NO APTO - SIN AVAL' ? '#dc2626' : '#10b981';
+        } else {
+          badgeHoyPreop.textContent = '⏳ Pendiente hoy';
+          badgeHoyPreop.style.background = 'rgba(255,255,255,0.2)';
+        }
+      }
+
+      renderChecklistPreoperacional();
+      recalcularDiferenciaKilometraje();
+
+      aplicarVisibilidadReportesSoloEscritorio();
+      // Renderizar tabla histórica de kilometraje y diferencias por días laborados
+      const tbodyKm = document.getElementById('preopTablaKmBody');
+      if (tbodyKm) {
+        const esGestorIndivKm = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+        const filtroGestorKm = esGestorIndivKm
+          ? sesionActual.perfil
+          : (document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'TODOS');
+        const histKm = obtenerHistorialPreopOrdenado(filtroGestorKm, null).slice().reverse();
+        if (!histKm.length) {
+          tbodyKm.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:14px; color:#64748b;">Aún no hay registros preoperacionales ni de kilometraje.</td></tr>';
+        } else {
+          tbodyKm.innerHTML = histKm.map(r => {
+            const esNoApto = r.aval === 'NO APTO - SIN AVAL';
+            return `
+              <tr style="${esNoApto ? 'background:#fef2f2;' : ''}">
+                <td><strong>${sanitizarTexto(r.fecha)}</strong><br/><span style="font-size:10px; color:#64748b;">${sanitizarTexto(r.hora || '')}</span></td>
+                <td>${sanitizarTexto(String(r.gestor || '').split(' ').slice(0, 2).join(' '))}</td>
+                <td><span style="background:#0f172a; color:#fff; padding:2px 6px; border-radius:5px; font-weight:800;">${sanitizarTexto(r.placa)}</span></td>
+                <td>${Number(r.kmAnterior || 0).toLocaleString('es-CO')}</td>
+                <td><strong>${Number(r.kmActual || 0).toLocaleString('es-CO')}</strong></td>
+                <td><span style="background:#dbeafe; color:#1d4ed8; padding:2px 7px; border-radius:99px; font-weight:800;">+${Number(r.diferenciaKm || 0).toLocaleString('es-CO')} km</span></td>
+                <td><strong>${r.diasLaborados || 1}d</strong></td>
+                <td><strong>${r.promedioKmDia || 0}</strong> km/d</td>
+                <td><span style="padding:2px 7px; border-radius:99px; font-size:10.5px; font-weight:800; ${esNoApto ? 'background:#fee2e2; color:#b91c1c;' : 'background:#dcfce7; color:#166534;'}">${sanitizarTexto(r.aval)}</span></td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
       const inpFecha = document.getElementById('ngFechaFiltro');
       const fechaSel = (inpFecha && inpFecha.value) ? inpFecha.value : obtenerFechaLocalISO(0);
       const lblFecha = document.getElementById('ngFechaBitacoraLbl');
@@ -9516,6 +9869,7 @@ function actualizarEstadoRed(online) {
     }
 
     function exportarNovedadesGestorCSV() {
+      if (!esModoReporteEscritorioPermitido()) return alert('🖥️ Los reportes solo se ejecutan desde el módulo de Escritorio (no desde móvil).');
       if (!registrosNovedadGestor.length) {
         alert('No hay registros de jornada o novedades para exportar.');
         return;
@@ -9574,14 +9928,13 @@ function actualizarEstadoRed(online) {
       const consola = document.getElementById('catastralConsolaEscritorio');
       const btnToggle = document.getElementById('btnToggleResumenCatastro');
       if (consola && sesionActual) {
-        const esAdminVista = sesionActual.rol === 'ESCRITORIO' || sesionActual.rol === 'AUDITORIA' || sesionActual.perfil === 'SUPERVISOR';
-        const esMovil = window.innerWidth <= 820;
+        const esEscritorioPermitido = esModoReporteEscritorioPermitido();
         if (btnToggle) {
-          btnToggle.classList.toggle('hidden', !esAdminVista);
-          btnToggle.textContent = (esAdminVista && !esMovil) ? '🙈 Ocultar Resumen' : '📊 Ver Resumen';
+          btnToggle.classList.toggle('hidden', !esEscritorioPermitido);
+          btnToggle.textContent = esEscritorioPermitido ? '🙈 Ocultar Resumen' : '📊 Ver Resumen';
         }
-        consola.classList.toggle('hidden', !esAdminVista || esMovil);
-        if (!esAdminVista) return;
+        consola.classList.toggle('hidden', !esEscritorioPermitido);
+        if (!esEscritorioPermitido) return;
       }
 
       const inpF = document.getElementById('catFiltroFecha');
@@ -9688,6 +10041,7 @@ function actualizarEstadoRed(online) {
     }
 
     function exportarReporteCatastralCSV() {
+      if (!esModoReporteEscritorioPermitido()) return alert('🖥️ Los reportes solo se ejecutan desde el módulo de Escritorio (no desde móvil).');
       if (!registrosCatastralesCache.length) {
         alert('No hay novedades catastrales para exportar.');
         return;
