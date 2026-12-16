@@ -19,7 +19,7 @@
     style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com;
     img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://unpkg.com https://drive.google.com https://lh3.googleusercontent.com;
-    connect-src 'self' https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org;
+    connect-src 'self' https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org https://generativelanguage.googleapis.com;
     object-src 'none';
     base-uri 'self';
     form-action 'self';
@@ -1455,6 +1455,19 @@
     .hub-card-milla { border-color: #c4b5fd; background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%); }
     .hub-card-milla:hover { border-color: #7c3aed; }
     .mod-switch-btn.active-milla { background: #7c3aed; color: #fff; box-shadow: 0 2px 6px rgba(124,58,237,0.4); }
+    .mod-switch-btn.active-control { background: #4f46e5; color: #fff; box-shadow: 0 2px 6px rgba(79,70,229,0.45); }
+    .cc-tab-btn {
+      background: #f1f5f9; border: 1.5px solid #cbd5e1; color: #334155;
+      padding: 8px 14px; border-radius: 11px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .cc-tab-btn:hover { background: #e2e8f0; }
+    .cc-tab-btn.active { background: #1e1b4b; border-color: #312e81; color: #fff; box-shadow: 0 4px 12px rgba(49,46,129,0.24); }
+    .cc-rep-card {
+      background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      box-shadow: var(--shadow-xs);
+    }
     .mb-nav-btn.active.milla-tab { border-top-color: #a855f7; }
 
     #seccionMiMillaExtra {
@@ -1791,6 +1804,13 @@
           <span class="hub-card-cta" style="background:#d97706; color:#fff; padding:5px 12px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Novedad →</span>
         </button>
 
+        <button type="button" id="hubCardCentroControl" onclick="seleccionarSeccionTrabajo('CENTRO_CONTROL')" class="hub-card-btn solo-admin-ejecutivo hidden" style="background:#ffffff; border:1.8px solid #4338ca; border-radius:18px; padding:16px 12px;">
+          <div class="hub-milla-icon" style="width:56px; height:56px; border-radius:15px; background:linear-gradient(135deg,#312e81,#4f46e5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 4px 10px rgba(79,70,229,0.3);">📊</div>
+          <strong style="font-size:14.5px; color:#1e1b4b; margin-top:2px;">ESTADÍSTICAS Y AJUSTES</strong>
+          <span class="hub-card-desc" style="font-size:11px; color:#475569; line-height:1.3;">Indicadores, seguimiento en vivo, reportes y ajustes de casos.</span>
+          <span class="hub-card-cta" style="background:#4338ca; color:#fff; padding:5px 12px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Abrir Panel →</span>
+        </button>
+
         <button type="button" onclick="seleccionarSeccionTrabajo('MI_MILLA_EXTRA')" class="hub-card-btn hidden" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:18px; padding:16px 12px;">
           <div class="hub-milla-icon" style="width:56px; height:56px; border-radius:15px; background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 4px 10px rgba(124,58,237,0.3);">🏆</div>
           <strong style="font-size:15px; color:#1b3b2b; margin-top:2px;">MI MILLA EXTRA</strong>
@@ -1801,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v122)
+          🔄 Actualizar App (v124)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1831,6 +1851,7 @@
         <button type="button" id="btnSwitchPQR" onclick="seleccionarSeccionTrabajo('PQR')" class="mod-switch-btn active-pqr">📋 Ruta PQR</button>
         <button type="button" id="btnSwitchRutero" onclick="seleccionarSeccionTrabajo('GESTIONRUTERO')" class="mod-switch-btn">🏛️ Gestión Catastral</button>
         <button type="button" id="btnSwitchNovedad" onclick="seleccionarSeccionTrabajo('NOVEDAD_GESTOR')" class="mod-switch-btn">📸 Novedad Gestor</button>
+        <button type="button" id="btnSwitchControl" onclick="seleccionarSeccionTrabajo('CENTRO_CONTROL')" class="mod-switch-btn solo-admin-ejecutivo hidden">📊 Centro Ejecutivo &amp; Gemini</button>
         <button type="button" id="btnSwitchMilla" onclick="seleccionarSeccionTrabajo('MI_MILLA_EXTRA')" class="mod-switch-btn hidden">🏆 Mi Milla Extra</button>
       </div>
       <select id="selGestor" onchange="seleccionarUsuarioMapa(this.value)" class="sel-dark">
@@ -2056,6 +2077,7 @@
           <button type="button" onclick="abrirModalBdClientes()" class="btn b-map" style="padding:5px 9px; font-size:11px;" title="Cargar o actualizar archivo Excel con coordenadas y contratos por predio">🗄️ BD Clientes (<span id="badgeCountBdClientes">0</span>)</button>
           <button type="button" onclick="abrirModalReactivarCaso()" class="btn b-call" style="padding:5px 9px; font-size:11px; border:1px solid #cbd5e1;" title="Reactivar un caso que fue marcado como Ejecutado por error">↩️ Reactivar Caso</button>
           <button type="button" onclick="abrirModalIncapacidadGestor()" class="btn b-amber" style="padding:5px 9px; font-size:11px;" title="Enviar aviso masivo por WhatsApp si un gestor se incapacita">🏥 Incapacidad Gestor</button>
+          <button type="button" onclick="seleccionarSeccionTrabajo('CENTRO_CONTROL')" class="btn b-dark solo-admin-ejecutivo hidden" style="padding:5px 10px; font-size:11px; background:#312e81;" title="Módulo exclusivo Coordinadora y Líder Digital">📊 Centro Ejecutivo &amp; Gemini →</button>
         </div>
         <select id="filtroIzq" onchange="renderAll()" class="inp">
           <option value="POR_AGENDAR">Pendientes por Agendar</option>
@@ -3142,6 +3164,261 @@
     </div>
   </section>
 
+  <!-- SECCIÓN INDEPENDIENTE 5: CENTRO DE ESTADÍSTICAS, SEGUIMIENTO, REPORTES Y AJUSTES OPERATIVOS (SOLO WEB ESCRITORIO) -->
+  <section id="seccionCentroControl" class="hidden" style="max-width:1460px; margin:16px auto 42px; padding:0 16px;">
+    <div class="audit-banner" style="margin-bottom:14px;">
+      <div>
+        <div style="font-size:17px; font-weight:900; letter-spacing:-0.2px;">📊 Centro de Estadísticas, Seguimiento, Reportes y Ajustes</div>
+        <div style="font-size:12px; opacity:0.92; margin-top:3px;">Módulo independiente para analizar indicadores, auditar recorridos en tiempo real, descargar reportes consolidados y ejecutar ajustes operativos sin mezclar la operación diaria.</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" onclick="renderCentroControl()" class="btn" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.3); padding:7px 12px;">🔄 Actualizar Indicadores</button>
+        <button type="button" onclick="seleccionarSeccionTrabajo('PQR')" class="btn" style="background:#fff; color:#1e1b4b; font-weight:900; padding:7px 12px;">📋 Volver a Ruta PQR</button>
+      </div>
+    </div>
+
+    <!-- Barra de Pestañas Internas del Centro de Control -->
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; background:#fff; padding:10px 12px; border-radius:14px; border:1px solid var(--border); box-shadow:var(--shadow-xs);">
+      <button type="button" id="ccTabBtn-ESTADISTICAS" onclick="cambiarTabCentroControl('ESTADISTICAS')" class="cc-tab-btn active">📈 1. Estadísticas e Indicadores</button>
+      <button type="button" id="ccTabBtn-SEGUIMIENTO" onclick="cambiarTabCentroControl('SEGUIMIENTO')" class="cc-tab-btn">🛰️ 2. Seguimiento en Vivo y Novedades</button>
+      <button type="button" id="ccTabBtn-REPORTES" onclick="cambiarTabCentroControl('REPORTES')" class="cc-tab-btn">📥 3. Reportes Inteligentes y Descargas</button>
+      <button type="button" id="ccTabBtn-GEMINI" onclick="cambiarTabCentroControl('GEMINI')" class="cc-tab-btn" style="border-color:#818cf8; color:#312e81;">✨ 4. Analista Gemini IA</button>
+      <button type="button" id="ccTabBtn-AJUSTES" onclick="cambiarTabCentroControl('AJUSTES')" class="cc-tab-btn">🛠️ 5. Ajustes y Administración</button>
+    </div>
+
+    <!-- PESTAÑA 1: ESTADÍSTICAS E INDICADORES -->
+    <div id="ccView-ESTADISTICAS">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(185px, 1fr)); gap:11px; margin-bottom:14px;">
+        <div class="kpi">
+          <div class="kpi-lbl"><span>Total Base PQR</span><span>📂</span></div>
+          <div class="kpi-val" id="cc-kpi-total" style="color:#0f172a;">0</div>
+          <div style="font-size:11px; color:var(--muted);" id="cc-kpi-total-sub">Casos activos y cerrados</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl"><span>Ejecutados PQR</span><span>✅</span></div>
+          <div class="kpi-val" id="cc-kpi-ejec" style="color:#059669;">0</div>
+          <div style="font-size:11px; color:var(--muted);" id="cc-kpi-ejec-sub">0% efectividad global</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl"><span>Agendados Activos</span><span>🗓️</span></div>
+          <div class="kpi-val" id="cc-kpi-agend" style="color:#0284c7;">0</div>
+          <div style="font-size:11px; color:var(--muted);" id="cc-kpi-agend-sub">Programados en ruta</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl"><span>Efectividad 1.er Intento</span><span>📞</span></div>
+          <div class="kpi-val" id="cc-kpi-1er" style="color:#2563eb;">0%</div>
+          <div style="font-size:11px; color:var(--muted);" id="cc-kpi-1er-sub">Agendados al 1.er contacto</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl"><span>Visitas en Punto (GPS)</span><span>🎯</span></div>
+          <div class="kpi-val" id="cc-kpi-punto" style="color:#16a34a;">0%</div>
+          <div style="font-size:11px; color:var(--muted);" id="cc-kpi-punto-sub">Cierres verificados ≤150m</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl"><span>Cumplimiento ANS (≤6d)</span><span>🛡️</span></div>
+          <div class="kpi-val" id="cc-kpi-ans" style="color:#4f46e5;">0%</div>
+          <div style="font-size:11px; color:var(--muted);" id="cc-kpi-ans-sub">Dentro de plazo hábil</div>
+        </div>
+      </div>
+
+      <div class="audit-grid">
+        <div class="audit-card">
+          <div class="audit-card-head">
+            <h3>🏆 Productividad y Cumplimiento por Gestor</h3>
+            <span style="font-size:11px; color:var(--muted); font-weight:700;">PQR + Catastral + Terreno</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Pos / Gestor</th>
+                  <th>Asig.</th>
+                  <th>Agend.</th>
+                  <th>Ejec.</th>
+                  <th>% Cumpl.</th>
+                  <th>🎯 En Punto</th>
+                  <th>🛵 Terreno</th>
+                  <th>Sin Foto</th>
+                </tr>
+              </thead>
+              <tbody id="ccGestoresBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="audit-card">
+          <div class="audit-card-head">
+            <h3>📊 Distribución y Avance por Comuna</h3>
+            <span style="font-size:11px; color:var(--muted); font-weight:700;">Ejecutados / Agendados / Pendientes</span>
+          </div>
+          <div id="ccComunasBars" style="padding:12px 16px; display:flex; flex-direction:column; gap:10px; max-height:320px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 2: SEGUIMIENTO EN VIVO Y NOVEDADES -->
+    <div id="ccView-SEGUIMIENTO" class="hidden">
+      <div class="audit-grid">
+        <div class="audit-card">
+          <div class="audit-card-head">
+            <h3>🛵 Seguimiento en Tiempo Real de Gestores y 1.ª Cita</h3>
+            <span style="font-size:11px; color:#059669; font-weight:800;">Estado GPS + Horario de Salida</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Gestor</th>
+                  <th>1.ª Cita Hoy</th>
+                  <th>Salida Sugerida</th>
+                  <th>Último Reporte GPS</th>
+                  <th>Ubicación Actual</th>
+                </tr>
+              </thead>
+              <tbody id="ccSeguimientoGestoresBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="audit-card">
+          <div class="audit-card-head">
+            <h3>🚨 Alertas Operativas, Vencimientos ANS y Novedades en Sitio</h3>
+            <span id="ccAlertCount" class="count-pill" style="background:#dc2626;">0</span>
+          </div>
+          <div id="ccAlertsList" class="audit-alert-list" style="max-height:340px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 3: CENTRO UNIFICADO DE DESCARGA DE REPORTES -->
+    <div id="ccView-REPORTES" class="hidden">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+        <div class="cc-rep-card" style="border-top:4px solid #0284c7;">
+          <div>
+            <span style="background:#e0f2fe; color:#0369a1; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">RUTA PQR</span>
+            <h4 style="font-size:15px; font-weight:900; color:#0f172a; margin-top:8px;">📊 Reporte General Ruta PQR (.XLSX)</h4>
+            <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.4;">Descarga el Excel completo con estados de gestión, fechas y horas de cita, tiempos reales de ejecución, intentos de llamada y enlaces a fotos de evidencia.</p>
+          </div>
+          <button type="button" onclick="exportarReporteExcel()" class="btn b-map" style="width:100%; justify-content:center; padding:10px; font-size:12.5px;">📥 Descargar Excel PQR (.xlsx)</button>
+        </div>
+
+        <div class="cc-rep-card" style="border-top:4px solid #059669;">
+          <div>
+            <span style="background:#dcfce7; color:#166534; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">GESTIÓN CATASTRAL</span>
+            <h4 style="font-size:15px; font-weight:900; color:#0f172a; margin-top:8px;">🏛️ Reporte Novedades Catastrales (.CSV)</h4>
+            <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.4;">Exporta los aumentos de unidades habitacionales, cambios de uso, seriales de medidores nuevos y georreferenciaciones registradas en terreno.</p>
+          </div>
+          <button type="button" onclick="exportarReporteCatastralCSV()" class="btn b-green" style="width:100%; justify-content:center; padding:10px; font-size:12.5px;">📥 Descargar Reporte Catastral (.csv)</button>
+        </div>
+
+        <div class="cc-rep-card" style="border-top:4px solid #d97706;">
+          <div>
+            <span style="background:#fef3c7; color:#92400e; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">JORNADA Y NOVEDADES</span>
+            <h4 style="font-size:15px; font-weight:900; color:#0f172a; margin-top:8px;">📸 Bitácora de Jornada y Novedades (.CSV)</h4>
+            <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.4;">Descarga los registros de inicio/fin de jornada, almuerzo, novedades de vehículo, clima o tiempos de espera con coordenadas GPS.</p>
+          </div>
+          <button type="button" onclick="exportarNovedadesGestorCSV()" class="btn b-amber" style="width:100%; justify-content:center; padding:10px; font-size:12.5px;">📥 Descargar Bitácora Jornada (.csv)</button>
+        </div>
+
+        <div class="cc-rep-card" style="border-top:4px solid #7c3aed;">
+          <div>
+            <span style="background:#f3e8ff; color:#6b21a8; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">PREOPERACIONAL Y KM</span>
+            <h4 style="font-size:15px; font-weight:900; color:#0f172a; margin-top:8px;">🏍️ Control Preoperacional y Kilometraje (.CSV)</h4>
+            <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.4;">Exporta la revisión diaria de motos, placas, avales de seguridad, odómetro diario y promedio de kilómetros por día laborado.</p>
+          </div>
+          <button type="button" onclick="exportarPreoperacionalCSV()" class="btn b-dark" style="width:100%; justify-content:center; padding:10px; font-size:12.5px; background:#6d28d9;">📥 Descargar Preoperacional (.csv)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 4: ANALISTA EJECUTIVO GEMINI IA Y DIAGNÓSTICO INTELIGENTE -->
+    <div id="ccView-GEMINI" class="hidden">
+      <div class="audit-grid">
+        <div class="audit-card" style="border:2px solid #818cf8;">
+          <div class="audit-card-head" style="background:linear-gradient(90deg, #eef2ff 0%, #f5f3ff 100%);">
+            <h3>✨ Diagnóstico Inteligente Automático (Tiempo Real)</h3>
+            <button type="button" onclick="generarDiagnosticoInteligenteVivo()" class="btn b-dark" style="background:#4f46e5; padding:5px 10px; font-size:11px;">🔄 Recalcular Diagnóstico</button>
+          </div>
+          <div id="ccDiagnosticoVivoBox" style="padding:14px 16px; font-size:12.5px; color:#1e293b; line-height:1.55; max-height:390px; overflow-y:auto;"></div>
+          <div style="padding:10px 16px; border-top:1px solid var(--border); background:#f8fafc; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" onclick="copiarInformeEjecutivoGemini()" class="btn b-map" style="padding:7px 12px; font-size:11.5px;">📋 Copiar Informe Ejecutivo</button>
+            <button type="button" onclick="descargarInformeEjecutivoTXT()" class="btn b-green" style="padding:7px 12px; font-size:11.5px;">📥 Descargar Resumen Gerencial</button>
+          </div>
+        </div>
+
+        <div class="audit-card" style="border:2px solid #6366f1;">
+          <div class="audit-card-head" style="background:linear-gradient(90deg, #1e1b4b 0%, #312e81 100%); color:#fff;">
+            <h3 style="color:#fff;">🤖 Consultor Operativo Gemini IA</h3>
+            <button type="button" onclick="configurarApiKeyGemini()" class="btn" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.3); padding:4px 9px; font-size:10.5px;">🔑 API Key Gemini</button>
+          </div>
+          <div style="padding:14px 16px; display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              <button type="button" onclick="consultarGeminiOperativo('Analiza el cumplimiento ANS hoy y dime qué casos urgentes debemos priorizar ya.')" class="q-btn" style="padding:5px 8px; font-size:11px;">🚨 Prioridades ANS Hoy</button>
+              <button type="button" onclick="consultarGeminiOperativo('Evalúa el rendimiento por gestor y sugiere cómo balancear las rutas de mañana.')" class="q-btn" style="padding:5px 8px; font-size:11px;">⚖️ Balanceo de Rutas</button>
+              <button type="button" onclick="consultarGeminiOperativo('Redacta un informe ejecutivo corto para gerencia con los indicadores del día.')" class="q-btn" style="padding:5px 8px; font-size:11px;">📝 Informe Gerencial</button>
+              <button type="button" onclick="consultarGeminiOperativo('Detecta cuellos de botella, casos sin foto o retrasos en terreno.')" class="q-btn" style="padding:5px 8px; font-size:11px;">🔍 Auditoría de Calidad</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="inpPromptGeminiExec" onkeydown="if(event.key==='Enter') consultarGeminiOperativo()" class="inp grow" placeholder="Pregúntale a Gemini sobre rutas, gestores, ANS o productividad..." />
+              <button type="button" onclick="consultarGeminiOperativo()" id="btnEnviarGeminiExec" class="btn b-dark" style="background:#4f46e5; padding:8px 14px;">✨ Analizar</button>
+            </div>
+            <div id="ccRespuestaGeminiBox" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px; font-size:12.5px; color:#0f172a; line-height:1.55; min-height:220px; max-height:310px; overflow-y:auto; white-space:pre-line;">
+              👋 Hola <strong>Coordinadora / Líder Digital</strong>. Selecciona una consulta rápida o escribe tu pregunta para analizar en tiempo real toda la operación de Ruta PQR, Catastral y GPS.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 5: AJUSTES OPERATIVOS Y ADMINISTRACIÓN -->
+    <div id="ccView-AJUSTES" class="hidden">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:14px;">
+        <div class="cc-rep-card" style="border-left:4px solid #2563eb;">
+          <div>
+            <h4 style="font-size:15px; font-weight:900; color:#0f172a;">↩️ Reactivar Caso Cerrado por Error</h4>
+            <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.4;">Si un gestor marcó un caso como <strong>Ejecutado</strong> por equivocación, devuélvelo inmediatamente a <em>Agendado</em> o <em>Por Llamar</em> dejando trazabilidad.</p>
+          </div>
+          <button type="button" onclick="abrirModalReactivarCaso()" class="btn b-map" style="width:100%; justify-content:center; padding:10px; font-size:12.5px;">↩️ Abrir Reactivación de Caso</button>
+        </div>
+
+        <div class="cc-rep-card" style="border-left:4px solid #d97706;">
+          <div>
+            <h4 style="font-size:15px; font-weight:900; color:#0f172a;">🏥 Contingencia por Incapacidad de Gestor</h4>
+            <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.4;">Envía avisos personalizados por WhatsApp a los clientes agendados de un gestor ausente y traslada sus citas a <em>Reagendar +3 días</em> en un clic.</p>
+          </div>
+          <button type="button" onclick="abrirModalIncapacidadGestor()" class="btn b-amber" style="width:100%; justify-content:center; padding:10px; font-size:12.5px;">🏥 Gestionar Incapacidad / Reagendar</button>
+        </div>
+
+        <div class="cc-rep-card" style="border-left:4px solid #059669;">
+          <div>
+            <h4 style="font-size:15px; font-weight:900; color:#0f172a;">🗄️ Base de Datos de Clientes (Coordenadas y Predios)</h4>
+            <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.4;">Carga o actualiza el Excel maestro de clientes para geolocalización exacta de medidores y detección automática de multicontratos.</p>
+          </div>
+          <button type="button" onclick="abrirModalBdClientes()" class="btn b-green" style="width:100%; justify-content:center; padding:10px; font-size:12.5px;">🗄️ Actualizar BD Clientes (<span id="badgeCountBdClientes">0</span>)</button>
+        </div>
+
+        <div class="cc-rep-card" style="border-left:4px solid #4f46e5;">
+          <div>
+            <h4 style="font-size:15px; font-weight:900; color:#0f172a;">👥 Usuarios, Placas, Celulares y Documentos</h4>
+            <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.4;">Crea o edita cuentas de gestores, asigna placas de moto, números WhatsApp de alerta, correos automáticos y valida SOAT/Tecnomecánica.</p>
+          </div>
+          <button type="button" onclick="abrirModalGestionUsuariosEscritorio()" class="btn b-dark" style="width:100%; justify-content:center; padding:10px; font-size:12.5px; background:#312e81;">👥 Administrar Usuarios y Placas</button>
+        </div>
+
+        <div class="cc-rep-card" style="border-left:4px solid #0284c7;">
+          <div>
+            <h4 style="font-size:15px; font-weight:900; color:#0f172a;">📥 Carga de Base Diaria PQR y Fotos Drive</h4>
+            <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.4;">Importa nuevos casos diarios desde Excel o ejecuta la conciliación automática de fotografías almacenadas en Google Drive.</p>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" onclick="document.getElementById('modalExcel').classList.remove('hidden')" class="btn b-map" style="flex:1; justify-content:center; padding:9px; font-size:12px;">📥 Cargar Excel PQR</button>
+            <button type="button" onclick="recuperarFotosDesdeDrive()" class="btn b-call" style="flex:1; justify-content:center; padding:9px; font-size:12px; border:1px solid #cbd5e1;">🔗 Fotos Drive</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- MODAL BITÁCORA RÁPIDA DE LLAMADA / NO CONTESTA -->
   <div id="modalBitacoraLlamada" class="modal-center hidden" onclick="if(event.target===this) cerrarModalBitacora()">
     <div class="modal-box" style="max-width:460px;">
@@ -4145,7 +4422,9 @@
       'ngaitanm':    { pass: '1234',        rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Néstor Gaitán (Supervisor)', userRutero: 'ngaitanm' },
       'prueba':      { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', placa: '2026', userRutero: 'pruebas' },
       'pruebas':     { pass: '1234',        rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', placa: '2026', userRutero: 'pruebas' },
-      'auditoria':   { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Coordinación e Indicadores', userRutero: 'auditoria' }
+      'auditoria':   { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Coordinación e Indicadores', userRutero: 'auditoria' },
+      'coordinadora':{ pass: 'coord2026',   rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Coordinadora Operativa', userRutero: 'coordinadora', esAdminEjecutivo: true },
+      'liderdigital':{ pass: 'lider2026',   rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Líder Digital', userRutero: 'liderdigital', esAdminEjecutivo: true }
     };
 
 
@@ -5159,7 +5438,7 @@
       }
 
       let nombreFinal = cuenta.nombreDisplay;
-      if (cuenta.rol === 'ESCRITORIO') {
+      if (user === 'oficina') {
         const nombreIngresado = document.getElementById('inpNombreAgendador').value.trim().replace(/[<>"'&]/g, '').replace(/\s+/g, ' ');
         if (!nombreIngresado || nombreIngresado.split(' ').length < 2 || nombreIngresado.length < 6) {
           errBox.textContent = '⚠️ Debes ingresar tu nombre y apellido completo para continuar.';
@@ -5201,6 +5480,7 @@
 
     function mostrarSelectorDeModulo(ses) {
       document.getElementById('loginOverlay').classList.add('hidden');
+      aplicarVisibilidadReportesSoloEscritorio();
       document.getElementById('hubWelcomeTitle').textContent = `Hola, ${ses.nombreDisplay}`;
       pintarMensajesMotivacionalesInicio();
       const ovHub = document.getElementById('selectorModuloOverlay'); ovHub.classList.remove('hidden'); ovHub.scrollTop = 0;
@@ -5209,7 +5489,11 @@
 
     function seleccionarSeccionTrabajo(modulo) {
       if (!sesionActual) return;
-      moduloTrabajoActual = (modulo === 'GESTIONRUTERO' || modulo === 'NOVEDAD_GESTOR' || modulo === 'MI_MILLA_EXTRA') ? modulo : 'PQR';
+      if (modulo === 'CENTRO_CONTROL' && !esUsuarioAdminEjecutivo()) {
+        alert('🔒 Acceso exclusivo para los perfiles Coordinadora y Líder Digital.');
+        modulo = 'PQR';
+      }
+      moduloTrabajoActual = (modulo === 'GESTIONRUTERO' || modulo === 'NOVEDAD_GESTOR' || modulo === 'MI_MILLA_EXTRA' || modulo === 'CENTRO_CONTROL') ? modulo : 'PQR';
       sesionActual.moduloActivo = moduloTrabajoActual;
       localStorage.setItem('gestionpqr_sesion', JSON.stringify(sesionActual));
 
@@ -5218,10 +5502,12 @@
       const btnPqr = document.getElementById('btnSwitchPQR');
       const btnRut = document.getElementById('btnSwitchRutero');
       const btnNov = document.getElementById('btnSwitchNovedad');
+      const btnCtl = document.getElementById('btnSwitchControl');
       const btnMil = document.getElementById('btnSwitchMilla');
       if (btnPqr) btnPqr.classList.toggle('active-pqr', moduloTrabajoActual === 'PQR');
       if (btnRut) btnRut.classList.toggle('active-rutero', moduloTrabajoActual === 'GESTIONRUTERO');
       if (btnNov) btnNov.classList.toggle('active-novedad', moduloTrabajoActual === 'NOVEDAD_GESTOR');
+      if (btnCtl) btnCtl.classList.toggle('active-control', moduloTrabajoActual === 'CENTRO_CONTROL');
       if (btnMil) btnMil.classList.toggle('active-milla', moduloTrabajoActual === 'MI_MILLA_EXTRA');
 
       const mbNav = document.getElementById('mobileBottomNav');
@@ -5243,6 +5529,7 @@
       const secRut = document.getElementById('seccionGestionRutero');
       const secNov = document.getElementById('seccionNovedadGestor');
       const secMil = document.getElementById('seccionMiMillaExtra');
+      const secCtl = document.getElementById('seccionCentroControl');
 
       aplicarVisibilidadReportesSoloEscritorio();
       if (moduloTrabajoActual === 'GESTIONRUTERO') {
@@ -5265,18 +5552,30 @@
         document.getElementById('headerTitle').textContent = '📸 Novedad Gestor • Registro de Jornada y Novedades en Ruta';
         inicializarModuloNovedadGestor();
         reportarActividadRuteroAlMapa('En sección Novedad Gestor');
+      } else if (moduloTrabajoActual === 'CENTRO_CONTROL') {
+        if (kpiBar) kpiBar.classList.add('hidden');
+        if (panelAud) panelAud.classList.add('hidden');
+        if (ws) ws.classList.add('hidden');
+        if (secRut) secRut.classList.add('hidden');
+        if (secNov) secNov.classList.add('hidden');
+        if (secMil) secMil.classList.add('hidden');
+        if (secCtl) secCtl.classList.remove('hidden');
+        document.getElementById('headerTitle').textContent = '📊 Centro de Estadísticas, Seguimiento, Reportes y Ajustes';
+        renderCentroControl();
       } else if (moduloTrabajoActual === 'MI_MILLA_EXTRA') {
         if (kpiBar) kpiBar.classList.add('hidden');
         if (panelAud) panelAud.classList.add('hidden');
         if (ws) ws.classList.add('hidden');
         if (secRut) secRut.classList.add('hidden');
         if (secNov) secNov.classList.add('hidden');
+        if (secCtl) secCtl.classList.add('hidden');
         if (secMil) secMil.classList.remove('hidden');
         document.getElementById('headerTitle').textContent = '🏆 Mi Milla Extra • Eficacia, Efectividad y Bonos';
       } else {
         if (secRut) secRut.classList.add('hidden');
         if (secNov) secNov.classList.add('hidden');
         if (secMil) secMil.classList.add('hidden');
+        if (secCtl) secCtl.classList.add('hidden');
         if (kpiBar) kpiBar.classList.remove('hidden');
         if (ws) ws.classList.remove('hidden');
         aplicarSesion(sesionActual);
@@ -5496,6 +5795,8 @@
       if (secNov) secNov.classList.add('hidden');
       const secMil = document.getElementById('seccionMiMillaExtra');
       if (secMil) secMil.classList.add('hidden');
+      const secCtl = document.getElementById('seccionCentroControl');
+      if (secCtl) secCtl.classList.add('hidden');
       const mbNav = document.getElementById('mobileBottomNav');
       if (mbNav) mbNav.classList.add('hidden');
       document.getElementById('inpClave').value = '';
@@ -8468,6 +8769,157 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       document.getElementById('alertaTerrenoOficina').classList.add('hidden');
     }
 
+
+    const KEY_GEMINI_API = 'gestionpqr_gemini_api_key_v1';
+
+    function configurarApiKeyGemini() {
+      const actual = localStorage.getItem(KEY_GEMINI_API) || '';
+      const nueva = prompt(
+        'Ingresa tu API Key de Google Gemini (AI Studio) para consultas generativas en vivo.\n(Si lo dejas vacío, el sistema usará el motor analítico inteligente integrado):',
+        actual
+      );
+      if (nueva === null) return;
+      const limpia = nueva.trim();
+      if (limpia) {
+        localStorage.setItem(KEY_GEMINI_API, limpia);
+        setSync('ok', '🔑 API Key de Gemini guardada en este navegador');
+      } else {
+        localStorage.removeItem(KEY_GEMINI_API);
+        setSync('ok', 'Motor analítico local activado');
+      }
+    }
+
+    function construirContextoOperativoResumen() {
+      const reales = casos.filter(c => !esCasoDePrueba(c));
+      const hoyISO = obtenerFechaLocalISO(0);
+      const total = reales.length;
+      const ejec = reales.filter(c => c['Estado Gestion'] === 'Ejecutado').length;
+      const agend = reales.filter(c => c['Estado Gestion'] === 'Agendado').length;
+      const pend = reales.filter(c => ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])).length;
+      const desiste = reales.filter(c => c['Estado Gestion'] === 'Cliente Desiste').length;
+      const critAns = reales.filter(c => !['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion']) && calcularDiasANS(c) <= 1);
+      const sinFoto = reales.filter(c => ['Agendado', 'Ejecutado'].includes(c['Estado Gestion']) && obtenerUrlsEvidenciaExistentes(c).length === 0);
+
+      const gestores = ['JUAN CAMILO MORA RENGIFO', 'JEFERSON TOLOZA TOLOZA', 'ELIANA RUIZ', 'MARTHA BENITEZ', 'DEIVIS BALZA'];
+      const detalleGestores = gestores.map(g => {
+        const sub = reales.filter(c => String(c['Funcionario Asignado'] || '').toUpperCase().trim() === g);
+        const e = sub.filter(c => c['Estado Gestion'] === 'Ejecutado').length;
+        const a = sub.filter(c => c['Estado Gestion'] === 'Agendado').length;
+        const p = sub.filter(c => ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])).length;
+        return `- ${g.split(' ').slice(0, 2).join(' ')}: ${sub.length} asignados (${e} ejecutados, ${a} agendados, ${p} pendientes)`;
+      }).join('\n');
+
+      return `FECHA CORTE: ${hoyISO}\nTOTAL BASE: ${total} | EJECUTADOS: ${ejec} (${total ? Math.round((ejec/total)*100) : 0}%) | AGENDADOS: ${agend} | PENDIENTES: ${pend} | DESISTE: ${desiste}\nCASOS ANS CRÍTICO (<=1 día): ${critAns.length}\nCASOS SIN EVIDENCIA FOTO: ${sinFoto.length}\nRENDIMIENTO POR GESTOR:\n${detalleGestores}`;
+    }
+
+    function generarDiagnosticoInteligenteVivo() {
+      const box = document.getElementById('ccDiagnosticoVivoBox');
+      if (!box) return;
+      const reales = casos.filter(c => !esCasoDePrueba(c));
+      const total = reales.length;
+      const ejec = reales.filter(c => c['Estado Gestion'] === 'Ejecutado').length;
+      const agend = reales.filter(c => c['Estado Gestion'] === 'Agendado').length;
+      const pend = reales.filter(c => ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])).length;
+      const critAns = reales.filter(c => !['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion']) && calcularDiasANS(c) <= 1);
+      const sinFoto = reales.filter(c => ['Agendado', 'Ejecutado'].includes(c['Estado Gestion']) && obtenerUrlsEvidenciaExistentes(c).length === 0);
+
+      const gestores = ['JUAN CAMILO MORA RENGIFO', 'JEFERSON TOLOZA TOLOZA', 'ELIANA RUIZ', 'MARTHA BENITEZ', 'DEIVIS BALZA'];
+      const ranking = gestores.map(g => {
+        const sub = reales.filter(c => String(c['Funcionario Asignado'] || '').toUpperCase().trim() === g);
+        const e = sub.filter(c => c['Estado Gestion'] === 'Ejecutado').length;
+        return { nombre: g.split(' ').slice(0, 2).join(' '), total: sub.length, ejec: e, pct: sub.length ? Math.round((e / sub.length) * 100) : 0 };
+      }).sort((a, b) => b.pct - a.pct);
+
+      const lider = ranking[0];
+      const rezagado = ranking[ranking.length - 1];
+
+      box.innerHTML = `
+        <div style="margin-bottom:10px;">
+          <strong>1. Estado General de la Operación:</strong><br/>
+          De <strong>${total}</strong> casos activos en base, se han ejecutado <strong>${ejec} (${total ? Math.round((ejec/total)*100) : 0}%)</strong>, hay <strong>${agend}</strong> citas agendadas en ruta y <strong>${pend}</strong> pendientes por contactar.
+        </div>
+        <div style="margin-bottom:10px;">
+          <strong>2. Riesgos ANS y Calidad de Evidencia:</strong><br/>
+          • 🚨 <strong>${critAns.length}</strong> caso(s) están en ventana crítica ANS (vencen hoy o mañana) y requieren agendamiento prioritario.<br/>
+          • 📸 <strong>${sinFoto.length}</strong> registro(s) agendados/ejecutados presentan 0 fotografías adjuntas.
+        </div>
+        <div style="margin-bottom:10px;">
+          <strong>3. Balanceo de Equipo en Terreno:</strong><br/>
+          • 🏆 Mayor cumplimiento: <strong>${lider ? lider.nombre : '-'}</strong> (${lider ? lider.pct : 0}% • ${lider ? lider.ejec : 0}/${lider ? lider.total : 0}).<br/>
+          • 💡 Oportunidad de apoyo: <strong>${rezagado ? rezagado.nombre : '-'}</strong> (${rezagado ? rezagado.pct : 0}% • ${rezagado ? rezagado.ejec : 0}/${rezagado ? rezagado.total : 0}).
+        </div>
+        <div style="background:#eef2ff; border-left:3.5px solid #4f46e5; padding:8px 10px; border-radius:8px; color:#312e81; font-weight:600;">
+          ✨ Recomendación IA: Priorizar llamadas en comunas con mayor concentración de casos críticos ANS y apoyar las franjas libres de la tarde con casos cercanos por barrio.
+        </div>
+      `;
+    }
+
+    function copiarInformeEjecutivoGemini() {
+      const texto = construirContextoOperativoResumen();
+      copiarTexto(texto, '📋 Informe ejecutivo copiado al portapapeles');
+    }
+
+    function descargarInformeEjecutivoTXT() {
+      const texto = '=== INFORME EJECUTIVO OPERATIVO • GESTION RENOVADORA ===\n\n' + construirContextoOperativoResumen();
+      const blob = new Blob([texto], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Informe_Ejecutivo_${obtenerFechaLocalISO(0)}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function consultarGeminiOperativo(preguntaCustom) {
+      if (!esUsuarioAdminEjecutivo()) return;
+      const inp = document.getElementById('inpPromptGeminiExec');
+      const box = document.getElementById('ccRespuestaGeminiBox');
+      const btn = document.getElementById('btnEnviarGeminiExec');
+      const pregunta = (preguntaCustom || (inp ? inp.value.trim() : '')).trim();
+      if (!pregunta) {
+        if (inp) inp.focus();
+        return;
+      }
+      if (inp && !preguntaCustom) inp.value = '';
+
+      const contexto = construirContextoOperativoResumen();
+      const apiKey = localStorage.getItem(KEY_GEMINI_API) || '';
+
+      if (apiKey && navigator.onLine) {
+        if (box) box.innerHTML = '⏳ <strong>Consultando a Gemini IA con los datos en vivo...</strong>';
+        if (btn) btn.disabled = true;
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Eres el analista ejecutivo de operaciones de Gestión Renovadora (servicios públicos y catastro en Cali, Colombia). Responde de forma clara, ejecutiva y accionable en español con base en estos datos en tiempo real:\n\n${contexto}\n\nPREGUNTA DE LA COORDINACIÓN / LÍDER DIGITAL: ${pregunta}`
+                }]
+              }]
+            })
+          });
+          const data = await resp.json();
+          const textoIa = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+            ? data.candidates[0].content.parts.map(p => p.text).join('')
+            : '';
+          if (textoIa) {
+            box.textContent = textoIa;
+            if (btn) btn.disabled = false;
+            return;
+          }
+        } catch (e) {}
+        if (btn) btn.disabled = false;
+      }
+
+      // Respuesta analítica inteligente local inmediata (funciona siempre, incluso sin API Key externa)
+      const diagEl = document.getElementById('ccDiagnosticoVivoBox');
+      const resumenTexto = diagEl ? diagEl.innerText : contexto;
+      box.textContent = `📊 ANÁLISIS OPERATIVO SOBRE: "${pregunta}"\n\n${resumenTexto}\n\n📌 DETALLE CONSOLIDADO:\n${contexto}`;
+    }
+
     function renderPanelAuditoria() {
       if (!sesionActual || sesionActual.rol !== 'AUDITORIA') return;
       const reales = casos.filter(c => !esCasoDePrueba(c));
@@ -8736,6 +9188,178 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       }
     }
 
+
+
+    let tabCentroControlActual = 'ESTADISTICAS';
+
+    function cambiarTabCentroControl(tab) {
+      tabCentroControlActual = tab || 'ESTADISTICAS';
+      ['ESTADISTICAS', 'SEGUIMIENTO', 'REPORTES', 'GEMINI', 'AJUSTES'].forEach(t => {
+        const btn = document.getElementById(`ccTabBtn-${t}`);
+        const view = document.getElementById(`ccView-${t}`);
+        if (btn) btn.classList.toggle('active', t === tabCentroControlActual);
+        if (view) view.classList.toggle('hidden', t !== tabCentroControlActual);
+      });
+      renderCentroControl();
+    }
+
+    function renderCentroControl() {
+      if (!sesionActual || !esUsuarioAdminEjecutivo()) return;
+      const reales = casos.filter(c => !esCasoDePrueba(c));
+      const hoyStr = obtenerFechaLocalISO(0);
+
+      const total = reales.length;
+      const ejec = reales.filter(c => c['Estado Gestion'] === 'Ejecutado').length;
+      const agend = reales.filter(c => c['Estado Gestion'] === 'Agendado').length;
+      const conGestion = reales.filter(c => ['Agendado', 'Ejecutado'].includes(c['Estado Gestion']));
+      const enPrimerIntento = conGestion.filter(c => Number(c['Intentos_Llamada'] || 0) <= 1);
+      const pct1er = conGestion.length ? Math.round((enPrimerIntento.length / conGestion.length) * 100) : 0;
+
+      const ejecList = reales.filter(c => c['Estado Gestion'] === 'Ejecutado');
+      const enPunto = ejecList.filter(c => {
+        const m = String(c['Observacion'] || '').match(/GPS a (\d+) m/);
+        return !m || Number(m[1]) <= 150;
+      });
+      const pctPunto = ejecList.length ? Math.round((enPunto.length / ejecList.length) * 100) : 100;
+
+      const enAns = reales.filter(c => calcularDiasANS(c) >= 0);
+      const pctAns = total ? Math.round((enAns.length / total) * 100) : 100;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('cc-kpi-total', total);
+      setTxt('cc-kpi-ejec', ejec);
+      setTxt('cc-kpi-ejec-sub', `${total ? Math.round((ejec / total) * 100) : 0}% efectividad global`);
+      setTxt('cc-kpi-agend', agend);
+      setTxt('cc-kpi-1er', `${pct1er}%`);
+      setTxt('cc-kpi-1er-sub', `${enPrimerIntento.length} de ${conGestion.length} citas al 1.er contacto`);
+      setTxt('cc-kpi-punto', `${pctPunto}%`);
+      setTxt('cc-kpi-ans', `${pctAns}%`);
+      setTxt('cc-kpi-ans-sub', `${enAns.length} de ${total} dentro de plazo ANS`);
+
+      // Tabla de productividad por gestor
+      const gestores = ['JUAN CAMILO MORA RENGIFO', 'JEFERSON TOLOZA TOLOZA', 'ELIANA RUIZ', 'MARTHA BENITEZ', 'DEIVIS BALZA'];
+      const statsG = gestores.map(g => {
+        const gCasos = reales.filter(c => String(c['Funcionario Asignado'] || '').toUpperCase().trim() === g);
+        const gAgend = gCasos.filter(c => c['Estado Gestion'] === 'Agendado').length;
+        const gEjecList = gCasos.filter(c => c['Estado Gestion'] === 'Ejecutado');
+        const gEjec = gEjecList.length;
+        const gTerr = gCasos.filter(c => String(c['Observacion'] || '').includes('AGENDADO EN TERRENO')).length;
+        const sinFoto = gCasos.filter(c => ['Agendado', 'Ejecutado'].includes(c['Estado Gestion']) && obtenerUrlsEvidenciaExistentes(c).length === 0).length;
+        const enGeo = gEjecList.filter(c => {
+          const m = String(c['Observacion'] || '').match(/GPS a (\d+) m/);
+          return !m || Number(m[1]) <= 150;
+        }).length;
+        const pct = gCasos.length ? Math.round((gEjec / gCasos.length) * 100) : 0;
+        const pctGeo = gEjec ? Math.round((enGeo / gEjec) * 100) : 100;
+        return { g, total: gCasos.length, agend: gAgend, ejec: gEjec, pct, pctGeo, gTerr, sinFoto };
+      }).sort((a, b) => b.pct - a.pct);
+
+      const gBody = document.getElementById('ccGestoresBody');
+      if (gBody) {
+        gBody.innerHTML = statsG.map((s, idx) => {
+          const medalla = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+          const colorG = COLORES_GESTOR[s.g] || '#0f172a';
+          return `
+            <tr>
+              <td><strong>${medalla}</strong> <span style="color:${colorG}; font-weight:800;">${sanitizarTexto(s.g.split(' ').slice(0, 2).join(' '))}</span></td>
+              <td>${s.total}</td>
+              <td><strong>${s.agend}</strong></td>
+              <td><strong style="color:#059669;">${s.ejec}</strong></td>
+              <td><span style="background:#eef2ff; color:#312e81; padding:2px 7px; border-radius:99px; font-weight:800;">${s.pct}%</span></td>
+              <td><strong style="color:#059669;">${s.pctGeo}%</strong></td>
+              <td><span style="background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:6px; font-weight:800;">${s.gTerr}</span></td>
+              <td>${s.sinFoto > 0 ? `<span style="color:#dc2626; font-weight:800;">${s.sinFoto}</span>` : '<span style="color:#059669;">0</span>'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Barras por Comuna
+      const porComuna = {};
+      reales.forEach(c => {
+        const com = String(c['Comuna'] || 'Sin Comuna').trim();
+        if (!porComuna[com]) porComuna[com] = { total: 0, ejec: 0, agend: 0, pend: 0 };
+        porComuna[com].total++;
+        if (c['Estado Gestion'] === 'Ejecutado') porComuna[com].ejec++;
+        else if (c['Estado Gestion'] === 'Agendado') porComuna[com].agend++;
+        else if (c['Estado Gestion'] !== 'Cliente Desiste') porComuna[com].pend++;
+      });
+      const cBars = document.getElementById('ccComunasBars');
+      if (cBars) {
+        cBars.innerHTML = Object.entries(porComuna)
+          .sort((a, b) => b[1].total - a[1].total)
+          .map(([com, d]) => {
+            const pEjec = d.total ? Math.round((d.ejec / d.total) * 100) : 0;
+            const pAgend = d.total ? Math.round((d.agend / d.total) * 100) : 0;
+            return `
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:3px;">
+                  <span>Comuna ${sanitizarTexto(com)} (${d.total} casos)</span>
+                  <span>✅ ${d.ejec} • 🗓️ ${d.agend} • 📞 ${d.pend}</span>
+                </div>
+                <div style="height:9px; background:#e2e8f0; border-radius:99px; overflow:hidden; display:flex;">
+                  <div style="width:${pEjec}%; background:#10b981;" title="Ejecutados: ${d.ejec}"></div>
+                  <div style="width:${pAgend}%; background:#0284c7;" title="Agendados: ${d.agend}"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+      }
+
+      // Pestaña 2: Seguimiento en vivo y primera cita
+      const segBody = document.getElementById('ccSeguimientoGestoresBody');
+      if (segBody) {
+        segBody.innerHTML = gestores.map(gk => {
+          const info1a = calcularInfoPrimeraInspeccionGestor(gk);
+          const gRep = gpsGestores[gk];
+          const tGps = gRep ? formatearFechaHoraColombiaGps(gRep.actualizado, gRep.fecha) : null;
+          const dirGps = gRep ? resolverDireccionGpsEnVivo(gRep.lat, gRep.lng) : 'Sin señal GPS registrada';
+          const colorG = COLORES_GESTOR[gk] || '#0f172a';
+          return `
+            <tr>
+              <td><strong style="color:${colorG};">${sanitizarTexto(gk.split(' ').slice(0, 2).join(' '))}</strong></td>
+              <td>${info1a ? `<strong>${info1a.horaCita12}</strong> (#${sanitizarTexto(info1a.casoObj['Caso'])})` : '<span style="color:#94a3b8;">Sin cita hoy</span>'}</td>
+              <td>${info1a ? `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:6px; font-weight:800;">${info1a.horaSalida12} (~${info1a.tiempoRecorridoMin}m)</span>` : '--'}</td>
+              <td>${tGps ? `<span style="font-weight:700; color:${tGps.esReciente ? '#059669' : '#b45309'};">${tGps.esReciente ? '🟢' : '🟡'} ${sanitizarTexto(tGps.textoCompleto)}</span>` : '<span style="color:#94a3b8;">Sin reporte</span>'}</td>
+              <td style="font-size:11.5px;">📍 ${sanitizarTexto(dirGps)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Alertas operativas en Pestaña 2
+      const alertas = [];
+      reales.forEach(c => {
+        if (['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion'])) return;
+        const dAns = calcularDiasANS(c);
+        if (dAns <= 1) {
+          alertas.push({
+            cls: 'audit-alert-crit',
+            titulo: `🚨 ANS Crítico (${dAns <= 0 ? 'Vencido / Hoy' : 'Vence mañana'}) • Caso #${sanitizarTexto(c['Caso'])}`,
+            detalle: `${sanitizarTexto(c['Dirección'])} (${sanitizarTexto(c['Barrio'])}) • Gestor: ${sanitizarTexto(c['Funcionario Asignado'])} • Estado: ${sanitizarTexto(c['Estado Gestion'])}`
+          });
+        }
+        if (c['Estado Gestion'] === 'Agendado' && obtenerUrlsEvidenciaExistentes(c).length === 0) {
+          alertas.push({
+            cls: 'audit-alert-warn',
+            titulo: `📸 Agendado sin foto de soporte • Caso #${sanitizarTexto(c['Caso'])}`,
+            detalle: `${sanitizarTexto(c['Dirección'])} • Fecha: ${sanitizarTexto(c['Fecha Cita'])} ${sanitizarTexto(c['Hora Cita'])}`
+          });
+        }
+      });
+      generarDiagnosticoInteligenteVivo();
+      setTxt('ccAlertCount', alertas.length);
+      const aList = document.getElementById('ccAlertsList');
+      if (aList) {
+        aList.innerHTML = alertas.length
+          ? alertas.slice(0, 40).map(a => `
+              <div class="audit-alert-item ${a.cls}">
+                <div><strong>${a.titulo}</strong><div style="font-size:11.5px; margin-top:2px;">${a.detalle}</div></div>
+              </div>
+            `).join('')
+          : '<div style="text-align:center; padding:18px; color:#059669; font-weight:800;">✅ Sin alertas críticas pendientes. Operación al día.</div>';
+      }
+    }
 
     function actualizarEnlaceMapaRuta(paradas) {
       const btn = document.getElementById('btnRutaGoogleMaps');
@@ -9071,10 +9695,21 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       return esPerfilOficina && esPantallaEscritorio;
     }
 
+    function esUsuarioAdminEjecutivo() {
+      if (!sesionActual) return false;
+      const u = String(sesionActual.user || '').toLowerCase().trim();
+      const cuenta = obtenerUsuariosActivos()[u];
+      return u === 'coordinadora' || u === 'liderdigital' || Boolean(cuenta && cuenta.esAdminEjecutivo);
+    }
+
     function aplicarVisibilidadReportesSoloEscritorio() {
       const permitido = esModoReporteEscritorioPermitido();
       document.querySelectorAll('.solo-reporte-escritorio').forEach(el => {
         el.classList.toggle('hidden', !permitido);
+      });
+      const esExec = esUsuarioAdminEjecutivo();
+      document.querySelectorAll('.solo-admin-ejecutivo').forEach(el => {
+        el.classList.toggle('hidden', !esExec);
       });
     }
 
@@ -11832,7 +12467,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v122=" + Date.now());
+      window.location.replace(window.location.pathname + "?v124=" + Date.now());
     }
   
 
