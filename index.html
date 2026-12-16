@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v128)
+          🔄 Actualizar App (v129)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -7612,7 +7612,7 @@ Nota rápida (opcional):`,
               </div>
             </div>
           `;
-          itemsPrincipales.push({ keyId: `EJEC_${e['Caso']}`, coords, icon: iconoVerde, popupHtml, zOffset: 50 });
+          itemsPrincipales.push({ keyId: `EJEC_${p['Caso']}`, coords, icon: iconoVerde, popupHtml, zOffset: 50 });
         }
 
 
@@ -7648,7 +7648,7 @@ Nota rápida (opcional):`,
               <span style="font-size:11px; color:#991b1b; font-weight:700;">🚫 Veolia informó desistimiento del proceso. No gestionar.</span>
             </div>
           `;
-          itemsPrincipales.push({ keyId: `DES_${d['Caso']}`, coords, icon: iconoXRoja, popupHtml: popupDesiste, zOffset: 40 });
+          itemsPrincipales.push({ keyId: `DES_${p['Caso']}`, coords, icon: iconoXRoja, popupHtml: popupDesiste, zOffset: 40 });
         }
       }
 
@@ -7782,7 +7782,7 @@ Nota rápida (opcional):`,
             </div>
           `;
 
-          itemsOportunidades.push({ keyId: `OPOR_${cOp['Caso']}`, coords, icon: iconoOpor, popupHtml: popupOpor, zOffset: 20 });
+          itemsOportunidades.push({ keyId: `OPOR_${p['Caso']}`, coords, icon: iconoOpor, popupHtml: popupOpor, zOffset: 20 });
         }
       }
 
@@ -12887,7 +12887,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v128=" + Date.now());
+      window.location.replace(window.location.pathname + "?v129=" + Date.now());
     }
   
 
