@@ -1801,7 +1801,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v120)
+          🔄 Actualizar App (v121)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -7692,12 +7692,13 @@ Nota rápida (opcional):`,
           const repMins = hh * 60 + mm;
           const diff = ahoraMins - repMins;
 
-          // Si no traía fecha explícita y la hora reportada aún no ha llegado hoy (ej. 8:06 p. m. cuando son las 6:20 a. m.), es de ayer
-          if (!tieneFechaExplicita && diff < -10) {
+          // Si el registro viene en formato antiguo de Google Sheets (1899) sin fecha explícita,
+          // fue grabado en una sesión anterior (ayer o antes), nunca puede ser de hoy ni del futuro
+          if (!tieneFechaExplicita && (esLegacy1899 || diff < 0)) {
             esDeAyerOAntes = true;
             fechaISO = obtenerFechaLocalISO(-1);
-          } else if (fechaISO === hoyISO && diff >= -2 && diff <= 180) {
-            minsDesdeReporte = Math.max(0, diff);
+          } else if (fechaISO === hoyISO && diff >= 0 && diff <= 180) {
+            minsDesdeReporte = diff;
           }
         }
       }
@@ -7706,7 +7707,7 @@ Nota rápida (opcional):`,
       const fechaCorta = (yy && mo && da) ? `${da}/${mo}/${yy}` : fechaISO;
       const etiquetaDia = (fechaISO === hoyISO && !esDeAyerOAntes)
         ? `Hoy (${fechaCorta})`
-        : (esDeAyerOAntes ? `Ayer (${fechaCorta})` : fechaCorta);
+        : (esDeAyerOAntes ? `Jornada anterior (${fechaCorta})` : fechaCorta);
       const haceTxt = minsDesdeReporte !== null
         ? (minsDesdeReporte === 0 ? ' · hace instantes' : ` · hace ${minsDesdeReporte} min`)
         : '';
@@ -11548,7 +11549,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v120=" + Date.now());
+      window.location.replace(window.location.pathname + "?v121=" + Date.now());
     }
   
 
