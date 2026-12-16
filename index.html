@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v134)
+          🔄 Actualizar App (v136)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1835,7 +1835,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA</span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v136</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -6067,6 +6067,40 @@
           bdClientesByContrato = reg.byContrato || {};
           bdClientesByPredioBase = reg.byPredioBase || {};
           bdClientesTotalFilas = reg.totalFilas || 0;
+
+          // Reconstruir y completar `contratosDetalle` para cada predio ya indexado en IndexedDB
+          Object.values(bdClientesByPredioBase).forEach(grp => {
+            if (!grp) return;
+            const mapaDet = new Map();
+            (grp.contratosDetalle || []).forEach(d => {
+              if (d && d.contrato) {
+                const cNorm = String(d.contrato).replace(/^0+/, '') || String(d.contrato);
+                mapaDet.set(cNorm, {
+                  contrato: String(d.contrato),
+                  unidades: Math.max(1, Number(d.unidades) || 1),
+                  dirEst: d.dirEst || grp.dirEstEjemplo || '',
+                  atributo: d.atributo || extraerAtributoInternoPredio(d.dirEst || '')
+                });
+              }
+            });
+            (grp.contratos || []).forEach(ct => {
+              const cNorm = String(ct).replace(/^0+/, '') || String(ct);
+              if (!mapaDet.has(cNorm)) {
+                const regC = bdClientesByContrato[ct] || bdClientesByContrato[cNorm];
+                const dEst = (regC && regC.dirEst) ? regC.dirEst : (grp.dirEstEjemplo || '');
+                mapaDet.set(cNorm, {
+                  contrato: String(ct),
+                  unidades: regC ? Math.max(1, Number(regC.unidades) || 1) : 1,
+                  dirEst: dEst,
+                  atributo: (regC && regC.atributo) ? regC.atributo : extraerAtributoInternoPredio(dEst)
+                });
+              }
+            });
+            grp.contratosDetalle = Array.from(mapaDet.values());
+            grp.contratos = grp.contratosDetalle.map(x => x.contrato);
+            grp.totalUnidades = grp.contratosDetalle.reduce((s, x) => s + x.unidades, 0);
+          });
+
           actualizarBadgesBdClientes();
           if (casos.length > 0) renderAll();
         }
@@ -6139,14 +6173,76 @@
 
       // Eliminar sufijos de unidades internas (Piso 1/2, Apto 1/2, Local, Int, Bloque, Torre, Oficina, etc.)
       s = s.replace(/\b(PISO|P|APTO|APARTAMENTO|AP|LOCAL|LC|LOC|INT|INTERIOR|BLOQUE|BLQ|TORRE|TRR|OFICINA|OF|CONSULTORIO|CONS|CASA|CS|MZ|MANZANA|LOTE|LT|ETAPA|ET|SECTOR|URB|CONJ|CONJUNTO|EDIFICIO|ED|CAM)\b.*$/g, '').trim();
-      // Unir número + letra de vía (ej: "27 D" -> "27D", "118 A" -> "118A") para empatar 100% entre PQR y Rutero
+      // Unir número + letra de vía (ej: "27 D" -> "27D", "28 G" -> "28G")
       s = s.replace(/(\d)\s+([A-Z])\b/g, '$1$2');
-      // Extraer los 3 componentes base de dirección colombiana (Vía + N1 + N2 + Placa) si están presentes
-      const mBase = s.match(/^(CL|CR|DG|TV|AV)\s+(\d+[A-Z0-9]*)\s+(\d+[A-Z0-9]*)\s+(\d+)/);
+      // Extraer Vía Principal + N1 + (opcional prefijo vía secundaria CL/CR/DG/TV/AV) + N2 + Placa
+      const mBase = s.match(/^(CL|CR|DG|TV|AV)\s+(\d+[A-Z0-9]*)(?:\s+(?:CL|CR|DG|TV|AV))?\s+(\d+[A-Z0-9]*)\s+(\d+)/);
       if (mBase) {
-        return `${mBase[1]} ${mBase[2]} ${mBase[3]} ${mBase[4]}`;
+        const placaNum = parseInt(mBase[4], 10);
+        const placaNorm = !isNaN(placaNum) ? String(placaNum) : mBase[4];
+        return `${mBase[1]} ${mBase[2]} ${mBase[3]} ${placaNorm}`;
       }
       return s;
+    }
+
+    function extraerAtributoInternoPredio(dirRaw) {
+      const s = String(dirRaw || '')
+        .toUpperCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const m = s.match(/\b(PISO|P|APTO|APARTAMENTO|AP|LOCAL|LC|LOC|INT|INTERIOR|BLOQUE|BLQ|TORRE|TRR|OFICINA|OF|CONSULTORIO|CONS|CASA|CS|MZ|MANZANA|LOTE|LT|ETAPA|ET|SECTOR)\b.*$/);
+      if (!m) return '';
+      return m[0]
+        .replace(/^APARTAMENTO\b|^AP\b/, 'APTO')
+        .replace(/^LOC\b|^LC\b/, 'LOCAL')
+        .replace(/^INTERIOR\b/, 'INT')
+        .replace(/^P\b(?=\s*\d)/, 'PISO')
+        .trim();
+    }
+
+    function analizarEsquinaPredio(dirBase) {
+      const m = String(dirBase || '').match(/^(CL|CR|DG|TV|AV)\s+(\d+[A-Z0-9]*)\s+(\d+[A-Z0-9]*)\s+(\d+)$/);
+      if (!m) return null;
+      const tipo = m[1];
+      const v1 = m[2];
+      const v2 = m[3];
+      const placa = parseInt(m[4], 10);
+      if (isNaN(placa)) return null;
+      // Solo predios iniciales de cuadra (placa <= 6) o finales de cuadra (placa >= 90) son candidatos a esquineros
+      const esExtremoCuadra = (placa <= 6 || placa >= 90);
+      return { tipo, v1, v2, placa, esExtremoCuadra };
+    }
+
+    function buscarContratosEsquineros(dirBase, coordsPredio) {
+      const infoEsq = analizarEsquinaPredio(dirBase);
+      if (!infoEsq || !infoEsq.esExtremoCuadra) return [];
+
+      const tipoOpuesto = infoEsq.tipo === 'CL' ? 'CR' : (infoEsq.tipo === 'CR' ? 'CL' : (infoEsq.tipo === 'DG' ? 'TV' : (infoEsq.tipo === 'TV' ? 'DG' : '')));
+      const extras = [];
+
+      Object.values(bdClientesByPredioBase).forEach(grp => {
+        if (!grp || grp.dirBase === dirBase) return;
+        const otro = analizarEsquinaPredio(grp.dirBase);
+        if (!otro || !otro.esExtremoCuadra) return;
+
+        // Verificar si invierte las vías de la esquina (ej. CL 46 28G 3 <-> CR 28G 46 2)
+        const viasInvertidas = (otro.v1 === infoEsq.v2 && otro.v2 === infoEsq.v1) && (!tipoOpuesto || otro.tipo === tipoOpuesto);
+        // O si está en el mismo vértice GPS (<= 25 metros) y ambos son extremos de cuadra
+        const mismoVerticeGps = (coordsPredio && grp.coords && calcularDistanciaMetros(coordsPredio[0], coordsPredio[1], grp.coords[0], grp.coords[1]) <= 25 && (otro.v1 === infoEsq.v2 || otro.v2 === infoEsq.v1));
+
+        if (viasInvertidas || mismoVerticeGps) {
+          (grp.contratosDetalle || []).forEach(det => {
+            extras.push({
+              ...det,
+              esEsquinero: true,
+              dirEsquina: grp.dirEstEjemplo || grp.dirBase
+            });
+          });
+        }
+      });
+
+      return extras;
     }
 
     function parsearCoordenadasBd(rawGeo, rawLngOpcional) {
@@ -6301,6 +6397,7 @@
 
             const rawUnid = colUnidades ? parseInt(String(r[colUnidades] || '').replace(/\D/g, ''), 10) : NaN;
             const unidades = (!isNaN(rawUnid) && rawUnid >= 1) ? rawUnid : 1;
+            const atributo = extraerAtributoInternoPredio(dirEst || dirOrig);
 
             const predioBaseKey = normalizarDireccionBasePredio(dirEst || dirOrig);
 
@@ -6313,7 +6410,8 @@
                 barrio,
                 coords: coords || (prevC ? prevC.coords : null),
                 predioBaseKey,
-                unidades: prevC ? Math.max(prevC.unidades || 1, unidades) : unidades
+                unidades: prevC ? Math.max(prevC.unidades || 1, unidades) : unidades,
+                atributo: atributo || (prevC ? prevC.atributo : '')
               };
             }
 
@@ -6335,7 +6433,7 @@
               if (contrato && contrato !== '0') {
                 if (!byPredioBase[predioBaseKey].contratos.includes(contrato)) {
                   byPredioBase[predioBaseKey].contratos.push(contrato);
-                  byPredioBase[predioBaseKey].contratosDetalle.push({ contrato, unidades, dirEst });
+                  byPredioBase[predioBaseKey].contratosDetalle.push({ contrato, unidades, dirEst, atributo });
                   byPredioBase[predioBaseKey].totalUnidades += unidades;
                 }
               } else {
@@ -6426,7 +6524,7 @@
                 c: coords ? `${coords[0]},${coords[1]}` : '',
                 n: totalCont,
                 u: unidCont,
-                cd: (grp && grp.contratosDetalle) ? grp.contratosDetalle.map(x => `${x.contrato}:${x.unidades}`).join('|') : `${sinCeros}:${unidCont}`
+                cd: (grp && grp.contratosDetalle) ? grp.contratosDetalle.map(x => `${x.contrato}:${x.unidades}:${(x.atributo || '').replace(/[:|]/g, ' ')}`).join('|') : `${sinCeros}:${unidCont}:${(reg && reg.atributo ? reg.atributo : '').replace(/[:|]/g, ' ')}`
               });
             }
           });
@@ -6532,6 +6630,7 @@
 
     async function sincronizarBdClientesDesdeNube(listaNube) {
       if (!Array.isArray(listaNube) || !listaNube.length) return;
+      const tieneBaseLocalCompleta = bdClientesTotalFilas >= 10000;
       let nuevos = 0;
       listaNube.forEach(item => {
         const cont = String(item.k || item.contrato || '').trim();
@@ -6543,7 +6642,7 @@
         const unidItem = Math.max(1, Number(item.u || item.unidades || 1));
         const cdList = String(item.cd || '').split('|').map(x => x.trim()).filter(Boolean);
 
-        if (cont && cont !== '0') {
+        if (cont && cont !== '0' && (!tieneBaseLocalCompleta || !bdClientesByContrato[cont])) {
           bdClientesByContrato[cont] = {
             contrato: cont,
             dirEst,
@@ -6571,12 +6670,16 @@
           if (coords) grp.coords = coords;
           if (cdList.length) {
             cdList.forEach(pair => {
-              const [cCode, uStr] = pair.split(':');
+              const [cCode, uStr, attrStr] = pair.split(':');
               const uNum = Math.max(1, parseInt(uStr || '1', 10) || 1);
+              const attrClean = (attrStr || '').trim();
               if (cCode && !grp.contratos.includes(cCode)) {
                 grp.contratos.push(cCode);
-                grp.contratosDetalle.push({ contrato: cCode, unidades: uNum, dirEst });
+                grp.contratosDetalle.push({ contrato: cCode, unidades: uNum, dirEst, atributo: attrClean });
                 grp.totalUnidades += uNum;
+                if (!bdClientesByContrato[cCode]) {
+                  bdClientesByContrato[cCode] = { contrato: cCode, dirEst, dirOrig: dirEst, barrio, coords, predioBaseKey: dirBase, unidades: uNum, atributo: attrClean };
+                }
               }
             });
           } else if (cont && !grp.contratos.includes(cont)) {
@@ -6741,11 +6844,41 @@
         ? regPrincipal.barrio
         : (grupoPredio ? grupoPredio.barrio : '');
 
-      const contratosPredio = grupoPredio ? grupoPredio.contratos : (regPrincipal ? [regPrincipal.contrato] : []);
-      const contratosRuteroDetalle = (grupoPredio && Array.isArray(grupoPredio.contratosDetalle) && grupoPredio.contratosDetalle.length)
-        ? grupoPredio.contratosDetalle
-        : (regPrincipal ? [{ contrato: regPrincipal.contrato, unidades: regPrincipal.unidades || 1, dirEst: dirEstandarizada }] : []);
+      const mapaRuteroUnico = new Map();
+      const registrarEnMapaRutero = (item) => {
+        if (!item || !item.contrato) return;
+        const canon = String(item.contrato).replace(/^0+/, '') || String(item.contrato);
+        if (!mapaRuteroUnico.has(canon)) {
+          mapaRuteroUnico.set(canon, {
+            contrato: String(item.contrato),
+            unidades: Math.max(1, Number(item.unidades) || 1),
+            dirEst: item.dirEst || dirEstandarizada,
+            atributo: item.atributo || extraerAtributoInternoPredio(item.dirEst || ''),
+            esEsquinero: Boolean(item.esEsquinero),
+            dirEsquina: item.dirEsquina || ''
+          });
+        }
+      };
 
+      if (grupoPredio && Array.isArray(grupoPredio.contratosDetalle)) {
+        grupoPredio.contratosDetalle.forEach(registrarEnMapaRutero);
+      }
+      if (grupoPredio && Array.isArray(grupoPredio.contratos)) {
+        grupoPredio.contratos.forEach(ctCode => {
+          const sinC = String(ctCode).replace(/^0+/, '') || String(ctCode);
+          const regC = bdClientesByContrato[ctCode] || bdClientesByContrato[sinC];
+          registrarEnMapaRutero(regC || { contrato: ctCode, unidades: 1, dirEst: dirEstandarizada });
+        });
+      }
+      if (regPrincipal) {
+        registrarEnMapaRutero(regPrincipal);
+      }
+      // Si es predio inicial o final de cuadra (esquinero), integrar contratos del costado esquinero si cruzan
+      const esquineros = buscarContratosEsquineros(grupoPredio ? grupoPredio.dirBase : dirCasoBase, coords);
+      esquineros.forEach(registrarEnMapaRutero);
+
+      const contratosRuteroDetalle = Array.from(mapaRuteroUnico.values());
+      const contratosPredio = contratosRuteroDetalle.map(x => x.contrato);
       const totalContratos = contratosPredio.length;
       const totalUnidadesRutero = contratosRuteroDetalle.reduce((acc, item) => acc + (Number(item.unidades) || 1), 0);
 
@@ -10099,21 +10232,21 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         });
       }
 
-      // 1. Casilla de Contratos enviados en la base PQR (Contrato + Multicontrato) con unidades por contrato
+      // 1. Contrato(s) enviados en PQR
       let htmlPqrContratos = '';
       if (listaPqr.length > 0) {
         const formatItemPqr = (ct) => {
           const canon = ct.replace(/^0+/, '') || ct;
           const u = mapUnidPorContrato[canon];
           return u !== undefined
-            ? `<span style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:1px 6px; border-radius:5px; font-weight:800;">${sanitizarTexto(ct)} <span style="color:#0369a1; font-weight:700;">(${u} unid.)</span></span>`
+            ? `<span style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:1px 6px; border-radius:5px; font-weight:800;">${sanitizarTexto(ct)} <span style="color:#0369a1; font-weight:700;">(${u}u)</span></span>`
             : `<span style="background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; padding:1px 6px; border-radius:5px; font-weight:800;">${sanitizarTexto(ct)}</span>`;
         };
 
         if (listaPqr.length <= 4) {
           htmlPqrContratos = `
             <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap;">
-              <span style="color:#334155; font-weight:800;">📄 ${listaPqr.length > 1 ? `Contratos (${listaPqr.length}):` : 'Contrato:'}</span>
+              <span style="color:#334155; font-weight:800;">📄 ${listaPqr.length > 1 ? `Contratos PQR (${listaPqr.length}):` : 'Contrato PQR:'}</span>
               ${listaPqr.map(formatItemPqr).join('')}
             </span>`;
         } else {
@@ -10121,7 +10254,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           const restantes = listaPqr.slice(3).map(formatItemPqr).join('');
           htmlPqrContratos = `
             <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap;">
-              <span style="color:#334155; font-weight:800;">📄 Contratos (${listaPqr.length}):</span>
+              <span style="color:#334155; font-weight:800;">📄 Contratos PQR (${listaPqr.length}):</span>
               ${primeros}
               <span id="extra-pqr-${uid}" class="hidden" style="display:inline-flex; gap:4px; flex-wrap:wrap;">${restantes}</span>
               <button type="button" onclick="event.stopPropagation(); const el=document.getElementById('extra-pqr-${uid}'); if(el){ el.classList.toggle('hidden'); this.textContent = el.classList.contains('hidden') ? '+${listaPqr.length - 3} más' : 'Ocultar'; }" style="background:#e2e8f0; color:#0f172a; border:none; border-radius:5px; padding:1px 6px; font-size:10px; font-weight:800; cursor:pointer;">+${listaPqr.length - 3} más</button>
@@ -10129,21 +10262,29 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         }
       }
 
-      // 2. Casilla del Rutero (203k): Cantidad de contratos en predio + Unidades por cada contrato siempre visibles
+      // 2. Todos los contratos del predio (y esquinero si aplica) según Rutero (203k) con sus unidades y atributos
       let htmlRuteroInfo = '';
       if (infoBdCard && infoBdCard.totalContratos > 0) {
         const detRut = infoBdCard.contratosRuteroDetalle || [];
         const totUnid = infoBdCard.totalUnidadesRutero || detRut.reduce((s, x) => s + (x.unidades || 1), 0);
-        const visiblesRut = detRut.slice(0, 4);
-        const ocultosRut = detRut.slice(4);
-        const fmtRutItem = (d) =>
-          `<span style="background:#ffffff; border:1px solid #86efac; color:#065f46; padding:1px 5px; border-radius:5px; font-size:10.5px; font-weight:800;">${sanitizarTexto(d.contrato)}: ${d.unidades}u</span>`;
+        const visiblesRut = detRut.slice(0, 5);
+        const ocultosRut = detRut.slice(5);
+        const fmtRutItem = (d) => {
+          const metaParts = [`${d.unidades}u`];
+          if (d.atributo) metaParts.push(sanitizarTexto(d.atributo));
+          if (d.esEsquinero) metaParts.push(`Esquinero`);
+          const bgItem = d.esEsquinero ? '#fefce8' : '#ffffff';
+          const bdItem = d.esEsquinero ? '#fde047' : '#86efac';
+          return `<span style="background:${bgItem}; border:1px solid ${bdItem}; color:#065f46; padding:1px 6px; border-radius:5px; font-size:10.5px; font-weight:800;" title="${sanitizarTexto(d.dirEst || '')}">${sanitizarTexto(d.contrato)} <span style="font-weight:700; color:#047857;">(${metaParts.join(' • ')})</span></span>`;
+        };
+        const esAlertaMulti = infoBdCard.alertaMulticontrato && !['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion']);
 
         htmlRuteroInfo = `
-          <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; padding:2px 7px; border-radius:6px; font-weight:800;">
-            🗄️ Rutero: ${infoBdCard.totalContratos} cont. (${totUnid} unid.)
-            ${detRut.length > 0 ? `<span style="color:#047857;">→</span> ${visiblesRut.map(fmtRutItem).join('')}` : ''}
-            ${ocultosRut.length > 0 ? `<span id="det-rut-${uid}" class="hidden" style="display:inline-flex; gap:4px; flex-wrap:wrap;">${ocultosRut.map(fmtRutItem).join('')}</span><button type="button" onclick="event.stopPropagation(); const box=document.getElementById('det-rut-${uid}'); if(box){ box.classList.toggle('hidden'); this.textContent = box.classList.contains('hidden') ? '+${ocultosRut.length}' : '−'; }" style="background:#059669; color:#fff; border:none; border-radius:4px; padding:0 5px; font-size:9.5px; font-weight:800; cursor:pointer;">+${ocultosRut.length}</button>` : ''}
+          <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; background:${esAlertaMulti ? '#fffbeb' : '#ecfdf5'}; border:1.5px solid ${esAlertaMulti ? '#f59e0b' : '#6ee7b7'}; color:${esAlertaMulti ? '#92400e' : '#065f46'}; padding:2px 7px; border-radius:6px; font-weight:800;">
+            🗄️ Rutero (${infoBdCard.totalContratos} cont. • ${totUnid} unid.):
+            ${visiblesRut.map(fmtRutItem).join('')}
+            ${ocultosRut.length > 0 ? `<span id="det-rut-${uid}" class="hidden" style="display:inline-flex; gap:4px; flex-wrap:wrap;">${ocultosRut.map(fmtRutItem).join('')}</span><button type="button" onclick="event.stopPropagation(); const box=document.getElementById('det-rut-${uid}'); if(box){ box.classList.toggle('hidden'); this.textContent = box.classList.contains('hidden') ? '+${ocultosRut.length} más' : '−'; }" style="background:#059669; color:#fff; border:none; border-radius:4px; padding:0 5px; font-size:9.5px; font-weight:800; cursor:pointer;">+${ocultosRut.length} más</button>` : ''}
+            ${esAlertaMulti && sufijoId === 'card' ? `<button type="button" onclick="event.stopPropagation(); aplicarMulticontratoDesdeBd('${casoSafe}', ${infoBdCard.totalContratos})" style="background:#d97706; color:#fff; border:none; border-radius:5px; padding:1px 6px; font-size:10px; font-weight:800; cursor:pointer; margin-left:2px;" title="Ajustar duración de cita a ${infoBdCard.totalContratos} contratos">⚡ Ajustar a ${infoBdCard.totalContratos}</button>` : ''}
           </span>`;
       }
 
@@ -10273,7 +10414,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
           <div>
             <div class="dir-title">
-              📍 ${sanitizarTexto(c['Dirección'])} — <span style="color:#0284c7;">${sanitizarTexto(c['Barrio'])}</span>
+              📍 ${sanitizarTexto(c['Dirección'])} — <span style="color:#0284c7;">${sanitizarTexto(/^\d{4}-\d{2}-\d{2}T/.test(String(c['Barrio'] || '')) ? ((infoBdCard && infoBdCard.barrio) ? infoBdCard.barrio : 'Cali') : c['Barrio'])}</span>
               <span style="font-size:11.5px; color:#64748b;">(Comuna ${sanitizarTexto(c['Comuna'])})</span>
               ${contexto === 'ESCRITORIO' && c._saltoDesdeAnterior && !c._saltoDesdeAnterior.esInicio ? (
                 c._saltoDesdeAnterior.mismoBarrio
@@ -10313,13 +10454,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             </div>
           ` : ''}
 
-          ${infoBdCard && infoBdCard.alertaMulticontrato && !esEjec && !esDesiste ? `
-            <div class="alerta-evidencia" style="background:#fffbeb; border:1.5px solid #f59e0b; color:#92400e; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span>⚠️ <strong>ESTE PREDIO CUENTA CON ${infoBdCard.totalContratos} CONTRATOS EN BD</strong> (Reportados: ${nCont}) • Dir. Est.: <strong>${sanitizarTexto(infoBdCard.dirBase)}</strong><br/>
-              <span style="font-size:10.5px;">Contratos: ${sanitizarTexto(infoBdCard.contratos.join(', '))}</span></span>
-              <button type="button" onclick="aplicarMulticontratoDesdeBd('${casoSafe}', ${infoBdCard.totalContratos})" class="btn b-amber" style="padding:4px 8px; font-size:10.5px; white-space:nowrap;">⚡ Actualizar a ${infoBdCard.totalContratos}</button>
-            </div>
-          ` : ''}
+
           ${esDesiste ? `<div class="alerta-evidencia" style="background:#fee2e2; border:1.5px solid #f87171; color:#991b1b;">✖ <strong>NO GESTIONAR:</strong> Veolia informó que el cliente desistió del proceso.</div>` : ''}
           ${c['Observacion'] ? `<div style="font-size:12px; background:#f8fafc; padding:6px 9px; border-radius:7px; border:1px solid #e2e8f0;">💬 ${sanitizarTexto(limpiarObservacionVisible(c['Observacion']))}</div>` : ''}
 
@@ -10753,8 +10888,13 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
       if (boxAlertMulti) {
         if (infoBdDrawer && infoBdDrawer.totalContratos > 0) {
           const detStr = (infoBdDrawer.contratosRuteroDetalle || [])
-            .map(d => `${sanitizarTexto(d.contrato)} (${d.unidades} unid.)`)
-            .join(' • ');
+            .map(d => {
+              const extras = [`${d.unidades} unid.`];
+              if (d.atributo) extras.push(sanitizarTexto(d.atributo));
+              if (d.esEsquinero) extras.push(`Esquinero: ${sanitizarTexto(d.dirEsquina)}`);
+              return `${sanitizarTexto(d.contrato)} (${extras.join(' • ')})`;
+            })
+            .join(' | ');
           if (infoBdDrawer.alertaMulticontrato) {
             boxAlertMulti.style.background = '#fef2f2';
             boxAlertMulti.style.borderColor = '#ef4444';
@@ -13340,7 +13480,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v134=" + Date.now());
+      window.location.replace(window.location.pathname + "?v136=" + Date.now());
     }
   
 
