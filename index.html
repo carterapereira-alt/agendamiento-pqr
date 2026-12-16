@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v130)
+          🔄 Actualizar App (v133)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -2074,7 +2074,7 @@
           <span style="font-size:11px; color:#64748b; font-weight:600;">Ordenados por barrio y cercanía para optimizar la ruta del gestor</span>
         </div>
         <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-          <button type="button" onclick="abrirModalBdClientes()" class="btn b-map" style="padding:5px 9px; font-size:11px;" title="Cargar o actualizar archivo Excel con coordenadas y contratos por predio">🗄️ BD Clientes (<span id="badgeCountBdClientes">0</span>)</button>
+          <button type="button" onclick="abrirModalBdClientes()" class="btn b-map" style="padding:5px 9px; font-size:11px;" title="Ver auditoría de coordenadas (Celda / Dirección Estandarizada) y actualizar BD Clientes">🗄️ BD Coords (<span id="badgeCountBdClientes">0</span>) • <span id="badgeAuditCoordsResumen">⏳</span></button>
           <button type="button" onclick="abrirModalReactivarCaso()" class="btn b-call" style="padding:5px 9px; font-size:11px; border:1px solid #cbd5e1;" title="Reactivar un caso que fue marcado como Ejecutado por error">↩️ Reactivar Caso</button>
           <button type="button" onclick="abrirModalIncapacidadGestor()" class="btn b-amber" style="padding:5px 9px; font-size:11px;" title="Enviar aviso masivo por WhatsApp si un gestor se incapacita">🏥 Incapacidad Gestor</button>
           <button type="button" onclick="seleccionarSeccionTrabajo('CENTRO_CONTROL')" class="btn b-dark solo-admin-ejecutivo hidden" style="padding:5px 10px; font-size:11px; background:#312e81;" title="Módulo exclusivo Coordinadora y Líder Digital">📊 Centro Ejecutivo &amp; Gemini →</button>
@@ -3765,9 +3765,11 @@
         2. <strong>Respaldo cruzado con Gestión Catastral:</strong> Si un gestor descargó la Base Maestra Catastral en su celular, también toma esas coordenadas automáticamente.
       </div>
 
-      <div id="estadoActualBdClientes" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:9px 12px; font-size:12px; font-weight:700; margin-bottom:12px;">
+      <div id="estadoActualBdClientes" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:9px 12px; font-size:12px; font-weight:700; margin-bottom:10px;">
         ⏳ Verificando registros en BD local...
       </div>
+
+      <div id="auditoriaCruceBdClientesBox" style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:11px; padding:9px 12px; font-size:11.5px; margin-bottom:12px; max-height:175px; overflow-y:auto;"></div>
 
       <input type="file" id="inpFileBdClientes" accept=".xlsx,.xls,.csv" onchange="procesarArchivoBdClientes(event)" style="width:100%; font-size:12.5px;" />
       <div id="msgProgresoBdClientes" style="margin-top:10px; font-size:12px; font-weight:700; color:#0369a1;"></div>
@@ -4745,24 +4747,45 @@
       document.getElementById('rt-hora').innerHTML = opts;
     }
 
-    function extraerCantidadContratos(c) {
-      const rawMulti = c['Multicontrato'] || c['MULTICONTRATO'] || c['multicontrato'] || '';
-      const rawContrato = c['Contrato'] || '';
-      const texto = String(rawMulti || rawContrato || '').trim();
-      if (!texto || texto === '0') return 1;
+    function obtenerListaContratosCaso(c) {
+      if (!c) return [];
+      const vistos = new Set();
+      const lista = [];
+      const agregarTokens = (rawVal) => {
+        const s = String(rawVal || '').trim();
+        if (!s || s === '0' || /^\d{1,3}$/.test(s)) return;
+        const partes = s.split(/[-/,;|\s]+/).map(x => x.trim()).filter(Boolean);
+        partes.forEach(p => {
+          const limpio = p.replace(/[^0-9A-Za-z]/g, '');
+          if (limpio.length >= 4 && !/^0+$/.test(limpio)) {
+            const canon = limpio.replace(/^0+/, '') || limpio;
+            if (!vistos.has(canon)) {
+              vistos.add(canon);
+              lista.push(limpio);
+            }
+          }
+        });
+      };
+      agregarTokens(c['Contrato']);
+      agregarTokens(c['Multicontrato'] || c['MULTICONTRATO'] || c['multicontrato']);
+      return lista;
+    }
 
+    function extraerCantidadContratos(c) {
+      const lista = obtenerListaContratosCaso(c);
+      if (lista.length > 1) return lista.length;
+
+      const rawMulti = c['Multicontrato'] || c['MULTICONTRATO'] || c['multicontrato'] || '';
+      const texto = String(rawMulti || '').trim();
       if (/^\d{1,2}$/.test(texto)) {
         return Math.max(1, parseInt(texto, 10));
       }
-
-      const partes = texto.split(/[-/,;\s]+/).filter(x => x.replace(/\D/g, '').length >= 4);
-      if (partes.length > 1) return partes.length;
 
       const desc = String(c['Descripción'] || '').toUpperCase();
       const matchDesc = desc.match(/(\d+)\s*CONTRATOS?/);
       if (matchDesc) return Math.max(1, parseInt(matchDesc[1], 10));
 
-      return 1;
+      return Math.max(1, lista.length);
     }
 
     function calcularDuracionPorContratos(numContratos) {
@@ -6059,6 +6082,45 @@
           ? `✅ <strong>BD Clientes Activa:</strong> ${bdClientesTotalFilas.toLocaleString('es-CO')} registros indexados • ${Object.keys(bdClientesByPredioBase).length.toLocaleString('es-CO')} predios únicos.`
           : `⚠️ Aún no has cargado la BD de Clientes con coordenadas. Sube el archivo Excel abajo.`;
       }
+      const activos = casos.filter(c => !esCasoDePrueba(c) && !['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion']));
+      const porContrato = [];
+      const porDirEst = [];
+      const sinExacta = [];
+      activos.forEach(c => {
+        const orig = obtenerOrigenCoordenadaCaso(c);
+        if (orig.tipo === 'CONTRATO_RUTERO' || orig.tipo === 'CELDA_EXCEL') porContrato.push(c);
+        else if (orig.tipo === 'DIR_ESTANDARIZADA') porDirEst.push(c);
+        else sinExacta.push(c);
+      });
+
+      const badgeRes = document.getElementById('badgeAuditCoordsResumen');
+      if (badgeRes) {
+        const okTot = porContrato.length + porDirEst.length;
+        badgeRes.innerHTML = activos.length
+          ? `<span style="color:#059669;">🎯${okTot}</span> / <span style="color:${sinExacta.length ? '#dc2626' : '#059669'};">⚠️${sinExacta.length}</span>`
+          : '0';
+      }
+
+      const audBox = document.getElementById('auditoriaCruceBdClientesBox');
+      if (audBox) {
+        if (!activos.length) {
+          audBox.innerHTML = 'ℹ️ Aún no hay casos activos cargados para auditar coordenadas.';
+          return;
+        }
+        audBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <strong style="color:#065f46;">✅ Por Contrato Rutero: ${porContrato.length} • 📍 Por Dir. Estandarizada: ${porDirEst.length}</strong>
+            <strong style="color:${sinExacta.length ? '#b91c1c' : '#059669'};">⚠️ Sin coordenada (Barrio): ${sinExacta.length} de ${activos.length}</strong>
+          </div>
+          ${sinExacta.length ? `<div style="font-size:11px; color:#78350f; line-height:1.45;">
+            <strong>Listado de los ${sinExacta.length} caso(s) sin coordenada en el Rutero (203k):</strong><br/>
+            ${sinExacta.map(c => {
+              const contsTxt = obtenerListaContratosCaso(c).join(', ') || sanitizarTexto(c['Contrato'] || 'N/A');
+              return `• <strong>#${sanitizarTexto(c['Caso'])}</strong> (Cont: ${sanitizarTexto(contsTxt)}) — ${sanitizarTexto(c['Dirección'])} (${sanitizarTexto(c['Barrio'])}) — <em>${sanitizarTexto((c['Funcionario Asignado'] || '').split(' ')[0])}</em>`;
+            }).join('<br/>')}
+          </div>` : '<div style="color:#059669; font-weight:700;">✅ ¡100% de los casos activos tienen coordenada exacta desde el Rutero (203k)!</div>'}
+        `;
+      }
     }
 
     function normalizarDireccionBasePredio(dirRaw) {
@@ -6077,18 +6139,88 @@
 
       // Eliminar sufijos de unidades internas (Piso 1/2, Apto 1/2, Local, Int, Bloque, Torre, Oficina, etc.)
       s = s.replace(/\b(PISO|P|APTO|APARTAMENTO|AP|LOCAL|LC|LOC|INT|INTERIOR|BLOQUE|BLQ|TORRE|TRR|OFICINA|OF|CONSULTORIO|CONS|CASA|CS|MZ|MANZANA|LOTE|LT|ETAPA|ET|SECTOR|URB|CONJ|CONJUNTO|EDIFICIO|ED|CAM)\b.*$/g, '').trim();
+      // Unir número + letra de vía (ej: "27 D" -> "27D", "118 A" -> "118A") para empatar 100% entre PQR y Rutero
+      s = s.replace(/(\d)\s+([A-Z])\b/g, '$1$2');
+      // Extraer los 3 componentes base de dirección colombiana (Vía + N1 + N2 + Placa) si están presentes
+      const mBase = s.match(/^(CL|CR|DG|TV|AV)\s+(\d+[A-Z0-9]*)\s+(\d+[A-Z0-9]*)\s+(\d+)/);
+      if (mBase) {
+        return `${mBase[1]} ${mBase[2]} ${mBase[3]} ${mBase[4]}`;
+      }
       return s;
     }
 
-    function parsearCoordenadasBd(rawGeo) {
-      const s = String(rawGeo || '').trim();
-      if (!s || s === '0' || s === 'NaN') return null;
-      const m = s.match(/(-?\d+\.\d+)\s*[,;\s]\s*(-?\d+\.\d+)/);
-      if (!m) return null;
-      const lat = parseFloat(m[1]);
-      const lng = parseFloat(m[2]);
+    function parsearCoordenadasBd(rawGeo, rawLngOpcional) {
+      let lat = NaN;
+      let lng = NaN;
+      if (rawLngOpcional !== undefined && rawLngOpcional !== null && String(rawLngOpcional).trim() !== '') {
+        lat = parseFloat(String(rawGeo || '').replace(',', '.'));
+        lng = parseFloat(String(rawLngOpcional || '').replace(',', '.'));
+      } else {
+        const s = String(rawGeo || '').trim();
+        if (!s || s === '0' || s === 'NaN') return null;
+        const m = s.match(/(-?\d+[.,]\d+)\s*[,;\s/|]\s*(-?\d+[.,]\d+)/);
+        if (!m) return null;
+        lat = parseFloat(m[1].replace(',', '.'));
+        lng = parseFloat(m[2].replace(',', '.'));
+      }
       if (isNaN(lat) || isNaN(lng) || lat === 0 || lng === 0) return null;
+      // Si vienen invertidas (longitud primero, latitud segundo en Cali), corregir automáticamente
+      if (lat < -70 && lng > 2 && lng < 6) {
+        const tmp = lat;
+        lat = lng;
+        lng = tmp;
+      }
+      // Validar rango geográfico de Cali y área metropolitana
+      if (lat < 3.20 || lat > 3.65 || lng < -76.75 || lng > -76.30) return null;
       return [lat, lng];
+    }
+
+    function extraerCoordenadaDeFilaExcel(r) {
+      if (!r || typeof r !== 'object') return null;
+      const keys = Object.keys(r);
+      let latVal = null;
+      let lngVal = null;
+
+      // 1. Buscar columnas explícitas de georreferenciación / coordenadas / maps / lat / lng
+      for (const k of keys) {
+        const normK = k.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+        if (normK.includes('GEOREFERENCIACION') || normK.includes('COORDENADA') || normK.includes('MAPS') || normK === 'GPS' || normK === 'UBICACION') {
+          const parsed = parsearCoordenadasBd(r[k]);
+          if (parsed) return parsed;
+        }
+        if (normK === 'LATITUD' || normK === 'LAT') latVal = r[k];
+        if (normK === 'LONGITUD' || normK === 'LON' || normK === 'LNG') lngVal = r[k];
+      }
+      if (latVal !== null && lngVal !== null) {
+        const parsedPair = parsearCoordenadasBd(latVal, lngVal);
+        if (parsedPair) return parsedPair;
+      }
+
+      // 2. Escaneo de respaldo: revisar si alguna celda de la fila contiene un par de coordenadas válidas de Cali (ej. 3.4215, -76.4920)
+      for (const k of keys) {
+        const valStr = String(r[k] || '').trim();
+        if (valStr.length >= 12 && valStr.length <= 45 && /3\.\d{3,}/.test(valStr) && /-76\.\d{3,}/.test(valStr)) {
+          const parsedAny = parsearCoordenadasBd(valStr);
+          if (parsedAny) return parsedAny;
+        }
+      }
+      return null;
+    }
+
+    function obtenerOrigenCoordenadaCaso(c) {
+      if (!c) return { tipo: 'SIN_COORD', etiqueta: '⚠️ Sin coordenada exacta (Barrio)', coords: null };
+      const infoBd = obtenerInfoPredioDesdeBdClientes(c);
+      if (infoBd && infoBd.coords) {
+        if (infoBd.origenCruce === 'CONTRATO') {
+          return { tipo: 'CONTRATO_RUTERO', etiqueta: '✅ Por Contrato en Rutero (203k)', coords: infoBd.coords };
+        }
+        return { tipo: 'DIR_ESTANDARIZADA', etiqueta: '📍 Por Dirección Estandarizada (Rutero)', coords: infoBd.coords };
+      }
+      const coordsObs = extraerCoordsDeObservacion(c['Observacion']);
+      if (coordsObs) {
+        return { tipo: 'CELDA_EXCEL', etiqueta: '✅ Coordenada guardada en caso', coords: coordsObs };
+      }
+      return { tipo: 'SIN_COORD', etiqueta: '⚠️ Sin coordenada (Estimado por barrio)', coords: null };
     }
 
     function abrirModalBdClientes() {
@@ -6122,29 +6254,66 @@
             return da.localeCompare(db);
           });
 
+          // Detectar dinámicamente encabezados (sin importar tildes, mayúsculas o espacios extra)
+          const sampleKeys = Object.keys(rows[0] || {});
+          const findCol = (predicados) => {
+            for (const pred of predicados) {
+              const found = sampleKeys.find(k => {
+                const normK = k.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+                return pred(normK);
+              });
+              if (found) return found;
+            }
+            return null;
+          };
+          const colContrato = findCol([k => k === 'CONTRATO', k => k.includes('CONTRATO')]);
+          const colDirEst = findCol([k => k === 'DIRECCION ESTANDARIZADA', k => k.includes('ESTANDARIZADA')]);
+          const colDirOrig = findCol([k => k === 'DIRECCION', k => k.includes('DIRECCION')]);
+          const colBarrio = findCol([k => k === 'BARRIO ESTANDARIZADO', k => k === 'DES_CBARRIO', k => k.includes('BARRIO')]);
+          const colGeo = findCol([k => k.includes('GEOREFERENCIACION'), k => k.includes('MAPS'), k => k.includes('COORDENADA')]);
+          const colLat = findCol([k => k === 'LATITUD' || k === 'LAT']);
+          const colLng = findCol([k => k === 'LONGITUD' || k === 'LON' || k === 'LNG']);
+          const colUnidades = findCol([
+            k => k === 'UNIDADES',
+            k => k === 'CANTIDAD UNIDADES',
+            k => k === 'UNIDADES HABITACIONALES',
+            k => k === 'UH',
+            k => k === 'NUM_UNIDADES',
+            k => k === 'TOTAL_UNIDADES',
+            k => k.includes('UNIDAD')
+          ]);
+
           const byContrato = {};
           const byPredioBase = {};
           let conCoordsCount = 0;
 
           for (let i = 0; i < rows.length; i++) {
             const r = rows[i];
-            const contrato = String(r['CONTRATO'] || r['Contrato'] || '').trim();
-            const dirOrig = String(r['DIRECCION'] || r['Dirección'] || '').trim();
-            const dirEst = String(r['DIRECCION ESTANDARIZADA'] || dirOrig).trim();
-            const barrio = String(r['BARRIO ESTANDARIZADO'] || r['DES_CBARRIO'] || r['Barrio'] || '').trim();
-            const coords = parsearCoordenadasBd(r['GEOREFERENCIACION MAPS'] || r['COORDENADAS']);
+            const contratoRaw = colContrato ? String(r[colContrato] || '').trim() : '';
+            const contrato = contratoRaw.replace(/^0+/, '') || contratoRaw;
+            const dirOrig = colDirOrig ? String(r[colDirOrig] || '').trim() : '';
+            const dirEst = (colDirEst ? String(r[colDirEst] || '').trim() : '') || dirOrig;
+            const barrio = colBarrio ? String(r[colBarrio] || '').trim() : '';
+            const coords = colGeo
+              ? parsearCoordenadasBd(r[colGeo])
+              : (colLat && colLng ? parsearCoordenadasBd(r[colLat], r[colLng]) : null);
             if (coords) conCoordsCount++;
+
+            const rawUnid = colUnidades ? parseInt(String(r[colUnidades] || '').replace(/\D/g, ''), 10) : NaN;
+            const unidades = (!isNaN(rawUnid) && rawUnid >= 1) ? rawUnid : 1;
 
             const predioBaseKey = normalizarDireccionBasePredio(dirEst || dirOrig);
 
             if (contrato && contrato !== '0') {
+              const prevC = byContrato[contrato];
               byContrato[contrato] = {
                 contrato,
                 dirEst,
                 dirOrig,
                 barrio,
-                coords,
-                predioBaseKey
+                coords: coords || (prevC ? prevC.coords : null),
+                predioBaseKey,
+                unidades: prevC ? Math.max(prevC.unidades || 1, unidades) : unidades
               };
             }
 
@@ -6155,14 +6324,22 @@
                   dirEstEjemplo: dirEst,
                   barrio,
                   coords: coords || null,
-                  contratos: []
+                  contratos: [],
+                  contratosDetalle: [],
+                  totalUnidades: 0
                 };
               }
               if (!byPredioBase[predioBaseKey].coords && coords) {
                 byPredioBase[predioBaseKey].coords = coords;
               }
-              if (contrato && contrato !== '0' && !byPredioBase[predioBaseKey].contratos.includes(contrato)) {
-                byPredioBase[predioBaseKey].contratos.push(contrato);
+              if (contrato && contrato !== '0') {
+                if (!byPredioBase[predioBaseKey].contratos.includes(contrato)) {
+                  byPredioBase[predioBaseKey].contratos.push(contrato);
+                  byPredioBase[predioBaseKey].contratosDetalle.push({ contrato, unidades, dirEst });
+                  byPredioBase[predioBaseKey].totalUnidades += unidades;
+                }
+              } else {
+                byPredioBase[predioBaseKey].totalUnidades += unidades;
               }
             }
           }
@@ -6210,24 +6387,48 @@
       const agregados = new Set();
 
       casos.forEach(c => {
-        const cont = String(c['Contrato'] || '').split(/[-/,;\s]+/)[0].trim();
-        const reg = cont ? byContrato[cont] : null;
-        const dirBase = reg ? reg.predioBaseKey : normalizarDireccionBasePredio(c['Dirección'] || '');
-        const grp = dirBase ? byPredioBase[dirBase] : null;
-        const coords = (reg && reg.coords) ? reg.coords : (grp && grp.coords ? grp.coords : null);
-        const dirEst = (reg && reg.dirEst) ? reg.dirEst : (grp ? grp.dirEstEjemplo : (c['Dirección'] || ''));
-        const barrio = (reg && reg.barrio) ? reg.barrio : (grp ? grp.barrio : (c['Barrio'] || ''));
-        const totalCont = grp ? grp.contratos.length : 1;
-        const keyUnica = cont || dirBase;
-        if (keyUnica && !agregados.has(keyUnica)) {
-          agregados.add(keyUnica);
-          registrosCompactos.push({
-            k: cont,
-            b: dirBase,
-            d: dirEst,
-            r: barrio,
-            c: coords ? `${coords[0]},${coords[1]}` : '',
-            n: totalCont
+        const listaContsCaso = obtenerListaContratosCaso(c);
+        if (!listaContsCaso.length) {
+          const dirBase = normalizarDireccionBasePredio(c['Dirección'] || '');
+          const grp = dirBase ? byPredioBase[dirBase] : null;
+          if (dirBase && !agregados.has(dirBase)) {
+            agregados.add(dirBase);
+            registrosCompactos.push({
+              k: '',
+              b: dirBase,
+              d: grp ? grp.dirEstEjemplo : (c['Dirección'] || ''),
+              r: grp ? grp.barrio : (c['Barrio'] || ''),
+              c: (grp && grp.coords) ? `${grp.coords[0]},${grp.coords[1]}` : '',
+              n: grp ? grp.contratos.length : 1,
+              u: 1,
+              cd: (grp && grp.contratosDetalle) ? grp.contratosDetalle.map(x => `${x.contrato}:${x.unidades}`).join('|') : ''
+            });
+          }
+        } else {
+          listaContsCaso.forEach(cont => {
+            const sinCeros = cont.replace(/^0+/, '') || cont;
+            const reg = byContrato[cont] || byContrato[sinCeros] || null;
+            const dirBase = reg ? reg.predioBaseKey : normalizarDireccionBasePredio(c['Dirección'] || '');
+            const grp = dirBase ? byPredioBase[dirBase] : null;
+            const coords = (reg && reg.coords) ? reg.coords : (grp && grp.coords ? grp.coords : null);
+            const dirEst = (reg && reg.dirEst) ? reg.dirEst : (grp ? grp.dirEstEjemplo : (c['Dirección'] || ''));
+            const barrio = (reg && reg.barrio) ? reg.barrio : (grp ? grp.barrio : (c['Barrio'] || ''));
+            const totalCont = grp ? grp.contratos.length : 1;
+            const unidCont = reg ? (reg.unidades || 1) : 1;
+            const keyUnica = sinCeros || dirBase;
+            if (keyUnica && !agregados.has(keyUnica)) {
+              agregados.add(keyUnica);
+              registrosCompactos.push({
+                k: sinCeros,
+                b: dirBase,
+                d: dirEst,
+                r: barrio,
+                c: coords ? `${coords[0]},${coords[1]}` : '',
+                n: totalCont,
+                u: unidCont,
+                cd: (grp && grp.contratosDetalle) ? grp.contratosDetalle.map(x => `${x.contrato}:${x.unidades}`).join('|') : `${sinCeros}:${unidCont}`
+              });
+            }
           });
         }
       });
@@ -6281,7 +6482,9 @@
           const prevObs = String(c['Observacion'] || '');
           const nuevoSello = `[GPS:${Number(infoBd.coords[0]).toFixed(6)},${Number(infoBd.coords[1]).toFixed(6)}]`;
           if (prevObs.includes(nuevoSello)) return false;
-          c['Observacion'] = adjuntarSelloGpsEnObservacion(prevObs, c);
+          const baseLimpia = limpiarObservacionVisible(prevObs);
+          c['Observacion'] = baseLimpia ? `${baseLimpia} ${nuevoSello}` : nuevoSello;
+          coordsCasosMapa[c['Caso']] = infoBd.coords;
           if (infoBd.alertaMulticontrato && infoBd.totalContratos > extraerCantidadContratos(c)) {
             c['Multicontrato'] = infoBd.totalContratos;
           }
@@ -6337,6 +6540,8 @@
         const barrio = String(item.r || item.barrio || '').trim();
         const coords = parsearCoordenadasBd(item.c || item.coords || '');
         const nCont = Math.max(1, Number(item.n || item.totalContratos || 1));
+        const unidItem = Math.max(1, Number(item.u || item.unidades || 1));
+        const cdList = String(item.cd || '').split('|').map(x => x.trim()).filter(Boolean);
 
         if (cont && cont !== '0') {
           bdClientesByContrato[cont] = {
@@ -6345,7 +6550,8 @@
             dirOrig: dirEst,
             barrio,
             coords,
-            predioBaseKey: dirBase
+            predioBaseKey: dirBase,
+            unidades: unidItem
           };
           nuevos++;
         }
@@ -6356,17 +6562,33 @@
               dirEstEjemplo: dirEst,
               barrio,
               coords: coords || null,
-              contratos: cont ? [cont] : []
+              contratos: [],
+              contratosDetalle: [],
+              totalUnidades: 0
             };
-          } else {
-            if (coords) bdClientesByPredioBase[dirBase].coords = coords;
-            if (cont && !bdClientesByPredioBase[dirBase].contratos.includes(cont)) {
-              bdClientesByPredioBase[dirBase].contratos.push(cont);
-            }
           }
-          // Asegurar conteo multicontrato mínimo reportado desde la nube
-          while (bdClientesByPredioBase[dirBase].contratos.length < nCont) {
-            bdClientesByPredioBase[dirBase].contratos.push(`NUBE_${bdClientesByPredioBase[dirBase].contratos.length + 1}`);
+          const grp = bdClientesByPredioBase[dirBase];
+          if (coords) grp.coords = coords;
+          if (cdList.length) {
+            cdList.forEach(pair => {
+              const [cCode, uStr] = pair.split(':');
+              const uNum = Math.max(1, parseInt(uStr || '1', 10) || 1);
+              if (cCode && !grp.contratos.includes(cCode)) {
+                grp.contratos.push(cCode);
+                grp.contratosDetalle.push({ contrato: cCode, unidades: uNum, dirEst });
+                grp.totalUnidades += uNum;
+              }
+            });
+          } else if (cont && !grp.contratos.includes(cont)) {
+            grp.contratos.push(cont);
+            grp.contratosDetalle.push({ contrato: cont, unidades: unidItem, dirEst });
+            grp.totalUnidades += unidItem;
+          }
+          while (grp.contratos.length < nCont) {
+            const fakeC = `RUT_${grp.contratos.length + 1}`;
+            grp.contratos.push(fakeC);
+            grp.contratosDetalle.push({ contrato: fakeC, unidades: 1, dirEst });
+            grp.totalUnidades += 1;
           }
         }
       });
@@ -6463,32 +6685,69 @@
     }
 
     function obtenerInfoPredioDesdeBdClientes(c) {
-      if (!c || bdClientesTotalFilas === 0) return null;
+      if (!c) return null;
+      const hayBd = bdClientesTotalFilas > 0 || Object.keys(bdClientesByContrato).length > 0 || Object.keys(bdClientesByPredioBase).length === 0 ? (bdClientesTotalFilas > 0 || Object.keys(bdClientesByContrato).length > 0 || Object.keys(bdClientesByPredioBase).length > 0) : false;
+      if (!hayBd) return null;
 
-      const contratoRaw = String(c['Contrato'] || '').split(/[-/,;\s]+/)[0].trim();
-      const regContrato = contratoRaw ? bdClientesByContrato[contratoRaw] : null;
+      const contratosCaso = obtenerListaContratosCaso(c);
+      if (c['Producto']) {
+        const pTok = String(c['Producto']).trim();
+        if (pTok.length >= 4 && !contratosCaso.includes(pTok)) contratosCaso.push(pTok);
+      }
 
+      let regContratoConCoord = null;
+      let regContratoCualquiera = null;
+      let contratoRaw = contratosCaso[0] || '';
+      const contratosCasoDetalle = [];
+
+      for (const cand of contratosCaso) {
+        const sinCeros = cand.replace(/^0+/, '') || cand;
+        const reg = bdClientesByContrato[cand] || bdClientesByContrato[sinCeros] || null;
+        if (reg) {
+          if (!regContratoCualquiera) { regContratoCualquiera = reg; contratoRaw = cand; }
+          if (!regContratoConCoord && reg.coords) { regContratoConCoord = reg; contratoRaw = cand; }
+        }
+        contratosCasoDetalle.push({
+          contrato: cand,
+          unidades: reg ? (reg.unidades || 1) : null,
+          enRutero: Boolean(reg)
+        });
+      }
+
+      const regPrincipal = regContratoConCoord || regContratoCualquiera;
       const dirCasoBase = normalizarDireccionBasePredio(
-        (regContrato && regContrato.dirEst) ? regContrato.dirEst : (c['Dirección'] || '')
+        (regPrincipal && regPrincipal.dirEst) ? regPrincipal.dirEst : (c['Dirección'] || '')
       );
-      const grupoPredio = (regContrato && regContrato.predioBaseKey && bdClientesByPredioBase[regContrato.predioBaseKey])
-        ? bdClientesByPredioBase[regContrato.predioBaseKey]
+      const grupoPredio = (regPrincipal && regPrincipal.predioBaseKey && bdClientesByPredioBase[regPrincipal.predioBaseKey])
+        ? bdClientesByPredioBase[regPrincipal.predioBaseKey]
         : (dirCasoBase ? bdClientesByPredioBase[dirCasoBase] : null);
 
-      const coords = (regContrato && regContrato.coords)
-        ? regContrato.coords
-        : (grupoPredio && grupoPredio.coords ? grupoPredio.coords : null);
+      // Jerarquía estricta: 1) Coordenada por Contrato/Multicontrato en Rutero 203k -> 2) Dirección Estandarizada
+      let coords = null;
+      let origenCruce = '';
+      if (regContratoConCoord && regContratoConCoord.coords) {
+        coords = regContratoConCoord.coords;
+        origenCruce = 'CONTRATO';
+      } else if (grupoPredio && grupoPredio.coords) {
+        coords = grupoPredio.coords;
+        origenCruce = 'DIR_ESTANDARIZADA';
+      }
 
-      const dirEstandarizada = (regContrato && regContrato.dirEst)
-        ? regContrato.dirEst
+      const dirEstandarizada = (regPrincipal && regPrincipal.dirEst)
+        ? regPrincipal.dirEst
         : (grupoPredio ? grupoPredio.dirEstEjemplo : '');
 
-      const barrio = (regContrato && regContrato.barrio)
-        ? regContrato.barrio
+      const barrio = (regPrincipal && regPrincipal.barrio)
+        ? regPrincipal.barrio
         : (grupoPredio ? grupoPredio.barrio : '');
 
-      const contratosPredio = grupoPredio ? grupoPredio.contratos : (contratoRaw ? [contratoRaw] : []);
+      const contratosPredio = grupoPredio ? grupoPredio.contratos : (regPrincipal ? [regPrincipal.contrato] : []);
+      const contratosRuteroDetalle = (grupoPredio && Array.isArray(grupoPredio.contratosDetalle) && grupoPredio.contratosDetalle.length)
+        ? grupoPredio.contratosDetalle
+        : (regPrincipal ? [{ contrato: regPrincipal.contrato, unidades: regPrincipal.unidades || 1, dirEst: dirEstandarizada }] : []);
+
       const totalContratos = contratosPredio.length;
+      const totalUnidadesRutero = contratosRuteroDetalle.reduce((acc, item) => acc + (Number(item.unidades) || 1), 0);
 
       // Verificar si el caso es DIFERENTE a "Desocupado"
       const textoMotivo = `${c['Motivo 2'] || ''} ${c['Proceso'] || ''} ${c['Descripción'] || ''} ${c['Observacion'] || ''}`.toUpperCase();
@@ -6498,11 +6757,15 @@
 
       return {
         coords,
+        origenCruce,
         dirEstandarizada,
         dirBase: grupoPredio ? grupoPredio.dirBase : dirCasoBase,
         barrio,
         contratos: contratosPredio,
+        contratosCasoDetalle,
+        contratosRuteroDetalle,
         totalContratos,
+        totalUnidadesRutero,
         alertaMulticontrato
       };
     }
@@ -6713,31 +6976,32 @@
     }
 
     function obtenerCoordsBaseRapido(c) {
-      const coordsObs = extraerCoordsDeObservacion(c && c['Observacion']);
-      if (coordsObs) {
-        coordsCasosMapa[c['Caso']] = coordsObs;
-        return coordsObs;
-      }
+      // 1. Máxima prioridad: Cruce por Contrato / Multicontrato -> Dirección Estandarizada en Rutero Maestro (203k)
       const infoBd = obtenerInfoPredioDesdeBdClientes(c);
       if (infoBd && infoBd.coords) {
         coordsCasosMapa[c['Caso']] = infoBd.coords;
         return infoBd.coords;
       }
+      // 2. Segunda prioridad: Coordenada GPS vinculada en la observación del caso
+      const coordsObs = extraerCoordsDeObservacion(c && c['Observacion']);
+      if (coordsObs) {
+        coordsCasosMapa[c['Caso']] = coordsObs;
+        return coordsObs;
+      }
       const dirRef = (infoBd && infoBd.dirEstandarizada) ? infoBd.dirEstandarizada : c['Dirección'];
-      const barrioKey = String((infoBd && infoBd.barrio) ? infoBd.barrio : (c['Barrio'] || '')).toUpperCase().trim();
+      const barrioKey = String((infoBd && infoBd.barrio) ? infoBd.barrio : (c['Barrio'] || '')).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
       const clave = `${dirRef}|${barrioKey}|Cali`;
       if (cacheGeo[clave]) return cacheGeo[clave];
       if (coordsCasosMapa[c['Caso']]) return coordsCasosMapa[c['Caso']];
       const baseBarrio = COORD_BARRIOS_CALI[barrioKey] || COORD_COMUNAS_CALI[String(c['Comuna'] || '').trim()] || COORD_COMUNAS_CALI.DEFAULT;
       const coordsMalla = calcularCoordenadaMallaVial(c, null);
-      if (coordsMalla) {
-        // Combinar malla vial exacta (75%) con centroide del barrio (25%) para garantizar que caiga dentro del barrio y en la esquina exacta
-        const resMalla = [coordsMalla[0] * 0.75 + baseBarrio[0] * 0.25, coordsMalla[1] * 0.75 + baseBarrio[1] * 0.25];
+      if (coordsMalla && calcularDistanciaMetros(coordsMalla[0], coordsMalla[1], baseBarrio[0], baseBarrio[1]) <= 900) {
+        const resMalla = [coordsMalla[0] * 0.70 + baseBarrio[0] * 0.30, coordsMalla[1] * 0.70 + baseBarrio[1] * 0.30];
         coordsCasosMapa[c['Caso']] = resMalla;
         return resMalla;
       }
       const seed = Number(String(c['Caso']).replace(/\D/g, '').slice(-3) || 10);
-      return [baseBarrio[0] + ((seed % 14) - 7) * 0.00045, baseBarrio[1] + (((seed * 7) % 14) - 7) * 0.00045];
+      return [baseBarrio[0] + ((seed % 14) - 7) * 0.00035, baseBarrio[1] + (((seed * 7) % 14) - 7) * 0.00035];
     }
 
     function inicializarMapaUnificado() {
@@ -9133,6 +9397,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       document.getElementById('listaRuta').innerHTML = (tarjetasActivasHtml + tarjetasOportunidadesHtml + tarjetasEjecHtml) || avisoOtrasFechasHtml;
 
       verificarAlertasAgendadoEnTerrenoParaOficina();
+      actualizarBadgesBdClientes();
       renderPanelAuditoria();
     }
 
@@ -9809,6 +10074,76 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       return encodeURIComponent(texto);
     }
 
+    function renderBloqueContratosYUnidades(c, infoBdCard, casoSafe) {
+      const listaPqr = obtenerListaContratosCaso(c);
+      const mapUnidPorContrato = {};
+      if (infoBdCard) {
+        (infoBdCard.contratosCasoDetalle || []).forEach(d => {
+          if (d.contrato && d.unidades !== null) mapUnidPorContrato[d.contrato.replace(/^0+/, '') || d.contrato] = d.unidades;
+        });
+        (infoBdCard.contratosRuteroDetalle || []).forEach(d => {
+          if (d.contrato && d.unidades !== null) mapUnidPorContrato[d.contrato.replace(/^0+/, '') || d.contrato] = d.unidades;
+        });
+      }
+
+      // 1. Contratos enviados en la base PQR (Contrato + Multicontrato) con sus unidades si están en el rutero
+      let htmlPqrContratos = '';
+      if (listaPqr.length > 0) {
+        const formatItemPqr = (ct) => {
+          const canon = ct.replace(/^0+/, '') || ct;
+          const u = mapUnidPorContrato[canon];
+          return u !== undefined
+            ? `<span style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:1px 6px; border-radius:5px; font-weight:800;">${sanitizarTexto(ct)} <span style="color:#0369a1; font-weight:700;">(${u}u)</span></span>`
+            : `<span style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:1px 6px; border-radius:5px; font-weight:800;">${sanitizarTexto(ct)}</span>`;
+        };
+
+        if (listaPqr.length <= 4) {
+          htmlPqrContratos = `
+            <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap;">
+              <span style="color:#475569; font-weight:700;">📄 ${listaPqr.length > 1 ? `Contratos PQR (${listaPqr.length}):` : 'Contrato:'}</span>
+              ${listaPqr.map(formatItemPqr).join('')}
+            </span>`;
+        } else {
+          const primeros = listaPqr.slice(0, 3).map(formatItemPqr).join('');
+          const restantes = listaPqr.slice(3).map(formatItemPqr).join('');
+          htmlPqrContratos = `
+            <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap;">
+              <span style="color:#475569; font-weight:700;">📄 Contratos PQR (${listaPqr.length}):</span>
+              ${primeros}
+              <span id="extra-pqr-${casoSafe}" class="hidden" style="display:inline-flex; gap:4px; flex-wrap:wrap;">${restantes}</span>
+              <button type="button" onclick="event.stopPropagation(); const el=document.getElementById('extra-pqr-${casoSafe}'); if(el){ el.classList.toggle('hidden'); this.textContent = el.classList.contains('hidden') ? '+${listaPqr.length - 3} más' : 'Ocultar'; }" style="background:#e2e8f0; color:#0f172a; border:none; border-radius:5px; padding:1px 6px; font-size:10px; font-weight:800; cursor:pointer;">+${listaPqr.length - 3} más</button>
+            </span>`;
+        }
+      }
+
+      // 2. Resumen del Rutero (203k): Cantidad de contratos en ese predio + Unidades por cada contrato (desplegable limpio)
+      let htmlRuteroInfo = '';
+      if (infoBdCard && infoBdCard.totalContratos > 0) {
+        const detRut = infoBdCard.contratosRuteroDetalle || [];
+        const totUnid = infoBdCard.totalUnidadesRutero || detRut.reduce((s, x) => s + (x.unidades || 1), 0);
+        const tieneDetalleDesplegable = detRut.length > 1 || (detRut.length === 1 && detRut[0].unidades > 1);
+        const detalleListaHtml = detRut.map(d =>
+          `<span style="background:#ffffff; border:1px solid #a7f3d0; color:#065f46; padding:1px 6px; border-radius:5px; font-size:10.5px; font-weight:700;">Cont. <strong>${sanitizarTexto(d.contrato)}</strong>: ${d.unidades} unid.</span>`
+        ).join(' ');
+
+        htmlRuteroInfo = `
+          <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; padding:1px 7px; border-radius:6px; font-weight:800;">
+            🗄️ Rutero: ${infoBdCard.totalContratos} cont. • ${totUnid} unid.
+            ${tieneDetalleDesplegable ? `<button type="button" onclick="event.stopPropagation(); const box=document.getElementById('det-rut-${casoSafe}'); if(box) box.classList.toggle('hidden');" style="background:#059669; color:#fff; border:none; border-radius:4px; padding:0 5px; font-size:9.5px; font-weight:800; cursor:pointer; margin-left:2px;" title="Ver unidades por cada contrato del rutero">▾</button>` : ''}
+          </span>
+          ${tieneDetalleDesplegable ? `<div id="det-rut-${casoSafe}" class="hidden" style="width:100%; margin-top:4px; padding:5px 7px; background:#f0fdf4; border:1px dashed #6ee7b7; border-radius:7px; display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
+            <span style="font-size:10px; font-weight:800; color:#047857;">Unidades por contrato (Rutero):</span> ${detalleListaHtml}
+          </div>` : ''}`;
+      }
+
+      if (!htmlPqrContratos && !htmlRuteroInfo) return '';
+      return `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:4px; font-size:11px;">
+          ${htmlPqrContratos}
+          ${htmlRuteroInfo}
+        </div>`;
+    }
+
     function cardHtml(c, contexto, idx, metaOportunidad = null) {
       const esOportunidad = contexto === 'OPORTUNIDAD_TERRENO';
       const esTerreno = contexto === 'TERRENO' || esOportunidad;
@@ -9937,6 +10272,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             </div>
             <div class="sub-info"><strong>${sanitizarTexto(c['Nombre del contacto'])}</strong> ${tels.length ? '• 📱 ' + tels.map(x => `${sanitizarTexto(x.limpio)} (${x.tipo})`).join(' / ') : ''}</div>
             <div class="motivo-txt">${sanitizarTexto(c['Proceso'])} • ${sanitizarTexto(c['Motivo 2'])} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + sanitizarTexto(String(c['FECHA LIMITE RADICADO']).slice(0,10)) : ''}</div>
+            ${renderBloqueContratosYUnidades(c, infoBdCard, casoSafe)}
           </div>
 
           ${c['Fecha Cita'] ? `<div style="font-size:12px; font-weight:700; color:${esEjec ? '#312e81' : '#0369a1'};">🗓️ Fecha: ${sanitizarTexto(c['Fecha Cita'])} ${ventanaTexto ? '• ' + sanitizarTexto(ventanaTexto) : ''} ${c['Hora_Ejecucion'] ? '• ✓ Cierre: ' + sanitizarTexto(c['Hora_Ejecucion']) : ''}</div>` : ''}
@@ -10404,19 +10740,37 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
       const infoBdDrawer = obtenerInfoPredioDesdeBdClientes(current);
       const boxAlertMulti = document.getElementById('alertaMulticontratoBdDrawer');
       if (boxAlertMulti) {
-        if (infoBdDrawer && infoBdDrawer.alertaMulticontrato) {
-          boxAlertMulti.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div>
-                <strong>🚨 ALERTA BD CLIENTES: Este predio tiene ${infoBdDrawer.totalContratos} contratos</strong><br/>
-                <span style="font-size:11px;">Dir. Estandarizada base: <strong>${sanitizarTexto(infoBdDrawer.dirBase)}</strong><br/>
-                Contratos asociados: <strong>${sanitizarTexto(infoBdDrawer.contratos.join(', '))}</strong></span>
+        if (infoBdDrawer && infoBdDrawer.totalContratos > 0) {
+          const detStr = (infoBdDrawer.contratosRuteroDetalle || [])
+            .map(d => `${sanitizarTexto(d.contrato)} (${d.unidades} unid.)`)
+            .join(' • ');
+          if (infoBdDrawer.alertaMulticontrato) {
+            boxAlertMulti.style.background = '#fef2f2';
+            boxAlertMulti.style.borderColor = '#ef4444';
+            boxAlertMulti.style.color = '#991b1b';
+            boxAlertMulti.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <strong>🚨 ALERTA RUTERO: Este predio tiene ${infoBdDrawer.totalContratos} contrato(s) (${infoBdDrawer.totalUnidadesRutero} unid.)</strong><br/>
+                  <span style="font-size:11px;">Dir. Estandarizada: <strong>${sanitizarTexto(infoBdDrawer.dirEstandarizada || infoBdDrawer.dirBase)}</strong><br/>
+                  Detalle Rutero: <strong>${detStr}</strong></span>
+                </div>
+                <button type="button" onclick="aplicarMulticontratoDesdeBd('${sanitizarTexto(current['Caso'])}', ${infoBdDrawer.totalContratos})" class="btn b-dark" style="background:#dc2626; padding:6px 10px; font-size:11px;">
+                  ⚡ Ajustar a ${infoBdDrawer.totalContratos} Contratos
+                </button>
               </div>
-              <button type="button" onclick="aplicarMulticontratoDesdeBd('${sanitizarTexto(current['Caso'])}', ${infoBdDrawer.totalContratos})" class="btn b-dark" style="background:#dc2626; padding:6px 10px; font-size:11px;">
-                ⚡ Usar ${infoBdDrawer.totalContratos} Contratos
-              </button>
-            </div>
-          `;
+            `;
+          } else {
+            boxAlertMulti.style.background = '#ecfdf5';
+            boxAlertMulti.style.borderColor = '#6ee7b7';
+            boxAlertMulti.style.color = '#065f46';
+            boxAlertMulti.innerHTML = `
+              <div>
+                <strong>🗄️ Info Rutero: ${infoBdDrawer.totalContratos} contrato(s) • ${infoBdDrawer.totalUnidadesRutero} unidad(es)</strong><br/>
+                <span style="font-size:11px;">${detStr}</span>
+              </div>
+            `;
+          }
           boxAlertMulti.classList.remove('hidden');
         } else {
           boxAlertMulti.classList.add('hidden');
@@ -10743,8 +11097,13 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
       reader.onload = async (e) => {
         const wb = XLSX.read(e.target.result, { type: 'binary' });
         const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-        const existentes = new Set(casos.map(c => String(c['Caso']).trim()));
+        const mapaExistentes = {};
+        casos.forEach(c => { mapaExistentes[String(c['Caso']).trim()] = c; });
         const nuevos = [];
+        const actualizadosCoords = [];
+        let conCoordCeldaCount = 0;
+        let conCoordDirEstCount = 0;
+        let sinCoordCount = 0;
 
         const limpiarCelda = (val) => String(val || '').replace(/^[=+\-@]+/, '').replace(/[<>]/g, '').trim();
 
@@ -10753,9 +11112,53 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
           Object.keys(raw).forEach(k => { r[k.trim()] = raw[k]; });
 
           const id = limpiarCelda(r['Caso']).replace(/\D/g, '');
-          if (!id || existentes.has(id)) return;
-          existentes.add(id);
+          if (!id) return;
 
+          const dirFila = limpiarCelda(r['Dirección'] || r['DIRECCION']);
+          const dirEstFila = limpiarCelda(r['DIRECCION ESTANDARIZADA'] || r['Dirección Estandarizada'] || '');
+          const barrioFila = limpiarCelda(r['Barrio'] || r['BARRIO']);
+          const contratoFila = limpiarCelda(r['Contrato'] || r['CONTRATO']);
+
+          // 1. Buscar coordenada directamente en la celda de esta fila del Excel
+          let coordsFinal = extraerCoordenadaDeFilaExcel(r);
+          let origenCoord = '';
+          if (coordsFinal) {
+            origenCoord = 'CELDA';
+            conCoordCeldaCount++;
+          } else {
+            // 2. Si la celda no tiene coordenada, buscar por Dirección Estandarizada / Contrato en BD Rutero
+            const infoBd = obtenerInfoPredioDesdeBdClientes({
+              'Contrato': contratoFila,
+              'Dirección': dirEstFila || dirFila,
+              'Barrio': barrioFila
+            });
+            if (infoBd && infoBd.coords) {
+              coordsFinal = infoBd.coords;
+              origenCoord = 'DIR_EST';
+              conCoordDirEstCount++;
+            } else {
+              sinCoordCount++;
+            }
+          }
+
+          const selloGps = coordsFinal ? `[GPS:${Number(coordsFinal[0]).toFixed(6)},${Number(coordsFinal[1]).toFixed(6)}]` : '';
+
+          // Si el caso YA existía y el Excel trae coordenada en celda (o por dirección estandarizada), actualizar su coordenada
+          if (mapaExistentes[id]) {
+            const cExist = mapaExistentes[id];
+            if (coordsFinal) {
+              const prevObs = String(cExist['Observacion'] || '');
+              if (!prevObs.includes(selloGps)) {
+                const baseLimpia = limpiarObservacionVisible(prevObs);
+                cExist['Observacion'] = baseLimpia ? `${baseLimpia} ${selloGps}` : selloGps;
+                coordsCasosMapa[id] = coordsFinal;
+                actualizadosCoords.push(cExist);
+              }
+            }
+            return;
+          }
+
+          mapaExistentes[id] = true;
           const comuna = limpiarCelda(r['Comuna']);
           const gestorExcel = limpiarCelda(r['Funcionario Asignado']).toUpperCase();
           const gestor = gestorExcel || (['11', '12', '13'].includes(comuna) ? 'JUAN CAMILO MORA RENGIFO' : 'JEFERSON TOLOZA TOLOZA');
@@ -10770,10 +11173,10 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
             limpiarCelda(r['Motivo 2']),
             limpiarCelda(r['Nombre del contacto']),
             limpiarCelda(r['Teléfono móvil']),
-            limpiarCelda(r['Dirección']),
-            limpiarCelda(r['Barrio']),
+            dirFila,
+            barrioFila,
             comuna,
-            limpiarCelda(r['Contrato']),
+            contratoFila,
             limpiarCelda(r['Correo']),
             limpiarCelda(r['Descripción']),
             limpiarCelda(r['Proceso']) || 'PQR',
@@ -10782,16 +11185,16 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
             r['Dias restantes RECIBIDO'] || '',
             limpiarCelda(r['ALERTA PROGRAMACION']),
             gestor,
-            '', '', '', 99, 'Por Llamar', '', 0, '', '', '', nContratos
+            '', '', '', 99, 'Por Llamar', selloGps, 0, '', '', '', nContratos
           ]);
         });
 
-        if (nuevos.length === 0) {
-          msg.innerHTML = '<span style="color:#d97706; font-weight:700;">No hay casos nuevos en el archivo (ya están cargados o el archivo está vacío).</span>';
+        if (nuevos.length === 0 && actualizadosCoords.length === 0) {
+          msg.innerHTML = `<span style="color:#d97706; font-weight:700;">No hay casos nuevos ni coordenadas nuevas para actualizar en el archivo.</span>`;
           return;
         }
 
-        // Insertar inmediatamente en memoria local para poder trabajar offline desde la Web al instante
+        // Insertar casos nuevos en memoria local con su sello GPS de celda / dirección estandarizada
         nuevos.forEach(f => {
           casos.push({
             'Caso': f[0],
@@ -10815,12 +11218,33 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
             'Hora Cita': '',
             'Orden Ruta': 99,
             'Estado Gestion': 'Por Llamar',
-            'Observacion': '',
+            'Observacion': f[22] || '',
             'Intentos_Llamada': 0,
             'Multicontrato': f[27] || 1,
             _pendienteSync: esCargaOffline
           });
         });
+
+        // Sincronizar coordenadas actualizadas de casos que ya existían
+        if (!esCargaOffline && actualizadosCoords.length > 0) {
+          for (const cAct of actualizadosCoords) {
+            fetch(API_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                accion: 'ACTUALIZAR',
+                Caso: cAct['Caso'],
+                'Funcionario Asignado': cAct['Funcionario Asignado'],
+                'Fecha Cita': cAct['Fecha Cita'] || '',
+                'Hora Cita': cAct['Hora Cita'] || '',
+                'Estado Gestion': cAct['Estado Gestion'] || 'Por Llamar',
+                'Orden Ruta': cAct['Orden Ruta'] || '',
+                'Observacion': cAct['Observacion']
+              })
+            }).catch(() => {});
+          }
+        }
         const ord = [...casos].sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
         ord.forEach((x, i) => x._seq = i + 1);
         guardarCacheLocalCasos();
@@ -10831,7 +11255,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
           msg.innerHTML = `<span style="color:#b45309; font-weight:700;">📴 Sin internet: ${nuevos.length} casos cargados en tu navegador. Ya puedes gestionarlos y se subirán a Google Sheets al volver la señal.</span>`;
         } else {
           await enviarPayloadConRespaldoOffline({ accion: 'CARGAR_NUEVOS', filas: nuevos }, null);
-          msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} casos nuevos cargados y blindados correctamente.</span>`;
+          msg.innerHTML = `<span style="color:#059669; font-weight:700;">✅ ${nuevos.length} caso(s) nuevo(s) y ${actualizadosCoords.length} coordenada(s) actualizada(s).<br/>📍 Con coordenada en celda: <strong>${conCoordCeldaCount}</strong> • Por Dirección Estandarizada: <strong>${conCoordDirEstCount}</strong> • ⚠️ Sin coordenada: <strong>${sinCoordCount}</strong></span>`;
           setTimeout(() => cargarDatos(false), 1500);
         }
       };
@@ -12905,7 +13329,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v130=" + Date.now());
+      window.location.replace(window.location.pathname + "?v133=" + Date.now());
     }
   
 
