@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v129)
+          🔄 Actualizar App (v130)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -7584,12 +7584,13 @@ Nota rápida (opcional):`,
           const rawHE = p['Hora_Ejecucion'] || p['Hora Ejecucion'] || '';
           const horaEjec = rawHE ? sanitizarTexto(parseHora(rawHE)) : (p['Hora Cita'] ? sanitizarTexto(parseHora(p['Hora Cita'])) : '--:--');
 
+          const cerradoEsc = esCierreEnEscritorio(p);
           const iconoVerde = L.divIcon({
             className: '',
-            html: `<div class="pin-ruta-wrap" style="width:82px; height:56px;" title="Ejecución #${ordenRealEjec} • Cerrada a las ${horaEjec}">
-                     <div class="pin-hora-badge" style="background:#312e81; border:1.5px solid #fff; color:#fff; font-size:10px; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.3);">${horaEjec}</div>
-                     <div class="pin-check-verde">
-                       <span style="color:#4f46e5; font-size:14px;">✔</span>
+            html: `<div class="pin-ruta-wrap" style="width:82px; height:56px;" title="${cerradoEsc ? 'Cerrado en Escritorio' : 'Ejecución'} #${ordenRealEjec} • ${horaEjec}">
+                     <div class="pin-hora-badge" style="background:${cerradoEsc ? '#1e1b4b' : '#312e81'}; border:1.5px solid #fff; color:#fff; font-size:10px; font-weight:800; box-shadow:0 2px 6px rgba(0,0,0,0.3);">${cerradoEsc ? '🖥️ ' : ''}${horaEjec}</div>
+                     <div class="pin-check-verde" style="${cerradoEsc ? 'border-color:#0284c7; background:#f0f9ff;' : ''}">
+                       <span style="color:${cerradoEsc ? '#0284c7' : '#4f46e5'}; font-size:14px;">✔</span>
                        <strong style="color:#0f172a; font-size:17px; font-weight:900; line-height:1;">${ordenRealEjec}</strong>
                      </div>
                    </div>`,
@@ -8854,7 +8855,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const ejecEscritorioTodas = todasEjec.filter(c => esCierreEnEscritorio(c));
       const ejecFiltradas = !fEjec
         ? []
-        : ejecTerrenoTodas
+        : todasEjec
             .filter(c => c['Fecha Cita'] === fEjec)
             .sort((a, b) => {
               const heA = parseHora(a['Hora_Ejecucion'] || a['Hora Ejecucion'] || '') || '99:99';
@@ -10264,12 +10265,29 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
 
       const ahora = new Date().toTimeString().slice(0, 5);
       const hoy = obtenerFechaLocalISO(0);
+      const fechaRutaActual = document.getElementById('fechaRuta') ? document.getElementById('fechaRuta').value : '';
+      const fechaMantener = c['Fecha Cita'] || fechaRutaActual || hoy;
+      obs = adjuntarSelloGpsEnObservacion(obs, c);
+
+      // Mantener visible en el mapa y en la lista de ruta el caso recién marcado como Ejecutado
+      const inpExec = document.getElementById('fechaEjecutadas');
+      if (inpExec) {
+        inpExec.value = fechaMantener;
+        modoFiltroEjecutadas = 'CUSTOM';
+        mostrarEjecEnMapa = true;
+        const btnLimpiar = document.getElementById('btnLimpiarExec');
+        const btnHoy = document.getElementById('btnExecHoy');
+        if (btnLimpiar) btnLimpiar.classList.remove('hidden');
+        if (btnHoy) btnHoy.classList.toggle('active', fechaMantener === hoy);
+        actualizarBotonToggleExec();
+      }
+
       const payload = {
         accion: 'ACTUALIZAR',
         Caso: c['Caso'],
         'Funcionario Asignado': c['Funcionario Asignado'],
-        'Fecha Cita': hoy,
-        'Hora Cita': c['Hora Cita'],
+        'Fecha Cita': fechaMantener,
+        'Hora Cita': c['Hora Cita'] || ahora,
         'Estado Gestion': 'Ejecutado',
         'Orden Ruta': c['Orden Ruta'] || '',
         'Observacion': obs,
@@ -10280,9 +10298,9 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
 
       const res = await enviarPayloadConRespaldoOffline(payload, c);
       if (res.offline) {
-        setSync('warn', `📴 Ejecución Caso #${c['Caso']} guardada localmente (se subirá al volver señal)`);
+        setSync('warn', `📴 Ejecución Caso #${c['Caso']} guardada localmente (visible en mapa y ruta)`);
       } else {
-        setSync('ok', `✓ Caso #${c['Caso']} ejecutado hoy a las ${ahora} • ${selloFeedback}`);
+        setSync('ok', `✓ Caso #${c['Caso']} ejecutado (${fechaMantener} ${ahora}) • Visible en mapa y ruta`);
       }
     }
 
@@ -12887,7 +12905,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v129=" + Date.now());
+      window.location.replace(window.location.pathname + "?v130=" + Date.now());
     }
   
 
