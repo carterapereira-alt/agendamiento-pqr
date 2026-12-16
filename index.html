@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v133)
+          🔄 Actualizar App (v134)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -7803,13 +7803,16 @@ Nota rápida (opcional):`,
           iconAnchor: [32, 35]
         });
 
+        const infoBdPopAct = obtenerInfoPredioDesdeBdClientes(p);
+        const contratosHtmlPopAct = renderBloqueContratosYUnidades(p, infoBdPopAct, casoSafe, 'map_act');
         const popupHtml = `
-          <div style="font-family:Inter,sans-serif; min-width:225px;">
+          <div style="font-family:Inter,sans-serif; min-width:235px;">
             <span style="background:${pinColor}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">👤 ${nombreCorto}</span>
             ${distFmt ? `<span style="background:#f1f5f9; color:#0f172a; padding:2px 7px; border-radius:99px; font-size:10.5px; font-weight:800; margin-left:4px;">${distFmt.texto}</span>` : ''}<br/>
             <strong style="color:${pinColor}; display:inline-block; margin-top:4px;">Parada #${numParadaGestor} ${ventana ? '• ⏰ ' + ventana : ''}</strong><br/>
             <strong>#${casoSafe}</strong> - ${sanitizarTexto(p['Nombre del contacto'])} ${nCont > 1 ? `<strong>(${nCont} contratos)</strong>` : ''}<br/>
             <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
+            ${contratosHtmlPopAct}
             <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
               <a href="${(() => { const ib = obtenerInfoPredioDesdeBdClientes(p); return (ib && ib.coords) ? `https://www.google.com/maps/search/?api=1&query=${ib.coords[0]},${ib.coords[1]}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(((ib && ib.dirEstandarizada) ? ib.dirEstandarizada : p['Dirección']) + ', ' + ((ib && ib.barrio) ? ib.barrio : p['Barrio']) + ', Cali, Colombia')}`; })()}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 8px; border-radius:6px; text-decoration:none; font-size:11px; font-weight:700;">🗺️ Ir</a>
               <button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" style="background:#0f172a; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">✏️ Modificar</button>
@@ -7863,14 +7866,17 @@ Nota rápida (opcional):`,
           });
 
           const casoEjecSafe = sanitizarTexto(p['Caso']);
+          const infoBdPopEjec = obtenerInfoPredioDesdeBdClientes(p);
+          const contratosHtmlPopEjec = renderBloqueContratosYUnidades(p, infoBdPopEjec, casoEjecSafe, 'map_ejec');
           const popupHtml = `
-            <div style="font-family:Inter,sans-serif; min-width:215px;">
+            <div style="font-family:Inter,sans-serif; min-width:225px;">
               <span style="background:#4f46e5; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">✔ EJECUCIÓN #${ordenRealEjec} (${nombreCorto})</span><br/>
               <div style="margin-top:5px; padding:4px 8px; background:#eef2ff; border:1px solid #c7d2fe; border-radius:6px; color:#312e81; font-size:13px; font-weight:900;">
                 📋 Caso #${casoEjecSafe}
               </div>
               <strong style="display:inline-block; margin-top:4px;">${sanitizarTexto(p['Nombre del contacto'])}</strong><br/>
               <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
+              ${contratosHtmlPopEjec}
               <span style="font-size:11px; color:#475569;">📅 Fecha: ${sanitizarTexto(p['Fecha Cita'])} ${horaEjec ? '• ⏱️ Cierre real: <strong>' + horaEjec + '</strong>' : ''}</span>
               <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
                 <button onclick="verCasoDesdeMapa('${casoEjecSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; width:100%;">🔎 Ver Caso Completo</button>
@@ -7905,11 +7911,14 @@ Nota rápida (opcional):`,
             iconAnchor: [39, 36]
           });
 
+          const infoBdPopDes = obtenerInfoPredioDesdeBdClientes(p);
+          const contratosHtmlPopDes = renderBloqueContratosYUnidades(p, infoBdPopDes, casoSafe, 'map_des');
           const popupDesiste = `
-            <div style="font-family:Inter,sans-serif; min-width:205px;">
+            <div style="font-family:Inter,sans-serif; min-width:215px;">
               <span style="background:#dc2626; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">✖ CLIENTE DESISTE (${nombreCorto})</span><br/>
               <strong style="display:inline-block; margin-top:4px; color:#991b1b;">#${casoSafe}</strong> - ${sanitizarTexto(p['Nombre del contacto'])}<br/>
               <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
+              ${contratosHtmlPopDes}
               <span style="font-size:11px; color:#991b1b; font-weight:700;">🚫 Veolia informó desistimiento del proceso. No gestionar.</span>
             </div>
           `;
@@ -8024,13 +8033,16 @@ Nota rápida (opcional):`,
             iconAnchor: [37, 36]
           });
 
+          const infoBdPopOpor = obtenerInfoPredioDesdeBdClientes(p);
+          const contratosHtmlPopOpor = renderBloqueContratosYUnidades(p, infoBdPopOpor, casoSafe, 'map_opor');
           const popupOpor = `
-            <div style="font-family:Inter,sans-serif; min-width:235px;">
+            <div style="font-family:Inter,sans-serif; min-width:240px;">
               <span style="background:${op.esCriticoAns ? '#dc2626' : '#f59e0b'}; color:${op.esCriticoAns ? '#fff' : '#0f172a'}; padding:2px 8px; border-radius:99px; font-size:10px; font-weight:900;">${op.etiquetaNivel}</span>
               ${op.casosMismoEdificio > 1 ? `<span style="background:#f3e8ff; color:#6b21a8; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:800; margin-left:3px;">🏢 ${op.casosMismoEdificio} en edificio</span>` : ''}<br/>
               <strong style="display:inline-block; margin-top:4px; color:#b45309;">Caso #${casoSafe} • ${op.durMin} min</strong><br/>
               <strong>${sanitizarTexto(p['Nombre del contacto'])}</strong><br/>
               <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
+              ${contratosHtmlPopOpor}
               <span style="font-size:11px; color:#475569;">📋 ${sanitizarTexto(p['Motivo 2'] || p['Proceso'] || '')}</span><br/>
               <div style="margin-top:7px; display:flex; gap:4px; flex-wrap:wrap;">
                 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p['Dirección'] + ', ' + p['Barrio'] + ', Cali, Colombia')}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 7px; border-radius:6px; text-decoration:none; font-size:10.5px; font-weight:700;">🗺️ Ir</a>
@@ -10074,7 +10086,8 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       return encodeURIComponent(texto);
     }
 
-    function renderBloqueContratosYUnidades(c, infoBdCard, casoSafe) {
+    function renderBloqueContratosYUnidades(c, infoBdCard, casoSafe, sufijoId = 'card') {
+      const uid = `${sufijoId}_${casoSafe}`;
       const listaPqr = obtenerListaContratosCaso(c);
       const mapUnidPorContrato = {};
       if (infoBdCard) {
@@ -10086,21 +10099,21 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         });
       }
 
-      // 1. Contratos enviados en la base PQR (Contrato + Multicontrato) con sus unidades si están en el rutero
+      // 1. Casilla de Contratos enviados en la base PQR (Contrato + Multicontrato) con unidades por contrato
       let htmlPqrContratos = '';
       if (listaPqr.length > 0) {
         const formatItemPqr = (ct) => {
           const canon = ct.replace(/^0+/, '') || ct;
           const u = mapUnidPorContrato[canon];
           return u !== undefined
-            ? `<span style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:1px 6px; border-radius:5px; font-weight:800;">${sanitizarTexto(ct)} <span style="color:#0369a1; font-weight:700;">(${u}u)</span></span>`
-            : `<span style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:1px 6px; border-radius:5px; font-weight:800;">${sanitizarTexto(ct)}</span>`;
+            ? `<span style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:1px 6px; border-radius:5px; font-weight:800;">${sanitizarTexto(ct)} <span style="color:#0369a1; font-weight:700;">(${u} unid.)</span></span>`
+            : `<span style="background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; padding:1px 6px; border-radius:5px; font-weight:800;">${sanitizarTexto(ct)}</span>`;
         };
 
         if (listaPqr.length <= 4) {
           htmlPqrContratos = `
             <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap;">
-              <span style="color:#475569; font-weight:700;">📄 ${listaPqr.length > 1 ? `Contratos PQR (${listaPqr.length}):` : 'Contrato:'}</span>
+              <span style="color:#334155; font-weight:800;">📄 ${listaPqr.length > 1 ? `Contratos (${listaPqr.length}):` : 'Contrato:'}</span>
               ${listaPqr.map(formatItemPqr).join('')}
             </span>`;
         } else {
@@ -10108,37 +10121,35 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           const restantes = listaPqr.slice(3).map(formatItemPqr).join('');
           htmlPqrContratos = `
             <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap;">
-              <span style="color:#475569; font-weight:700;">📄 Contratos PQR (${listaPqr.length}):</span>
+              <span style="color:#334155; font-weight:800;">📄 Contratos (${listaPqr.length}):</span>
               ${primeros}
-              <span id="extra-pqr-${casoSafe}" class="hidden" style="display:inline-flex; gap:4px; flex-wrap:wrap;">${restantes}</span>
-              <button type="button" onclick="event.stopPropagation(); const el=document.getElementById('extra-pqr-${casoSafe}'); if(el){ el.classList.toggle('hidden'); this.textContent = el.classList.contains('hidden') ? '+${listaPqr.length - 3} más' : 'Ocultar'; }" style="background:#e2e8f0; color:#0f172a; border:none; border-radius:5px; padding:1px 6px; font-size:10px; font-weight:800; cursor:pointer;">+${listaPqr.length - 3} más</button>
+              <span id="extra-pqr-${uid}" class="hidden" style="display:inline-flex; gap:4px; flex-wrap:wrap;">${restantes}</span>
+              <button type="button" onclick="event.stopPropagation(); const el=document.getElementById('extra-pqr-${uid}'); if(el){ el.classList.toggle('hidden'); this.textContent = el.classList.contains('hidden') ? '+${listaPqr.length - 3} más' : 'Ocultar'; }" style="background:#e2e8f0; color:#0f172a; border:none; border-radius:5px; padding:1px 6px; font-size:10px; font-weight:800; cursor:pointer;">+${listaPqr.length - 3} más</button>
             </span>`;
         }
       }
 
-      // 2. Resumen del Rutero (203k): Cantidad de contratos en ese predio + Unidades por cada contrato (desplegable limpio)
+      // 2. Casilla del Rutero (203k): Cantidad de contratos en predio + Unidades por cada contrato siempre visibles
       let htmlRuteroInfo = '';
       if (infoBdCard && infoBdCard.totalContratos > 0) {
         const detRut = infoBdCard.contratosRuteroDetalle || [];
         const totUnid = infoBdCard.totalUnidadesRutero || detRut.reduce((s, x) => s + (x.unidades || 1), 0);
-        const tieneDetalleDesplegable = detRut.length > 1 || (detRut.length === 1 && detRut[0].unidades > 1);
-        const detalleListaHtml = detRut.map(d =>
-          `<span style="background:#ffffff; border:1px solid #a7f3d0; color:#065f46; padding:1px 6px; border-radius:5px; font-size:10.5px; font-weight:700;">Cont. <strong>${sanitizarTexto(d.contrato)}</strong>: ${d.unidades} unid.</span>`
-        ).join(' ');
+        const visiblesRut = detRut.slice(0, 4);
+        const ocultosRut = detRut.slice(4);
+        const fmtRutItem = (d) =>
+          `<span style="background:#ffffff; border:1px solid #86efac; color:#065f46; padding:1px 5px; border-radius:5px; font-size:10.5px; font-weight:800;">${sanitizarTexto(d.contrato)}: ${d.unidades}u</span>`;
 
         htmlRuteroInfo = `
-          <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; padding:1px 7px; border-radius:6px; font-weight:800;">
-            🗄️ Rutero: ${infoBdCard.totalContratos} cont. • ${totUnid} unid.
-            ${tieneDetalleDesplegable ? `<button type="button" onclick="event.stopPropagation(); const box=document.getElementById('det-rut-${casoSafe}'); if(box) box.classList.toggle('hidden');" style="background:#059669; color:#fff; border:none; border-radius:4px; padding:0 5px; font-size:9.5px; font-weight:800; cursor:pointer; margin-left:2px;" title="Ver unidades por cada contrato del rutero">▾</button>` : ''}
-          </span>
-          ${tieneDetalleDesplegable ? `<div id="det-rut-${casoSafe}" class="hidden" style="width:100%; margin-top:4px; padding:5px 7px; background:#f0fdf4; border:1px dashed #6ee7b7; border-radius:7px; display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
-            <span style="font-size:10px; font-weight:800; color:#047857;">Unidades por contrato (Rutero):</span> ${detalleListaHtml}
-          </div>` : ''}`;
+          <span style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; padding:2px 7px; border-radius:6px; font-weight:800;">
+            🗄️ Rutero: ${infoBdCard.totalContratos} cont. (${totUnid} unid.)
+            ${detRut.length > 0 ? `<span style="color:#047857;">→</span> ${visiblesRut.map(fmtRutItem).join('')}` : ''}
+            ${ocultosRut.length > 0 ? `<span id="det-rut-${uid}" class="hidden" style="display:inline-flex; gap:4px; flex-wrap:wrap;">${ocultosRut.map(fmtRutItem).join('')}</span><button type="button" onclick="event.stopPropagation(); const box=document.getElementById('det-rut-${uid}'); if(box){ box.classList.toggle('hidden'); this.textContent = box.classList.contains('hidden') ? '+${ocultosRut.length}' : '−'; }" style="background:#059669; color:#fff; border:none; border-radius:4px; padding:0 5px; font-size:9.5px; font-weight:800; cursor:pointer;">+${ocultosRut.length}</button>` : ''}
+          </span>`;
       }
 
       if (!htmlPqrContratos && !htmlRuteroInfo) return '';
       return `
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:4px; font-size:11px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:4px; font-size:11px;">
           ${htmlPqrContratos}
           ${htmlRuteroInfo}
         </div>`;
@@ -13329,7 +13340,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v133=" + Date.now());
+      window.location.replace(window.location.pathname + "?v134=" + Date.now());
     }
   
 
