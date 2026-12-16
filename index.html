@@ -1801,7 +1801,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v118)
+          🔄 Actualizar App (v119)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -5004,6 +5004,7 @@
       banner.textContent = '📍 Ruta operativa del día';
       if (watchIdGps !== null) navigator.geolocation.clearWatch(watchIdGps);
 
+      let ultimoPuntoEnviadoGps = null;
       watchIdGps = navigator.geolocation.watchPosition(
         (pos) => {
           document.getElementById('gpsRequiredOverlay').classList.add('hidden');
@@ -5013,17 +5014,33 @@
           miGpsLocal = { lat, lng, precision: acc };
 
           const gestorNombre = sesionActual.perfil;
-          const horaAhora = new Date().toTimeString().slice(0, 5);
+          const ahoraObj = new Date();
+          const fechaHoyISO = obtenerFechaLocalISO(0);
+          const horaAhora = `${String(ahoraObj.getHours()).padStart(2, '0')}:${String(ahoraObj.getMinutes()).padStart(2, '0')}`;
+          const hora12 = formatearHora12Colombia(ahoraObj.getHours(), ahoraObj.getMinutes());
+          const stampColombia = `${fechaHoyISO} ${horaAhora}`;
           const infoEstadoModulo = `${acc}m • ${moduloTrabajoActual}${ultimaActividadRutero ? ' (' + ultimaActividadRutero + ')' : ''}`;
-          gpsGestores[gestorNombre] = { gestor: gestorNombre, lat, lng, precision: infoEstadoModulo, actualizado: horaAhora };
+          const dirAprox = resolverDireccionGpsEnVivo(lat, lng);
 
+          gpsGestores[gestorNombre] = {
+            gestor: gestorNombre,
+            lat,
+            lng,
+            precision: infoEstadoModulo,
+            fecha: fechaHoyISO,
+            actualizado: stampColombia
+          };
 
-
-          banner.innerHTML = `📍 <strong>Mapa de ruta listo</strong> (${horaAhora})`;
+          banner.innerHTML = `🟢 <strong>GPS Activo (${hora12})</strong> • 📍 ${sanitizarTexto(dirAprox)} (±${acc}m)`;
 
           const ahoraMs = Date.now();
-          if (navigator.onLine && ahoraMs - ultimoEnvioGps > 30000) {
+          const distMovidaM = ultimoPuntoEnviadoGps
+            ? calcularDistanciaMetros(ultimoPuntoEnviadoGps.lat, ultimoPuntoEnviadoGps.lng, lat, lng)
+            : 999;
+
+          if (navigator.onLine && (ahoraMs - ultimoEnvioGps >= 15000 || distMovidaM >= 15)) {
             ultimoEnvioGps = ahoraMs;
+            ultimoPuntoEnviadoGps = { lat, lng };
             fetch(API_URL, {
               method: 'POST',
               mode: 'no-cors',
@@ -5033,7 +5050,8 @@
                 lat: lat,
                 lng: lng,
                 precision: infoEstadoModulo,
-                actualizado: horaAhora
+                fecha: "'" + fechaHoyISO,
+                actualizado: "'" + stampColombia
               })
             }).catch(() => {});
           }
@@ -5048,7 +5066,7 @@
           document.getElementById('gpsRequiredOverlay').classList.remove('hidden');
           banner.textContent = '📍 Activa la ubicación en tu teléfono para visualizar tu ruta en el mapa.';
         },
-        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+        { enableHighAccuracy: true, maximumAge: 4000, timeout: 12000 }
       );
     }
 
@@ -5242,7 +5260,10 @@
       if (!esGestorTerreno) return;
 
       const gestorNombre = sesionActual.perfil;
-      const horaAhora = new Date().toTimeString().slice(0, 5);
+      const ahoraObj = new Date();
+      const fechaHoyISO = obtenerFechaLocalISO(0);
+      const horaAhora = `${String(ahoraObj.getHours()).padStart(2, '0')}:${String(ahoraObj.getMinutes()).padStart(2, '0')}`;
+      const stampColombia = `${fechaHoyISO} ${horaAhora}`;
       const lat = miGpsLocal ? miGpsLocal.lat : (gpsGestores[gestorNombre] ? gpsGestores[gestorNombre].lat : null);
       const lng = miGpsLocal ? miGpsLocal.lng : (gpsGestores[gestorNombre] ? gpsGestores[gestorNombre].lng : null);
       const acc = miGpsLocal ? miGpsLocal.precision : 15;
@@ -5253,7 +5274,8 @@
           lat,
           lng,
           precision: `${acc}m • ${moduloTrabajoActual}${ultimaActividadRutero ? ' (' + ultimaActividadRutero + ')' : ''}`,
-          actualizado: horaAhora
+          fecha: fechaHoyISO,
+          actualizado: stampColombia
         };
         if (navigator.onLine) {
           fetch(API_URL, {
@@ -5265,7 +5287,8 @@
               lat,
               lng,
               precision: `${acc}m • ${moduloTrabajoActual}${ultimaActividadRutero ? ' (' + ultimaActividadRutero + ')' : ''}`,
-              actualizado: horaAhora
+              fecha: "'" + fechaHoyISO,
+              actualizado: "'" + stampColombia
             })
           }).catch(() => {});
         }
@@ -6981,29 +7004,60 @@ Nota rápida (opcional):`,
           iconAnchor: [17, 17]
         });
 
-        const esAuditoria = sesionActual && sesionActual.rol === 'AUDITORIA';
+        const puedeLimpiarGps = sesionActual && (sesionActual.rol === 'AUDITORIA' || sesionActual.rol === 'ESCRITORIO' || sesionActual.perfil === 'SUPERVISOR');
         const gKeySafe = sanitizarTexto(gKey);
         const precStr = String(g.precision || '');
+        const accMatch = precStr.match(/^(\d+m)/);
+        const accTxt = accMatch ? accMatch[1] : '';
         const enRutero = precStr.includes('GESTIONRUTERO');
+        const enNovedad = precStr.includes('NOVEDAD_GESTOR');
         const badgeModHtml = enRutero
-          ? `<span style="background:#059669; color:#fff; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:800; margin-left:4px;">🧭 GESTIONRUTERO</span>`
-          : `<span style="background:#0284c7; color:#fff; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:800; margin-left:4px;">📋 RUTA PQR</span>`;
+          ? `<span style="background:#059669; color:#fff; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:800; margin-left:4px;">🏛️ CATASTRAL</span>`
+          : (enNovedad
+              ? `<span style="background:#d97706; color:#fff; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:800; margin-left:4px;">📸 NOVEDAD</span>`
+              : `<span style="background:#0284c7; color:#fff; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:800; margin-left:4px;">📋 RUTA PQR</span>`);
         const detalleActMatch = precStr.match(/\(([^)]+)\)/);
         const detalleActHtml = detalleActMatch ? `<div style="margin-top:4px; font-size:11px; color:#065f46; background:#ecfdf5; padding:3px 6px; border-radius:6px; border:1px solid #a7f3d0;">📌 ${sanitizarTexto(detalleActMatch[1])}</div>` : '';
 
+        const infoTiempo = formatearFechaHoraColombiaGps(g.actualizado, g.fecha);
+        const dirUbicacionActual = resolverDireccionGpsEnVivo(g.lat, g.lng);
+
+        // Calcular próxima parada activa del gestor y distancia desde su moto
+        const proxParada = paradasActivas.find(pa => String(pa['Funcionario Asignado'] || '').toUpperCase().trim() === gKey);
+        let proxHtml = '';
+        if (proxParada) {
+          const pCoords = obtenerCoordsBaseRapido(proxParada);
+          const distProxM = pCoords ? calcularDistanciaMetros(Number(g.lat), Number(g.lng), pCoords[0], pCoords[1]) : null;
+          const distProxTxt = distProxM !== null ? (distProxM < 1000 ? `a ${distProxM} m` : `a ${(distProxM / 1000).toFixed(1)} km`) : '';
+          proxHtml = `<div style="margin-top:5px; padding:4px 7px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:7px; font-size:11px; color:#1e40af;">
+            🎯 <strong>Próxima cita:</strong> #${sanitizarTexto(proxParada['Caso'])} (${sanitizarTexto(proxParada['Hora Cita'] || '')}) ${distProxTxt ? '• <strong>' + distProxTxt + '</strong>' : ''}
+          </div>`;
+        }
+
+        const estadoVivoBadge = infoTiempo.esReciente
+          ? `<span style="background:#16a34a; color:#fff; padding:2px 8px; border-radius:99px; font-size:10px; font-weight:900;">🟢 EN VIVO</span>`
+          : `<span style="background:#d97706; color:#fff; padding:2px 8px; border-radius:99px; font-size:10px; font-weight:900;">🟡 ÚLTIMO REPORTE</span>`;
+
         const popupGps = `
-          <div style="font-family:Inter,sans-serif; min-width:210px;">
-            <span style="background:${colorMoto}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">📍 EN RUTA</span>${badgeModHtml}<br/>
-            <strong style="display:inline-block; margin-top:4px; font-size:13px;">${esGestorIndividual ? 'Tu punto en ruta' : nombreCorto}</strong><br/>
-            <span style="font-size:11.5px; color:#475569;">🕒 Actualizado: ${sanitizarTexto(g.actualizado || 'Ahora')}</span>
+          <div style="font-family:Inter,sans-serif; min-width:235px;">
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:3px;">
+              ${estadoVivoBadge}${badgeModHtml}
+            </div>
+            <strong style="display:inline-block; margin-top:5px; font-size:13.5px; color:#0f172a;">🛵 ${esGestorIndividual ? 'Tu ubicación actual' : nombreCorto}</strong><br/>
+            <div style="font-size:11.5px; color:#334155; margin-top:3px; line-height:1.35;">
+              📅 <strong>Fecha y hora:</strong> ${sanitizarTexto(infoTiempo.textoCompleto)}<br/>
+              📍 <strong>Ubicación:</strong> ${sanitizarTexto(dirUbicacionActual)} ${accTxt ? `<span style="color:#64748b;">(±${sanitizarTexto(accTxt)})</span>` : ''}
+            </div>
+            ${proxHtml}
             ${detalleActHtml}
-            ${esAuditoria ? `
-              <div style="margin-top:8px; padding-top:7px; border-top:1px solid #e2e8f0;">
-                <button type="button" onclick="retirarGpsUsuarioAuditoria('${gKeySafe}')" style="background:#dc2626; color:#fff; border:none; padding:5px 9px; border-radius:7px; font-size:11px; font-weight:800; cursor:pointer; width:100%;">
-                  🗑️ Quitar punto del mapa
+            <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
+              <a href="https://www.google.com/maps/search/?api=1&query=${Number(g.lat)},${Number(g.lng)}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 8px; border-radius:6px; text-decoration:none; font-size:11px; font-weight:700; flex:1; text-align:center;">🗺️ Ver en Maps</a>
+              ${puedeLimpiarGps ? `
+                <button type="button" onclick="retirarGpsUsuarioAuditoria('${gKeySafe}')" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">
+                  🗑️ Limpiar
                 </button>
-              </div>
-            ` : ''}
+              ` : ''}
+            </div>
           </div>
         `;
         L.marker(gCoords, { icon: iconoMoto, zIndexOffset: 1000 }).bindPopup(popupGps).addTo(capaMarcadores);
@@ -7530,17 +7584,48 @@ Nota rápida (opcional):`,
       }
     }
 
+    function formatearHora12Colombia(hh24, mm) {
+      const h = Number(hh24);
+      const m = String(mm).padStart(2, '0');
+      if (isNaN(h)) return '';
+      const ampm = h >= 12 ? 'p. m.' : 'a. m.';
+      const h12 = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+      return `${String(h12).padStart(2, '0')}:${m} ${ampm}`;
+    }
+
     function parseHora(v) {
       if (v === null || v === undefined || v === '') return '';
-      if (typeof v === 'number' && v >= 0 && v < 1) {
-        const totalMins = Math.round(v * 24 * 60);
-        const hh = Math.floor(totalMins / 60) % 24;
-        const mm = totalMins % 60;
-        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      if (typeof v === 'number') {
+        const frac = v >= 1 ? (v % 1) : v;
+        if (frac >= 0 && frac < 1 && v > 0) {
+          const totalMins = Math.round(frac * 24 * 60);
+          const hh = Math.floor(totalMins / 60) % 24;
+          const mm = totalMins % 60;
+          return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+        }
       }
-      const s = String(v).trim();
-      // Detectar formato 12h con AM/PM (ej: "5:30:00 p. m." o "05:30 PM")
-      const matchAmPm = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(a\.?\s*m\.?|p\.?\s*m\.?)/i);
+      const s = String(v).trim().replace(/^'+/, '');
+      if (!s) return '';
+
+      // 1. Si viene como cadena Date de JS de Google Sheets en 1899/1900:
+      // Ej: "Sat Dec 30 1899 03:29:44 GMT-0456 (hora estándar de Colombia)"
+      if (/\b(1899|1900)\b/.test(s)) {
+        const d1899 = new Date(s);
+        if (!isNaN(d1899)) {
+          // En 1899 Bogotá/Colombia usaba LMT GMT-04:56:16 (4 min de diferencia respecto a GMT-05:00)
+          const ajusteLmtMs = s.includes('GMT-0456') ? (4 * 60 * 1000) : 0;
+          const dCorr = new Date(d1899.getTime() + ajusteLmtMs);
+          if (s.includes('T') && s.endsWith('Z')) {
+            const offsetSheetHoras = 8;
+            const dc = new Date(d1899.getTime() - (offsetSheetHoras * 60 * 60 * 1000));
+            return `${String(dc.getUTCHours()).padStart(2, '0')}:${String(dc.getUTCMinutes()).padStart(2, '0')}`;
+          }
+          return `${String(dCorr.getHours()).padStart(2, '0')}:${String(dCorr.getMinutes()).padStart(2, '0')}`;
+        }
+      }
+
+      // 2. Detectar formato 12h con AM/PM (ej: "5:30:00 p. m." o "05:30 PM")
+      const matchAmPm = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(a\.?\s*m\.?|p\.?\s*m\.?)/i);
       if (matchAmPm) {
         let hh = parseInt(matchAmPm[1], 10);
         const mm = matchAmPm[2];
@@ -7549,14 +7634,23 @@ Nota rápida (opcional):`,
         if (!esPm && hh === 12) hh = 0;
         return `${String(hh).padStart(2, '0')}:${mm}`;
       }
+
+      // 3. Fecha + Hora (ej: "2026-12-16 08:29:15" o "16/12/2026 08:29")
+      const matchFechaHora = s.match(/(?:\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})[T\s]+(\d{1,2}):(\d{2})/);
+      if (matchFechaHora && !s.endsWith('Z')) {
+        return `${matchFechaHora[1].padStart(2, '0')}:${matchFechaHora[2]}`;
+      }
+
+      // 4. Hora directa al inicio ("08:29" o "08:29:44")
       const matchDirecto = s.match(/^(\d{1,2}):(\d{2})/);
       if (matchDirecto) {
         return `${matchDirecto[1].padStart(2, '0')}:${matchDirecto[2]}`;
       }
+
+      // 5. ISO con zona horaria UTC
       if (s.includes('T')) {
         const d = new Date(s);
         if (!isNaN(d)) {
-          // Google Sheets serializa horas como 1899-12-30 en zona horaria de la hoja (por defecto GMT-08:00 en hojas nuevas, causando +3h si se resta 5h)
           const offsetSheetHoras = (s.startsWith('1899-') || s.startsWith('1900-')) ? 8 : 5;
           const sheetMs = d.getTime() - (offsetSheetHoras * 60 * 60 * 1000);
           const dc = new Date(sheetMs);
@@ -7564,6 +7658,104 @@ Nota rápida (opcional):`,
         }
       }
       return s.slice(0, 5);
+    }
+
+    function formatearFechaHoraColombiaGps(rawActualizado, rawFecha) {
+      const hoyISO = obtenerFechaLocalISO(0);
+      const sRaw = String(rawActualizado || '').trim().replace(/^'+/, '');
+      let fechaISO = normalizarFechaCitaColombia(rawFecha || '');
+
+      // Si rawActualizado trae una fecha real (no 1899 ni 1900), extraerla
+      if (!fechaISO && sRaw && !/\b(1899|1900)\b/.test(sRaw)) {
+        const mIso = sRaw.match(/(\d{4}-\d{2}-\d{2})/);
+        const mLat = sRaw.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/);
+        if (mIso) fechaISO = normalizarFechaCitaColombia(mIso[1]);
+        else if (mLat) fechaISO = normalizarFechaCitaColombia(mLat[1]);
+      }
+      if (!fechaISO) fechaISO = hoyISO;
+
+      const hora24 = parseHora(sRaw);
+      let horaLegible = hora24 || 'Ahora';
+      let minsDesdeReporte = null;
+
+      if (hora24 && hora24.includes(':')) {
+        const [hh, mm] = hora24.split(':').map(Number);
+        horaLegible = formatearHora12Colombia(hh, mm);
+        if (fechaISO === hoyISO && !isNaN(hh) && !isNaN(mm)) {
+          const ahora = new Date();
+          const ahoraMins = ahora.getHours() * 60 + ahora.getMinutes();
+          const repMins = hh * 60 + mm;
+          const diff = ahoraMins - repMins;
+          if (diff >= -2 && diff <= 120) {
+            minsDesdeReporte = Math.max(0, diff);
+          }
+        }
+      }
+
+      const [yy, mo, da] = fechaISO.split('-');
+      const fechaCorta = (yy && mo && da) ? `${da}/${mo}/${yy}` : fechaISO;
+      const etiquetaDia = fechaISO === hoyISO ? `Hoy (${fechaCorta})` : fechaCorta;
+      const haceTxt = minsDesdeReporte !== null
+        ? (minsDesdeReporte === 0 ? ' · hace instantes' : ` · hace ${minsDesdeReporte} min`)
+        : '';
+
+      return {
+        fechaISO,
+        hora24,
+        horaLegible,
+        textoCompleto: `${etiquetaDia} · ${horaLegible}${haceTxt}`,
+        esReciente: fechaISO === hoyISO && (minsDesdeReporte === null || minsDesdeReporte <= 15),
+        minsDesdeReporte
+      };
+    }
+
+    function obtenerBarrioCercanoOffline(lat, lng) {
+      let mejorBarrio = 'Cali, Valle del Cauca';
+      let minD = Infinity;
+      Object.entries(COORD_BARRIOS_CALI).forEach(([bNombre, bCoords]) => {
+        if (Array.isArray(bCoords)) {
+          const d = calcularDistanciaMetros(lat, lng, bCoords[0], bCoords[1]);
+          if (d < minD) {
+            minD = d;
+            mejorBarrio = d < 900 ? `Sector ${bNombre} (~${d} m)` : `Cerca de ${bNombre}, Cali`;
+          }
+        }
+      });
+      return mejorBarrio;
+    }
+
+    const revGeoEnCursoGps = new Set();
+    async function resolverDireccionGpsEnVivo(lat, lng) {
+      const fLat = Number(lat);
+      const fLng = Number(lng);
+      if (isNaN(fLat) || isNaN(fLng)) return '';
+      const cacheKey = `${fLat.toFixed(4)}_${fLng.toFixed(4)}`;
+      if (typeof cacheReverseGeo !== 'undefined' && cacheReverseGeo[cacheKey]) {
+        return cacheReverseGeo[cacheKey];
+      }
+      if (navigator.onLine && !revGeoEnCursoGps.has(cacheKey)) {
+        revGeoEnCursoGps.add(cacheKey);
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${fLat}&lon=${fLng}&zoom=18&addressdetails=1`)
+          .then(r => r.json())
+          .then(data => {
+            if (data && data.address) {
+              const a = data.address;
+              const via = a.road || a.pedestrian || a.residential || '';
+              const num = a.house_number ? ` # ${a.house_number}` : '';
+              const barrio = a.neighbourhood || a.suburb || a.quarter || '';
+              const partes = [via + num, barrio, 'Cali'].map(x => x.trim()).filter(Boolean);
+              const dirTxt = partes.join(', ');
+              if (dirTxt && typeof cacheReverseGeo !== 'undefined') {
+                cacheReverseGeo[cacheKey] = dirTxt;
+                try { localStorage.setItem('gestionpqr_revgeo_v1', JSON.stringify(cacheReverseGeo)); } catch (e) {}
+                if (mapaUnificado) renderAll();
+              }
+            }
+          })
+          .catch(() => {})
+          .finally(() => revGeoEnCursoGps.delete(cacheKey));
+      }
+      return obtenerBarrioCercanoOffline(fLat, fLng);
     }
 
     function extraerTelefonos(raw) {
@@ -7810,7 +8002,7 @@ Nota rápida (opcional):`,
     }
 
     async function retirarGpsUsuarioAuditoria(gKey) {
-      if (!sesionActual || sesionActual.rol !== 'AUDITORIA') return;
+      if (!sesionActual || (sesionActual.rol !== 'AUDITORIA' && sesionActual.rol !== 'ESCRITORIO' && sesionActual.perfil !== 'SUPERVISOR')) return;
       const keyNorm = String(gKey || '').toUpperCase().trim();
       const gpsActual = gpsGestores[keyNorm];
       if (!gpsActual) return;
@@ -11342,7 +11534,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v118=" + Date.now());
+      window.location.replace(window.location.pathname + "?v119=" + Date.now());
     }
   
 
