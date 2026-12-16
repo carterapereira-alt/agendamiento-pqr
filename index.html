@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v124)
+          🔄 Actualizar App (v125)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -3760,9 +3760,9 @@
       </div>
 
       <div style="background:#f0f9ff; border:1.5px solid #7dd3fc; border-radius:12px; padding:11px; font-size:12px; color:#0c4a6e; margin-bottom:12px; line-height:1.45;">
-        <strong>¿Cómo trabaja esta Base de Datos?</strong><br/>
-        1. <strong>Coordenadas Exactas en Mapa:</strong> Si el predio tiene <code>GEOREFERENCIACION MAPS</code>, el pin se ubica allí; si no tiene coordenadas (<code>0</code>), usa automáticamente <code>DIRECCION ESTANDARIZADA</code> para ubicarlo en Google Maps y en el mapa.<br/>
-        2. <strong>Alerta de Multicontrato:</strong> Agrupa por dirección raíz (sin Piso 1/2, Apto 1/2, Local, Int) y te alerta cuando un caso (diferente a Desocupado) tiene más contratos en ese mismo predio.
+        <strong>☁️ Sincronización Automática con todo el Equipo (Sin que tus compañeros suban nada):</strong><br/>
+        1. <strong>Carga única en la nube:</strong> Al subir el Excel aquí, las coordenadas exactas (<code>GEOREFERENCIACION MAPS</code>), direcciones estandarizadas y multicontratos se suben automáticamente a Google Sheets y se descargan solos en los equipos de todos tus compañeros.<br/>
+        2. <strong>Respaldo cruzado con Gestión Catastral:</strong> Si un gestor descargó la Base Maestra Catastral en su celular, también toma esas coordenadas automáticamente.
       </div>
 
       <div id="estadoActualBdClientes" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:9px 12px; font-size:12px; font-weight:700; margin-bottom:12px;">
@@ -3772,7 +3772,8 @@
       <input type="file" id="inpFileBdClientes" accept=".xlsx,.xls,.csv" onchange="procesarArchivoBdClientes(event)" style="width:100%; font-size:12.5px;" />
       <div id="msgProgresoBdClientes" style="margin-top:10px; font-size:12px; font-weight:700; color:#0369a1;"></div>
 
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:14px;">
+        <button type="button" onclick="descargarBdClientesDesdeNube(true)" class="btn b-map" style="font-size:12px;">☁️ Sincronizar BD desde la Nube</button>
         <button onclick="document.getElementById('modalBdClientes').classList.add('hidden')" class="btn b-call">Cerrar</button>
       </div>
     </div>
@@ -6179,14 +6180,237 @@
           });
 
           actualizarBadgesBdClientes();
-          msg.innerHTML = `✅ <strong>¡BD Actualizada con éxito!</strong> ${rows.length.toLocaleString('es-CO')} filas procesadas (${conCoordsCount.toLocaleString('es-CO')} con coordenadas exactas de medidor y ${(rows.length - conCoordsCount).toLocaleString('es-CO')} geolocalizadas por <code>DIRECCION ESTANDARIZADA</code>).`;
-          setSync('ok', `🗄️ BD Clientes actualizada (${rows.length.toLocaleString('es-CO')} registros)`);
+          msg.innerHTML = `✅ <strong>¡BD Local Actualizada!</strong> ${rows.length.toLocaleString('es-CO')} filas procesadas (${conCoordsCount.toLocaleString('es-CO')} con coordenadas). ⏳ Compartiendo coordenadas en la nube con todo el equipo...`;
+          setSync('warn', `☁️ Subiendo coordenadas de BD Clientes a la nube para todo el equipo...`);
           renderAll();
+          await subirBdClientesCompartidaANube(byContrato, byPredioBase, msg);
         } catch (err) {
           msg.textContent = '❌ Error leyendo el archivo Excel: ' + err.message;
         }
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    let bdClientesNubeSincronizada = false;
+
+    async function subirBdClientesCompartidaANube(byContrato, byPredioBase, msgEl) {
+      if (!navigator.onLine) {
+        if (msgEl) msgEl.innerHTML += '<br/>📴 Sin conexión: se guardó localmente en este equipo.';
+        return;
+      }
+
+      // Construir lista compacta priorizando: 1) todos los contratos/direcciones de los casos PQR cargados, 2) predios con coordenadas exactas
+      const registrosCompactos = [];
+      const agregados = new Set();
+
+      casos.forEach(c => {
+        const cont = String(c['Contrato'] || '').split(/[-/,;\s]+/)[0].trim();
+        const reg = cont ? byContrato[cont] : null;
+        const dirBase = reg ? reg.predioBaseKey : normalizarDireccionBasePredio(c['Dirección'] || '');
+        const grp = dirBase ? byPredioBase[dirBase] : null;
+        const coords = (reg && reg.coords) ? reg.coords : (grp && grp.coords ? grp.coords : null);
+        const dirEst = (reg && reg.dirEst) ? reg.dirEst : (grp ? grp.dirEstEjemplo : (c['Dirección'] || ''));
+        const barrio = (reg && reg.barrio) ? reg.barrio : (grp ? grp.barrio : (c['Barrio'] || ''));
+        const totalCont = grp ? grp.contratos.length : 1;
+        const keyUnica = cont || dirBase;
+        if (keyUnica && !agregados.has(keyUnica)) {
+          agregados.add(keyUnica);
+          registrosCompactos.push({
+            k: cont,
+            b: dirBase,
+            d: dirEst,
+            r: barrio,
+            c: coords ? `${coords[0]},${coords[1]}` : '',
+            n: totalCont
+          });
+        }
+      });
+
+      // Completar hasta 4,000 predios con coordenadas exactas de la base para cubrir futuros cargues de Excel PQR
+      for (const [bKey, grp] of Object.entries(byPredioBase)) {
+        if (registrosCompactos.length >= 4000) break;
+        if (!grp || !grp.coords) continue;
+        const primerCont = (grp.contratos && grp.contratos[0]) ? grp.contratos[0] : '';
+        const keyUnica = primerCont || bKey;
+        if (keyUnica && !agregados.has(keyUnica)) {
+          agregados.add(keyUnica);
+          registrosCompactos.push({
+            k: primerCont,
+            b: bKey,
+            d: grp.dirEstEjemplo || bKey,
+            r: grp.barrio || '',
+            c: `${grp.coords[0]},${grp.coords[1]}`,
+            n: grp.contratos ? grp.contratos.length : 1
+          });
+        }
+      }
+
+      if (!registrosCompactos.length) return;
+
+      const CHUNK = 800;
+      const totalLotes = Math.ceil(registrosCompactos.length / CHUNK);
+      try {
+        for (let i = 0; i < totalLotes; i++) {
+          const lote = registrosCompactos.slice(i * CHUNK, (i + 1) * CHUNK);
+          if (msgEl) {
+            msgEl.innerHTML = `☁️ Compartiendo BD de coordenadas en la nube (Lote ${i + 1} de ${totalLotes} • ${registrosCompactos.length} predios)...`;
+          }
+          await fetch(API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              accion: 'GUARDAR_BD_CLIENTES_NUBE',
+              limpiarAntes: i === 0,
+              actualizadoPor: sesionActual ? sesionActual.nombreDisplay : 'Escritorio',
+              registros: lote
+            })
+          });
+        }
+        if (msgEl) {
+          msgEl.innerHTML = `✅ <strong>¡BD Sincronizada en la Nube!</strong> ${registrosCompactos.length.toLocaleString('es-CO')} predios con coordenadas ya están disponibles automáticamente para todos tus compañeros.`;
+        }
+        setSync('ok', `☁️ BD Clientes compartida en la nube (${registrosCompactos.length} predios)`);
+      } catch (e) {
+        if (msgEl) {
+          msgEl.innerHTML += '<br/>⚠️ Guardada localmente, pero no se pudo subir a Google Sheets (verifica Apps Script).';
+        }
+      }
+    }
+
+    async function sincronizarBdClientesDesdeNube(listaNube) {
+      if (!Array.isArray(listaNube) || !listaNube.length) return;
+      let nuevos = 0;
+      listaNube.forEach(item => {
+        const cont = String(item.k || item.contrato || '').trim();
+        const dirBase = String(item.b || item.dirBase || '').trim() || normalizarDireccionBasePredio(item.d || item.dirEst || '');
+        const dirEst = String(item.d || item.dirEst || '').trim();
+        const barrio = String(item.r || item.barrio || '').trim();
+        const coords = parsearCoordenadasBd(item.c || item.coords || '');
+        const nCont = Math.max(1, Number(item.n || item.totalContratos || 1));
+
+        if (cont && cont !== '0') {
+          bdClientesByContrato[cont] = {
+            contrato: cont,
+            dirEst,
+            dirOrig: dirEst,
+            barrio,
+            coords,
+            predioBaseKey: dirBase
+          };
+          nuevos++;
+        }
+        if (dirBase && dirBase.length >= 5) {
+          if (!bdClientesByPredioBase[dirBase]) {
+            bdClientesByPredioBase[dirBase] = {
+              dirBase,
+              dirEstEjemplo: dirEst,
+              barrio,
+              coords: coords || null,
+              contratos: cont ? [cont] : []
+            };
+          } else {
+            if (coords) bdClientesByPredioBase[dirBase].coords = coords;
+            if (cont && !bdClientesByPredioBase[dirBase].contratos.includes(cont)) {
+              bdClientesByPredioBase[dirBase].contratos.push(cont);
+            }
+          }
+          // Asegurar conteo multicontrato mínimo reportado desde la nube
+          while (bdClientesByPredioBase[dirBase].contratos.length < nCont) {
+            bdClientesByPredioBase[dirBase].contratos.push(`NUBE_${bdClientesByPredioBase[dirBase].contratos.length + 1}`);
+          }
+        }
+      });
+
+      if (nuevos > 0) {
+        bdClientesTotalFilas = Math.max(bdClientesTotalFilas, Object.keys(bdClientesByContrato).length);
+        bdClientesNubeSincronizada = true;
+        actualizarBadgesBdClientes();
+        try {
+          const db = await abrirIdbClientes();
+          const tx = db.transaction(STORE_BD_INDEX, 'readwrite');
+          tx.objectStore(STORE_BD_INDEX).put({
+            id: 'INDEX_PRINCIPAL',
+            fechaCarga: Date.now(),
+            totalFilas: bdClientesTotalFilas,
+            byContrato: bdClientesByContrato,
+            byPredioBase: bdClientesByPredioBase
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function descargarBdClientesDesdeNube(mostrarAviso = false) {
+      if (!navigator.onLine) {
+        if (mostrarAviso) alert('Necesitas conexión a internet para descargar la BD compartida.');
+        return;
+      }
+      if (mostrarAviso) setSync('warn', '☁️ Descargando coordenadas de BD Clientes desde la nube...');
+      try {
+        const res = await fetch(`${API_URL}?accion=OBTENER_BD_CLIENTES`, { method: 'GET', redirect: 'follow' });
+        const json = await res.json();
+        const lista = Array.isArray(json) ? json : (json.bdClientes || []);
+        if (lista.length) {
+          await sincronizarBdClientesDesdeNube(lista);
+          renderAll();
+          if (mostrarAviso) {
+            setSync('ok', `✅ BD Clientes sincronizada (${lista.length} predios con coordenadas)`);
+            alert(`✅ Se descargaron y aplicaron ${lista.length} predios con coordenadas exactas en tu mapa.`);
+          }
+        } else if (mostrarAviso) {
+          alert('ℹ️ Aún no hay registros en la BD compartida en la nube. Un usuario de escritorio debe subir el Excel una vez.');
+        }
+      } catch (e) {
+        if (mostrarAviso) alert('⚠️ No se pudo descargar la BD compartida en este momento.');
+      }
+    }
+
+    // Respaldo cruzado: si el usuario descargó Base Maestra Offline en Gestión Catastral, indexar sus coordenadas también para PQR
+    async function indexarDesdeBaseCatastralLocal() {
+      try {
+        if (!('indexedDB' in window)) return;
+        const req = indexedDB.open('RUTERO_DB_OFFLINE', 1);
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('predios')) return;
+          const tx = db.transaction('predios', 'readonly');
+          const getAllReq = tx.objectStore('predios').getAll();
+          getAllReq.onsuccess = () => {
+            const lista = getAllReq.result || [];
+            if (!lista.length) return;
+            let sumados = 0;
+            lista.forEach(r => {
+              const cont = String(r.contrato || '').trim();
+              const coords = parsearCoordenadasBd(r.maps || '');
+              const dirEst = String(r.dirEst || r.direccion || '').trim();
+              const dirBase = normalizarDireccionBasePredio(dirEst);
+              if (cont && coords && !bdClientesByContrato[cont]) {
+                bdClientesByContrato[cont] = {
+                  contrato: cont,
+                  dirEst,
+                  dirOrig: r.direccion || dirEst,
+                  barrio: r.barrio || '',
+                  coords,
+                  predioBaseKey: dirBase
+                };
+                sumados++;
+              }
+              if (dirBase && coords && (!bdClientesByPredioBase[dirBase] || !bdClientesByPredioBase[dirBase].coords)) {
+                if (!bdClientesByPredioBase[dirBase]) {
+                  bdClientesByPredioBase[dirBase] = { dirBase, dirEstEjemplo: dirEst, barrio: r.barrio || '', coords, contratos: cont ? [cont] : [] };
+                } else {
+                  bdClientesByPredioBase[dirBase].coords = coords;
+                }
+              }
+            });
+            if (sumados > 0) {
+              bdClientesTotalFilas = Math.max(bdClientesTotalFilas, Object.keys(bdClientesByContrato).length);
+              actualizarBadgesBdClientes();
+              if (casos.length > 0) renderAll();
+            }
+          };
+        };
+      } catch (e) {}
     }
 
     function obtenerInfoPredioDesdeBdClientes(c) {
@@ -6415,7 +6639,7 @@
       setSync('ok', `🏥 ${afectados.length} caso(s) pasados a "Reagendar +3 días" correctamente ✔`);
     }
 
-    cargarIndiceBdClientesDesdeIDB();
+    cargarIndiceBdClientesDesdeIDB().then(() => indexarDesdeBaseCatastralLocal());
 
     function obtenerCoordsBaseRapido(c) {
       const infoBd = obtenerInfoPredioDesdeBdClientes(c);
@@ -7836,6 +8060,12 @@ Nota rápida (opcional):`,
         }
         if (!Array.isArray(rawData) && Array.isArray(rawData.unidadesCatastro)) {
           sincronizarUnidadesCatastroDesdeNube(rawData.unidadesCatastro);
+        }
+        if (!Array.isArray(rawData) && Array.isArray(rawData.bdClientes)) {
+          sincronizarBdClientesDesdeNube(rawData.bdClientes);
+        } else if (bdClientesTotalFilas === 0 && !bdClientesNubeSincronizada) {
+          bdClientesNubeSincronizada = true;
+          descargarBdClientesDesdeNube(false);
         }
 
         listaGps.forEach(item => {
@@ -12467,7 +12697,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v124=" + Date.now());
+      window.location.replace(window.location.pathname + "?v125=" + Date.now());
     }
   
 
