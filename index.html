@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v125)
+          🔄 Actualizar App (v128)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -4347,6 +4347,7 @@
 
     async function sincronizarTodoAhora() {
       await procesarColaOffline();
+      descargarBdClientesDesdeNube(false);
       if (typeof intentarSincronizarPendientes === 'function') {
         await intentarSincronizarPendientes();
       }
@@ -5365,7 +5366,10 @@
               })
             }).catch(() => {});
           }
-          renderAll();
+          if (!window._ultimoRenderGpsMs || (ahoraMs - window._ultimoRenderGpsMs >= 7000) || distMovidaM >= 15) {
+            window._ultimoRenderGpsMs = ahoraMs;
+            renderAll();
+          }
         },
         (err) => {
           if (!navigator.onLine) {
@@ -5381,6 +5385,8 @@
     }
 
     function centrarEnMiGps() {
+      mapaYaCentradoInicial = false;
+      popupMapaAbierto = false;
       if (!mapaUnificado) return;
       if (miGpsLocal) {
         mapaUnificado.setView([miGpsLocal.lat, miGpsLocal.lng], 16);
@@ -6267,10 +6273,53 @@
             })
           });
         }
-        if (msgEl) {
-          msgEl.innerHTML = `✅ <strong>¡BD Sincronizada en la Nube!</strong> ${registrosCompactos.length.toLocaleString('es-CO')} predios con coordenadas ya están disponibles automáticamente para todos tus compañeros.`;
+        // También incrustar coordenadas exactas en los casos PQR activos y sincronizarlos para que cualquier PC o celular las reciba de inmediato
+        const casosConCoordsNuevas = casos.filter(c => {
+          if (esCasoDePrueba(c)) return false;
+          const infoBd = obtenerInfoPredioDesdeBdClientes(c);
+          if (!infoBd || !infoBd.coords) return false;
+          const prevObs = String(c['Observacion'] || '');
+          const nuevoSello = `[GPS:${Number(infoBd.coords[0]).toFixed(6)},${Number(infoBd.coords[1]).toFixed(6)}]`;
+          if (prevObs.includes(nuevoSello)) return false;
+          c['Observacion'] = adjuntarSelloGpsEnObservacion(prevObs, c);
+          if (infoBd.alertaMulticontrato && infoBd.totalContratos > extraerCantidadContratos(c)) {
+            c['Multicontrato'] = infoBd.totalContratos;
+          }
+          return true;
+        });
+
+        if (casosConCoordsNuevas.length > 0) {
+          guardarCacheLocalCasos();
+          if (msgEl) {
+            msgEl.innerHTML = `☁️ Vinculando coordenadas exactas en ${casosConCoordsNuevas.length} caso(s) activos para todos los equipos...`;
+          }
+          for (let j = 0; j < casosConCoordsNuevas.length; j++) {
+            const cAct = casosConCoordsNuevas[j];
+            try {
+              await fetch(API_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  accion: 'ACTUALIZAR',
+                  Caso: cAct['Caso'],
+                  'Funcionario Asignado': cAct['Funcionario Asignado'],
+                  'Fecha Cita': cAct['Fecha Cita'] || '',
+                  'Hora Cita': cAct['Hora Cita'] || '',
+                  'Estado Gestion': cAct['Estado Gestion'] || 'Por Llamar',
+                  'Orden Ruta': cAct['Orden Ruta'] || '',
+                  'Observacion': cAct['Observacion'],
+                  'Multicontrato': cAct['Multicontrato'] || 1
+                })
+              });
+            } catch (eCase) {}
+          }
         }
-        setSync('ok', `☁️ BD Clientes compartida en la nube (${registrosCompactos.length} predios)`);
+
+        if (msgEl) {
+          msgEl.innerHTML = `✅ <strong>¡BD Sincronizada con todo el Equipo!</strong> ${registrosCompactos.length.toLocaleString('es-CO')} predios con coordenadas y ${casosConCoordsNuevas.length} caso(s) activos actualizados en la nube.`;
+        }
+        setSync('ok', `☁️ BD Clientes compartida en la nube (${registrosCompactos.length} predios • ${casosConCoordsNuevas.length} casos vinculados)`);
       } catch (e) {
         if (msgEl) {
           msgEl.innerHTML += '<br/>⚠️ Guardada localmente, pero no se pudo subir a Google Sheets (verifica Apps Script).';
@@ -6641,7 +6690,34 @@
 
     cargarIndiceBdClientesDesdeIDB().then(() => indexarDesdeBaseCatastralLocal());
 
+    function extraerCoordsDeObservacion(obs) {
+      const m = String(obs || '').match(/\[GPS:(-?\d+\.\d+),(-?\d+\.\d+)\]/);
+      if (!m) return null;
+      const lat = parseFloat(m[1]);
+      const lng = parseFloat(m[2]);
+      if (isNaN(lat) || isNaN(lng) || lat === 0 || lng === 0) return null;
+      return [lat, lng];
+    }
+
+    function limpiarObservacionVisible(obs) {
+      return String(obs || '').replace(/\s*\[GPS:-?\d+\.\d+,-?\d+\.\d+\]/g, '').trim();
+    }
+
+    function adjuntarSelloGpsEnObservacion(obs, c) {
+      const baseLimpia = limpiarObservacionVisible(obs);
+      if (!c) return baseLimpia;
+      const coords = obtenerCoordsBaseRapido(c);
+      if (!coords || !coords[0] || !coords[1]) return baseLimpia;
+      const sello = `[GPS:${Number(coords[0]).toFixed(6)},${Number(coords[1]).toFixed(6)}]`;
+      return baseLimpia ? `${baseLimpia} ${sello}` : sello;
+    }
+
     function obtenerCoordsBaseRapido(c) {
+      const coordsObs = extraerCoordsDeObservacion(c && c['Observacion']);
+      if (coordsObs) {
+        coordsCasosMapa[c['Caso']] = coordsObs;
+        return coordsObs;
+      }
       const infoBd = obtenerInfoPredioDesdeBdClientes(c);
       if (infoBd && infoBd.coords) {
         coordsCasosMapa[c['Caso']] = infoBd.coords;
@@ -6686,6 +6762,8 @@
       capaMarcadores = L.layerGroup().addTo(mapaUnificado);
       capaMapa2Oportunidades = L.layerGroup().addTo(mapaUnificado);
       capaHeatmap = L.layerGroup().addTo(mapaUnificado);
+      mapaUnificado.on('popupopen', () => { popupMapaAbierto = true; });
+      mapaUnificado.on('popupclose', () => { popupMapaAbierto = false; });
     }
 
     function toggleMapa2Oportunidades() {
@@ -7145,7 +7223,10 @@ Nota rápida (opcional):`,
       try {
         const q = encodeURIComponent(`${dirLimpia}, ${barrioKey}, Cali, Colombia`);
         const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox=-76.535,3.465,-76.455,3.380&q=${q}`;
-        const res = await fetch(url);
+        const ctrlGeo = new AbortController();
+        const tGeo = setTimeout(() => ctrlGeo.abort(), 1500);
+        const res = await fetch(url, { signal: ctrlGeo.signal });
+        clearTimeout(tGeo);
         const data = await res.json();
         if (data && data[0]) {
           const lat = parseFloat(data[0].lat);
@@ -7362,14 +7443,45 @@ Nota rápida (opcional):`,
       actualizarDisponibilidadHoraria(false);
     }
 
-    async function dibujarMapaUnificado(paradasActivas, paradasEjecutadas, paradasDesistidas = [], oportunidadesMapa2 = []) {
+    let mapaRenderGenId = 0;
+    let mapaYaCentradoInicial = false;
+    let popupMapaAbierto = false;
+    const marcadoresPersistentes = {};
+    const marcadoresOporPersistentes = {};
+
+    function upsertMarcadorPersistente(diccionario, capaDestino, keyId, coords, iconObj, popupHtml, zOffset = 0) {
+      const prev = diccionario[keyId];
+      if (prev) {
+        const curLL = prev.marker.getLatLng();
+        if (Math.abs(curLL.lat - coords[0]) > 0.000005 || Math.abs(curLL.lng - coords[1]) > 0.000005) {
+          prev.marker.setLatLng(coords);
+        }
+        if (prev.iconHtml !== iconObj.options.html) {
+          prev.marker.setIcon(iconObj);
+          prev.iconHtml = iconObj.options.html;
+        }
+        if (prev.popupHtml !== popupHtml) {
+          prev.marker.setPopupContent(popupHtml);
+          prev.popupHtml = popupHtml;
+        }
+        return prev.marker;
+      }
+      const mk = zOffset ? L.marker(coords, { icon: iconObj, zIndexOffset: zOffset }) : L.marker(coords, { icon: iconObj });
+      mk.bindPopup(popupHtml).addTo(capaDestino);
+      diccionario[keyId] = { marker: mk, iconHtml: iconObj.options.html, popupHtml };
+      return mk;
+    }
+
+    function dibujarMapaUnificado(paradasActivas, paradasEjecutadas, paradasDesistidas = [], oportunidadesMapa2 = []) {
       inicializarMapaUnificado();
       if (!mapaUnificado || !capaMarcadores) return;
-      setTimeout(() => mapaUnificado.invalidateSize(), 150);
-      capaMarcadores.clearLayers();
-      if (capaMapa2Oportunidades) capaMapa2Oportunidades.clearLayers();
+      if (popupMapaAbierto) return; // No destruir ni parpadear pines mientras el usuario lee un cartel abierto
 
+      const miGen = ++mapaRenderGenId;
+      const itemsPrincipales = [];
+      const itemsOportunidades = [];
       const puntosTotales = [];
+      const colaGeocodificarBg = [];
       const rutasPorGestor = {};
       const contadoresPorGestor = {};
       const ubicacionesOcupadas = [];
@@ -7394,7 +7506,8 @@ Nota rápida (opcional):`,
 
       for (let i = 0; i < paradasActivas.length; i++) {
         const p = paradasActivas[i];
-        const coordsRaw = await geocodificarDireccion(p);
+        const coordsRaw = obtenerCoordsBaseRapido(p);
+        colaGeocodificarBg.push({ casoObj: p, tipo: "ACTIVA" });
         const coords = separarSiEstaApilado(coordsRaw);
         puntosTotales.push(coords);
 
@@ -7442,7 +7555,7 @@ Nota rápida (opcional):`,
           </div>
         `;
 
-        L.marker(coords, { icon: icono }).bindPopup(popupHtml).addTo(capaMarcadores);
+        itemsPrincipales.push({ keyId: `ACT_${p['Caso']}`, coords, icon: icono, popupHtml, zOffset: 100 });
       }
 
 
@@ -7453,7 +7566,8 @@ Nota rápida (opcional):`,
 
         for (let i = 0; i < paradasEjecutadas.length; i++) {
           const p = paradasEjecutadas[i];
-          const coordsRaw = await geocodificarDireccion(p);
+          const coordsRaw = obtenerCoordsBaseRapido(p);
+        colaGeocodificarBg.push({ casoObj: p, tipo: "ACTIVA" });
           const coords = separarSiEstaApilado(coordsRaw);
           puntosTotales.push(coords);
 
@@ -7498,7 +7612,7 @@ Nota rápida (opcional):`,
               </div>
             </div>
           `;
-          L.marker(coords, { icon: iconoVerde }).bindPopup(popupHtml).addTo(capaMarcadores);
+          itemsPrincipales.push({ keyId: `EJEC_${e['Caso']}`, coords, icon: iconoVerde, popupHtml, zOffset: 50 });
         }
 
 
@@ -7507,7 +7621,8 @@ Nota rápida (opcional):`,
       if (Array.isArray(paradasDesistidas) && paradasDesistidas.length) {
         for (let i = 0; i < paradasDesistidas.length; i++) {
           const p = paradasDesistidas[i];
-          const coordsRaw = await geocodificarDireccion(p);
+          const coordsRaw = obtenerCoordsBaseRapido(p);
+        colaGeocodificarBg.push({ casoObj: p, tipo: "ACTIVA" });
           const coords = separarSiEstaApilado(coordsRaw);
           puntosTotales.push(coords);
 
@@ -7533,7 +7648,7 @@ Nota rápida (opcional):`,
               <span style="font-size:11px; color:#991b1b; font-weight:700;">🚫 Veolia informó desistimiento del proceso. No gestionar.</span>
             </div>
           `;
-          L.marker(coords, { icon: iconoXRoja }).bindPopup(popupDesiste).addTo(capaMarcadores);
+          itemsPrincipales.push({ keyId: `DES_${d['Caso']}`, coords, icon: iconoXRoja, popupHtml: popupDesiste, zOffset: 40 });
         }
       }
 
@@ -7616,7 +7731,7 @@ Nota rápida (opcional):`,
             </div>
           </div>
         `;
-        L.marker(gCoords, { icon: iconoMoto, zIndexOffset: 1000 }).bindPopup(popupGps).addTo(capaMarcadores);
+        itemsPrincipales.push({ keyId: `MOTO_${gKey}`, coords: gCoords, icon: iconoMoto, popupHtml: popupGps, zOffset: 1000 });
       });
 
       // Capa Mapa 2: Pines dorados de casos POR AGENDAR cercanos del mismo gestor
@@ -7624,7 +7739,8 @@ Nota rápida (opcional):`,
         for (let i = 0; i < oportunidadesMapa2.length; i++) {
           const op = oportunidadesMapa2[i];
           const p = op.casoObj;
-          const coordsRaw = await geocodificarDireccion(p);
+          const coordsRaw = obtenerCoordsBaseRapido(p);
+        colaGeocodificarBg.push({ casoObj: p, tipo: "ACTIVA" });
           const coords = separarSiEstaApilado(coordsRaw);
           puntosTotales.push(coords);
 
@@ -7666,7 +7782,7 @@ Nota rápida (opcional):`,
             </div>
           `;
 
-          L.marker(coords, { icon: iconoOpor }).bindPopup(popupOpor).addTo(capaMapa2Oportunidades);
+          itemsOportunidades.push({ keyId: `OPOR_${cOp['Caso']}`, coords, icon: iconoOpor, popupHtml: popupOpor, zOffset: 20 });
         }
       }
 
@@ -7740,14 +7856,81 @@ Nota rápida (opcional):`,
         }
       }
 
-      if (puntosTotales.length) {
+      if (miGen !== mapaRenderGenId || popupMapaAbierto) return;
+
+      const keysActivos = new Set();
+      itemsPrincipales.forEach(it => {
+        keysActivos.add(it.keyId);
+        upsertMarcadorPersistente(marcadoresPersistentes, capaMarcadores, it.keyId, it.coords, it.icon, it.popupHtml, it.zOffset);
+      });
+      Object.keys(marcadoresPersistentes).forEach(k => {
+        if (!keysActivos.has(k)) {
+          capaMarcadores.removeLayer(marcadoresPersistentes[k].marker);
+          delete marcadoresPersistentes[k];
+        }
+      });
+
+      if (capaMapa2Oportunidades) {
+        const keysOporActivos = new Set();
+        itemsOportunidades.forEach(it => {
+          keysOporActivos.add(it.keyId);
+          upsertMarcadorPersistente(marcadoresOporPersistentes, capaMapa2Oportunidades, it.keyId, it.coords, it.icon, it.popupHtml, it.zOffset);
+        });
+        Object.keys(marcadoresOporPersistentes).forEach(k => {
+          if (!keysOporActivos.has(k)) {
+            capaMapa2Oportunidades.removeLayer(marcadoresOporPersistentes[k].marker);
+            delete marcadoresOporPersistentes[k];
+          }
+        });
+      }
+
+      if (puntosTotales.length && !mapaYaCentradoInicial) {
+        mapaYaCentradoInicial = true;
         const bounds = L.latLngBounds(puntosTotales);
         mapaUnificado.fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
       }
       actualizarCronometroEnVivo();
+
+      // Refinar en segundo plano solo las direcciones que aún no tienen coordenadas exactas en BD Clientes ni caché
+      if (colaGeocodificarBg.length && navigator.onLine) {
+        refinarCoordenadasEnSegundoPlano(colaGeocodificarBg, miGen);
+      }
+    }
+
+    let refinandoCoordsBg = false;
+    async function refinarCoordenadasEnSegundoPlano(listaItems, genOrigen) {
+      if (refinandoCoordsBg) return;
+      refinandoCoordsBg = true;
+      let huboCambio = false;
+      try {
+        let procesados = 0;
+        for (const item of listaItems) {
+          if (genOrigen !== mapaRenderGenId || procesados >= 4) break;
+          const c = item.casoObj;
+          const infoBd = obtenerInfoPredioDesdeBdClientes(c);
+          if (infoBd && infoBd.coords) continue;
+          const dirUsar = (infoBd && infoBd.dirEstandarizada) ? infoBd.dirEstandarizada : c['Dirección'];
+          const barrioKey = String((infoBd && infoBd.barrio) ? infoBd.barrio : (c['Barrio'] || '')).toUpperCase().trim();
+          const clave = `${dirUsar}|${barrioKey}|Cali`;
+          if (cacheGeo[clave]) continue;
+
+          procesados++;
+          const antes = coordsCasosMapa[c['Caso']];
+          const nuevas = await geocodificarDireccion(c);
+          if (nuevas && (!antes || antes[0] !== nuevas[0] || antes[1] !== nuevas[1])) {
+            huboCambio = true;
+          }
+        }
+      } finally {
+        refinandoCoordsBg = false;
+      }
+      if (huboCambio && genOrigen === mapaRenderGenId && !popupMapaAbierto) {
+        renderAll();
+      }
     }
 
     function seleccionarDiaRapido(opcion) {
+      mapaYaCentradoInicial = false;
       const inp = document.getElementById('fechaRuta');
       document.getElementById('btnDiaHoy').classList.remove('active');
       document.getElementById('btnDiaManana').classList.remove('active');
@@ -8092,6 +8275,10 @@ Nota rápida (opcional):`,
         const mapaPendientes = {};
         colaPendiente.forEach(p => { mapaPendientes[String(p.Caso)] = p; });
 
+        if (!listaCasos.length && casos.length > 0) {
+          setSync('ok', '✅ Datos locales conservados (nube sin registros nuevos)');
+          return;
+        }
         casos = listaCasos.map(rawRow => {
           const c = {};
           Object.keys(rawRow || {}).forEach(k => {
@@ -8568,6 +8755,7 @@ Nota rápida (opcional):`,
     }
 
     function seleccionarUsuarioMapa(gestorVal) {
+      mapaYaCentradoInicial = false;
       if (bloqueoTerreno && sesionActual && sesionActual.perfil !== 'SUPERVISOR' && gestorVal !== sesionActual.perfil) {
         return;
       }
@@ -9785,7 +9973,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             </div>
           ` : ''}
           ${esDesiste ? `<div class="alerta-evidencia" style="background:#fee2e2; border:1.5px solid #f87171; color:#991b1b;">✖ <strong>NO GESTIONAR:</strong> Veolia informó que el cliente desistió del proceso.</div>` : ''}
-          ${c['Observacion'] ? `<div style="font-size:12px; background:#f8fafc; padding:6px 9px; border-radius:7px; border:1px solid #e2e8f0;">💬 ${sanitizarTexto(c['Observacion'])}</div>` : ''}
+          ${c['Observacion'] ? `<div style="font-size:12px; background:#f8fafc; padding:6px 9px; border-radius:7px; border:1px solid #e2e8f0;">💬 ${sanitizarTexto(limpiarObservacionVisible(c['Observacion']))}</div>` : ''}
 
           <div class="actions">
             <span class="gestor-pill" style="background:${colorGestor};">👤 ${sanitizarTexto(gestorNombre.split(' ').slice(0,2).join(' '))}</span>
@@ -10000,7 +10188,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           'Intentos_Llamada': c['Intentos_Llamada'] || 0,
           'Cantidad_Fotos_Evidencia': obtenerUrlsEvidenciaExistentes(c).length,
           'Evidencia_Llamada_URL': c['Evidencia_URL'] || '',
-          'Observacion': c['Observacion'] || ''
+          'Observacion': limpiarObservacionVisible(c['Observacion'] || '')
         };
       });
 
@@ -10464,6 +10652,8 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
         ? obtenerFechaLocalISO(0)
         : (esEstadoConCita || est === 'Reagendar +3 días' ? document.getElementById('dr-fecha').value : '');
       const horaFinal = esEstadoConCita ? horaElegida : '';
+
+      obsTexto = adjuntarSelloGpsEnObservacion(obsTexto, current);
 
       const payload = {
         accion: 'ACTUALIZAR',
@@ -12697,7 +12887,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v125=" + Date.now());
+      window.location.replace(window.location.pathname + "?v128=" + Date.now());
     }
   
 
