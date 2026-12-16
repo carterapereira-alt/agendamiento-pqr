@@ -1774,7 +1774,7 @@
           <span class="hub-card-cta" style="background:#d97706; color:#fff; padding:5px 12px; border-radius:11px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Novedad →</span>
         </button>
 
-        <button type="button" onclick="seleccionarSeccionTrabajo('MI_MILLA_EXTRA')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:18px; padding:16px 12px;">
+        <button type="button" onclick="seleccionarSeccionTrabajo('MI_MILLA_EXTRA')" class="hub-card-btn hidden" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:18px; padding:16px 12px;">
           <div class="hub-milla-icon" style="width:56px; height:56px; border-radius:15px; background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 4px 10px rgba(124,58,237,0.3);">🏆</div>
           <strong style="font-size:15px; color:#1b3b2b; margin-top:2px;">MI MILLA EXTRA</strong>
           <span class="hub-card-desc" style="font-size:11px; color:#475569; line-height:1.3;">Eficacia vs. efectividad: alcanza tus metas y logra tu bono.</span>
@@ -1784,7 +1784,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v113)
+          🔄 Actualizar App (v115)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1814,7 +1814,7 @@
         <button type="button" id="btnSwitchPQR" onclick="seleccionarSeccionTrabajo('PQR')" class="mod-switch-btn active-pqr">📋 Ruta PQR</button>
         <button type="button" id="btnSwitchRutero" onclick="seleccionarSeccionTrabajo('GESTIONRUTERO')" class="mod-switch-btn">🏛️ Gestión Catastral</button>
         <button type="button" id="btnSwitchNovedad" onclick="seleccionarSeccionTrabajo('NOVEDAD_GESTOR')" class="mod-switch-btn">📸 Novedad Gestor</button>
-        <button type="button" id="btnSwitchMilla" onclick="seleccionarSeccionTrabajo('MI_MILLA_EXTRA')" class="mod-switch-btn">🏆 Mi Milla Extra</button>
+        <button type="button" id="btnSwitchMilla" onclick="seleccionarSeccionTrabajo('MI_MILLA_EXTRA')" class="mod-switch-btn hidden">🏆 Mi Milla Extra</button>
       </div>
       <select id="selGestor" onchange="seleccionarUsuarioMapa(this.value)" class="sel-dark">
         <option value="TODOS">🌐 Todos los Gestores</option>
@@ -2012,7 +2012,15 @@
     <!-- COLUMNA IZQUIERDA (ESCRITORIO) -->
     <section id="panelEscritorio" class="panel">
       <div class="panel-head">
-        <h2>📞 Cola Pre-Agendamiento (Barrio → Recorrido Distancia/Dir. → Radicado) <span class="count-pill" id="cnt-llamadas">0</span></h2>
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <h2>📞 1. Clientes por Llamar y Agendar <span class="count-pill" id="cnt-llamadas">0</span></h2>
+          <span style="font-size:11px; color:#64748b; font-weight:600;">Ordenados por barrio y cercanía para optimizar la ruta del gestor</span>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+          <button type="button" onclick="abrirModalBdClientes()" class="btn b-map" style="padding:5px 9px; font-size:11px;" title="Cargar o actualizar archivo Excel con coordenadas y contratos por predio">🗄️ BD Clientes (<span id="badgeCountBdClientes">0</span>)</button>
+          <button type="button" onclick="abrirModalReactivarCaso()" class="btn b-call" style="padding:5px 9px; font-size:11px; border:1px solid #cbd5e1;" title="Reactivar un caso que fue marcado como Ejecutado por error">↩️ Reactivar Caso</button>
+          <button type="button" onclick="abrirModalIncapacidadGestor()" class="btn b-amber" style="padding:5px 9px; font-size:11px;" title="Enviar aviso masivo por WhatsApp si un gestor se incapacita">🏥 Incapacidad Gestor</button>
+        </div>
         <select id="filtroIzq" onchange="renderAll()" class="inp">
           <option value="POR_AGENDAR">Pendientes por Agendar</option>
           <option value="TODOS_ACTIVOS">Todos Activos (Sin Ejec./Desiste)</option>
@@ -3174,8 +3182,14 @@
           <div id="smart-traslado" style="margin-top:3px;"></div>
         </div>
 
-        <div class="r2">
-          <div class="fg">
+        <!-- ALERTA AUTOMÁTICA MULTICONTRATO SEGÚN BD DE CLIENTES (DIRECCIÓN ESTANDARIZADA) -->
+        <div id="alertaMulticontratoBdDrawer" class="hidden" style="margin-top:10px; background:#fef2f2; border:2px solid #ef4444; border-radius:12px; padding:10px 12px; font-size:12px; color:#991b1b;"></div>
+
+        <div style="margin-top:11px; font-size:11.5px; font-weight:900; color:#0369a1; text-transform:uppercase; letter-spacing:0.3px;">
+          PASO 1 • ¿Quién visita, cuántos contratos y qué día?
+        </div>
+        <div class="r2" style="margin-top:4px;">
+          <div class="fg" style="margin-top:4px;">
             <label>Gestor Asignado</label>
             <select id="dr-gestor" onchange="actualizarDisponibilidadHoraria(true)" class="fc">
               <option value="JUAN CAMILO MORA RENGIFO">JUAN CAMILO MORA RENGIFO</option>
@@ -3221,7 +3235,7 @@
 
         <div class="fg">
           <div class="slots-header-row">
-            <label style="margin:0;">⏰ Horarios Disponibles (Optimizados por sector)</label>
+            <label style="margin:0; color:#0369a1;">PASO 2 • Elige la hora disponible</label>
             <div style="display:flex; gap:5px; align-items:center;">
               <button type="button" onclick="reiniciarSeleccionHorario()" class="btn-toggle-busy" style="background:#dbeafe; color:#1d4ed8;" title="Liberar hora seleccionada y recalcular franjas disponibles">🔄 Reiniciar hora</button>
               <button type="button" id="btnToggleOcupadas" onclick="toggleMostrarOcupadas()" class="btn-toggle-busy">
@@ -3238,7 +3252,10 @@
           <div id="gridHorasInteligente" class="slots-grid"></div>
         </div>
 
-        <div id="boxEvidencia" class="evidencia-box obligatoria">
+        <div style="margin-top:11px; font-size:11.5px; font-weight:900; color:#0369a1; text-transform:uppercase; letter-spacing:0.3px;">
+          PASO 3 • Adjunta soporte fotográfico y guarda la cita
+        </div>
+        <div id="boxEvidencia" class="evidencia-box obligatoria" style="margin-top:5px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
             <span id="lblEvidencia" style="font-size:12px; font-weight:800; color:#dc2626;">
               📸 EVIDENCIA OBLIGATORIA (Mínimo 1 foto • Máximo 4 fotos)
@@ -3422,6 +3439,123 @@
         <button type="button" id="visorFotoDescargar" class="btn b-green" style="padding:8px 14px;">📥 Guardar en Galería del Móvil</button>
         <button type="button" onclick="document.getElementById('modalVisorFoto').classList.add('hidden')" class="btn b-call" style="padding:8px 14px;">Cerrar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL ACTUALIZAR BD CLIENTES (COORDENADAS MEDIDOR Y DETECCIÓN MULTICONTRATO POR DIRECCIÓN ESTANDARIZADA) -->
+  <div id="modalBdClientes" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-box" style="max-width:580px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:900; color:#0f172a;">🗄️ Base de Datos de Clientes (Coordenadas y Contratos)</h3>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:2px;">Sube tu archivo Excel de Rutero (ej. <code>RUTERO A OCT2026.xlsx</code>). Se ordenará internamente por <strong>DIRECCION ESTANDARIZADA</strong>.</p>
+        </div>
+        <button onclick="document.getElementById('modalBdClientes').classList.add('hidden')" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
+      </div>
+
+      <div style="background:#f0f9ff; border:1.5px solid #7dd3fc; border-radius:12px; padding:11px; font-size:12px; color:#0c4a6e; margin-bottom:12px; line-height:1.45;">
+        <strong>¿Cómo trabaja esta Base de Datos?</strong><br/>
+        1. <strong>Coordenadas Exactas en Mapa:</strong> Si el predio tiene <code>GEOREFERENCIACION MAPS</code>, el pin se ubica allí; si no tiene coordenadas (<code>0</code>), usa automáticamente <code>DIRECCION ESTANDARIZADA</code> para ubicarlo en Google Maps y en el mapa.<br/>
+        2. <strong>Alerta de Multicontrato:</strong> Agrupa por dirección raíz (sin Piso 1/2, Apto 1/2, Local, Int) y te alerta cuando un caso (diferente a Desocupado) tiene más contratos en ese mismo predio.
+      </div>
+
+      <div id="estadoActualBdClientes" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:9px 12px; font-size:12px; font-weight:700; margin-bottom:12px;">
+        ⏳ Verificando registros en BD local...
+      </div>
+
+      <input type="file" id="inpFileBdClientes" accept=".xlsx,.xls,.csv" onchange="procesarArchivoBdClientes(event)" style="width:100%; font-size:12.5px;" />
+      <div id="msgProgresoBdClientes" style="margin-top:10px; font-size:12px; font-weight:700; color:#0369a1;"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button onclick="document.getElementById('modalBdClientes').classList.add('hidden')" class="btn b-call">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REACTIVAR CASO MARCADO COMO EJECUTADO POR ERROR -->
+  <div id="modalReactivarCaso" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-box" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:900; color:#0f172a;">↩️ Reactivar Caso Ejecutado por Error</h3>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:2px;">Escribe el número del caso que el gestor cerró por error para devolverlo a ruta activa.</p>
+        </div>
+        <button onclick="document.getElementById('modalReactivarCaso').classList.add('hidden')" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
+      </div>
+
+      <div class="fg" style="margin-top:0;">
+        <label>Número de Caso *</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="inpReactivarCasoId" oninput="buscarPreviewCasoReactivar()" class="fc" placeholder="Ej: 1234567" style="font-weight:800; font-size:14px;" />
+          <button type="button" onclick="buscarPreviewCasoReactivar()" class="btn b-map">🔍 Buscar</button>
+        </div>
+      </div>
+
+      <div id="previewCasoReactivarBox" style="margin-top:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; font-size:12px; color:#475569;">
+        Ingresa el número de caso para ver su estado actual.
+      </div>
+
+      <div class="fg">
+        <label>Nuevo Estado al Reactivar *</label>
+        <select id="selEstadoReactivar" class="fc" style="font-weight:700;">
+          <option value="Agendado">🗓️ Devolver a AGENDADO (Mantiene fecha y hora en ruta)</option>
+          <option value="Por Llamar">📞 Devolver a POR LLAMAR (Para volver a contactar)</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label>Motivo de Reactivación</label>
+        <input type="text" id="inpMotivoReactivar" class="fc" value="Caso reactivado: marcado como ejecutado por error en terreno." />
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button onclick="document.getElementById('modalReactivarCaso').classList.add('hidden')" class="btn b-call" style="flex:1; justify-content:center;">Cancelar</button>
+        <button type="button" onclick="confirmarReactivarCaso()" class="btn b-green" style="flex:2; justify-content:center;">↩️ Confirmar y Reactivar Caso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONTINGENCIA POR INCAPACIDAD DE GESTOR (AVISO MASIVO WHATSAPP + REAGENDAMIENTO) -->
+  <div id="modalIncapacidadGestor" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-box" style="max-width:650px; max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:900; color:#92400e;">🏥 Contingencia por Incapacidad / Ausencia de Gestor</h3>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:2px;">Envía aviso por WhatsApp a los clientes agendados indicando novedad operativa y reagendamiento.</p>
+        </div>
+        <button onclick="document.getElementById('modalIncapacidadGestor').classList.add('hidden')" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
+      </div>
+
+      <div class="r2" style="margin-bottom:10px;">
+        <div class="fg" style="margin-top:0;">
+          <label>Gestor Incapacitado / Ausente *</label>
+          <select id="selGestorIncapacitado" onchange="renderListaClientesIncapacidad()" class="fc" style="font-weight:800;">
+            <option value="JUAN CAMILO MORA RENGIFO">JUAN CAMILO MORA RENGIFO</option>
+            <option value="JEFERSON TOLOZA TOLOZA">JEFERSON TOLOZA TOLOZA</option>
+            <option value="ELIANA RUIZ">ELIANA RUIZ</option>
+            <option value="MARTHA BENITEZ">MARTHA BENITEZ</option>
+            <option value="DEIVIS BALZA">DEIVIS BALZA</option>
+          </select>
+        </div>
+        <div class="fg" style="margin-top:0;">
+          <label>Fecha de Citas Afectadas *</label>
+          <input type="date" id="inpFechaIncapacidad" onchange="renderListaClientesIncapacidad()" class="fc" />
+        </div>
+      </div>
+
+      <div class="fg" style="margin-top:4px;">
+        <label>Plantilla de Mensaje WhatsApp (Personalizable)</label>
+        <textarea id="txtPlantillaIncapacidad" rows="3" oninput="renderListaClientesIncapacidad()" class="fc" style="font-size:12px;">Mucho gusto, le escribo de la empresa de ASEO VEOLIA DE CALI. Le informamos que se presentó una novedad operativa con el gestor asignado para su visita del día {FECHA} respecto a su caso #{CASO} en la dirección {DIRECCION}, por lo cual estaremos comunicándonos nuevamente con usted para reagendar su visita. Agradecemos mucho su comprensión.</textarea>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0 8px;">
+        <strong id="lblCountClientesIncapacidad" style="font-size:12.5px; color:#0f172a;">0 clientes agendados encontrados</strong>
+        <button type="button" id="btnPasarTodosReagendarIncap" onclick="pasarTodosIncapacidadAReagendar()" class="btn b-amber" style="padding:6px 12px; font-size:11.5px;">
+          🔄 Pasar Todos a "Reagendar +3 días"
+        </button>
+      </div>
+
+      <div id="listaClientesIncapacidadBox" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -5474,9 +5608,431 @@
         .trim();
     }
 
+
+    // === BD CLIENTES (COORDENADAS MEDIDOR + MULTICONTRATO POR DIRECCIÓN ESTANDARIZADA), REACTIVAR CASO E INCAPACIDAD ===
+    const IDB_BD_CLIENTES = 'GESTIONPQR_BD_CLIENTES_IDB';
+    const STORE_BD_INDEX = 'indice_clientes_v1';
+    let bdClientesByContrato = {};
+    let bdClientesByPredioBase = {};
+    let bdClientesTotalFilas = 0;
+
+    function abrirIdbClientes() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject('Sin IndexedDB');
+        const req = indexedDB.open(IDB_BD_CLIENTES, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_BD_INDEX)) {
+            db.createObjectStore(STORE_BD_INDEX, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function cargarIndiceBdClientesDesdeIDB() {
+      try {
+        const db = await abrirIdbClientes();
+        const reg = await new Promise((resolve) => {
+          const tx = db.transaction(STORE_BD_INDEX, 'readonly');
+          const req = tx.objectStore(STORE_BD_INDEX).get('INDEX_PRINCIPAL');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+        if (reg) {
+          bdClientesByContrato = reg.byContrato || {};
+          bdClientesByPredioBase = reg.byPredioBase || {};
+          bdClientesTotalFilas = reg.totalFilas || 0;
+          actualizarBadgesBdClientes();
+          if (casos.length > 0) renderAll();
+        }
+      } catch (e) {}
+    }
+
+    function actualizarBadgesBdClientes() {
+      const b1 = document.getElementById('badgeCountBdClientes');
+      if (b1) b1.textContent = bdClientesTotalFilas > 0 ? bdClientesTotalFilas.toLocaleString('es-CO') : '0';
+      const st = document.getElementById('estadoActualBdClientes');
+      if (st) {
+        st.innerHTML = bdClientesTotalFilas > 0
+          ? `✅ <strong>BD Clientes Activa:</strong> ${bdClientesTotalFilas.toLocaleString('es-CO')} registros indexados • ${Object.keys(bdClientesByPredioBase).length.toLocaleString('es-CO')} predios únicos.`
+          : `⚠️ Aún no has cargado la BD de Clientes con coordenadas. Sube el archivo Excel abajo.`;
+      }
+    }
+
+    function normalizarDireccionBasePredio(dirRaw) {
+      let s = String(dirRaw || '')
+        .toUpperCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[#°º]/g, ' ')
+        .replace(/\bCARRERA\b|\bKRA\b|\bKR\b/g, 'CR')
+        .replace(/\bCALLE\b|\bCLL\b/g, 'CL')
+        .replace(/\bAVENIDA\b|\bAV\b/g, 'AV')
+        .replace(/\bDIAGONAL\b|\bDIAG\b/g, 'DG')
+        .replace(/\bTRANSVERSAL\b|\bTRANSV\b|\bTR\b/g, 'TV')
+        .replace(/\s*-\s*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      // Eliminar sufijos de unidades internas (Piso 1/2, Apto 1/2, Local, Int, Bloque, Torre, Oficina, etc.)
+      s = s.replace(/\b(PISO|P|APTO|APARTAMENTO|AP|LOCAL|LC|LOC|INT|INTERIOR|BLOQUE|BLQ|TORRE|TRR|OFICINA|OF|CONSULTORIO|CONS|CASA|CS|MZ|MANZANA|LOTE|LT|ETAPA|ET|SECTOR|URB|CONJ|CONJUNTO|EDIFICIO|ED|CAM)\b.*$/g, '').trim();
+      return s;
+    }
+
+    function parsearCoordenadasBd(rawGeo) {
+      const s = String(rawGeo || '').trim();
+      if (!s || s === '0' || s === 'NaN') return null;
+      const m = s.match(/(-?\d+\.\d+)\s*[,;\s]\s*(-?\d+\.\d+)/);
+      if (!m) return null;
+      const lat = parseFloat(m[1]);
+      const lng = parseFloat(m[2]);
+      if (isNaN(lat) || isNaN(lng) || lat === 0 || lng === 0) return null;
+      return [lat, lng];
+    }
+
+    function abrirModalBdClientes() {
+      actualizarBadgesBdClientes();
+      document.getElementById('msgProgresoBdClientes').textContent = '';
+      document.getElementById('modalBdClientes').classList.remove('hidden');
+    }
+
+    async function procesarArchivoBdClientes(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const msg = document.getElementById('msgProgresoBdClientes');
+      msg.textContent = '⏳ Leyendo y ordenando internamente por DIRECCION ESTANDARIZADA...';
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const wb = XLSX.read(ev.target.result, { type: 'array' });
+          const sheetName = wb.SheetNames.find(n => n.toUpperCase().includes('RUTERO')) || wb.SheetNames[0];
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+
+          if (!rows.length) {
+            msg.textContent = '⚠️ El archivo Excel está vacío.';
+            return;
+          }
+
+          // Ordenar internamente por DIRECCION ESTANDARIZADA
+          rows.sort((a, b) => {
+            const da = String(a['DIRECCION ESTANDARIZADA'] || a['DIRECCION'] || '').trim();
+            const db = String(b['DIRECCION ESTANDARIZADA'] || b['DIRECCION'] || '').trim();
+            return da.localeCompare(db);
+          });
+
+          const byContrato = {};
+          const byPredioBase = {};
+          let conCoordsCount = 0;
+
+          for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            const contrato = String(r['CONTRATO'] || r['Contrato'] || '').trim();
+            const dirOrig = String(r['DIRECCION'] || r['Dirección'] || '').trim();
+            const dirEst = String(r['DIRECCION ESTANDARIZADA'] || dirOrig).trim();
+            const barrio = String(r['BARRIO ESTANDARIZADO'] || r['DES_CBARRIO'] || r['Barrio'] || '').trim();
+            const coords = parsearCoordenadasBd(r['GEOREFERENCIACION MAPS'] || r['COORDENADAS']);
+            if (coords) conCoordsCount++;
+
+            const predioBaseKey = normalizarDireccionBasePredio(dirEst || dirOrig);
+
+            if (contrato && contrato !== '0') {
+              byContrato[contrato] = {
+                contrato,
+                dirEst,
+                dirOrig,
+                barrio,
+                coords,
+                predioBaseKey
+              };
+            }
+
+            if (predioBaseKey && predioBaseKey.length >= 5) {
+              if (!byPredioBase[predioBaseKey]) {
+                byPredioBase[predioBaseKey] = {
+                  dirBase: predioBaseKey,
+                  dirEstEjemplo: dirEst,
+                  barrio,
+                  coords: coords || null,
+                  contratos: []
+                };
+              }
+              if (!byPredioBase[predioBaseKey].coords && coords) {
+                byPredioBase[predioBaseKey].coords = coords;
+              }
+              if (contrato && contrato !== '0' && !byPredioBase[predioBaseKey].contratos.includes(contrato)) {
+                byPredioBase[predioBaseKey].contratos.push(contrato);
+              }
+            }
+          }
+
+          bdClientesByContrato = byContrato;
+          bdClientesByPredioBase = byPredioBase;
+          bdClientesTotalFilas = rows.length;
+
+          const db = await abrirIdbClientes();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_BD_INDEX, 'readwrite');
+            tx.objectStore(STORE_BD_INDEX).put({
+              id: 'INDEX_PRINCIPAL',
+              fechaCarga: Date.now(),
+              totalFilas: rows.length,
+              byContrato,
+              byPredioBase
+            });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+
+          actualizarBadgesBdClientes();
+          msg.innerHTML = `✅ <strong>¡BD Actualizada con éxito!</strong> ${rows.length.toLocaleString('es-CO')} filas procesadas (${conCoordsCount.toLocaleString('es-CO')} con coordenadas exactas de medidor y ${(rows.length - conCoordsCount).toLocaleString('es-CO')} geolocalizadas por <code>DIRECCION ESTANDARIZADA</code>).`;
+          setSync('ok', `🗄️ BD Clientes actualizada (${rows.length.toLocaleString('es-CO')} registros)`);
+          renderAll();
+        } catch (err) {
+          msg.textContent = '❌ Error leyendo el archivo Excel: ' + err.message;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function obtenerInfoPredioDesdeBdClientes(c) {
+      if (!c || bdClientesTotalFilas === 0) return null;
+
+      const contratoRaw = String(c['Contrato'] || '').split(/[-/,;\s]+/)[0].trim();
+      const regContrato = contratoRaw ? bdClientesByContrato[contratoRaw] : null;
+
+      const dirCasoBase = normalizarDireccionBasePredio(
+        (regContrato && regContrato.dirEst) ? regContrato.dirEst : (c['Dirección'] || '')
+      );
+      const grupoPredio = (regContrato && regContrato.predioBaseKey && bdClientesByPredioBase[regContrato.predioBaseKey])
+        ? bdClientesByPredioBase[regContrato.predioBaseKey]
+        : (dirCasoBase ? bdClientesByPredioBase[dirCasoBase] : null);
+
+      const coords = (regContrato && regContrato.coords)
+        ? regContrato.coords
+        : (grupoPredio && grupoPredio.coords ? grupoPredio.coords : null);
+
+      const dirEstandarizada = (regContrato && regContrato.dirEst)
+        ? regContrato.dirEst
+        : (grupoPredio ? grupoPredio.dirEstEjemplo : '');
+
+      const barrio = (regContrato && regContrato.barrio)
+        ? regContrato.barrio
+        : (grupoPredio ? grupoPredio.barrio : '');
+
+      const contratosPredio = grupoPredio ? grupoPredio.contratos : (contratoRaw ? [contratoRaw] : []);
+      const totalContratos = contratosPredio.length;
+
+      // Verificar si el caso es DIFERENTE a "Desocupado"
+      const textoMotivo = `${c['Motivo 2'] || ''} ${c['Proceso'] || ''} ${c['Descripción'] || ''} ${c['Observacion'] || ''}`.toUpperCase();
+      const esDesocupado = textoMotivo.includes('DESOCUPADO');
+      const nContActual = extraerCantidadContratos(c);
+      const alertaMulticontrato = !esDesocupado && totalContratos > nContActual && totalContratos >= 2;
+
+      return {
+        coords,
+        dirEstandarizada,
+        dirBase: grupoPredio ? grupoPredio.dirBase : dirCasoBase,
+        barrio,
+        contratos: contratosPredio,
+        totalContratos,
+        alertaMulticontrato
+      };
+    }
+
+    async function aplicarMulticontratoDesdeBd(casoId, totalContratos) {
+      const c = casos.find(x => String(x['Caso']) === String(casoId));
+      if (!c) return;
+      const nNuevo = Math.max(1, Number(totalContratos || 1));
+      c['Multicontrato'] = nNuevo;
+      const inpCont = document.getElementById('dr-contratos');
+      if (inpCont && current && String(current['Caso']) === String(casoId)) {
+        inpCont.value = nNuevo;
+        actualizarDisponibilidadHoraria(false);
+        const boxAlertMulti = document.getElementById('alertaMulticontratoBdDrawer');
+        if (boxAlertMulti) boxAlertMulti.classList.add('hidden');
+      }
+      guardarCacheLocalCasos();
+      renderAll();
+      setSync('ok', `🏢 Caso #${casoId} actualizado a ${nNuevo} contratos (duración ajustada automáticamente)`);
+    }
+
+    // === REACTIVAR CASO MARCADO COMO EJECUTADO POR ERROR ===
+    function abrirModalReactivarCaso() {
+      document.getElementById('inpReactivarCasoId').value = '';
+      document.getElementById('previewCasoReactivarBox').innerHTML = 'Ingresa el número de caso para ver su estado actual.';
+      document.getElementById('modalReactivarCaso').classList.remove('hidden');
+      setTimeout(() => document.getElementById('inpReactivarCasoId').focus(), 100);
+    }
+
+    function buscarPreviewCasoReactivar() {
+      const id = document.getElementById('inpReactivarCasoId').value.trim();
+      const box = document.getElementById('previewCasoReactivarBox');
+      if (!id) {
+        box.innerHTML = 'Ingresa el número de caso para ver su estado actual.';
+        return;
+      }
+      const c = casos.find(x => String(x['Caso']).trim() === id);
+      if (!c) {
+        box.innerHTML = `<span style="color:#dc2626; font-weight:700;">❌ No se encontró ningún caso con el número #${sanitizarTexto(id)}.</span>`;
+        return;
+      }
+      box.innerHTML = `
+        <strong style="color:#0f172a;">Caso #${sanitizarTexto(c['Caso'])}</strong> • Estado actual: <span style="background:#e0e7ff; color:#312e81; padding:2px 7px; border-radius:6px; font-weight:800;">${sanitizarTexto(c['Estado Gestion'])}</span><br/>
+        <span>📍 ${sanitizarTexto(c['Dirección'])} (${sanitizarTexto(c['Barrio'])})</span><br/>
+        <span>👤 Gestor: <strong>${sanitizarTexto(c['Funcionario Asignado'])}</strong> • Fecha cita: ${sanitizarTexto(c['Fecha Cita'] || 'Sin fecha')} ${sanitizarTexto(c['Hora Cita'] || '')}</span>
+      `;
+    }
+
+    async function confirmarReactivarCaso() {
+      const id = document.getElementById('inpReactivarCasoId').value.trim();
+      const c = casos.find(x => String(x['Caso']).trim() === id);
+      if (!c) {
+        alert('⚠️ Ingresa un número de caso válido que exista en la lista.');
+        return;
+      }
+      const nuevoEstado = document.getElementById('selEstadoReactivar').value;
+      const motivo = document.getElementById('inpMotivoReactivar').value.trim().replace(/[<>"']/g, '') || 'Caso reactivado por error de cierre.';
+      const operador = sesionActual ? sesionActual.nombreDisplay : 'Oficina';
+      const horaAhora = new Date().toTimeString().slice(0, 5);
+      const fechaHoy = obtenerFechaLocalISO(0);
+
+      const obsPrev = String(c['Observacion'] || '').trim();
+      const notaReact = `[REACTIVADO ${fechaHoy} ${horaAhora} por ${operador}]: ${motivo}`;
+      const obsFinal = obsPrev ? `${obsPrev} | ${notaReact}` : notaReact;
+
+      const payload = {
+        accion: 'ACTUALIZAR',
+        Caso: c['Caso'],
+        'Funcionario Asignado': c['Funcionario Asignado'],
+        'Fecha Cita': nuevoEstado === 'Agendado' ? (c['Fecha Cita'] || fechaHoy) : '',
+        'Hora Cita': nuevoEstado === 'Agendado' ? (c['Hora Cita'] || '08:00') : '',
+        'Estado Gestion': nuevoEstado,
+        'Orden Ruta': c['Orden Ruta'] || '',
+        'Observacion': obsFinal,
+        'Intentos_Llamada': c['Intentos_Llamada'] || 0,
+        'Fecha_Primer_Intento': c['Fecha_Primer_Intento'] || '',
+        'Hora_Ejecucion': ''
+      };
+
+      await enviarPayloadConRespaldoOffline(payload, c);
+      document.getElementById('modalReactivarCaso').classList.add('hidden');
+      setSync('ok', `↩️ Caso #${c['Caso']} reactivado a estado "${nuevoEstado}" ✔`);
+    }
+
+    // === CONTINGENCIA POR INCAPACIDAD DE GESTOR (AVISO MASIVO WHATSAPP + REAGENDAMIENTO) ===
+    function abrirModalIncapacidadGestor() {
+      const selGestorActual = document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'JUAN CAMILO MORA RENGIFO';
+      const selIncap = document.getElementById('selGestorIncapacitado');
+      if (selIncap && selGestorActual !== 'TODOS' && selGestorActual !== 'GESTOR PRUEBA') {
+        selIncap.value = selGestorActual;
+      }
+      const inpF = document.getElementById('inpFechaIncapacidad');
+      if (inpF && !inpF.value) {
+        inpF.value = document.getElementById('fechaRuta')?.value || obtenerFechaLocalISO(0);
+      }
+      renderListaClientesIncapacidad();
+      document.getElementById('modalIncapacidadGestor').classList.remove('hidden');
+    }
+
+    function renderListaClientesIncapacidad() {
+      const gestor = document.getElementById('selGestorIncapacitado').value;
+      const fecha = document.getElementById('inpFechaIncapacidad').value;
+      const plantilla = document.getElementById('txtPlantillaIncapacidad').value;
+      const lbl = document.getElementById('lblCountClientesIncapacidad');
+      const box = document.getElementById('listaClientesIncapacidadBox');
+
+      const afectados = casos.filter(c =>
+        !esCasoDePrueba(c) &&
+        String(c['Funcionario Asignado'] || '').toUpperCase().trim() === gestor &&
+        c['Estado Gestion'] === 'Agendado' &&
+        (!fecha || c['Fecha Cita'] === fecha)
+      );
+
+      lbl.textContent = `${afectados.length} cliente(s) agendado(s) con ${gestor.split(' ')[0]} (${fecha || 'Todas las fechas'})`;
+
+      if (!afectados.length) {
+        box.innerHTML = '<div style="text-align:center; padding:18px; color:#64748b; font-size:12.5px;">No hay citas agendadas activas para este gestor en la fecha seleccionada.</div>';
+        return;
+      }
+
+      box.innerHTML = afectados.map(c => {
+        const tels = extraerTelefonos(c['Teléfono móvil']);
+        const cel = tels.find(t => t.waUri) || tels[0];
+        const msgPersonalizado = plantilla
+          .replace(/\{FECHA\}/g, c['Fecha Cita'] || fecha || 'programada')
+          .replace(/\{CASO\}/g, c['Caso'])
+          .replace(/\{DIRECCION\}/g, c['Dirección']);
+        const waHref = cel && cel.waUri ? `${cel.waUri}&text=${encodeURIComponent(msgPersonalizado)}` : '';
+        const casoSafe = sanitizarTexto(c['Caso']);
+
+        return `
+          <div style="background:#fff; border:1.5px solid #fde68a; border-radius:11px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:12.5px; color:#0f172a;">#${casoSafe} • ${sanitizarTexto(c['Nombre del contacto'])}</strong>
+              <div style="font-size:11.5px; color:#475569;">📍 ${sanitizarTexto(c['Dirección'])} (${sanitizarTexto(c['Barrio'])}) • ⏰ ${sanitizarTexto(c['Hora Cita'] || '')}</div>
+            </div>
+            <div style="display:flex; gap:5px; align-items:center;">
+              ${waHref
+                ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" onclick="this.textContent='✔ Aviso Enviado'; this.style.background='#059669'; this.style.color='#fff';" class="btn b-wa" style="padding:6px 10px; font-size:11.5px;">💬 Enviar Aviso WhatsApp</a>`
+                : `<span style="font-size:11px; color:#94a3b8;">Sin celular WA</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function pasarTodosIncapacidadAReagendar() {
+      const gestor = document.getElementById('selGestorIncapacitado').value;
+      const fecha = document.getElementById('inpFechaIncapacidad').value;
+      const afectados = casos.filter(c =>
+        !esCasoDePrueba(c) &&
+        String(c['Funcionario Asignado'] || '').toUpperCase().trim() === gestor &&
+        c['Estado Gestion'] === 'Agendado' &&
+        (!fecha || c['Fecha Cita'] === fecha)
+      );
+
+      if (!afectados.length) return alert('No hay citas agendadas para reagendar.');
+      if (!confirm(`¿Pasar los ${afectados.length} caso(s) agendado(s) de ${gestor.split(' ')[0]} a estado "Reagendar +3 días" para reprogramarlos?`)) return;
+
+      const operador = sesionActual ? sesionActual.nombreDisplay : 'Oficina';
+      const nuevaFecha = obtenerFechaLocalISO(3);
+
+      for (const c of afectados) {
+        const obsPrev = String(c['Observacion'] || '').trim();
+        const nota = `[Novedad Incapacidad Gestor • Aviso reagendamiento enviado por ${operador}]`;
+        const payload = {
+          accion: 'ACTUALIZAR',
+          Caso: c['Caso'],
+          'Funcionario Asignado': c['Funcionario Asignado'],
+          'Fecha Cita': nuevaFecha,
+          'Hora Cita': '',
+          'Estado Gestion': 'Reagendar +3 días',
+          'Orden Ruta': c['Orden Ruta'] || '',
+          'Observacion': obsPrev ? `${obsPrev} | ${nota}` : nota,
+          'Intentos_Llamada': c['Intentos_Llamada'] || 0,
+          'Fecha_Primer_Intento': c['Fecha_Primer_Intento'] || '',
+          'Hora_Ejecucion': ''
+        };
+        await enviarPayloadConRespaldoOffline(payload, c);
+      }
+
+      renderListaClientesIncapacidad();
+      setSync('ok', `🏥 ${afectados.length} caso(s) pasados a "Reagendar +3 días" correctamente ✔`);
+    }
+
+    cargarIndiceBdClientesDesdeIDB();
+
     function obtenerCoordsBaseRapido(c) {
-      const barrioKey = String(c['Barrio'] || '').toUpperCase().trim();
-      const clave = `${c['Dirección']}|${barrioKey}|Cali`;
+      const infoBd = obtenerInfoPredioDesdeBdClientes(c);
+      if (infoBd && infoBd.coords) {
+        coordsCasosMapa[c['Caso']] = infoBd.coords;
+        return infoBd.coords;
+      }
+      const dirRef = (infoBd && infoBd.dirEstandarizada) ? infoBd.dirEstandarizada : c['Dirección'];
+      const barrioKey = String((infoBd && infoBd.barrio) ? infoBd.barrio : (c['Barrio'] || '')).toUpperCase().trim();
+      const clave = `${dirRef}|${barrioKey}|Cali`;
       if (cacheGeo[clave]) return cacheGeo[clave];
       if (coordsCasosMapa[c['Caso']]) return coordsCasosMapa[c['Caso']];
       const baseBarrio = COORD_BARRIOS_CALI[barrioKey] || COORD_COMUNAS_CALI[String(c['Comuna'] || '').trim()] || COORD_COMUNAS_CALI.DEFAULT;
@@ -5949,8 +6505,14 @@ Nota rápida (opcional):`,
     }
 
     async function geocodificarDireccion(c) {
-      const barrioKey = String(c['Barrio'] || '').toUpperCase().trim();
-      const clave = `${c['Dirección']}|${barrioKey}|Cali`;
+      const infoBd = obtenerInfoPredioDesdeBdClientes(c);
+      if (infoBd && infoBd.coords) {
+        coordsCasosMapa[c['Caso']] = infoBd.coords;
+        return infoBd.coords;
+      }
+      const dirUsar = (infoBd && infoBd.dirEstandarizada) ? infoBd.dirEstandarizada : c['Dirección'];
+      const barrioKey = String((infoBd && infoBd.barrio) ? infoBd.barrio : (c['Barrio'] || '')).toUpperCase().trim();
+      const clave = `${dirUsar}|${barrioKey}|Cali`;
       if (cacheGeo[clave]) {
         coordsCasosMapa[c['Caso']] = cacheGeo[clave];
         return cacheGeo[clave];
@@ -5962,7 +6524,7 @@ Nota rápida (opcional):`,
         return fallbackOffline;
       }
 
-      const dirLimpia = normalizarDirParaMapa(c['Dirección']);
+      const dirLimpia = normalizarDirParaMapa(dirUsar);
       try {
         const q = encodeURIComponent(`${dirLimpia}, ${barrioKey}, Cali, Colombia`);
         const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox=-76.535,3.465,-76.455,3.380&q=${q}`;
@@ -7933,7 +8495,12 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const telCels = tels.filter(x => x.wifiUri);
       const est = c['Estado Gestion'] || 'Por Llamar';
       const stCls = 'st-' + sanitizarTexto(est).split(' ')[0];
-      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c['Dirección'] + ', ' + c['Barrio'] + ', Cali, Colombia')}`;
+      const infoBdCard = obtenerInfoPredioDesdeBdClientes(c);
+      const dirParaMapaCard = (infoBdCard && infoBdCard.dirEstandarizada) ? infoBdCard.dirEstandarizada : c['Dirección'];
+      const barrioParaMapaCard = (infoBdCard && infoBdCard.barrio) ? infoBdCard.barrio : c['Barrio'];
+      const mapUrl = (infoBdCard && infoBdCard.coords)
+        ? `https://www.google.com/maps/search/?api=1&query=${infoBdCard.coords[0]},${infoBdCard.coords[1]}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dirParaMapaCard + ', ' + barrioParaMapaCard + ', Cali, Colombia')}`;
       const waMsg = construirMensajeCorporativo(c);
 
       const fechaRadStr = String(c['Fecha Radicado'] || '').split('T')[0].slice(0, 10);
@@ -8072,6 +8639,13 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             </div>
           ` : ''}
 
+          ${infoBdCard && infoBdCard.alertaMulticontrato && !esEjec && !esDesiste ? `
+            <div class="alerta-evidencia" style="background:#fffbeb; border:1.5px solid #f59e0b; color:#92400e; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span>⚠️ <strong>ESTE PREDIO CUENTA CON ${infoBdCard.totalContratos} CONTRATOS EN BD</strong> (Reportados: ${nCont}) • Dir. Est.: <strong>${sanitizarTexto(infoBdCard.dirBase)}</strong><br/>
+              <span style="font-size:10.5px;">Contratos: ${sanitizarTexto(infoBdCard.contratos.join(', '))}</span></span>
+              <button type="button" onclick="aplicarMulticontratoDesdeBd('${casoSafe}', ${infoBdCard.totalContratos})" class="btn b-amber" style="padding:4px 8px; font-size:10.5px; white-space:nowrap;">⚡ Actualizar a ${infoBdCard.totalContratos}</button>
+            </div>
+          ` : ''}
           ${esDesiste ? `<div class="alerta-evidencia" style="background:#fee2e2; border:1.5px solid #f87171; color:#991b1b;">✖ <strong>NO GESTIONAR:</strong> Veolia informó que el cliente desistió del proceso.</div>` : ''}
           ${c['Observacion'] ? `<div style="font-size:12px; background:#f8fafc; padding:6px 9px; border-radius:7px; border:1px solid #e2e8f0;">💬 ${sanitizarTexto(c['Observacion'])}</div>` : ''}
 
@@ -8080,8 +8654,8 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
               ${t1 ? `<a href="${t1.telUri}" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-call">📞 ${t2 ? 'Tel 1' : 'Llamar'}</a>` : ''}
               ${t2 ? `<a href="${t2.telUri}" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-call">📞 Tel 2</a>` : ''}
-              ${contexto === 'ESCRITORIO' && telCels[0] ? `<a href="${telCels[0].wifiUri}&text=${waMsg}" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-wifi">📶 Wi-Fi</a>` : ''}
-              ${telCels.map((tc, i) => `<a href="${tc.waUri}&text=${waMsg}" target="_blank" rel="noopener noreferrer" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-wa">💬 ${telCels.length > 1 ? 'Chat ' + (i + 1) : 'Chat'}</a>`).join('')}
+              ${contexto === 'ESCRITORIO' && telCels[0] ? `<a href="${telCels[0].wifiUri}&text=${waMsg}" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-wifi" style="background:#dcfce7; color:#065f46; border:1px solid #34d399;" title="Realizar llamada por WhatsApp"><svg width="14" height="14" viewBox="0 0 24 24" fill="#16a34a" style="flex-shrink:0;"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.96 1.38-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.37 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.39-.25.66-.15.27.1 1.72.81 2.02.96.3.15.49.22.56.35.08.12.08.71-.16 1.39z"/></svg>📞 Llamada WhatsApp</a>` : ''}
+              ${telCels.map((tc, i) => `<a href="${tc.waUri}&text=${waMsg}" target="_blank" rel="noopener noreferrer" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-wa" title="Enviar mensaje por WhatsApp"><svg width="14" height="14" viewBox="0 0 24 24" fill="#15803d" style="flex-shrink:0;"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm-3.5 8.5h7v1.5h-7V10.5zm0 3h4.8V15H8.54v-1.5z"/></svg>💬 ${telCels.length > 1 ? 'Mensaje WhatsApp ' + (i + 1) : 'Mensaje WhatsApp'}</a>`).join('')}
               <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn b-map">🗺️ Mapa</a>
 
               ${sesionActual && sesionActual.rol === 'AUDITORIA' ? `
@@ -8472,6 +9046,27 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
 
       const nCont = extraerCantidadContratos(current);
       const durInfo = calcularDuracionPorContratos(nCont);
+      const infoBdDrawer = obtenerInfoPredioDesdeBdClientes(current);
+      const boxAlertMulti = document.getElementById('alertaMulticontratoBdDrawer');
+      if (boxAlertMulti) {
+        if (infoBdDrawer && infoBdDrawer.alertaMulticontrato) {
+          boxAlertMulti.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <strong>🚨 ALERTA BD CLIENTES: Este predio tiene ${infoBdDrawer.totalContratos} contratos</strong><br/>
+                <span style="font-size:11px;">Dir. Estandarizada base: <strong>${sanitizarTexto(infoBdDrawer.dirBase)}</strong><br/>
+                Contratos asociados: <strong>${sanitizarTexto(infoBdDrawer.contratos.join(', '))}</strong></span>
+              </div>
+              <button type="button" onclick="aplicarMulticontratoDesdeBd('${sanitizarTexto(current['Caso'])}', ${infoBdDrawer.totalContratos})" class="btn b-dark" style="background:#dc2626; padding:6px 10px; font-size:11px;">
+                ⚡ Usar ${infoBdDrawer.totalContratos} Contratos
+              </button>
+            </div>
+          `;
+          boxAlertMulti.classList.remove('hidden');
+        } else {
+          boxAlertMulti.classList.add('hidden');
+        }
+      }
 
       document.getElementById('dr-id').textContent = esModificar
         ? `✏️ Modificar #${current['Caso']}`
@@ -8895,7 +9490,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
     if (sesionGuardada) {
       try {
         sesionActual = JSON.parse(sesionGuardada);
-        if (sesionActual.moduloActivo === 'GESTIONRUTERO' || sesionActual.moduloActivo === 'NOVEDAD_GESTOR' || sesionActual.moduloActivo === 'MI_MILLA_EXTRA' || sesionActual.moduloActivo === 'PQR') {
+        if (sesionActual.moduloActivo === 'GESTIONRUTERO' || sesionActual.moduloActivo === 'NOVEDAD_GESTOR' || sesionActual.moduloActivo === 'PQR') {
           seleccionarSeccionTrabajo(sesionActual.moduloActivo);
         } else {
           mostrarSelectorDeModulo(sesionActual);
@@ -10701,7 +11296,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v113=" + Date.now());
+      window.location.replace(window.location.pathname + "?v115=" + Date.now());
     }
   
 
