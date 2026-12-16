@@ -1801,7 +1801,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v121)
+          🔄 Actualizar App (v122)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1873,6 +1873,24 @@
     <div style="display:flex; gap:6px; align-items:center;">
       <button type="button" onclick="filtrarAgendadosEnTerreno()" class="btn b-amber" style="padding:4px 10px; font-size:11px;">👁️ Ver en Lista</button>
       <button type="button" onclick="descartarAlertaTerrenoOficina()" class="btn b-call" style="padding:4px 9px; font-size:11px;">✓ Enterado</button>
+    </div>
+  </div>
+
+  <!-- ALERTA INTELIGENTE DE SALIDA A PRIMERA INSPECCIÓN (CALCULA TIEMPO DE RECORRIDO REAL) -->
+  <div id="bannerAlertaPrimeraCita" class="hidden" style="background:linear-gradient(90deg, #064e3b 0%, #047857 60%, #0284c7 100%); color:#fff; padding:9px 16px; font-size:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1.5px solid rgba(255,255,255,0.2);">
+    <div id="txtAlertaPrimeraCita" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;"></div>
+    <div id="btnsAlertaPrimeraCita" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></div>
+  </div>
+
+  <!-- MODAL RECORDATORIO DE SALIDA A 1.ª INSPECCIÓN DEL DÍA -->
+  <div id="modalAlertaPrimeraCita" class="modal-center hidden" style="z-index:1080;" onclick="if(event.target===this) cerrarModalPrimeraCita()">
+    <div class="modal-box" style="max-width:460px; border:3px solid #f59e0b; text-align:center;">
+      <div style="display:inline-flex; align-items:center; gap:6px; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:4px 12px; border-radius:99px; font-size:11px; font-weight:900; margin-bottom:8px;">
+        ⏰ RECORDATORIO DE SALIDA • PRIMERA INSPECCIÓN
+      </div>
+      <h3 id="mod1aTitulo" style="font-size:18px; font-weight:900; color:#0f172a;">¡Es hora de iniciar recorrido!</h3>
+      <div id="mod1aDetalle" style="margin-top:10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:13px; padding:12px; text-align:left; font-size:12.5px; color:#1e293b; line-height:1.45;"></div>
+      <div id="mod1aAcciones" style="display:flex; flex-direction:column; gap:8px; margin-top:14px;"></div>
     </div>
   </div>
 
@@ -3368,6 +3386,10 @@
             <input type="text" id="admUsrPlaca" maxlength="10" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')" class="fc" placeholder="Ej: ABC-12D" style="font-weight:800;" />
           </div>
           <div>
+            <label style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:3px;">CELULAR WHATSAPP (ALERTAS)</label>
+            <input type="tel" id="admUsrTelefono" maxlength="15" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="fc" placeholder="Ej: 3101234567" style="font-weight:700;" />
+          </div>
+          <div>
             <label style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:3px;">ROL / ACCESO *</label>
             <select id="admUsrRol" class="fc" style="font-weight:700;">
               <option value="TERRENO">🛵 Gestor Terreno</option>
@@ -4274,6 +4296,7 @@
       document.getElementById('admUsrNombre').value = '';
       document.getElementById('admUsrClave').value = '';
       document.getElementById('admUsrPlaca').value = '';
+      if (document.getElementById('admUsrTelefono')) document.getElementById('admUsrTelefono').value = '';
       document.getElementById('admUsrRol').value = 'TERRENO';
     }
 
@@ -4289,6 +4312,7 @@
       document.getElementById('admUsrNombre').value = u.nombreDisplay || '';
       document.getElementById('admUsrClave').value = u.pass || '';
       document.getElementById('admUsrPlaca').value = u.placa || localStorage.getItem(`gestionpqr_placa_${u.perfil}`) || localStorage.getItem(`gestionpqr_placa_${u.nombreDisplay}`) || '';
+      if (document.getElementById('admUsrTelefono')) document.getElementById('admUsrTelefono').value = u.telefono || localStorage.getItem(`gestionpqr_tel_${u.perfil}`) || '';
       if (u.rol === 'ESCRITORIO') document.getElementById('admUsrRol').value = 'ESCRITORIO';
       else if (u.rol === 'AUDITORIA') document.getElementById('admUsrRol').value = 'AUDITORIA';
       else if (u.perfil === 'SUPERVISOR') document.getElementById('admUsrRol').value = 'SUPERVISOR';
@@ -4301,6 +4325,7 @@
       const nombre = document.getElementById('admUsrNombre').value.trim().replace(/[<>"']/g, '');
       const clave = document.getElementById('admUsrClave').value.trim();
       const placa = document.getElementById('admUsrPlaca').value.trim().toUpperCase();
+      const telefono = document.getElementById('admUsrTelefono') ? document.getElementById('admUsrTelefono').value.trim().replace(/\D/g, '') : '';
       const rolSel = document.getElementById('admUsrRol').value;
 
       if (!uKey || uKey.length < 3) return alert('⚠️ Ingresa un nombre de usuario válido (mínimo 3 caracteres).');
@@ -4323,9 +4348,14 @@
         perfil: perfilReal,
         nombreDisplay: nombre,
         placa: placa,
+        telefono: telefono,
         userRutero: (existente && existente.userRutero) ? existente.userRutero : uKey,
         activo: true
       };
+      if (telefono) {
+        localStorage.setItem(`gestionpqr_tel_${perfilReal}`, telefono);
+        localStorage.setItem(`gestionpqr_tel_${uKey}`, telefono);
+      }
 
       usuariosEliminadosSet.delete(uKey);
       usuariosCustomMap[uKey] = objUsuario;
@@ -5115,6 +5145,7 @@
     });
 
     function procesarLogin(e) {
+      solicitarPermisoNotificacionesNativas();
       e.preventDefault();
       const user = document.getElementById('inpUsuario').value.trim().toLowerCase();
       const pass = document.getElementById('inpClave').value.trim();
@@ -9756,7 +9787,259 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
       if (typeof intentarSincronizarPendientes === 'function') intentarSincronizarPendientes();
       cargarDatos(true);
     }, 30000);
-    setInterval(actualizarCronometroEnVivo, 1000);
+    // === MOTOR DE ALERTA Y RECORDATORIO DE SALIDA A PRIMERA INSPECCIÓN DEL DÍA ===
+    const alertasPrimeraCitaDisparadas = new Set(JSON.parse(sessionStorage.getItem('gestionpqr_alertas_1a_cita') || '[]'));
+    let alertaPrimeraCitaSilenciadaHoy = '';
+
+    function solicitarPermisoNotificacionesNativas() {
+      try {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function obtenerTelefonoGestor(gestorKey) {
+      const gUp = String(gestorKey || '').toUpperCase().trim();
+      const guard = localStorage.getItem(`gestionpqr_tel_${gUp}`);
+      if (guard && guard.length >= 10) return guard;
+      const activos = obtenerUsuariosActivos();
+      for (const [k, u] of Object.entries(activos)) {
+        if (String(u.perfil || '').toUpperCase().trim() === gUp && u.telefono && u.telefono.length >= 10) {
+          return u.telefono;
+        }
+      }
+      return '';
+    }
+
+    function calcularInfoPrimeraInspeccionGestor(gestorKey) {
+      const hoyISO = obtenerFechaLocalISO(0);
+      const gUp = String(gestorKey || '').toUpperCase().trim();
+      if (!gUp || gUp === 'TODOS') return null;
+
+      const citasHoy = casos
+        .filter(c =>
+          !esCasoDePrueba(c) &&
+          String(c['Funcionario Asignado'] || '').toUpperCase().trim() === gUp &&
+          c['Estado Gestion'] === 'Agendado' &&
+          c['Fecha Cita'] === hoyISO &&
+          c['Hora Cita']
+        )
+        .sort((a, b) => (horaAMinutos(a['Hora Cita']) || 9999) - (horaAMinutos(b['Hora Cita']) || 9999));
+
+      if (!citasHoy.length) return null;
+      const primera = citasHoy[0];
+      const horaCita24 = parseHora(primera['Hora Cita']);
+      const minsCita = horaAMinutos(horaCita24);
+      if (minsCita === null) return null;
+
+      // Coordenadas del primer predio
+      const coordsPredio = obtenerCoordsBaseRapido(primera);
+
+      // Coordenadas actuales del gestor (GPS local si es su teléfono, o GPS en nube de la moto)
+      let coordsOrigen = null;
+      if (sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil === gUp && miGpsLocal && miGpsLocal.lat) {
+        coordsOrigen = [miGpsLocal.lat, miGpsLocal.lng];
+      } else if (gpsGestores[gUp] && gpsGestores[gUp].lat && gpsGestores[gUp].lng) {
+        coordsOrigen = [Number(gpsGestores[gUp].lat), Number(gpsGestores[gUp].lng)];
+      }
+
+      let distanciaM = null;
+      let tiempoRecorridoMin = 25; // Tiempo base estimado de desplazamiento en Cali si aún no hay GPS activo
+      let origenCalculo = 'estimado zona Cali';
+
+      if (coordsOrigen && coordsPredio) {
+        const linealM = calcularDistanciaMetros(coordsOrigen[0], coordsOrigen[1], coordsPredio[0], coordsPredio[1]);
+        distanciaM = Math.round(linealM * 1.25); // Factor vial urbano Cali
+        // Velocidad urbana promedio en moto: ~20 km/h (3 min/km) + 5 min de alistamiento/parqueo
+        tiempoRecorridoMin = Math.max(8, Math.min(60, Math.round((distanciaM / 1000) * 3.2) + 5));
+        origenCalculo = distanciaM < 1000 ? `${distanciaM} m` : `${(distanciaM / 1000).toFixed(1)} km`;
+      }
+
+      // Colchón de 5 min para llegar puntual antes de la hora exacta (ej. 07:00 o 08:00)
+      const anticipacionTotalMin = tiempoRecorridoMin + 5;
+      const minsSalidaSugerida = Math.max(5 * 60, minsCita - anticipacionTotalMin);
+      const horaSalida24 = minutesToHHMM(minsSalidaSugerida);
+      const [sh, sm] = horaSalida24.split(':').map(Number);
+      const horaSalida12 = formatearHora12Colombia(sh, sm);
+      const [ch, cm] = horaCita24.split(':').map(Number);
+      const horaCita12 = formatearHora12Colombia(ch, cm);
+
+      const ahora = new Date();
+      const ahoraMins = ahora.getHours() * 60 + ahora.getMinutes();
+      const minsParaSalir = minsSalidaSugerida - ahoraMins;
+      const minsParaCita = minsCita - ahoraMins;
+      const yaEnSitio = distanciaM !== null && distanciaM <= 150;
+
+      return {
+        gestorKey: gUp,
+        gestorCorto: gUp.split(' ').slice(0, 2).join(' '),
+        casoObj: primera,
+        horaCita24,
+        horaCita12,
+        minsCita,
+        distanciaM,
+        origenCalculo,
+        tiempoRecorridoMin,
+        anticipacionTotalMin,
+        minsSalidaSugerida,
+        horaSalida24,
+        horaSalida12,
+        minsParaSalir,
+        minsParaCita,
+        yaEnSitio,
+        totalCitasHoy: citasHoy.length
+      };
+    }
+
+    function cerrarModalPrimeraCita() {
+      const m = document.getElementById('modalAlertaPrimeraCita');
+      if (m) m.classList.add('hidden');
+      alertaPrimeraCitaSilenciadaHoy = obtenerFechaLocalISO(0);
+    }
+
+    function verificarAlertaPrimeraInspeccion() {
+      if (!sesionActual || moduloTrabajoActual !== 'PQR') return;
+      const banner = document.getElementById('bannerAlertaPrimeraCita');
+      const txtEl = document.getElementById('txtAlertaPrimeraCita');
+      const btnsEl = document.getElementById('btnsAlertaPrimeraCita');
+      if (!banner || !txtEl || !btnsEl) return;
+
+      const hoyISO = obtenerFechaLocalISO(0);
+      const esGestorIndividual = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+
+      if (esGestorIndividual) {
+        const info = calcularInfoPrimeraInspeccionGestor(sesionActual.perfil);
+        if (!info || info.yaEnSitio || info.minsParaCita < -45) {
+          banner.classList.add('hidden');
+          return;
+        }
+
+        const c = info.casoObj;
+        const casoSafe = sanitizarTexto(c['Caso']);
+        const ib = obtenerInfoPredioDesdeBdClientes(c);
+        const mapsUrl = (ib && ib.coords)
+          ? `https://www.google.com/maps/dir/?api=1&destination=${ib.coords[0]},${ib.coords[1]}&travelmode=driving`
+          : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(((ib && ib.dirEstandarizada) ? ib.dirEstandarizada : c['Dirección']) + ', ' + ((ib && ib.barrio) ? ib.barrio : c['Barrio']) + ', Cali, Colombia')}&travelmode=driving`;
+
+        const tels = extraerTelefonos(c['Teléfono móvil']);
+        const cel = tels.find(t => t.waUri) || tels[0];
+        const msgCamino = `Buenos días, le saluda ${sesionActual.nombreDisplay} de ASEO VEOLIA DE CALI. Le confirmo que ya voy en camino hacia su predio (${c['Dirección']}) para nuestra visita programada de las ${info.horaCita12} (Caso #${c['Caso']}).`;
+        const waClienteHref = cel && cel.waUri ? `${cel.waUri}&text=${encodeURIComponent(msgCamino)}` : '';
+
+        let estadoBadge = '';
+        let bgGrad = 'linear-gradient(90deg, #064e3b 0%, #047857 60%, #0284c7 100%)';
+
+        if (info.minsParaSalir > 0) {
+          estadoBadge = `⏳ <strong>Salir en ${info.minsParaSalir} min</strong> (a las ${info.horaSalida12})`;
+        } else if (info.minsParaCita >= 0) {
+          estadoBadge = `🚨 <strong>¡HORA DE SALIR YA!</strong> (Debías salir a las ${info.horaSalida12} para llegar a las ${info.horaCita12})`;
+          bgGrad = 'linear-gradient(90deg, #b45309 0%, #d97706 55%, #dc2626 100%)';
+        } else {
+          estadoBadge = `⚠️ <strong>Cita de las ${info.horaCita12} en curso</strong> (Recorrido est. ${info.tiempoRecorridoMin} min)`;
+          bgGrad = 'linear-gradient(90deg, #991b1b 0%, #dc2626 100%)';
+        }
+
+        banner.style.background = bgGrad;
+        txtEl.innerHTML = `
+          <span>⏰ <strong>1.ª Inspección Hoy: ${info.horaCita12}</strong> (Caso #${casoSafe} • ${sanitizarTexto(c['Dirección'])}, ${sanitizarTexto(c['Barrio'])})</span>
+          <span>🛵 <strong>Recorrido:</strong> ~${info.tiempoRecorridoMin} min (${info.origenCalculo})</span>
+          <span>${estadoBadge}</span>
+        `;
+        btnsEl.innerHTML = `
+          <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn b-map" style="padding:4px 10px; font-size:11px; background:#fff; color:#0369a1;">🧭 Iniciar Ruta</a>
+          ${waClienteHref ? `<a href="${waClienteHref}" target="_blank" rel="noopener noreferrer" class="btn b-wa" style="padding:4px 10px; font-size:11px;">💬 Avisar al Cliente</a>` : ''}
+        `;
+        banner.classList.remove('hidden');
+
+        // Disparar alerta sonora + vibración + notificación + modal cuando llega la hora de salir (entre 0 y 20 min después de la hora sugerida de salida)
+        const claveAlerta = `${hoyISO}_${info.gestorKey}_${info.casoObj['Caso']}`;
+        if (info.minsParaSalir <= 0 && info.minsParaCita >= -10 && !alertasPrimeraCitaDisparadas.has(claveAlerta) && alertaPrimeraCitaSilenciadaHoy !== hoyISO) {
+          alertasPrimeraCitaDisparadas.add(claveAlerta);
+          try { sessionStorage.setItem('gestionpqr_alertas_1a_cita', JSON.stringify(Array.from(alertasPrimeraCitaDisparadas))); } catch (e) {}
+          emitirAlertaSonoraYVibracion();
+
+          try {
+            if ('Notification' in window && Notification.permission === 'granted') {
+              new Notification(`⏰ Hora de salir a tu 1.ª inspección (${info.horaCita12})`, {
+                body: `Caso #${c['Caso']} en ${c['Dirección']} (${c['Barrio']}). Tiempo de recorrido estimado: ${info.tiempoRecorridoMin} min (${info.origenCalculo}).`
+              });
+            }
+          } catch (e) {}
+
+          const modal = document.getElementById('modalAlertaPrimeraCita');
+          const mTit = document.getElementById('mod1aTitulo');
+          const mDet = document.getElementById('mod1aDetalle');
+          const mAcc = document.getElementById('mod1aAcciones');
+          if (modal && mTit && mDet && mAcc) {
+            mTit.textContent = `¡Hora de salir para tu visita de las ${info.horaCita12}!`;
+            mDet.innerHTML = `
+              <div>📋 <strong>Caso #${casoSafe}</strong> • ${sanitizarTexto(c['Nombre del contacto'])}</div>
+              <div style="margin-top:4px;">📍 <strong>Dirección:</strong> ${sanitizarTexto(c['Dirección'])} (${sanitizarTexto(c['Barrio'])})</div>
+              <div style="margin-top:4px;">🛵 <strong>Tiempo de recorrido estimado:</strong> <strong>${info.tiempoRecorridoMin} min</strong> (${info.origenCalculo})</div>
+              <div style="margin-top:4px; color:#b45309; font-weight:800;">⏰ Hora recomendada de salida: ${info.horaSalida12} (para llegar puntual a las ${info.horaCita12})</div>
+            `;
+            mAcc.innerHTML = `
+              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" onclick="cerrarModalPrimeraCita()" class="btn b-map" style="justify-content:center; padding:11px; font-size:13px;">🧭 Abrir Navegación en Google Maps</a>
+              ${waClienteHref ? `<a href="${waClienteHref}" target="_blank" rel="noopener noreferrer" onclick="cerrarModalPrimeraCita()" class="btn b-wa" style="justify-content:center; padding:11px; font-size:13px;">💬 Avisar por WhatsApp al Cliente que voy en camino</a>` : ''}
+              <button type="button" onclick="cerrarModalPrimeraCita()" class="btn b-call" style="justify-content:center; padding:9px;">✅ Enterado • Ya inicié recorrido</button>
+            `;
+            modal.classList.remove('hidden');
+          }
+        }
+        return;
+      }
+
+      // Vista para Oficina / Supervisor / Auditoría: Resumen de salida de todos los gestores a su 1.ª inspección del día
+      const gestoresLista = ['JUAN CAMILO MORA RENGIFO', 'JEFERSON TOLOZA TOLOZA', 'ELIANA RUIZ', 'MARTHA BENITEZ', 'DEIVIS BALZA'];
+      const tarjetasSalida = gestoresLista.map(gk => {
+        const info = calcularInfoPrimeraInspeccionGestor(gk);
+        if (!info) return '';
+        const telGestor = obtenerTelefonoGestor(gk);
+        const msgGestor = `Hola ${info.gestorCorto}, recordatorio de tu 1.ª inspección hoy a las ${info.horaCita12}: Caso #${info.casoObj['Caso']} en ${info.casoObj['Dirección']} (${info.casoObj['Barrio']}). Recorrido estimado: ~${info.tiempoRecorridoMin} min (${info.origenCalculo}). Hora sugerida de salida: ${info.horaSalida12}. ¡Buen inicio de ruta!`;
+        const waGestorHref = telGestor
+          ? `https://api.whatsapp.com/send?phone=57${telGestor}&text=${encodeURIComponent(msgGestor)}`
+          : `https://api.whatsapp.com/send?text=${encodeURIComponent(msgGestor)}`;
+
+        let pillColor = '#065f46';
+        let pillBg = '#ecfdf5';
+        let estadoTxt = `Sale ${info.horaSalida12}`;
+        if (info.yaEnSitio) {
+          estadoTxt = '🎯 En el punto';
+        } else if (info.minsParaSalir <= 0 && info.minsParaCita >= 0) {
+          pillColor = '#92400e';
+          pillBg = '#fef3c7';
+          estadoTxt = `🚨 Salir ya (${info.origenCalculo})`;
+        } else if (info.minsParaCita < 0) {
+          pillColor = '#991b1b';
+          pillBg = '#fee2e2';
+          estadoTxt = `⚠️ Cita ${info.horaCita24} (${info.origenCalculo})`;
+        }
+
+        return `
+          <span style="display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.13); border:1px solid rgba(255,255,255,0.24); padding:3px 8px; border-radius:9px; font-size:11px;">
+            <strong>${sanitizarTexto(info.gestorCorto)}:</strong> 1.ª cita <strong>${info.horaCita24}</strong> (~${info.tiempoRecorridoMin}m)
+            <span style="background:${pillBg}; color:${pillColor}; padding:1px 6px; border-radius:99px; font-weight:800; font-size:10px;">${estadoTxt}</span>
+            <a href="${waGestorHref}" target="_blank" rel="noopener noreferrer" style="background:#25d366; color:#052e16; padding:2px 6px; border-radius:6px; text-decoration:none; font-weight:900; font-size:10px;" title="Enviar recordatorio por WhatsApp al gestor">📲 Avisar</a>
+          </span>
+        `;
+      }).filter(Boolean);
+
+      if (!tarjetasSalida.length) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.style.background = 'linear-gradient(90deg, #0f172a 0%, #0369a1 100%)';
+      txtEl.innerHTML = `<span style="font-weight:800;">⏰ Salida a 1.ª Inspección Hoy:</span>` + tarjetasSalida.join('');
+      btnsEl.innerHTML = '';
+      banner.classList.remove('hidden');
+    }
+
+    setInterval(() => {
+      actualizarCronometroEnVivo();
+      verificarAlertaPrimeraInspeccion();
+    }, 1000);
 
     // === MÓDULO INTEGRADO: GESTIONRUTERO ===
 
@@ -11549,7 +11832,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v121=" + Date.now());
+      window.location.replace(window.location.pathname + "?v122=" + Date.now());
     }
   
 
