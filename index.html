@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v140)
+          🔄 Actualizar App (v141)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1835,7 +1835,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v140</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v141</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -6094,6 +6094,41 @@
           bdClientesByPredioBase = reg.byPredioBase || {};
           bdClientesTotalFilas = reg.totalFilas || 0;
 
+          // Reindexar inteligentemente por dirección base limpia (agrupando códigos como 0200, 0101, Piso, Apto, Local, etc.)
+          const nuevoByPredioBase = {};
+          Object.values(bdClientesByContrato).forEach(regC => {
+            if (!regC || !regC.contrato) return;
+            const dEst = regC.dirEst || regC.dirOrig || '';
+            const baseKey = normalizarDireccionBasePredio(dEst);
+            if (!baseKey || baseKey.length < 5) return;
+            regC.predioBaseKey = baseKey;
+            const attr = extraerAtributoInternoPredio(dEst) || regC.atributo || '';
+            regC.atributo = attr;
+            if (!nuevoByPredioBase[baseKey]) {
+              nuevoByPredioBase[baseKey] = {
+                dirBase: baseKey,
+                dirEstEjemplo: dEst,
+                barrio: regC.barrio || '',
+                coords: regC.coords || null,
+                contratos: [],
+                contratosDetalle: [],
+                totalUnidades: 0
+              };
+            }
+            const grpN = nuevoByPredioBase[baseKey];
+            if (!grpN.coords && regC.coords) grpN.coords = regC.coords;
+            const cNorm = String(regC.contrato).replace(/^0+/, '') || String(regC.contrato);
+            if (!grpN.contratos.some(x => (String(x).replace(/^0+/, '') || String(x)) === cNorm)) {
+              const uVal = Math.max(1, Number(regC.unidades) || 1);
+              grpN.contratos.push(String(regC.contrato));
+              grpN.contratosDetalle.push({ contrato: String(regC.contrato), unidades: uVal, dirEst: dEst, atributo: attr });
+              grpN.totalUnidades += uVal;
+            }
+          });
+          if (Object.keys(nuevoByPredioBase).length > 0) {
+            bdClientesByPredioBase = nuevoByPredioBase;
+          }
+
           // Reconstruir y completar `contratosDetalle` para cada predio ya indexado en IndexedDB
           Object.values(bdClientesByPredioBase).forEach(grp => {
             if (!grp) return;
@@ -6199,10 +6234,10 @@
 
       // Eliminar sufijos de unidades internas (Piso 1/2, Apto 1/2, Local, Int, Bloque, Torre, Oficina, etc.)
       s = s.replace(/\b(PISO|P|APTO|APARTAMENTO|AP|LOCAL|LC|LOC|INT|INTERIOR|BLOQUE|BLQ|TORRE|TRR|OFICINA|OF|CONSULTORIO|CONS|CASA|CS|MZ|MANZANA|LOTE|LT|ETAPA|ET|SECTOR|URB|CONJ|CONJUNTO|EDIFICIO|ED|CAM)\b.*$/g, '').trim();
-      // Unir número + letra de vía (ej: "27 D" -> "27D", "28 G" -> "28G")
+      // Unir número + letra de vía (ej: "27 D" -> "27D", "28 H" -> "28H")
       s = s.replace(/(\d)\s+([A-Z])\b/g, '$1$2');
-      // Extraer Vía Principal + N1 + (opcional prefijo vía secundaria CL/CR/DG/TV/AV) + N2 + Placa
-      const mBase = s.match(/^(CL|CR|DG|TV|AV)\s+(\d+[A-Z0-9]*)(?:\s+(?:CL|CR|DG|TV|AV))?\s+(\d+[A-Z0-9]*)\s+(\d+)/);
+      // Extraer Vía Principal + N1 + (opcional prefijo vía secundaria CL/CR/DG/TV/AV) + N2 + Placa (ignorando códigos de apto/piso como 0200, 0101, 201 al final)
+      const mBase = s.match(/^(CL|CR|DG|TV|AV)\s+(\d+[A-Z0-9]*)(?:\s+(?:CL|CR|DG|TV|AV))?\s+(\d+[A-Z0-9]*)\s+(\d{1,3})\b/);
       if (mBase) {
         const placaNum = parseInt(mBase[4], 10);
         const placaNorm = !isNaN(placaNum) ? String(placaNum) : mBase[4];
@@ -6215,16 +6250,24 @@
       const s = String(dirRaw || '')
         .toUpperCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s*-\s*/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
       const m = s.match(/\b(PISO|P|APTO|APARTAMENTO|AP|LOCAL|LC|LOC|INT|INTERIOR|BLOQUE|BLQ|TORRE|TRR|OFICINA|OF|CONSULTORIO|CONS|CASA|CS|MZ|MANZANA|LOTE|LT|ETAPA|ET|SECTOR)\b.*$/);
-      if (!m) return '';
-      return m[0]
-        .replace(/^APARTAMENTO\b|^AP\b/, 'APTO')
-        .replace(/^LOC\b|^LC\b/, 'LOCAL')
-        .replace(/^INTERIOR\b/, 'INT')
-        .replace(/^P\b(?=\s*\d)/, 'PISO')
-        .trim();
+      if (m) {
+        return m[0]
+          .replace(/^APARTAMENTO\b|^AP\b/, 'APTO')
+          .replace(/^LOC\b|^LC\b/, 'LOCAL')
+          .replace(/^INTERIOR\b/, 'INT')
+          .replace(/^P\b(?=\s*\d)/, 'PISO')
+          .trim();
+      }
+      // Detectar códigos numéricos de apartamento/piso al final de la dirección (ej: "CR 28H CL 40 45 0200" -> "0200")
+      const mCod = s.match(/^(?:CL|CR|DG|TV|AV)\s+\d+[A-Z0-9]*(?:\s+(?:CL|CR|DG|TV|AV))?\s+\d+[A-Z0-9]*\s+\d{1,3}\s+(0?\d{3,4})$/);
+      if (mCod) {
+        return `APTO/INT ${mCod[1]}`;
+      }
+      return '';
     }
 
     function analizarEsquinaPredio(dirBase) {
@@ -13771,7 +13814,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v140=" + Date.now());
+      window.location.replace(window.location.pathname + "?v141=" + Date.now());
     }
   
 
@@ -16040,7 +16083,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v140';
+    const APP_VERSION_ACTUAL = 'v141';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
