@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v147)
+          🔄 Actualizar App (v149)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1835,7 +1835,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v147</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v149</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -5341,6 +5341,68 @@
       );
     }
 
+    // === MEJORA GPS EN VIVO CON APP ABIERTA: SCREEN WAKE LOCK + RECONEXIÓN INSTANTÁNEA ===
+    let wakeLockSentinel = null;
+    async function activarPantallaActivaGPS() {
+      try {
+        if ('wakeLock' in navigator && !wakeLockSentinel && document.visibilityState === 'visible') {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        }
+      } catch (e) {}
+    }
+
+    function liberarPantallaActivaGPS() {
+      try {
+        if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; }
+      } catch (e) {}
+    }
+
+    function forzarEnvioGpsInmediato() {
+      if (!sesionActual || !('geolocation' in navigator) || !navigator.onLine) return;
+      const esUsuarioPrueba = sesionActual.user === 'prueba' || sesionActual.user === 'pruebas' || sesionActual.perfil === 'GESTOR PRUEBA';
+      const esGestorTerreno = sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR' && !esUsuarioPrueba;
+      if (!esGestorTerreno) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy || 0);
+          miGpsLocal = { lat, lng, precision: acc };
+          const gestorNombre = sesionActual.perfil;
+          const ahoraObj = new Date();
+          const fechaHoyISO = obtenerFechaLocalISO(0);
+          const horaAhora = `${String(ahoraObj.getHours()).padStart(2, '0')}:${String(ahoraObj.getMinutes()).padStart(2, '0')}`;
+          const stampColombia = `${fechaHoyISO} ${horaAhora}`;
+          const infoEstadoModulo = `${acc}m • ${moduloTrabajoActual}${ultimaActividadRutero ? ' (' + ultimaActividadRutero + ')' : ''}`;
+          gpsGestores[gestorNombre] = { gestor: gestorNombre, lat, lng, precision: infoEstadoModulo, fecha: fechaHoyISO, actualizado: stampColombia };
+          ultimoEnvioGps = Date.now();
+          fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify({
+              accion: 'ACTUALIZAR_GPS',
+              gestor: gestorNombre,
+              lat, lng,
+              precision: infoEstadoModulo,
+              fecha: "'" + fechaHoyISO,
+              actualizado: "'" + stampColombia
+            })
+          }).catch(() => {});
+          renderAll();
+        },
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+      );
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        activarPantallaActivaGPS();
+        forzarEnvioGpsInmediato();
+      }
+    });
+
     function iniciarRastreoGPS() {
       if (!sesionActual) return;
       const esUsuarioPrueba = sesionActual.user === 'prueba' || sesionActual.user === 'pruebas' || sesionActual.perfil === 'GESTOR PRUEBA';
@@ -5370,7 +5432,9 @@
       }
 
       banner.textContent = '📍 Ruta operativa del día';
+      activarPantallaActivaGPS();
       if (watchIdGps !== null) navigator.geolocation.clearWatch(watchIdGps);
+      liberarPantallaActivaGPS();
 
       let ultimoPuntoEnviadoGps = null;
       watchIdGps = navigator.geolocation.watchPosition(
@@ -5406,7 +5470,7 @@
             ? calcularDistanciaMetros(ultimoPuntoEnviadoGps.lat, ultimoPuntoEnviadoGps.lng, lat, lng)
             : 999;
 
-          if (navigator.onLine && (ahoraMs - ultimoEnvioGps >= 15000 || distMovidaM >= 15)) {
+          if (navigator.onLine && (ahoraMs - ultimoEnvioGps >= 12000 || distMovidaM >= 10)) {
             ultimoEnvioGps = ahoraMs;
             ultimoPuntoEnviadoGps = { lat, lng };
             fetch(API_URL, {
@@ -5437,7 +5501,7 @@
           document.getElementById('gpsRequiredOverlay').classList.remove('hidden');
           banner.textContent = '📍 Activa la ubicación en tu teléfono para visualizar tu ruta en el mapa.';
         },
-        { enableHighAccuracy: true, maximumAge: 4000, timeout: 12000 }
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 12000 }
       );
     }
 
@@ -5817,6 +5881,7 @@
       }
 
       cargarTodasLasFotosDeBDMovil().then(() => renderAll());
+      cargarIndiceBdClientesDesdeIDB().then(() => { if (bdClientesTotalFilas === 0 && navigator.onLine) descargarBdClientesDesdeNube(false); });
 
       if (cargarCacheLocalCasos()) {
         renderAll();
@@ -6486,13 +6551,15 @@
           const colLat = findCol([k => k === 'LATITUD' || k === 'LAT']);
           const colLng = findCol([k => k === 'LONGITUD' || k === 'LON' || k === 'LNG']);
           const colUnidades = findCol([
+            k => k === 'UH. ACTUAL',
+            k => k === 'UH ACTUAL',
             k => k === 'UNIDADES',
             k => k === 'CANTIDAD UNIDADES',
             k => k === 'UNIDADES HABITACIONALES',
             k => k === 'UH',
             k => k === 'NUM_UNIDADES',
             k => k === 'TOTAL_UNIDADES',
-            k => k.includes('UNIDAD')
+            k => k.includes('UNIDAD') && !k.includes('TOTALES') && !k.includes('PREDIO')
           ]);
           const colCantContPredio = findCol([k => k === 'CANT_CONTRATOS_PREDIO', k => k.includes('CANT_CONTRATOS')]);
           const colUnidTotPredio = findCol([k => k === 'UNIDADES_TOTALES_PREDIO', k => k.includes('UNIDADES_TOTALES')]);
@@ -13918,7 +13985,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v147=" + Date.now());
+      window.location.replace(window.location.pathname + "?v149=" + Date.now());
     }
   
 
@@ -16187,7 +16254,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v147';
+    const APP_VERSION_ACTUAL = 'v149';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
