@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v145)
+          🔄 Actualizar App (v147)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1835,7 +1835,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v145</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v147</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -6780,6 +6780,8 @@
         const unidItem = Math.max(1, Number(item.u || item.unidades || 1));
         const cdList = String(item.cd || '').split('|').map(x => x.trim()).filter(Boolean);
 
+        const contsPrecalcNube = cdList.map(pair => pair.split(':')[0]).filter(Boolean);
+        const contsPredioStrNube = contsPrecalcNube.length ? contsPrecalcNube.join('|') : (cont || '');
         if (cont && cont !== '0' && (!tieneBaseLocalCompleta || !bdClientesByContrato[cont])) {
           bdClientesByContrato[cont] = {
             contrato: cont,
@@ -6788,7 +6790,10 @@
             barrio,
             coords,
             predioBaseKey: dirBase,
-            unidades: unidItem
+            unidades: unidItem,
+            cantContPredio: Math.max(nCont, contsPrecalcNube.length || 1),
+            contsPredioStr: contsPredioStrNube,
+            desdeNube: true
           };
           nuevos++;
         }
@@ -7018,15 +7023,16 @@
       if (regPrincipal) {
         registrarEnMapaRutero(regPrincipal);
       }
-      // Fast-path O(1): si el Excel ya trae las columnas precalculadas (CANT_CONTRATOS_PREDIO / CONTRATOS_PREDIO), usarlas directo sin recorrer esquinas
+      // Fast-path O(1): si el Excel trae columnas precalculadas o proviene de la nube (otros usuarios), NO recorrer esquinas para mantener velocidad instantánea en todos los equipos
       const tienePrecalculado = Boolean(regPrincipal && regPrincipal.contsPredioStr && regPrincipal.cantContPredio > 0);
+      const esRegistroNube = Boolean(regPrincipal && regPrincipal.desdeNube);
       if (tienePrecalculado) {
         String(regPrincipal.contsPredioStr).split('|').map(x => x.trim()).filter(Boolean).forEach(ctCode => {
           const sinC = ctCode.replace(/^0+/, '') || ctCode;
           const regC = bdClientesByContrato[ctCode] || bdClientesByContrato[sinC];
           registrarEnMapaRutero(regC || { contrato: ctCode, unidades: 1, dirEst: dirEstandarizada });
         });
-      } else {
+      } else if (!esRegistroNube && bdClientesTotalFilas >= 10000) {
         const esquineros = buscarContratosEsquineros(grupoPredio ? grupoPredio.dirBase : dirCasoBase, coords);
         esquineros.forEach(registrarEnMapaRutero);
       }
@@ -12398,7 +12404,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
       const contratoActual = String(item.contrato || '').replace(/^0+/, '') || String(item.contrato || '');
       const mapa = new Map();
 
-      const agregarContratoItem = (ct, unid, dirEst, esEsq = false, dirEsq = '') => {
+      const agregarContratoItem = (ct, unid, dirEst, esEsq = false, dirEsq = '', detalleRNR = '') => {
         const clean = String(ct || '').trim();
         if (!clean || clean === '0') return;
         const canon = clean.replace(/^0+/, '') || clean;
@@ -12406,6 +12412,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
           mapa.set(canon, {
             contrato: clean,
             unidades: Math.max(1, Number(unid) || 1),
+            detalleRNR: detalleRNR || '',
             dirEst: dirEst || dirRaw,
             atributo: extraerAtributoInternoPredio(dirEst || ''),
             esEsquinero: esEsq,
@@ -12415,9 +12422,10 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
       };
 
       // 1. Contrato actual del registro
+      const regAct = contratoActual ? (bdClientesByContrato[item.contrato] || bdClientesByContrato[contratoActual]) : null;
       if (contratoActual) {
-        const regAct = bdClientesByContrato[item.contrato] || bdClientesByContrato[contratoActual];
-        agregarContratoItem(item.contrato, regAct ? regAct.unidades : (item.uhActual || 1), dirRaw, false, '');
+        const detAct = regAct ? (regAct.detalleRNR || '') : '';
+        agregarContratoItem(item.contrato, regAct ? regAct.unidades : (item.uhActual || 1), dirRaw, false, '', detAct);
       }
 
       // 2. Contratos agrupados en el mismo predio base (203k Rutero)
@@ -12425,17 +12433,28 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
       let coordsPredio = parsearCoordenadasBd(item.georeferenciacionMaps || '');
       if (grp) {
         if (!coordsPredio && grp.coords) coordsPredio = grp.coords;
-        (grp.contratosDetalle || []).forEach(d => agregarContratoItem(d.contrato, d.unidades, d.dirEst, false, ''));
+        (grp.contratosDetalle || []).forEach(d => {
+          const rc = bdClientesByContrato[d.contrato] || bdClientesByContrato[String(d.contrato).replace(/^0+/, '')];
+          agregarContratoItem(d.contrato, d.unidades, d.dirEst, false, '', d.detalleRNR || (rc ? rc.detalleRNR : ''));
+        });
         (grp.contratos || []).forEach(ct => {
           const rc = bdClientesByContrato[ct] || bdClientesByContrato[String(ct).replace(/^0+/, '')];
-          agregarContratoItem(ct, rc ? rc.unidades : 1, rc ? rc.dirEst : grp.dirEstEjemplo, false, '');
+          agregarContratoItem(ct, rc ? rc.unidades : 1, rc ? rc.dirEst : grp.dirEstEjemplo, false, '', rc ? rc.detalleRNR : '');
         });
       }
 
-      // 3. Inteligencia para predios esquineros (solo inicios 01-06 o cierres >= 90 de cuadra)
-      if (dirBase) {
+      // 3. Fast-path O(1): usar columnas precalculadas o datos de nube sin recalcular esquinas (0 lag para todos los usuarios)
+      const tienePrecalcRut = Boolean(regAct && regAct.contsPredioStr && regAct.cantContPredio > 0);
+      const esNubeRut = Boolean(regAct && regAct.desdeNube);
+      if (tienePrecalcRut) {
+        String(regAct.contsPredioStr).split('|').map(x => x.trim()).filter(Boolean).forEach(ctCode => {
+          const sinC = ctCode.replace(/^0+/, '') || ctCode;
+          const rc = bdClientesByContrato[ctCode] || bdClientesByContrato[sinC];
+          agregarContratoItem(ctCode, rc ? rc.unidades : 1, rc ? rc.dirEst : dirRaw, false, '', rc ? rc.detalleRNR : '');
+        });
+      } else if (!esNubeRut && bdClientesTotalFilas >= 10000 && dirBase) {
         const esquineros = buscarContratosEsquineros(dirBase, coordsPredio);
-        esquineros.forEach(e => agregarContratoItem(e.contrato, e.unidades, e.dirEst, true, e.dirEsquina));
+        esquineros.forEach(e => agregarContratoItem(e.contrato, e.unidades, e.dirEst, true, e.dirEsquina, e.detalleRNR || ''));
       }
 
       const lista = Array.from(mapa.values());
@@ -13677,7 +13696,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       if (boxDetPos) {
         const infoPos = obtenerPosiblesContratosPredioRutero(item);
         const listaHtml = infoPos.lista.map(p => {
-          const extras = [`${p.unidades} unid.`];
+          const extras = [p.detalleRNR ? `${p.detalleRNR}` : `${p.unidades} unid.`];
           if (p.atributo) extras.push(sanitizarTexto(p.atributo));
           if (p.esEsquinero) extras.push(`Esquinero: ${sanitizarTexto(p.dirEsquina)}`);
           return `<span style="background:${p.esEsquinero ? '#fefce8' : '#ffffff'}; border:1px solid ${p.esEsquinero ? '#facc15' : '#6ee7b7'}; color:#065f46; padding:3px 8px; border-radius:7px; font-size:11.5px; font-weight:800;">📄 ${sanitizarTexto(p.contrato)} <span style="font-weight:600;">(${extras.join(' • ')})</span></span>`;
@@ -13899,7 +13918,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v145=" + Date.now());
+      window.location.replace(window.location.pathname + "?v147=" + Date.now());
     }
   
 
@@ -16168,7 +16187,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v145';
+    const APP_VERSION_ACTUAL = 'v147';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
