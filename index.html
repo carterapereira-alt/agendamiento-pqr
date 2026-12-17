@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v139)
+          🔄 Actualizar App (v140)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1835,7 +1835,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v139</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v140</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -7122,7 +7122,31 @@
     }
 
     function limpiarObservacionVisible(obs) {
-      return String(obs || '').replace(/\s*\[GPS:-?\d+\.\d+,-?\d+\.\d+\]/g, '').trim();
+      return String(obs || '')
+        .replace(/\s*\[GPS:-?\d+\.\d+,-?\d+\.\d+\]/g, '')
+        .replace(/\s*\[RF:[^\]]+\]/g, '')
+        .trim();
+    }
+
+    function obtenerCodigoRutaFormap(c) {
+      if (!c) return '';
+      const directo = String(c['CODIGO RUTA'] || c['Codigo Ruta'] || c['RUTA FORMAP'] || c['Ruta Formap'] || '').trim();
+      if (directo) return directo;
+      const m = String(c['Observacion'] || '').match(/\[RF:([^\]]+)\]/);
+      return m ? String(m[1]).trim() : '';
+    }
+
+    function actualizarSelloRutaFormapEnObs(obs, codRuta) {
+      const code = String(codRuta || '').trim();
+      const sinRf = String(obs || '').replace(/\s*\[RF:[^\]]+\]/g, '').trim();
+      if (!code) return sinRf;
+      return sinRf ? `${sinRf} [RF:${code}]` : `[RF:${code}]`;
+    }
+
+    function renderBadgeRutaFormap(c) {
+      const cod = obtenerCodigoRutaFormap(c);
+      if (!cod) return '';
+      return `<span style="display:inline-flex; align-items:center; gap:3px; background:#ede9fe; color:#5b21b6; border:1px solid #c4b5fd; padding:1px 7px; border-radius:6px; font-size:10.5px; font-weight:800;">🗺️ Ruta Formap: ${sanitizarTexto(cod)}</span>`;
     }
 
     function adjuntarSelloGpsEnObservacion(obs, c) {
@@ -7972,6 +7996,7 @@ Nota rápida (opcional):`,
             <strong style="color:${pinColor}; display:inline-block; margin-top:4px;">Parada #${numParadaGestor} ${ventana ? '• ⏰ ' + ventana : ''}</strong><br/>
             <strong>#${casoSafe}</strong> - ${sanitizarTexto(p['Nombre del contacto'])} ${nCont > 1 ? `<strong>(${nCont} contratos)</strong>` : ''}<br/>
             <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
+            ${renderBadgeRutaFormap(p)}
             ${contratosHtmlPopAct}
             <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
               <a href="${(() => { const ib = obtenerInfoPredioDesdeBdClientes(p); return (ib && ib.coords) ? `https://www.google.com/maps/search/?api=1&query=${ib.coords[0]},${ib.coords[1]}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(((ib && ib.dirEstandarizada) ? ib.dirEstandarizada : p['Dirección']) + ', ' + ((ib && ib.barrio) ? ib.barrio : p['Barrio']) + ', Cali, Colombia')}`; })()}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 8px; border-radius:6px; text-decoration:none; font-size:11px; font-weight:700;">🗺️ Ir</a>
@@ -8037,7 +8062,8 @@ Nota rápida (opcional):`,
               </div>
               <strong style="display:inline-block; margin-top:4px;">${sanitizarTexto(p['Nombre del contacto'])}</strong><br/>
               <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
-              ${contratosHtmlPopEjec}
+              ${renderBadgeRutaFormap(p)}
+            ${contratosHtmlPopEjec}
               <span style="font-size:11px; color:#475569;">📅 Fecha: ${sanitizarTexto(p['Fecha Cita'])} ${horaEjec ? '• ⏱️ Cierre real: <strong>' + horaEjec + '</strong>' : ''}</span>
               <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
                 <button onclick="verCasoDesdeMapa('${casoEjecSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; width:100%;">🔎 Ver Caso Completo</button>
@@ -8080,7 +8106,8 @@ Nota rápida (opcional):`,
               ${p['Comuna'] ? `<span style="background:#0f172a; color:#fff; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:800; margin-left:3px;">🏘️ Comuna ${sanitizarTexto(p['Comuna'])}</span>` : ''}<br/>
               <strong style="display:inline-block; margin-top:4px; color:#991b1b;">#${casoSafe}</strong> - ${sanitizarTexto(p['Nombre del contacto'])}<br/>
               <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
-              ${contratosHtmlPopDes}
+              ${renderBadgeRutaFormap(p)}
+            ${contratosHtmlPopDes}
               <span style="font-size:11px; color:#991b1b; font-weight:700;">🚫 Veolia informó desistimiento del proceso. No gestionar.</span>
             </div>
           `;
@@ -8205,7 +8232,8 @@ Nota rápida (opcional):`,
               <strong style="display:inline-block; margin-top:4px; color:#b45309;">Caso #${casoSafe} • ${op.durMin} min</strong><br/>
               <strong>${sanitizarTexto(p['Nombre del contacto'])}</strong><br/>
               <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
-              ${contratosHtmlPopOpor}
+              ${renderBadgeRutaFormap(p)}
+            ${contratosHtmlPopOpor}
               <span style="font-size:11px; color:#475569;">📋 ${sanitizarTexto(p['Motivo 2'] || p['Proceso'] || '')}</span><br/>
               <div style="margin-top:7px; display:flex; gap:4px; flex-wrap:wrap;">
                 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p['Dirección'] + ', ' + p['Barrio'] + ', Cali, Colombia')}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 7px; border-radius:6px; text-decoration:none; font-size:10.5px; font-weight:700;">🗺️ Ir</a>
@@ -10454,7 +10482,8 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             </div>
             <div class="sub-info"><strong>${sanitizarTexto(c['Nombre del contacto'])}</strong> ${tels.length ? '• 📱 ' + tels.map(x => `${sanitizarTexto(x.limpio)} (${x.tipo})`).join(' / ') : ''}</div>
             <div class="motivo-txt">${sanitizarTexto(c['Proceso'])} • ${sanitizarTexto(c['Motivo 2'])} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + sanitizarTexto(String(c['FECHA LIMITE RADICADO']).slice(0,10)) : ''}</div>
-            ${renderBloqueContratosYUnidades(c, infoBdCard, casoSafe)}
+            ${renderBadgeRutaFormap(c)}
+          ${renderBloqueContratosYUnidades(c, infoBdCard, casoSafe)}
           </div>
 
           ${c['Fecha Cita'] ? `<div style="font-size:12px; font-weight:700; color:${esEjec ? '#312e81' : '#0369a1'};">🗓️ Fecha: ${sanitizarTexto(c['Fecha Cita'])} ${ventanaTexto ? '• ' + sanitizarTexto(ventanaTexto) : ''} ${c['Hora_Ejecucion'] ? '• ✓ Cierre: ' + sanitizarTexto(c['Hora_Ejecucion']) : ''}</div>` : ''}
@@ -11299,6 +11328,8 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
           const dirEstFila = limpiarCelda(r['DIRECCION ESTANDARIZADA'] || r['Dirección Estandarizada'] || '');
           const barrioFila = limpiarCelda(r['Barrio'] || r['BARRIO']);
           const contratoFila = limpiarCelda(r['Contrato'] || r['CONTRATO']);
+          const colCodRutaKey = Object.keys(r).find(k => k.toUpperCase().replace(/\s+/g, ' ').trim() === 'CODIGO RUTA' || k.toUpperCase().replace(/\s+/g, ' ').trim() === 'RUTA FORMAP');
+          const codRutaFila = colCodRutaKey ? limpiarCelda(r[colCodRutaKey]) : '';
 
           // 1. Buscar coordenada directamente en la celda de esta fila del Excel
           let coordsFinal = extraerCoordenadaDeFilaExcel(r);
@@ -11324,17 +11355,28 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
 
           const selloGps = coordsFinal ? `[GPS:${Number(coordsFinal[0]).toFixed(6)},${Number(coordsFinal[1]).toFixed(6)}]` : '';
 
-          // Si el caso YA existía y el Excel trae coordenada en celda (o por dirección estandarizada), actualizar su coordenada
+          // Si el caso YA existía: NO se duplica ni se modifica su agenda; solo se actualiza CODIGO RUTA (y GPS si aplica)
           if (mapaExistentes[id]) {
             const cExist = mapaExistentes[id];
+            let huboUpdateExist = false;
+            if (codRutaFila) {
+              const prevCod = obtenerCodigoRutaFormap(cExist);
+              if (prevCod !== codRutaFila) {
+                cExist['CODIGO RUTA'] = codRutaFila;
+                cExist['Observacion'] = actualizarSelloRutaFormapEnObs(cExist['Observacion'], codRutaFila);
+                huboUpdateExist = true;
+              }
+            }
             if (coordsFinal) {
               const prevObs = String(cExist['Observacion'] || '');
               if (!prevObs.includes(selloGps)) {
-                const baseLimpia = limpiarObservacionVisible(prevObs);
-                cExist['Observacion'] = baseLimpia ? `${baseLimpia} ${selloGps}` : selloGps;
+                cExist['Observacion'] = `${prevObs.replace(/\s*\[GPS:-?\d+\.\d+,-?\d+\.\d+\]/g, '').trim()} ${selloGps}`.trim();
                 coordsCasosMapa[id] = coordsFinal;
-                actualizadosCoords.push(cExist);
+                huboUpdateExist = true;
               }
+            }
+            if (huboUpdateExist) {
+              actualizadosCoords.push(cExist);
             }
             return;
           }
@@ -13729,7 +13771,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v139=" + Date.now());
+      window.location.replace(window.location.pathname + "?v140=" + Date.now());
     }
   
 
@@ -15998,7 +16040,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v139';
+    const APP_VERSION_ACTUAL = 'v140';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
