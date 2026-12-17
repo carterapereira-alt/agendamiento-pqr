@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v142)
+          🔄 Actualizar App (v143)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1835,7 +1835,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v142</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v143</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -6291,34 +6291,73 @@
       return { tipo, v1, v2, placa, esExtremoCuadra };
     }
 
+    let bdEsquinerosPorCruce = {};
+    let bdEsquinerosPorCruceVersion = -1;
+    let cacheEsquinerosPorDirBase = {};
+
+    function reconstruirIndiceEsquinerosRapido() {
+      const mapa = {};
+      const keys = Object.keys(bdClientesByPredioBase);
+      for (let i = 0; i < keys.length; i++) {
+        const grp = bdClientesByPredioBase[keys[i]];
+        if (!grp || !grp.dirBase) continue;
+        const info = analizarEsquinaPredio(grp.dirBase);
+        if (!info || !info.esExtremoCuadra) continue;
+        const k1 = `${info.v1}|${info.v2}`;
+        const k2 = `${info.v2}|${info.v1}`;
+        if (!mapa[k1]) mapa[k1] = [];
+        mapa[k1].push({ grp, info });
+        if (k2 !== k1) {
+          if (!mapa[k2]) mapa[k2] = [];
+          mapa[k2].push({ grp, info });
+        }
+      }
+      bdEsquinerosPorCruce = mapa;
+      bdEsquinerosPorCruceVersion = keys.length;
+      cacheEsquinerosPorDirBase = {};
+    }
+
     function buscarContratosEsquineros(dirBase, coordsPredio) {
+      if (!dirBase) return [];
+      const totalPredios = Object.keys(bdClientesByPredioBase).length;
+      if (totalPredios === 0) return [];
+      if (bdEsquinerosPorCruceVersion !== totalPredios) {
+        reconstruirIndiceEsquinerosRapido();
+      }
+      if (cacheEsquinerosPorDirBase[dirBase]) {
+        return cacheEsquinerosPorDirBase[dirBase];
+      }
+
       const infoEsq = analizarEsquinaPredio(dirBase);
-      if (!infoEsq || !infoEsq.esExtremoCuadra) return [];
+      if (!infoEsq || !infoEsq.esExtremoCuadra) {
+        cacheEsquinerosPorDirBase[dirBase] = [];
+        return [];
+      }
 
       const tipoOpuesto = infoEsq.tipo === 'CL' ? 'CR' : (infoEsq.tipo === 'CR' ? 'CL' : (infoEsq.tipo === 'DG' ? 'TV' : (infoEsq.tipo === 'TV' ? 'DG' : '')));
+      const candidatos = bdEsquinerosPorCruce[`${infoEsq.v1}|${infoEsq.v2}`] || [];
       const extras = [];
 
-      Object.values(bdClientesByPredioBase).forEach(grp => {
-        if (!grp || grp.dirBase === dirBase) return;
-        const otro = analizarEsquinaPredio(grp.dirBase);
-        if (!otro || !otro.esExtremoCuadra) return;
+      for (let i = 0; i < candidatos.length; i++) {
+        const { grp, info: otro } = candidatos[i];
+        if (!grp || grp.dirBase === dirBase) continue;
 
-        // Verificar si invierte las vías de la esquina (ej. CL 46 28G 3 <-> CR 28G 46 2)
         const viasInvertidas = (otro.v1 === infoEsq.v2 && otro.v2 === infoEsq.v1) && (!tipoOpuesto || otro.tipo === tipoOpuesto);
-        // O si está en el mismo vértice GPS (<= 25 metros) y ambos son extremos de cuadra
         const mismoVerticeGps = (coordsPredio && grp.coords && calcularDistanciaMetros(coordsPredio[0], coordsPredio[1], grp.coords[0], grp.coords[1]) <= 25 && (otro.v1 === infoEsq.v2 || otro.v2 === infoEsq.v1));
 
         if (viasInvertidas || mismoVerticeGps) {
-          (grp.contratosDetalle || []).forEach(det => {
+          const dets = grp.contratosDetalle || [];
+          for (let j = 0; j < dets.length; j++) {
             extras.push({
-              ...det,
+              ...dets[j],
               esEsquinero: true,
               dirEsquina: grp.dirEstEjemplo || grp.dirBase
             });
-          });
+          }
         }
-      });
+      }
 
+      cacheEsquinerosPorDirBase[dirBase] = extras;
       return extras;
     }
 
@@ -13822,7 +13861,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v142=" + Date.now());
+      window.location.replace(window.location.pathname + "?v143=" + Date.now());
     }
   
 
@@ -16091,7 +16130,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v142';
+    const APP_VERSION_ACTUAL = 'v143';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
