@@ -1678,6 +1678,55 @@
     .tools-dd-item.qa-item:hover { background: #f5f3ff; }
     .tools-dd-divider { height: 1px; background: #e2e8f0; margin: 4px 6px; }
 
+
+    /* === COCKPIT EJECUTIVO DE AUDITORÍA v165 === */
+    .audit-hero-v165 {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      color: #fff; border-radius: 18px; padding: 18px 22px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      box-shadow: 0 14px 30px -10px rgba(30, 27, 75, 0.45);
+      margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.12);
+    }
+    .meta-config-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 12px;
+      padding: 6px 12px; font-size: 12px; font-weight: 700; color: #f8fafc;
+    }
+    .meta-config-pill input {
+      width: 58px; background: #fff; color: #0f172a; border: none; border-radius: 7px;
+      padding: 4px 6px; font-weight: 900; font-size: 13px; text-align: center; outline: none;
+    }
+    .gauge-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 14px;
+    }
+    .gauge-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 15px 16px; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; gap: 14px; transition: transform 0.15s ease;
+    }
+    .gauge-card:hover { transform: translateY(-2px); }
+    .ring-wrap { position: relative; width: 70px; height: 70px; flex-shrink: 0; }
+    .ring-wrap svg { width: 70px; height: 70px; transform: rotate(-90deg); }
+    .ring-val {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 900; color: var(--text);
+    }
+    .ai-insight-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border: 1.5px solid #c7d2fe; border-left: 5px solid #4f46e5;
+      border-radius: 15px; padding: 14px 18px; margin-bottom: 14px;
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-meta-save {
+      background: #10b981; color: #fff; border: none; border-radius: 8px;
+      padding: 5px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .btn-meta-save:hover { background: #059669; }
+    .prog-bar-mini {
+      height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 4px; width: 100%;
+    }
+    .prog-bar-mini > div { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
   </style>
 </head>
 <body>
@@ -1821,7 +1870,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v163)
+          🔄 Actualizar App (v165)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1835,7 +1884,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v163</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v165</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -1947,6 +1996,11 @@
 
   <!-- ESTADÍSTICAS EN VIVO -->
   <section class="kpi-bar">
+    <div class="kpi" id="kpiCardPlan" style="border-left:4px solid #4f46e5;">
+      <div class="kpi-lbl"><span>Total Planeación</span><span>📦</span></div>
+      <div class="kpi-val" id="k-plan" style="color:#4f46e5;">0</div>
+      <div class="prog"><div id="b-plan" style="background:#4f46e5; width:100%"></div></div>
+    </div>
     <div class="kpi" id="kpiCardPend">
       <div class="kpi-lbl"><span>Por Agendar</span><span>📞</span></div>
       <div class="kpi-val" id="k-pend" style="color:#2563eb;">0</div>
@@ -1981,13 +2035,66 @@
 
   <!-- PANEL EJECUTIVO DE AUDITORÍA INTEGRAL (SOLO VISIBLE PARA PERFIL AUDITORIA) -->
   <section id="panelAuditoria" class="audit-dashboard hidden">
-    <div class="audit-banner">
+    <div class="audit-hero-v165">
       <div>
-        <div style="font-size:15.5px; font-weight:900; letter-spacing:-0.2px;">📊 Tablero de Productividad, Indicadores y Gestión Operativa</div>
-        <div style="font-size:12px; opacity:0.9; margin-top:2px;">Vista de Consulta • Cumplimiento ANS (≤ 6 días hábiles), visitas en punto, efectividad al 1.er intento y avance por gestor.</div>
+        <div style="font-size:17px; font-weight:900; letter-spacing:-0.3px;">🚀 Centro Ejecutivo de Auditoría Inteligente</div>
+        <div style="font-size:12px; opacity:0.88; margin-top:3px;">Monitoreo en tiempo real • Metas dinámicas editables, proyección de cierre de jornada y salud operativa.</div>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <span id="badgeAuditHealth" style="background:rgba(255,255,255,0.16); padding:6px 12px; border-radius:99px; font-size:12px; font-weight:800;">Analizando calidad...</span>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <div class="meta-config-pill" title="Cambia la meta diaria por gestor y todo el tablero se recalcula al instante">
+          <span>🎯 Meta diaria / gestor:</span>
+          <input type="number" id="inpMetaDiariaAudit" min="1" max="100" value="15" />
+          <button type="button" class="btn-meta-save" onclick="guardarMetaDiariaAudit()">Guardar</button>
+        </div>
+        <span id="badgeAuditHealth" style="background:rgba(16,185,129,0.22); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; padding:6px 12px; border-radius:99px; font-size:12px; font-weight:800;">Analizando...</span>
+      </div>
+    </div>
+
+    <!-- Diagnóstico Inteligente & Proyección Automática de Cierre -->
+    <div id="auditAiInsightBox" class="ai-insight-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong style="font-size:13px; color:#1e1b4b;">✨ Diagnóstico Automático y Proyección de Cierre de Jornada</strong>
+        <span id="auditProyeccionBadge" style="background:#4f46e5; color:#fff; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:800;">Calculando ritmo...</span>
+      </div>
+      <div id="auditAiInsightText" style="font-size:12.5px; color:#334155; margin-top:5px; line-height:1.45;">Cargando indicadores en tiempo real...</div>
+    </div>
+
+    <!-- Anillos de Progreso (SVG Gauges) -->
+    <div class="gauge-grid">
+      <div class="gauge-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 36 36"><path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e2e8f0" stroke-width="3.2"/><path id="ring-meta-path" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#10b981" stroke-width="3.2" stroke-dasharray="0, 100" stroke-linecap="round"/></svg>
+          <div class="ring-val" id="ring-meta-val">0%</div>
+        </div>
+        <div>
+          <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Meta Global Hoy</div>
+          <div style="font-size:16px; font-weight:900; color:#065f46;" id="ring-meta-sub">0 / 75</div>
+          <div style="font-size:11px; color:var(--muted);" id="ring-meta-lbl">Meta: 15 por gestor</div>
+        </div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 36 36"><path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e2e8f0" stroke-width="3.2"/><path id="ring-avance-path" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#0284c7" stroke-width="3.2" stroke-dasharray="0, 100" stroke-linecap="round"/></svg>
+          <div class="ring-val" id="ring-avance-val">0%</div>
+        </div>
+        <div>
+          <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Cumpl. Agendado Hoy</div>
+          <div style="font-size:16px; font-weight:900; color:#0369a1;" id="ring-avance-sub">0 / 0</div>
+          <div style="font-size:11px; color:var(--muted);">Ejecutados vs. citados hoy</div>
+        </div>
+      </div>
+
+      <div class="gauge-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 36 36"><path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e2e8f0" stroke-width="3.2"/><path id="ring-ans-path" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#4f46e5" stroke-width="3.2" stroke-dasharray="0, 100" stroke-linecap="round"/></svg>
+          <div class="ring-val" id="ring-ans-val">0%</div>
+        </div>
+        <div>
+          <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Salud ANS (≤6 días)</div>
+          <div style="font-size:16px; font-weight:900; color:#312e81;" id="ring-ans-sub">En plazo</div>
+          <div style="font-size:11px; color:var(--muted);">Casos dentro de tiempo</div>
+        </div>
       </div>
     </div>
 
@@ -2017,6 +2124,11 @@
         <div class="kpi-lbl"><span style="color:#92400e;">Agendados en Terreno</span><span>🛵</span></div>
         <div class="kpi-val" id="sla-agendado-terreno" style="color:#d97706;">0</div>
         <div style="font-size:11px; color:#92400e; font-weight:700;" id="sla-agendado-terreno-sub">🌅 0 Mañana • 🌇 0 Tarde</div>
+      </div>
+      <div class="kpi" style="border-left:4px solid #10b981; background:#ecfdf5;">
+        <div class="kpi-lbl"><span style="color:#065f46;">Cumplimiento Meta Diaria (15/gestor)</span><span>🎯</span></div>
+        <div class="kpi-val" id="sla-meta-diaria" style="color:#059669;">0%</div>
+        <div style="font-size:11px; color:#065f46; font-weight:700;" id="sla-meta-diaria-sub">0 de 0 casos ejecutados hoy</div>
       </div>
     </div>
 
@@ -5899,6 +6011,8 @@
         badgeFijo.textContent = `📊 ${ses.nombreDisplay}`;
         badgeFijo.classList.remove('hidden');
         document.getElementById('panelAuditoria').classList.remove('hidden');
+        const _pEscAud = document.getElementById('panelEscritorio'); if (_pEscAud) _pEscAud.classList.add('hidden');
+        const _wsAud = document.getElementById('workspace'); if (_wsAud) _wsAud.classList.add('solo-terreno');
         document.getElementById('btnSubirExcel').classList.add('hidden');
         document.getElementById('btnRecuperarDrive').classList.add('hidden');
         document.getElementById('btnCrearPrueba').classList.add('hidden');
@@ -5929,6 +6043,8 @@
         badgeFijo.textContent = `🖥️ ${ses.nombreDisplay}`;
         badgeFijo.classList.remove('hidden');
         document.getElementById('panelAuditoria').classList.add('hidden');
+        const _pEscOk = document.getElementById('panelEscritorio'); if (_pEscOk) _pEscOk.classList.remove('hidden');
+        const _wsOk = document.getElementById('workspace'); if (_wsOk) _wsOk.classList.remove('solo-terreno');
         document.getElementById('btnSubirExcel').classList.remove('hidden');
         document.getElementById('btnRecuperarDrive').classList.remove('hidden');
         document.getElementById('btnCrearPrueba').classList.remove('hidden');
@@ -9631,19 +9747,32 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       const kpiAgendCount = esGestorIndividualTerreno ? agendHoy.length : agend.length;
       const kpiEjecCount = esGestorIndividualTerreno ? ejecFiltradas.length : (modoFiltroEjecutadas === 'NINGUNO' ? ejecTerrenoTodas.length : ejecFiltradas.length);
+      // Total Planeación = total de casos cargados del Excel para el gestor/filtro actual
+      const totalPlaneacion = base.length;
+      // % Avance Ruta = Ejecutados del día / Total agendados para el día (agendados activos del día + ejecutados del día)
+      const fRutaEval = (document.getElementById('fechaRuta') && document.getElementById('fechaRuta').value) ? document.getElementById('fechaRuta').value : hoyISO;
+      const agendDelDia = agend.filter(c => c['Fecha Cita'] === fRutaEval).length;
+      const ejecDelDia = ejecTerrenoTodas.filter(c => c['Fecha Cita'] === fRutaEval).length;
+      const totalAgendadoDia = agendDelDia + ejecDelDia;
+      const pctAvanceDia = totalAgendadoDia > 0 ? Math.round((ejecDelDia / totalAgendadoDia) * 100) : 0;
+
+      const elPlan = document.getElementById('k-plan');
+      if (elPlan) elPlan.textContent = totalPlaneacion;
       document.getElementById('k-pend').textContent = pend.length;
       document.getElementById('k-agend').textContent = kpiAgendCount;
       document.getElementById('k-reag').textContent = reag.length;
       document.getElementById('k-ejec').textContent = kpiEjecCount;
       document.getElementById('k-desiste').textContent = desistidos.length;
-      document.getElementById('k-pct').textContent = `${pct}%`;
+      document.getElementById('k-pct').textContent = `${pctAvanceDia}%`;
+      const elLblPct = document.querySelector('#kpiCardPct .kpi-lbl span');
+      if (elLblPct) elLblPct.textContent = `% Avance Ruta (${ejecDelDia}/${totalAgendadoDia} hoy)`;
 
       document.getElementById('b-pend').style.width = `${Math.round((pend.length / tot) * 100)}%`;
       document.getElementById('b-agend').style.width = `${Math.round((agend.length / tot) * 100)}%`;
       document.getElementById('b-reag').style.width = `${Math.round((reag.length / tot) * 100)}%`;
       document.getElementById('b-ejec').style.width = `${Math.round((kpiEjecCount / tot) * 100)}%`;
       document.getElementById('b-desiste').style.width = `${Math.round((desistidos.length / tot) * 100)}%`;
-      document.getElementById('b-pct').style.width = `${pct}%`;
+      document.getElementById('b-pct').style.width = `${pctAvanceDia}%`;
 
       const q = document.getElementById('buscador').value.toLowerCase().trim();
       const fIzq = document.getElementById('filtroIzq').value;
@@ -10105,6 +10234,16 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       box.textContent = `📊 ANÁLISIS OPERATIVO SOBRE: "${pregunta}"\n\n${resumenTexto}\n\n📌 DETALLE CONSOLIDADO:\n${contexto}`;
     }
 
+    function guardarMetaDiariaAudit() {
+      const inp = document.getElementById('inpMetaDiariaAudit');
+      if (!inp) return;
+      const val = Math.max(1, Math.min(100, parseInt(inp.value, 10) || 15));
+      localStorage.setItem('gestionpqr_meta_diaria_gestor', String(val));
+      inp.value = val;
+      if (typeof renderPanelAuditoria === 'function') renderPanelAuditoria();
+      if (typeof setSync === 'function') setSync('ok', `🎯 Meta diaria actualizada a ${val} casos por gestor`);
+    }
+
     function renderPanelAuditoria() {
       if (!sesionActual || sesionActual.rol !== 'AUDITORIA') return;
       const reales = casos.filter(c => !esCasoDePrueba(c));
@@ -10118,6 +10257,63 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       if (elPrimer) {
         elPrimer.textContent = `${pctPrimerIntento}%`;
         document.getElementById('sla-primer-intento-sub').textContent = `${enPrimerIntento.length} de ${conGestion.length} citas al 1.er contacto`;
+      }
+
+      // Meta diaria editable por el auditor (persistida en localStorage)
+      const metaPorGestor = Math.max(1, parseInt(localStorage.getItem('gestionpqr_meta_diaria_gestor') || '15', 10) || 15);
+      const inpMeta = document.getElementById('inpMetaDiariaAudit');
+      if (inpMeta && document.activeElement !== inpMeta) inpMeta.value = metaPorGestor;
+
+      const gestoresActivosMeta = ['JUAN CAMILO MORA RENGIFO', 'JEFERSON TOLOZA TOLOZA', 'ELIANA RUIZ', 'MARTHA BENITEZ', 'DEIVIS BALZA'];
+      const metaTotalDia = gestoresActivosMeta.length * metaPorGestor;
+      const ejecHoyTotal = reales.filter(c => c['Estado Gestion'] === 'Ejecutado' && c['Fecha Cita'] === hoyStr).length;
+      const agendHoyTotal = reales.filter(c => c['Estado Gestion'] === 'Agendado' && c['Fecha Cita'] === hoyStr).length;
+      const totalDiaAgend = ejecHoyTotal + agendHoyTotal;
+      const pctMetaDia = metaTotalDia > 0 ? Math.min(100, Math.round((ejecHoyTotal / metaTotalDia) * 100)) : 0;
+      const pctMetaDiaReal = metaTotalDia > 0 ? Math.round((ejecHoyTotal / metaTotalDia) * 100) : 0;
+      const pctAgendHoy = totalDiaAgend > 0 ? Math.round((ejecHoyTotal / totalDiaAgend) * 100) : 0;
+
+      const elMetaDia = document.getElementById('sla-meta-diaria');
+      if (elMetaDia) {
+        elMetaDia.textContent = `${pctMetaDiaReal}%`;
+        elMetaDia.style.color = pctMetaDiaReal >= 80 ? '#059669' : (pctMetaDiaReal >= 50 ? '#d97706' : '#dc2626');
+        document.getElementById('sla-meta-diaria-sub').textContent = `${ejecHoyTotal} ejecutados hoy de meta global ${metaTotalDia} (${metaPorGestor} c/u)`;
+      }
+
+      // Actualizar Anillos SVG (Gauges)
+      const rMetaPath = document.getElementById('ring-meta-path');
+      if (rMetaPath) {
+        const colM = pctMetaDiaReal >= 80 ? '#10b981' : (pctMetaDiaReal >= 50 ? '#f59e0b' : '#ef4444');
+        rMetaPath.setAttribute('stroke', colM);
+        rMetaPath.setAttribute('stroke-dasharray', `${pctMetaDia}, 100`);
+        document.getElementById('ring-meta-val').textContent = `${pctMetaDiaReal}%`;
+        document.getElementById('ring-meta-sub').textContent = `${ejecHoyTotal} / ${metaTotalDia}`;
+        document.getElementById('ring-meta-lbl').textContent = `Meta: ${metaPorGestor} por gestor`;
+      }
+      const rAvPath = document.getElementById('ring-avance-path');
+      if (rAvPath) {
+        rAvPath.setAttribute('stroke-dasharray', `${Math.min(100, pctAgendHoy)}, 100`);
+        document.getElementById('ring-avance-val').textContent = `${pctAgendHoy}%`;
+        document.getElementById('ring-avance-sub').textContent = `${ejecHoyTotal} / ${totalDiaAgend}`;
+      }
+
+      // Diagnóstico Inteligente & Proyección de Cierre de Jornada
+      const aiTxt = document.getElementById('auditAiInsightText');
+      const aiBadge = document.getElementById('auditProyeccionBadge');
+      if (aiTxt && aiBadge) {
+        const ahora = new Date();
+        const horasTranscurridas = Math.max(0.5, (ahora.getHours() + ahora.getMinutes() / 60) - 7);
+        const jornadaTotalH = 10; // 7am a 5pm referencia
+        const proyeccion = horasTranscurridas < jornadaTotalH
+          ? Math.round((ejecHoyTotal / horasTranscurridas) * jornadaTotalH)
+          : ejecHoyTotal;
+        const vencidosAgend = reales.filter(c => c['Estado Gestion'] === 'Agendado' && c['Fecha Cita'] && c['Fecha Cita'] < hoyStr).length;
+        const faltanMeta = Math.max(0, metaTotalDia - ejecHoyTotal);
+        aiBadge.textContent = `Proyección cierre: ~${proyeccion} casos`;
+        aiBadge.style.background = proyeccion >= metaTotalDia ? '#059669' : (proyeccion >= metaTotalDia * 0.7 ? '#d97706' : '#dc2626');
+        aiTxt.innerHTML = `Con una meta editable de <strong>${metaPorGestor} casos/gestor</strong> (${metaTotalDia} total hoy), el equipo lleva <strong>${ejecHoyTotal} ejecutados</strong> (${pctMetaDiaReal}%) y <strong>${agendHoyTotal} pendientes citados hoy</strong>. ` +
+          `Al ritmo actual, el cierre proyectado es de <strong>~${proyeccion} casos</strong>${faltanMeta > 0 ? ` (faltan <strong>${faltanMeta}</strong> para llegar a la meta)` : ' (¡meta cumplida!)'}. ` +
+          `${vencidosAgend > 0 ? `<span style="color:#b91c1c; font-weight:800;">⚠️ Atención: hay ${vencidosAgend} cita(s) agendada(s) vencida(s) de días anteriores sin ejecutar.</span>` : '<span style="color:#059669; font-weight:800;">✅ Sin citas vencidas de días anteriores.</span>'}`;
       }
 
       // Tiempo promedio real de visita en terreno (Hora Cita vs Hora_Ejecucion)
@@ -14252,7 +14448,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v163=" + Date.now());
+      window.location.replace(window.location.pathname + "?v165=" + Date.now());
     }
   
 
@@ -16521,7 +16717,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v163';
+    const APP_VERSION_ACTUAL = 'v165';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
