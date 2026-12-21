@@ -1679,8 +1679,8 @@
     .tools-dd-divider { height: 1px; background: #e2e8f0; margin: 4px 6px; }
 
 
-    /* === COCKPIT EJECUTIVO DE AUDITORÍA v165 === */
-    .audit-hero-v165 {
+    /* === COCKPIT EJECUTIVO DE AUDITORÍA v167 === */
+    .audit-hero-v167 {
       background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
       color: #fff; border-radius: 18px; padding: 18px 22px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
@@ -1870,7 +1870,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v165)
+          🔄 Actualizar App (v167)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1884,7 +1884,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v165</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v167</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -2011,10 +2011,10 @@
       <div class="kpi-val" id="k-agend" style="color:#0284c7;">0</div>
       <div class="prog"><div id="b-agend" style="background:#0284c7; width:0%"></div></div>
     </div>
-    <div class="kpi" id="kpiCardReag">
-      <div class="kpi-lbl"><span>Reagendar / +3d</span><span>🔄</span></div>
-      <div class="kpi-val" id="k-reag" style="color:#d97706;">0</div>
-      <div class="prog"><div id="b-reag" style="background:#d97706; width:0%"></div></div>
+    <div class="kpi" id="kpiCardReag" onclick="filtrarUrgentesMas8Dias()" title="Clic para ver en la lista los casos con más de 8 días calendario sin ejecutar" style="cursor:pointer; border-left:4px solid #dc2626; background:#fef2f2;">
+      <div class="kpi-lbl"><span style="color:#991b1b;">Urgentes (+8 días)</span><span>🚨</span></div>
+      <div class="kpi-val" id="k-reag" style="color:#dc2626;">0</div>
+      <div class="prog"><div id="b-reag" style="background:#dc2626; width:0%"></div></div>
     </div>
     <div class="kpi" id="kpiCardEjec">
       <div class="kpi-lbl"><span id="lblKpiEjec">Ejecutados (Filtro)</span><span>✅</span></div>
@@ -2035,7 +2035,7 @@
 
   <!-- PANEL EJECUTIVO DE AUDITORÍA INTEGRAL (SOLO VISIBLE PARA PERFIL AUDITORIA) -->
   <section id="panelAuditoria" class="audit-dashboard hidden">
-    <div class="audit-hero-v165">
+    <div class="audit-hero-v167">
       <div>
         <div style="font-size:17px; font-weight:900; letter-spacing:-0.3px;">🚀 Centro Ejecutivo de Auditoría Inteligente</div>
         <div style="font-size:12px; opacity:0.88; margin-top:3px;">Monitoreo en tiempo real • Metas dinámicas editables, proyección de cierre de jornada y salud operativa.</div>
@@ -2203,6 +2203,7 @@
           <option value="Cliente Desiste">✖ Cliente Desiste (Veolia)</option>
           <option value="Agendado">✅ Ya Agendados (Bloqueados)</option>
           <option value="AGENDADOS_VENCIDOS">⚠️ Agendados No Ejecutados (Vencidos)</option>
+          <option value="URGENTES_8DIAS">🚨 Urgentes (+8 días calendario sin ejecutar)</option>
           <option value="VENCE_PRONTO">🚨 Vencen Hoy / Mañana (ANS)</option>
           <option value="MULTICONTRATO">🏢 Multicontratos (3+ contratos)</option>
           <option value="REQUIERE_EVIDENCIA">📸 Sin Foto Evidencia (0 fotos)</option>
@@ -9705,6 +9706,22 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       renderAll();
     }
 
+    function esUrgenteMas8Dias(c) {
+      if (!c) return false;
+      const est = String(c['Estado Gestion'] || '');
+      if (est === 'Ejecutado' || est === 'Cliente Desiste') return false;
+      const dRad = calcularDiasDesdeRadicado(c);
+      return dRad !== null && dRad > 8;
+    }
+
+    function filtrarUrgentesMas8Dias() {
+      const sel = document.getElementById('filtroIzq');
+      if (sel) sel.value = 'URGENTES_8DIAS';
+      renderAll();
+      const panelEsc = document.getElementById('panelEscritorio');
+      if (panelEsc) panelEsc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function renderAll() {
       const g = document.getElementById('selGestor').value;
       const base = g === 'GESTOR PRUEBA'
@@ -9747,8 +9764,17 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       const kpiAgendCount = esGestorIndividualTerreno ? agendHoy.length : agend.length;
       const kpiEjecCount = esGestorIndividualTerreno ? ejecFiltradas.length : (modoFiltroEjecutadas === 'NINGUNO' ? ejecTerrenoTodas.length : ejecFiltradas.length);
-      // Total Planeación = total de casos cargados del Excel para el gestor/filtro actual
-      const totalPlaneacion = base.length;
+      // Total Planeación = exacto lo subido en el último archivo Excel (cargue diario), por gestor o total
+      let totalPlaneacion = base.length;
+      try {
+        const _cargueRaw = localStorage.getItem('gestionpqr_cargue_diario_excel');
+        if (_cargueRaw) {
+          const _cargue = JSON.parse(_cargueRaw);
+          if (_cargue && _cargue.total > 0) {
+            totalPlaneacion = (g === 'TODOS') ? _cargue.total : ((_cargue.porGestor && _cargue.porGestor[g] !== undefined) ? _cargue.porGestor[g] : 0);
+          }
+        }
+      } catch (eTp) {}
       // % Avance Ruta = Ejecutados del día / Total agendados para el día (agendados activos del día + ejecutados del día)
       const fRutaEval = (document.getElementById('fechaRuta') && document.getElementById('fechaRuta').value) ? document.getElementById('fechaRuta').value : hoyISO;
       const agendDelDia = agend.filter(c => c['Fecha Cita'] === fRutaEval).length;
@@ -9760,7 +9786,8 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       if (elPlan) elPlan.textContent = totalPlaneacion;
       document.getElementById('k-pend').textContent = pend.length;
       document.getElementById('k-agend').textContent = kpiAgendCount;
-      document.getElementById('k-reag').textContent = reag.length;
+      const urgentes8 = base.filter(esUrgenteMas8Dias);
+      document.getElementById('k-reag').textContent = urgentes8.length;
       document.getElementById('k-ejec').textContent = kpiEjecCount;
       document.getElementById('k-desiste').textContent = desistidos.length;
       document.getElementById('k-pct').textContent = `${pctAvanceDia}%`;
@@ -9786,10 +9813,11 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         if (fIzq === 'TODOS_ACTIVOS' && ['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion'])) return;
         if (fIzq === 'AGENDADOS_VENCIDOS' && !(c['Estado Gestion'] === 'Agendado' && c['Fecha Cita'] && c['Fecha Cita'] < obtenerFechaLocalISO(0))) return;
         if (fIzq === 'AGENDADOS_VENCIDOS') return c['Estado Gestion'] === 'Agendado' && c['Fecha Cita'] && c['Fecha Cita'] < obtenerFechaLocalISO(0);
+        if (fIzq === 'URGENTES_8DIAS' && !esUrgenteMas8Dias(c)) return;
         if (fIzq === 'VENCE_PRONTO' && (['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion']) || (calcularDiasANS(c) > 1 && (calcularDiasDesdeRadicado(c) === null || calcularDiasDesdeRadicado(c) < 5)))) return;
         if (fIzq === 'MULTICONTRATO' && extraerCantidadContratos(c) < 3) return;
         if (fIzq === 'REQUIERE_EVIDENCIA' && (c['Estado Gestion'] === 'Cliente Desiste' || obtenerUrlsEvidenciaExistentes(c).length >= 1)) return;
-        if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'TODOS_CON_EJECUTADOS', 'AGENDADOS_VENCIDOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return;
+        if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'TODOS_CON_EJECUTADOS', 'AGENDADOS_VENCIDOS', 'URGENTES_8DIAS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return;
 
         const com = String(c['Comuna'] || 'SIN COMUNA').trim();
         conteoComunas[com] = (conteoComunas[com] || 0) + 1;
@@ -9844,10 +9872,11 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         }
         if (fIzq === 'POR_AGENDAR' && !['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])) return false;
         if (fIzq === 'TODOS_ACTIVOS' && ['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion'])) return false;
+        if (fIzq === 'URGENTES_8DIAS' && !esUrgenteMas8Dias(c)) return false;
         if (fIzq === 'VENCE_PRONTO' && (['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion']) || (calcularDiasANS(c) > 1 && (calcularDiasDesdeRadicado(c) === null || calcularDiasDesdeRadicado(c) < 5)))) return false;
         if (fIzq === 'MULTICONTRATO' && extraerCantidadContratos(c) < 3) return false;
         if (fIzq === 'REQUIERE_EVIDENCIA' && (c['Estado Gestion'] === 'Cliente Desiste' || obtenerUrlsEvidenciaExistentes(c).length >= 1)) return false;
-        if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'TODOS_CON_EJECUTADOS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
+        if (!['POR_AGENDAR', 'TODOS_ACTIVOS', 'TODOS_CON_EJECUTADOS', 'URGENTES_8DIAS', 'VENCE_PRONTO', 'MULTICONTRATO', 'REQUIERE_EVIDENCIA'].includes(fIzq) && c['Estado Gestion'] !== fIzq) return false;
         return true;
       });
       const colaOrdenada = ordenarPorRecorridoBarrioDistanciaYRadicado(cola);
@@ -11950,6 +11979,8 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
         casos.forEach(c => { mapaExistentes[String(c['Caso']).trim()] = c; });
         const nuevos = [];
         const actualizadosCoords = [];
+        const cargueDiarioPorGestor = {};
+        let cargueDiarioTotal = 0;
         let conCoordCeldaCount = 0;
         let conCoordDirEstCount = 0;
         let sinCoordCount = 0;
@@ -11962,6 +11993,9 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
 
           const id = limpiarCelda(r['Caso']).replace(/\D/g, '');
           if (!id) return;
+          const _gestorFila = normalizarGestorCanonico(limpiarCelda(r['Funcionario Asignado'] || r['FUNCIONARIO ASIGNADO'] || r['Gestor'] || ''));
+          cargueDiarioTotal++;
+          if (_gestorFila) cargueDiarioPorGestor[_gestorFila] = (cargueDiarioPorGestor[_gestorFila] || 0) + 1;
 
           const dirFila = limpiarCelda(r['Dirección'] || r['DIRECCION']);
           const dirEstFila = limpiarCelda(r['DIRECCION ESTANDARIZADA'] || r['Dirección Estandarizada'] || '');
@@ -12053,6 +12087,16 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
             '', '', '', 99, 'Por Llamar', selloGps, 0, '', '', '', nContratos
           ]);
         });
+
+        if (cargueDiarioTotal > 0) {
+          try {
+            localStorage.setItem('gestionpqr_cargue_diario_excel', JSON.stringify({
+              fecha: obtenerFechaLocalISO(0),
+              total: cargueDiarioTotal,
+              porGestor: cargueDiarioPorGestor
+            }));
+          } catch (eSave) {}
+        }
 
         if (nuevos.length === 0 && actualizadosCoords.length === 0) {
           msg.innerHTML = `<span style="color:#d97706; font-weight:700;">No hay casos nuevos ni coordenadas nuevas para actualizar en el archivo.</span>`;
@@ -14448,7 +14492,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v165=" + Date.now());
+      window.location.replace(window.location.pathname + "?v167=" + Date.now());
     }
   
 
@@ -16717,7 +16761,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v165';
+    const APP_VERSION_ACTUAL = 'v167';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
