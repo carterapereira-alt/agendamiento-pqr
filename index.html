@@ -1821,7 +1821,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v158)
+          🔄 Actualizar App (v160)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1835,7 +1835,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v158</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v160</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -2079,6 +2079,7 @@
         <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
           <button type="button" onclick="abrirModalBdClientes()" class="btn b-map" style="padding:5px 9px; font-size:11px;" title="Ver auditoría de coordenadas (Celda / Dirección Estandarizada) y actualizar BD Clientes">🗄️ BD Coords (<span id="badgeCountBdClientes">0</span>) • <span id="badgeAuditCoordsResumen">⏳</span></button>
           <button type="button" onclick="abrirModalReactivarCaso()" class="btn b-call" style="padding:5px 9px; font-size:11px; border:1px solid #cbd5e1;" title="Reactivar un caso que fue marcado como Ejecutado por error">↩️ Reactivar Caso</button>
+          <button type="button" onclick="abrirModalReasignarCasos()" class="btn b-map" style="padding:5px 9px; font-size:11px; background:#6d28d9; color:#fff;" title="Reasignar 1 o varios casos a otro gestor pegando solo el número">🔀 Reasignar Casos</button>
           <button type="button" onclick="abrirModalIncapacidadGestor()" class="btn b-amber" style="padding:5px 9px; font-size:11px;" title="Enviar aviso masivo por WhatsApp si un gestor se incapacita">🏥 Incapacidad Gestor</button>
           <button type="button" onclick="seleccionarSeccionTrabajo('CENTRO_CONTROL')" class="btn b-dark solo-admin-ejecutivo hidden" style="padding:5px 10px; font-size:11px; background:#312e81;" title="Módulo exclusivo Coordinadora y Líder Digital">📊 Centro Ejecutivo &amp; Gemini →</button>
         </div>
@@ -3806,6 +3807,77 @@
       <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:14px;">
         <button type="button" onclick="descargarBdClientesDesdeNube(true)" class="btn b-map" style="font-size:12px;">☁️ Sincronizar BD desde la Nube</button>
         <button onclick="document.getElementById('modalBdClientes').classList.add('hidden')" class="btn b-call">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL REASIGNACIÓN RÁPIDA / MASIVA DE CASOS A OTRO GESTOR -->
+  <div id="modalReasignarCasos" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-box" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:900; color:#4c1d95;">🔀 Reasignar Casos a Otro Gestor</h3>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:2px;">Pega 1 o varios números de caso (separados por espacio, coma o línea) y elige el gestor destino.</p>
+        </div>
+        <button onclick="document.getElementById('modalReasignarCasos').classList.add('hidden')" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
+      </div>
+      <div class="fg" style="margin-top:0;">
+        <label>Números de Caso (1 o varios) *</label>
+        <textarea id="inpReasignarCasosIds" rows="3" class="fc" placeholder="Ej: 724213, 724215&#10;724261" style="font-weight:700;"></textarea>
+      </div>
+      <div class="fg">
+        <label>Nuevo Gestor Asignado *</label>
+        <select id="selReasignarNuevoGestor" class="fc" style="font-weight:800;">
+          <option value="JUAN CAMILO MORA RENGIFO">🔵 JUAN CAMILO MORA RENGIFO</option>
+          <option value="JEFERSON TOLOZA TOLOZA">🟢 JEFERSON TOLOZA TOLOZA</option>
+          <option value="ELIANA RUIZ">🟠 ELIANA RUIZ</option>
+          <option value="MARTHA BENITEZ">🩷 MARTHA BENITEZ</option>
+          <option value="DEIVIS BALZA">🩵 DEIVIS BALZA</option>
+          <option value="GESTOR PRUEBA">🧪 GESTOR PRUEBA (QA)</option>
+        </select>
+      </div>
+      <div id="msgReasignarCasos" style="margin-top:10px; font-size:12px; font-weight:700;"></div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button onclick="document.getElementById('modalReasignarCasos').classList.add('hidden')" class="btn b-call" style="flex:1; justify-content:center;">Cancelar</button>
+        <button type="button" onclick="confirmarReasignacionCasos()" class="btn b-dark" style="flex:2; justify-content:center; background:#6d28d9;">✅ Reasignar Ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CIERRE DE CASO DESDE ESCRITORIO -->
+  <div id="modalCierreEscritorio" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-box" style="max-width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+        <div>
+          <span id="ce-caso-badge" class="badge-seq" style="background:#059669;"></span>
+          <h3 style="font-size:16px; font-weight:900; color:#065f46; margin-top:4px;">✅ Cerrar Caso desde Escritorio</h3>
+          <p id="ce-dir-info" style="font-size:12px; color:var(--muted);"></p>
+        </div>
+        <button onclick="document.getElementById('modalCierreEscritorio').classList.add('hidden')" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
+      </div>
+      <div class="fg" style="margin-top:0;">
+        <label>¿Qué usuario / gestor cierra el caso? *</label>
+        <select id="ce-gestor" class="fc" style="font-weight:800;">
+          <option value="JUAN CAMILO MORA RENGIFO">🔵 JUAN CAMILO MORA RENGIFO</option>
+          <option value="JEFERSON TOLOZA TOLOZA">🟢 JEFERSON TOLOZA TOLOZA</option>
+          <option value="ELIANA RUIZ">🟠 ELIANA RUIZ</option>
+          <option value="MARTHA BENITEZ">🩷 MARTHA BENITEZ</option>
+          <option value="DEIVIS BALZA">🩵 DEIVIS BALZA</option>
+          <option value="GESTOR PRUEBA">🧪 GESTOR PRUEBA (QA)</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Fecha de cierre (Para el conteo diario) *</label>
+        <input type="date" id="ce-fecha" class="fc" style="font-weight:700;" />
+      </div>
+      <div class="fg">
+        <label>¿Por qué se cierra desde escritorio? (Obligatorio) *</label>
+        <textarea id="ce-motivo" rows="3" maxlength="350" class="fc" placeholder="Ej: Cliente envió evidencia por WhatsApp, visita ya realizada sin señal, etc."></textarea>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button onclick="document.getElementById('modalCierreEscritorio').classList.add('hidden')" class="btn b-call" style="flex:1; justify-content:center;">Cancelar</button>
+        <button type="button" onclick="confirmarCierreEscritorio()" class="btn b-green" style="flex:2; justify-content:center;">💾 Confirmar Cierre</button>
       </div>
     </div>
   </div>
@@ -7358,6 +7430,16 @@
       return sinRf ? `${sinRf} [RF:${code}]` : `[RF:${code}]`;
     }
 
+    
+    function renderBadgeCoordAprox(c) {
+      if (!c) return '';
+      const orig = obtenerOrigenCoordenadaCaso(c);
+      if (orig && orig.tipo === 'SIN_COORD') {
+        return `<span style="display:inline-flex; align-items:center; gap:3px; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:1px 7px; border-radius:6px; font-size:10.5px; font-weight:800;" title="Este caso no tiene coordenada exacta en el archivo de 203k; se ubica dentro de su barrio/comuna real.">⚠️ Ubicación aproximada</span>`;
+      }
+      return '';
+    }
+
     function renderBadgeRutaFormap(c) {
       const cod = obtenerCodigoRutaFormap(c);
       if (!cod) return '';
@@ -7392,14 +7474,12 @@
       if (cacheGeo[clave]) return cacheGeo[clave];
       if (coordsCasosMapa[c['Caso']]) return coordsCasosMapa[c['Caso']];
       const baseBarrio = COORD_BARRIOS_CALI[barrioKey] || COORD_COMUNAS_CALI[String(c['Comuna'] || '').trim()] || COORD_COMUNAS_CALI.DEFAULT;
-      const coordsMalla = calcularCoordenadaMallaVial(c, null);
-      if (coordsMalla && calcularDistanciaMetros(coordsMalla[0], coordsMalla[1], baseBarrio[0], baseBarrio[1]) <= 900) {
-        const resMalla = [coordsMalla[0] * 0.70 + baseBarrio[0] * 0.30, coordsMalla[1] * 0.70 + baseBarrio[1] * 0.30];
-        coordsCasosMapa[c['Caso']] = resMalla;
-        return resMalla;
-      }
+      // Seguridad geográfica: cuando no hay coordenada exacta del Rutero (203k),
+      // NO usar malla vial (evita que un pin salte a otra comuna). Se mantiene estrictamente en su barrio/comuna real.
       const seed = Number(String(c['Caso']).replace(/\D/g, '').slice(-3) || 10);
-      return [baseBarrio[0] + ((seed % 14) - 7) * 0.00035, baseBarrio[1] + (((seed * 7) % 14) - 7) * 0.00035];
+      const resAprox = [baseBarrio[0] + ((seed % 10) - 5) * 0.00018, baseBarrio[1] + (((seed * 7) % 10) - 5) * 0.00018];
+      coordsCasosMapa[c['Caso']] = resAprox;
+      return resAprox;
     }
 
     function inicializarMapaUnificado() {
@@ -8211,7 +8291,7 @@ Nota rápida (opcional):`,
             <strong style="color:${pinColor}; display:inline-block; margin-top:4px;">Parada #${numParadaGestor} ${ventana ? '• ⏰ ' + ventana : ''}</strong><br/>
             <strong>#${casoSafe}</strong> - ${sanitizarTexto(p['Nombre del contacto'])} ${nCont > 1 ? `<strong>(${nCont} contratos)</strong>` : ''}<br/>
             <span style="font-size:12px;">📍 ${sanitizarTexto(p['Dirección'])} (${sanitizarTexto(p['Barrio'])})</span><br/>
-            ${renderBadgeRutaFormap(p)}
+            ${renderBadgeRutaFormap(p)} ${renderBadgeCoordAprox(p)}
             ${contratosHtmlPopAct}
             <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
               <a href="${(() => { const ib = obtenerInfoPredioDesdeBdClientes(p); return (ib && ib.coords) ? `https://www.google.com/maps/search/?api=1&query=${ib.coords[0]},${ib.coords[1]}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(((ib && ib.dirEstandarizada) ? ib.dirEstandarizada : p['Dirección']) + ', ' + ((ib && ib.barrio) ? ib.barrio : p['Barrio']) + ', Cali, Colombia')}`; })()}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 8px; border-radius:6px; text-decoration:none; font-size:11px; font-weight:700;">🗺️ Ir</a>
@@ -10697,7 +10777,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             </div>
             <div class="sub-info"><strong>${sanitizarTexto(c['Nombre del contacto'])}</strong> ${tels.length ? '• 📱 ' + tels.map(x => `${sanitizarTexto(x.limpio)} (${x.tipo})`).join(' / ') : ''}</div>
             <div class="motivo-txt">${sanitizarTexto(c['Proceso'])} • ${sanitizarTexto(c['Motivo 2'])} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + sanitizarTexto(String(c['FECHA LIMITE RADICADO']).slice(0,10)) : ''}</div>
-            ${renderBadgeRutaFormap(c)}
+            ${renderBadgeRutaFormap(c)} ${renderBadgeCoordAprox(c)}
           ${renderBloqueContratosYUnidades(c, infoBdCard, casoSafe)}
           </div>
 
@@ -10992,10 +11072,149 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       return `[📍 Visita completada (${distM} m del punto de referencia)]`;
     }
 
-    async function marcarEjecutadaRapido(id) {
+    async 
+    function eliminarFotoPrevia(idx) {
+      if (!current) return;
+      const urls = obtenerUrlsEvidenciaExistentes(current);
+      if (idx < 0 || idx >= urls.length) return;
+      urls.splice(idx, 1);
+      current['Evidencia_URL'] = urls.join(' | ');
+      if (current['Evidencia_Base64']) current['Evidencia_Base64'] = '';
+      abrirDrawer(current['Caso']);
+      verificarReglaEvidencia();
+    }
+
+    function reemplazarTodasFotosPrevias() {
+      if (!current) return;
+      if (!confirm('¿Quitar todas las fotos anteriores de este caso para subir unas nuevas?')) return;
+      current['Evidencia_URL'] = '';
+      if (current['Evidencia_Base64']) current['Evidencia_Base64'] = '';
+      abrirDrawer(current['Caso']);
+      verificarReglaEvidencia();
+    }
+
+    function abrirModalReasignarCasos() {
+      document.getElementById('inpReasignarCasosIds').value = '';
+      document.getElementById('msgReasignarCasos').innerHTML = '';
+      document.getElementById('modalReasignarCasos').classList.remove('hidden');
+      setTimeout(() => document.getElementById('inpReasignarCasosIds').focus(), 100);
+    }
+
+    async function confirmarReasignacionCasos() {
+      const raw = document.getElementById('inpReasignarCasosIds').value;
+      const nuevoGestor = document.getElementById('selReasignarNuevoGestor').value;
+      const msg = document.getElementById('msgReasignarCasos');
+      const ids = Array.from(new Set(raw.split(/[\s,;|
+]+/).map(x => x.trim().replace(/^#/, '')).filter(Boolean)));
+      if (!ids.length) {
+        msg.innerHTML = '<span style="color:#dc2626;">⚠️ Ingresa al menos un número de caso.</span>';
+        return;
+      }
+
+      const encontrados = [];
+      const noEncontrados = [];
+      ids.forEach(id => {
+        const c = casos.find(x => String(x['Caso']).trim() === id);
+        if (c) encontrados.push(c);
+        else noEncontrados.push(id);
+      });
+
+      if (!encontrados.length) {
+        msg.innerHTML = `<span style="color:#dc2626;">❌ No se encontró ninguno de los casos ingresados: ${noEncontrados.join(', ')}</span>`;
+        return;
+      }
+
+      const operador = sesionActual ? sesionActual.nombreDisplay : 'Oficina';
+      const selloHora = `${obtenerFechaLocalISO(0)} ${new Date().toTimeString().slice(0, 5)}`;
+      msg.innerHTML = `<span style="color:#0369a1;">⏳ Reasignando ${encontrados.length} caso(s) a ${sanitizarTexto(nuevoGestor)}...</span>`;
+
+      for (const c of encontrados) {
+        const prevG = c['Funcionario Asignado'] || 'Sin asignar';
+        c['Funcionario Asignado'] = nuevoGestor;
+        const obsBase = String(c['Observacion'] || '').trim();
+        const nota = `[REASIGNADO ${selloHora}: ${prevG.split(' ')[0]} → ${nuevoGestor.split(' ')[0]} por ${operador}]`;
+        c['Observacion'] = obsBase ? `${obsBase} ${nota}` : nota;
+
+        await enviarPayloadConRespaldoOffline({
+          accion: 'ACTUALIZAR',
+          Caso: c['Caso'],
+          'Funcionario Asignado': nuevoGestor,
+          'Fecha Cita': c['Fecha Cita'] || '',
+          'Hora Cita': c['Hora Cita'] || '',
+          'Estado Gestion': c['Estado Gestion'] || 'Por Llamar',
+          'Orden Ruta': c['Orden Ruta'] || '',
+          'Observacion': c['Observacion'],
+          'Multicontrato': c['Multicontrato'] || 1
+        }, c);
+      }
+
+      renderAll();
+      let resHtml = `<span style="color:#059669;">✅ ${encontrados.length} caso(s) reasignado(s) a ${sanitizarTexto(nuevoGestor)}.</span>`;
+      if (noEncontrados.length) {
+        resHtml += `<br/><span style="color:#b45309;">⚠️ No encontrados: ${sanitizarTexto(noEncontrados.join(', '))}</span>`;
+      }
+      msg.innerHTML = resHtml;
+      setSync('ok', `🔀 ${encontrados.length} caso(s) reasignado(s) a ${nuevoGestor}`);
+    }
+
+    let _casoCierreEscritorioId = null;
+    function abrirModalCierreEscritorio(c) {
+      _casoCierreEscritorioId = c['Caso'];
+      document.getElementById('ce-caso-badge').textContent = `Caso #${c['Caso']}`;
+      document.getElementById('ce-dir-info').textContent = `${c['Dirección'] || ''} • ${c['Barrio'] || ''}`;
+      const selG = document.getElementById('ce-gestor');
+      const gCanon = normalizarGestorCanonico(c['Funcionario Asignado']);
+      if (gCanon && Array.from(selG.options).some(o => o.value === gCanon)) selG.value = gCanon;
+      document.getElementById('ce-fecha').value = obtenerFechaLocalISO(0);
+      document.getElementById('ce-motivo').value = '';
+      document.getElementById('modalCierreEscritorio').classList.remove('hidden');
+      setTimeout(() => document.getElementById('ce-motivo').focus(), 100);
+    }
+
+    async function confirmarCierreEscritorio() {
+      const c = casos.find(x => String(x['Caso']) === String(_casoCierreEscritorioId));
+      if (!c) return;
+      const gestorCierre = document.getElementById('ce-gestor').value;
+      const fechaCierre = document.getElementById('ce-fecha').value || obtenerFechaLocalISO(0);
+      const motivo = document.getElementById('ce-motivo').value.trim().replace(/[<>"']/g, '');
+      if (!motivo || motivo.length < 4) {
+        alert('⚠️ Debes escribir el motivo por el cual se cierra el caso desde escritorio.');
+        document.getElementById('ce-motivo').focus();
+        return;
+      }
+      const operador = sesionActual ? sesionActual.nombreDisplay : 'Oficina';
+      const horaAhora = new Date().toTimeString().slice(0, 5);
+      const obsFinal = `${motivo} [CERRADO EN ESCRITORIO • Usuario: ${gestorCierre} • Fecha: ${fechaCierre} ${horaAhora} • Operador: ${operador}]`;
+
+      c['Funcionario Asignado'] = gestorCierre;
+      c['Fecha Cita'] = fechaCierre;
+      c['Hora Cita'] = horaAhora;
+      c['Estado Gestion'] = 'Ejecutado';
+      c['Observacion'] = obsFinal;
+
+      document.getElementById('modalCierreEscritorio').classList.add('hidden');
+      await enviarPayloadConRespaldoOffline({
+        accion: 'ACTUALIZAR',
+        Caso: c['Caso'],
+        'Funcionario Asignado': gestorCierre,
+        'Fecha Cita': fechaCierre,
+        'Hora Cita': horaAhora,
+        'Estado Gestion': 'Ejecutado',
+        'Orden Ruta': c['Orden Ruta'] || '',
+        'Observacion': obsFinal,
+        'Multicontrato': c['Multicontrato'] || 1
+      }, c);
+      setSync('ok', `✅ Caso #${c['Caso']} cerrado por ${gestorCierre} (${fechaCierre})`);
+    }
+
+    function marcarEjecutadaRapido(id) {
       const c = casos.find(x => String(x['Caso']) === String(id));
       if (!c) return;
       const esGestorTerrenoReal = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      if (!esGestorTerrenoReal) {
+        abrirModalCierreEscritorio(c);
+        return;
+      }
       const operadorNombre = sesionActual ? sesionActual.nombreDisplay : 'Oficina';
       const textoDefault = esGestorTerrenoReal ? 'Visita ejecutada en terreno.' : 'Caso cerrado y validado en escritorio.';
       const obsRaw = prompt(`Confirmar ejecución del Caso #${c['Caso']} (${c['Dirección']}).
@@ -11152,7 +11371,15 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
         ? (esPerfilTerreno
             ? `<div style="font-weight:700; color:#059669; margin-bottom:4px;">✔ Fotos disponibles para descargar (${urlsPrevias.length}):</div>` +
               urlsPrevias.map((u, i) => `<a href="${sanitizarTexto(convertirAEnlaceDescargaDirecta(u))}" target="_blank" rel="noopener noreferrer" download="Caso_${casoSafe}_Foto_${i + 1}.jpg" class="btn b-map" style="padding:3px 8px; font-size:11px; margin-right:4px;">📥 Descargar Foto ${i + 1}</a>`).join('')
-            : `<div style="font-weight:700; color:#059669; margin-bottom:4px;">✔ ${urlsPrevias.length} foto(s) ya cargada(s) en Drive para el gestor en terreno.</div>`)
+            : `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+                <span style="font-weight:700; color:#059669;">✔ ${urlsPrevias.length} foto(s) ya cargada(s) (puedes quitar o reemplazar):</span>
+                <button type="button" onclick="reemplazarTodasFotosPrevias()" class="btn b-amber" style="padding:2px 7px; font-size:10.5px;">♻️ Reemplazar todas</button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">` +
+              urlsPrevias.map((u, i) => `<span style="display:inline-flex; align-items:center; gap:4px; background:#f0fdf4; border:1px solid #86efac; border-radius:6px; padding:2px 6px; font-size:11px; font-weight:700;">
+                <a href="${sanitizarTexto(u)}" target="_blank" rel="noopener noreferrer" style="color:#065f46; text-decoration:none;">🖼️ Foto ${i + 1}</a>
+                <button type="button" onclick="eliminarFotoPrevia(${i})" style="border:none; background:#fee2e2; color:#991b1b; border-radius:4px; padding:0 4px; font-size:10px; font-weight:900; cursor:pointer;" title="Quitar Foto ${i + 1} para sobreescribirla">🗑️</button>
+              </span>`).join('') + `</div>`)
         : '';
 
       const nCont = extraerCantidadContratos(current);
@@ -14024,7 +14251,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v158=" + Date.now());
+      window.location.replace(window.location.pathname + "?v160=" + Date.now());
     }
   
 
@@ -16293,7 +16520,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v158';
+    const APP_VERSION_ACTUAL = 'v160';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
