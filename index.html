@@ -1679,8 +1679,8 @@
     .tools-dd-divider { height: 1px; background: #e2e8f0; margin: 4px 6px; }
 
 
-    /* === COCKPIT EJECUTIVO DE AUDITORÍA v177 === */
-    .audit-hero-v177 {
+    /* === COCKPIT EJECUTIVO DE AUDITORÍA v181 === */
+    .audit-hero-v181 {
       background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
       color: #fff; border-radius: 18px; padding: 18px 22px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
@@ -1870,7 +1870,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v177)
+          🔄 Actualizar App (v181)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1884,7 +1884,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v177</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v181</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -2005,11 +2005,17 @@
       <div class="kpi-lbl"><span>Por Agendar</span><span>📞</span></div>
       <div class="kpi-val" id="k-pend" style="color:#2563eb;">0</div>
       <div class="prog"><div id="b-pend" style="background:#2563eb; width:0%"></div></div>
+      <div id="chip-pend-urgentes" onclick="event.stopPropagation(); filtrarUrgentesMas8Dias();" style="margin-top:5px; display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:99px; cursor:pointer; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0;" title="Clic para filtrar los casos urgentes (+8 días)">✓ 0 urgentes</div>
     </div>
     <div class="kpi" id="kpiCardAgend">
       <div class="kpi-lbl"><span id="lblKpiAgend">Total Agendados Día</span><span>🗓️</span></div>
       <div class="kpi-val" id="k-agend" style="color:#0284c7;">0</div>
       <div class="prog"><div id="b-agend" style="background:#0284c7; width:0%"></div></div>
+    </div>
+    <div class="kpi" id="kpiCardNoEjec" onclick="filtrarAgendadosVencidos()" title="Clic para ver los casos agendados en días anteriores que no fueron ejecutados" style="cursor:pointer; border-left:4px solid #f59e0b; background:#fffbeb;">
+      <div class="kpi-lbl"><span style="color:#92400e;">No Ejecutados</span><span>⚠️</span></div>
+      <div class="kpi-val" id="k-noejec" style="color:#d97706;">0</div>
+      <div class="prog"><div id="b-noejec" style="background:#f59e0b; width:0%"></div></div>
     </div>
     <div class="kpi" id="kpiCardReag" onclick="filtrarUrgentesMas8Dias()" title="Clic para ver en la lista los casos con más de 8 días calendario sin ejecutar" style="cursor:pointer; border-left:4px solid #dc2626; background:#fef2f2;">
       <div class="kpi-lbl"><span style="color:#991b1b;">Urgentes (+8 días)</span><span>🚨</span></div>
@@ -2020,22 +2026,23 @@
       <div class="kpi-lbl"><span id="lblKpiEjec">Ejecutados (Filtro)</span><span>✅</span></div>
       <div class="kpi-val" id="k-ejec" style="color:#10b981;">0</div>
       <div class="prog"><div id="b-ejec" style="background:#10b981; width:0%"></div></div>
-    </div>
-    <div class="kpi" id="kpiCardDesiste">
-      <div class="kpi-lbl"><span>Cliente Desiste</span><span style="color:#dc2626; font-weight:900;">✖</span></div>
-      <div class="kpi-val" id="k-desiste" style="color:#dc2626;">0</div>
-      <div class="prog"><div id="b-desiste" style="background:#dc2626; width:0%"></div></div>
+      <div id="chip-meta-diaria" onclick="event.stopPropagation(); editarMetaDiariaRapida();" style="margin-top:5px; display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:99px; cursor:pointer; background:#ecfdf5; color:#065f46; border:1px solid #6ee7b7;" title="Clic para editar la meta diaria por gestor">🎯 Meta: 15 ✏️</div>
     </div>
     <div class="kpi" id="kpiCardPct">
       <div class="kpi-lbl"><span>% Avance Ruta</span><span>📈</span></div>
       <div class="kpi-val" id="k-pct">0%</div>
       <div class="prog"><div id="b-pct" style="background:#0f172a; width:0%"></div></div>
     </div>
+    <div class="kpi" id="kpiCardTotalCargados" style="border-left:4px solid #334155; background:#f8fafc;" title="Total histórico de casos cargados en el sistema desde los Excel (incluye todos los estados, sin depender del filtro de fecha)">
+      <div class="kpi-lbl"><span style="color:#334155;">Total Cargados</span><span>📁</span></div>
+      <div class="kpi-val" id="k-cargados" style="color:#0f172a;">0</div>
+      <div id="k-cargados-desglose" style="display:flex; flex-wrap:wrap; gap:3px; margin-top:4px; font-size:9.5px; font-weight:800;"></div>
+    </div>
   </section>
 
   <!-- PANEL EJECUTIVO DE AUDITORÍA INTEGRAL (SOLO VISIBLE PARA PERFIL AUDITORIA) -->
   <section id="panelAuditoria" class="audit-dashboard hidden">
-    <div class="audit-hero-v177">
+    <div class="audit-hero-v181">
       <div>
         <div style="font-size:17px; font-weight:900; letter-spacing:-0.3px;">🚀 Centro Ejecutivo de Auditoría Inteligente</div>
         <div style="font-size:12px; opacity:0.88; margin-top:3px;">Monitoreo en tiempo real • Metas dinámicas editables, proyección de cierre de jornada y salud operativa.</div>
@@ -2268,11 +2275,9 @@
             <span style="font-weight:800; color:#475569;">Capas:</span>
 
             <!-- Ejecutadas del día -->
-            <span id="barFiltroEjecutadas" style="display:inline-flex; align-items:center; gap:4px; background:#eef2ff; border:1px solid #c7d2fe; padding:2px 7px; border-radius:8px;">
-              <button type="button" id="btnExecHoy" onclick="activarEjecutadasHoy()" class="exec-chip-btn active" style="padding:2px 7px; font-size:10.5px;">✔ Ejec. Hoy</button>
-              <input type="date" id="fechaEjecutadas" onchange="seleccionarDiaEjecutadas()" class="inp" style="padding:2px 5px; font-size:10.5px; width:108px;" title="Fecha de ejecutadas" />
-              <button type="button" id="btnLimpiarExec" onclick="limpiarFechaEjecutadas()" class="exec-chip-btn" style="padding:2px 6px; font-size:10.5px;" title="Ocultar ejecutadas">🙈</button>
-              <span id="badgeExecInfo" class="toggle-exec-btn on" style="padding:2px 7px; font-size:10.5px; cursor:default; background:#4f46e5; border-color:#3730a3;">(<span id="cnt-exec-terreno">0</span>)</span>
+            <span id="barFiltroEjecutadas" style="display:inline-flex; align-items:center; gap:4px;">
+              <button type="button" id="btnToggleExecUnico" onclick="toggleEjecutadasMapaUnico()" class="toggle-exec-btn on" style="padding:4px 10px; font-size:11px; background:#4f46e5; border-color:#3730a3;" title="Mostrar u ocultar en el mapa las ejecutadas de la fecha principal seleccionada">✔ Ejecutadas (<span id="cnt-exec-terreno">0</span>)</button>
+              <input type="hidden" id="fechaEjecutadas" value="" />
             </span>
 
             <!-- Mapa 2: Pendientes por agendar en zona -->
@@ -9730,6 +9735,49 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       }
     }
 
+    function toggleEjecutadasMapaUnico() {
+      mostrarEjecEnMapa = !mostrarEjecEnMapa;
+      const btn = document.getElementById('btnToggleExecUnico');
+      if (btn) {
+        btn.classList.toggle('on', mostrarEjecEnMapa);
+        btn.style.background = mostrarEjecEnMapa ? '#4f46e5' : '#64748b';
+        btn.style.borderColor = mostrarEjecEnMapa ? '#3730a3' : '#475569';
+      }
+      const fRuta = document.getElementById('fechaRuta');
+      const fExec = document.getElementById('fechaEjecutadas');
+      if (fExec && fRuta) fExec.value = fRuta.value || '';
+      modoFiltroEjecutadas = mostrarEjecEnMapa ? 'CUSTOM' : 'NINGUNO';
+      renderAll();
+    }
+
+    function obtenerMetaDiariaActual() {
+      const saved = parseInt(localStorage.getItem('gestionpqr_meta_diaria') || '15', 10);
+      return (!isNaN(saved) && saved >= 1 && saved <= 200) ? saved : 15;
+    }
+
+    function editarMetaDiariaRapida() {
+      const actual = obtenerMetaDiariaActual();
+      const valStr = prompt('Editar Meta Diaria de ejecuciones por gestor:', String(actual));
+      if (valStr === null) return;
+      const nueva = parseInt(valStr.trim(), 10);
+      if (isNaN(nueva) || nueva < 1 || nueva > 200) {
+        alert('Ingresa un número válido entre 1 y 200.');
+        return;
+      }
+      localStorage.setItem('gestionpqr_meta_diaria', String(nueva));
+      const inpAudit = document.getElementById('inpMetaDiariaAudit');
+      if (inpAudit) inpAudit.value = String(nueva);
+      if (typeof renderAll === 'function') renderAll();
+    }
+
+    function filtrarAgendadosVencidos() {
+      const sel = document.getElementById('filtroIzq');
+      if (sel) sel.value = 'AGENDADOS_VENCIDOS';
+      renderAll();
+      const panel = document.getElementById('panelEscritorio');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function filtrarUrgentesMas8Dias() {
       const sel = document.getElementById('filtroIzq');
       if (sel) sel.value = 'URGENTES_8DIAS';
@@ -9779,37 +9827,80 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const pct = Math.round(((agend.length + todasEjec.length + desistidos.length) / tot) * 100);
 
       const fRutaRaw = (document.getElementById('fechaRuta') && document.getElementById('fechaRuta').value) ? document.getElementById('fechaRuta').value : '';
-      const fechaAgendEval = fRutaRaw || hoyISO;
-      const agendActivosDia = base.filter(c => c['Estado Gestion'] === 'Agendado' && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaAgendEval).length;
-      const ejecDiaTotal = base.filter(c => c['Estado Gestion'] === 'Ejecutado' && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaAgendEval).length;
-      // Total agendados del día = los que siguen agendados hoy + los que ya se ejecutaron hoy
-      const kpiAgendCount = esGestorIndividualTerreno ? (agendHoy.length + ejecDiaTotal) : (fRutaRaw ? (agendActivosDia + ejecDiaTotal) : (agend.length + todasEjec.length));
-      const kpiEjecCount = esGestorIndividualTerreno ? ejecFiltradas.length : (modoFiltroEjecutadas === 'NINGUNO' ? ejecTerrenoTodas.length : ejecFiltradas.length);
-      // Total Planeación = todo lo pendiente por ejecutar (sin agendar + agendados activos + vencidos), excluyendo Ejecutados y Cliente Desiste
-      const totalPlaneacion = base.filter(c => {
-        const est = c['Estado Gestion'];
-        if (est === 'Cliente Desiste') return false;
-        if (est === 'Ejecutado') return normalizarFechaCitaColombia(c['Fecha Cita']) === hoyISO;
-        return true;
+      const fechaEval = esGestorIndividualTerreno ? hoyISO : (fRutaRaw || hoyISO);
+      const agendActivosDia = base.filter(c => c['Estado Gestion'] === 'Agendado' && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEval).length;
+      const ejecDiaTotal = base.filter(c => c['Estado Gestion'] === 'Ejecutado' && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEval).length;
+
+      // 1. Total Agendados Día = Agendados activos de la fecha filtrada + Todos los ejecutados de esa fecha (incluye escritorio)
+      const kpiAgendCount = fRutaRaw || esGestorIndividualTerreno ? (agendActivosDia + ejecDiaTotal) : (agend.length + todasEjec.length);
+
+      // 2. Ejecutados (Filtro) = Todos los ejecutados de la fecha filtrada (terreno + escritorio)
+      const kpiEjecCount = fRutaRaw || esGestorIndividualTerreno ? ejecDiaTotal : todasEjec.length;
+
+      // 2b. No Ejecutados = Casos en estado 'Agendado' con fecha anterior a hoy que no fueron ejecutados
+      const noEjecutadosVencidos = base.filter(c => {
+        if (c['Estado Gestion'] !== 'Agendado') return false;
+        const fc = normalizarFechaCitaColombia(c['Fecha Cita']);
+        return fc && fc < hoyISO;
       }).length;
-      // % Avance Ruta = Ejecutados del día / Total agendados para el día (agendados activos del día + ejecutados del día)
-      const fRutaEval = (document.getElementById('fechaRuta') && document.getElementById('fechaRuta').value) ? document.getElementById('fechaRuta').value : hoyISO;
-      const agendDelDia = agend.filter(c => c['Fecha Cita'] === fRutaEval).length;
-      const ejecDelDia = ejecTerrenoTodas.filter(c => c['Fecha Cita'] === fRutaEval).length;
-      const totalAgendadoDia = agendDelDia + ejecDelDia;
+
+      // 3. Total Planeación = Por Agendar + Total Agendados Día + No Ejecutados (si hay fecha filtrada); en 'Todos' suma todo excepto Cliente Desiste
+      const totalPlaneacion = (fRutaRaw || esGestorIndividualTerreno)
+        ? (pend.length + kpiAgendCount + noEjecutadosVencidos)
+        : base.filter(c => c['Estado Gestion'] !== 'Cliente Desiste').length;
+
+      // 4. % Avance Ruta = Ejecutados de la fecha filtrada / Total Agendados de la fecha filtrada
+      const totalAgendadoDia = kpiAgendCount;
+      const ejecDelDia = kpiEjecCount;
       const pctAvanceDia = totalAgendadoDia > 0 ? Math.round((ejecDelDia / totalAgendadoDia) * 100) : 0;
 
       const elPlan = document.getElementById('k-plan');
       if (elPlan) elPlan.textContent = totalPlaneacion;
       document.getElementById('k-pend').textContent = pend.length;
       document.getElementById('k-agend').textContent = kpiAgendCount;
+      const elNoEjec = document.getElementById('k-noejec');
+      if (elNoEjec) elNoEjec.textContent = noEjecutadosVencidos;
+      const elBNoEjec = document.getElementById('b-noejec');
+      if (elBNoEjec) elBNoEjec.style.width = totalPlaneacion > 0 ? `${Math.min(100, Math.round((noEjecutadosVencidos / totalPlaneacion) * 100))}%` : '0%';
+      // Total Cargados = Conteo total histórico cargado desde Excel (sin filtro de fecha, sin casos de prueba)
+      const todosReales = casos.filter(c => !esCasoDePrueba(c));
+      const elCargados = document.getElementById('k-cargados');
+      if (elCargados) elCargados.textContent = todosReales.length;
+      const elCargadosDesglose = document.getElementById('k-cargados-desglose');
+      if (elCargadosDesglose) {
+        const conteoPorGestor = {};
+        todosReales.forEach(c => {
+          const gKey = String(c['Funcionario Asignado'] || '').trim();
+          if (!gKey || gKey === 'GESTOR PRUEBA') return;
+          conteoPorGestor[gKey] = (conteoPorGestor[gKey] || 0) + 1;
+        });
+        const simplificarPrimerNombre = (fullName) => {
+          const up = String(fullName || '').toUpperCase().trim();
+          if (up.includes('JUAN CAMILO')) return 'Camilo';
+          if (up.includes('JEFERSON') || up.includes('JEFFERSON')) return 'Jeferson';
+          if (up.includes('ELIANA')) return 'Eliana';
+          if (up.includes('MARTHA')) return 'Martha';
+          if (up.includes('DEIVIS')) return 'Deivis';
+          const parts = up.split(/\s+/).filter(Boolean);
+          if (!parts.length) return 'Gestor';
+          const p = parts[0];
+          return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+        };
+        const keysOrden = Object.keys(conteoPorGestor).sort((a, b) => conteoPorGestor[b] - conteoPorGestor[a]);
+        elCargadosDesglose.innerHTML = keysOrden.map(gKey => {
+          const cnt = conteoPorGestor[gKey];
+          const color = COLORES_GESTOR[gKey] || '#475569';
+          const shortName = simplificarPrimerNombre(gKey);
+          return `<span style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:1px 5px; color:#334155; display:inline-flex; align-items:center; gap:3px;" title="${gKey}: ${cnt} casos"><span style="width:6px; height:6px; border-radius:50%; background:${color}; display:inline-block;"></span>${shortName}: <strong style="color:#0f172a;">${cnt}</strong></span>`;
+        }).join('');
+      }
       const urgentes8 = base.filter(esUrgenteMas8Dias);
       document.getElementById('k-reag').textContent = urgentes8.length;
       document.getElementById('k-ejec').textContent = kpiEjecCount;
       document.getElementById('k-desiste').textContent = desistidos.length;
       document.getElementById('k-pct').textContent = `${pctAvanceDia}%`;
       const elLblPct = document.querySelector('#kpiCardPct .kpi-lbl span');
-      if (elLblPct) elLblPct.textContent = `% Avance Ruta (${ejecDelDia}/${totalAgendadoDia} hoy)`;
+      if (elLblPct) elLblPct.textContent = `% Avance Ruta (${ejecDelDia}/${totalAgendadoDia}${fRutaRaw ? ' • ' + fRutaRaw : ' hoy'})`;
 
       document.getElementById('b-pend').style.width = `${Math.round((pend.length / tot) * 100)}%`;
       document.getElementById('b-agend').style.width = `${Math.round((agend.length / tot) * 100)}%`;
@@ -14517,7 +14608,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v177=" + Date.now());
+      window.location.replace(window.location.pathname + "?v181=" + Date.now());
     }
   
 
@@ -16786,7 +16877,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v177';
+    const APP_VERSION_ACTUAL = 'v181';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
