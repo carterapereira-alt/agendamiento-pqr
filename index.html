@@ -1,3 +1,5 @@
+index.html
+100 %
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1678,8 +1680,8 @@
     .tools-dd-divider { height: 1px; background: #e2e8f0; margin: 4px 6px; }
 
 
-    /* === COCKPIT EJECUTIVO DE AUDITORÍA v193 === */
-    .audit-hero-v193 {
+    /* === COCKPIT EJECUTIVO DE AUDITORÍA v195 === */
+    .audit-hero-v195 {
       background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
       color: #fff; border-radius: 18px; padding: 18px 22px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
@@ -1861,7 +1863,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v193)
+          🔄 Actualizar App (v195)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1875,7 +1877,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v193</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v195</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -2029,7 +2031,7 @@
 
   <!-- PANEL EJECUTIVO DE AUDITORÍA INTEGRAL (SOLO VISIBLE PARA PERFIL AUDITORIA) -->
   <section id="panelAuditoria" class="audit-dashboard hidden">
-    <div class="audit-hero-v193">
+    <div class="audit-hero-v195">
       <div>
         <div style="font-size:17px; font-weight:900; letter-spacing:-0.3px;">🚀 Centro Ejecutivo de Auditoría Inteligente</div>
         <div style="font-size:12px; opacity:0.88; margin-top:3px;">Monitoreo en tiempo real • Metas dinámicas editables, proyección de cierre de jornada y salud operativa.</div>
@@ -14632,7 +14634,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v193=" + Date.now());
+      window.location.replace(window.location.pathname + "?v195=" + Date.now());
     }
   
 
@@ -16628,7 +16630,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     // === INSTALACIÓN TIPO APK NATIVA (PWA STANDALONE + SERVICE WORKER) ===
     let deferredInstallPrompt = null;
 
-    // Instalación PWA/WebAPK desactivada en v193 por seguridad en dispositivos móviles
+    // Instalación PWA/WebAPK desactivada en v195 por seguridad en dispositivos móviles
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = null;
@@ -16896,14 +16898,14 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           };
 
           const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-          // Manifiesto desactivado en v193 para evitar conflictos WebAPK
+          // Manifiesto desactivado en v195 para evitar conflictos WebAPK
         } catch (e) {}
       });
     })();
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v193';
+    const APP_VERSION_ACTUAL = 'v195';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
@@ -16986,6 +16988,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
             const idCaso = String(clean['ID CASO'] || '').trim().replace(/\.0$/, '');
             if (!idCaso) return;
 
+            const idSub = String(clean['ID SUBCOMPONENTE'] || '').trim().replace(/\.0$/, '');
             const estado = String(clean['ESTADO EQUIPO PRINCIPAL'] || '').toUpperCase().trim();
             const fRaw = clean['FECHA Y HORA GESTION'] || '';
             const fechaISO = normalizarFechaCitaColombia(fRaw);
@@ -16995,8 +16998,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
             const lat = parseFloat(clean['LATITUD PADRE']);
             const lng = parseFloat(clean['LONGITUD PADRE']);
 
-            const prev = nuevoMapa[idCaso];
-            if (!prev || (estado === 'COMPLETADO' && prev.estado !== 'COMPLETADO') || (!prev.fecha && fechaISO)) {
+            if (!nuevoMapa[idCaso]) {
               nuevoMapa[idCaso] = {
                 idCaso,
                 fecha: fechaISO || '',
@@ -17004,8 +17006,25 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
                 estado: estado || 'PENDIENTE',
                 resultado,
                 lat: isNaN(lat) ? null : lat,
-                lng: isNaN(lng) ? null : lng
+                lng: isNaN(lng) ? null : lng,
+                subcomponentes: idSub ? [idSub] : [],
+                totalSubcomponentes: idSub ? 1 : 0
               };
+            } else {
+              const cur = nuevoMapa[idCaso];
+              if (idSub) {
+                if (!Array.isArray(cur.subcomponentes)) cur.subcomponentes = [];
+                if (!cur.subcomponentes.includes(idSub)) cur.subcomponentes.push(idSub);
+              } else {
+                cur.totalSubcomponentes = (cur.totalSubcomponentes || 0) + 1;
+              }
+              cur.totalSubcomponentes = Math.max(cur.totalSubcomponentes || 0, (cur.subcomponentes || []).length);
+              if (estado === 'COMPLETADO' && cur.estado !== 'COMPLETADO') cur.estado = estado;
+              if (!cur.fecha && fechaISO) cur.fecha = fechaISO;
+              if (!cur.funcionario && funcNorm) cur.funcionario = funcNorm;
+              if (!cur.resultado && resultado) cur.resultado = resultado;
+              if (cur.lat === null && !isNaN(lat)) cur.lat = lat;
+              if (cur.lng === null && !isNaN(lng)) cur.lng = lng;
             }
           });
 
@@ -17018,7 +17037,8 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
 
           ev.target.value = '';
-          alert(`✅ Consolidado de terreno cargado.\n\n• Casos únicos (ID CASO): ${Object.keys(nuevoMapa).length}\n• Completados: ${completados}\n\nYa puedes ver la pestaña "📲 Ejec. Terreno" y "⚖️ Conciliar".`);
+          const totalSubs = Object.values(nuevoMapa).reduce((acc, x) => acc + (x.estado === 'COMPLETADO' ? (x.totalSubcomponentes || (x.subcomponentes ? x.subcomponentes.length : 0)) : 0), 0);
+          alert(`✅ Consolidado de terreno cargado.\n\n• Casos únicos (ID CASO): ${Object.keys(nuevoMapa).length}\n• Completados: ${completados}\n• Subcomponentes levantados (Completados): ${totalSubs}\n\nYa puedes ver la pestaña "📲 Ejec. Terreno" y "⚖️ Conciliar".`);
           vistaConciliacionActiva = false;
           const wm = document.getElementById('wrapMatrizProduccion');
           const wc = document.getElementById('wrapConciliacionTerreno');
@@ -17104,7 +17124,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
             <div style="font-weight:900; font-size:12px; color:#92400e; margin-bottom:6px;">📲 Cerrados en Terreno pero abiertos en App (${soloTerreno.length})</div>
             ${soloTerreno.length ? soloTerreno.slice(0, 60).map(x => `
               <div style="font-size:11.5px; padding:4px 0; border-bottom:1px solid #f1f5f9;">
-                <strong>#${sanitizarTexto(x.t.idCaso)}</strong> • ${sanitizarTexto(x.cApp['Estado Gestion'])} → <span style="color:#059669; font-weight:800;">${sanitizarTexto(x.t.fecha)}</span><br/>
+                <strong>#${sanitizarTexto(x.t.idCaso)}</strong> <span style="background:#ede9fe; color:#5b21b6; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:800;">🧩 ${x.t.totalSubcomponentes || 1} subc.</span> • ${sanitizarTexto(x.cApp['Estado Gestion'])} → <span style="color:#059669; font-weight:800;">${sanitizarTexto(x.t.fecha)}</span><br/>
                 <span style="color:#64748b;">${sanitizarTexto(x.t.funcionario)} • ${sanitizarTexto(x.cApp['Dirección'] || '')}</span>
               </div>`).join('') : '<div style="font-size:11.5px; color:#64748b;">Sin diferencias pendientes.</div>'}
           </div>
@@ -17134,10 +17154,12 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       const bAg = document.getElementById('btnMatMetAgend');
       const bCa = document.getElementById('btnMatMetCarg');
       const bTe = document.getElementById('btnMatMetTerr');
+      const bCo = document.getElementById('btnMatMetComp');
       if (bEj) bEj.classList.toggle('active', metrica === 'EJECUTADOS');
       if (bAg) bAg.classList.toggle('active', metrica === 'AGENDADOS');
       if (bCa) bCa.classList.toggle('active', metrica === 'CARGADOS');
       if (bTe) bTe.classList.toggle('active', metrica === 'TERRENO');
+      if (bCo) bCo.classList.toggle('active', metrica === 'COMPARAR');
       renderCalendarioCargues();
     }
 
@@ -17216,6 +17238,141 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       const gestoresSet = new Set();
       const matriz = {}; // gestor -> { dayNumber: count }
 
+      if (matrizMetricaActual === 'COMPARAR') {
+        const matrizApp = {};
+        const matrizTerr = {};
+        const gestoresComp = new Set();
+
+        casosReales.forEach(c => {
+          if (c['Estado Gestion'] !== 'Ejecutado') return;
+          const fCita = normalizarFechaCitaColombia(c['Fecha Cita']);
+          if (!fCita) return;
+          const p = fCita.split('-');
+          if (parseInt(p[0], 10) !== calCarguesAnio || (parseInt(p[1], 10) - 1) !== calCarguesMes) return;
+          const d = parseInt(p[2], 10);
+          const g = normalizarGestorCanonico(c['Funcionario Asignado'] || '') || 'SIN ASIGNAR';
+          gestoresComp.add(g);
+          if (!matrizApp[g]) matrizApp[g] = {};
+          matrizApp[g][d] = (matrizApp[g][d] || 0) + 1;
+        });
+
+        Object.values(terrenoConsolidadoMap).forEach(t => {
+          if (!t || t.estado !== 'COMPLETADO' || !t.fecha) return;
+          const p = t.fecha.split('-');
+          if (parseInt(p[0], 10) !== calCarguesAnio || (parseInt(p[1], 10) - 1) !== calCarguesMes) return;
+          const d = parseInt(p[2], 10);
+          const g = t.funcionario || 'SIN ASIGNAR';
+          gestoresComp.add(g);
+          if (!matrizTerr[g]) matrizTerr[g] = {};
+          matrizTerr[g][d] = (matrizTerr[g][d] || 0) + 1;
+        });
+
+        const listaGComp = Array.from(gestoresComp).sort((a, b) => a.localeCompare(b));
+        let htmlHeadComp = `
+          <thead>
+            <tr>
+              <th rowspan="2" style="text-align:left; padding:8px 10px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; min-width:175px; position:sticky; left:0; z-index:2;">Usuarios</th>
+              <th rowspan="2" style="text-align:center; padding:6px 8px; background:#e2e8f0; border:1px solid #cbd5e1; color:#0f172a; min-width:92px;">Fuente</th>
+              <th colspan="${ultimoDia}" style="text-align:center; padding:6px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; font-weight:800;">${mesLabel} — Comparativo Ejecutados (App vs. Terreno)</th>
+              <th rowspan="2" style="text-align:center; padding:6px 8px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155;">Total</th>
+              <th rowspan="2" style="text-align:center; padding:6px 8px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155;">Prom.</th>
+            </tr>
+            <tr>
+              ${diasInfo.map(di => {
+                const bg = di.esDomingo ? '#e2e8f0' : (di.esFestivo ? '#fee2e2' : (di.iso === hoyISO ? '#bae6fd' : '#f8fafc'));
+                const col = di.esFestivo ? '#991b1b' : (di.esDomingo ? '#94a3b8' : '#0f172a');
+                const ttl = di.esDomingo ? 'Domingo (no hábil)' : (di.esFestivo ? 'Festivo Colombia (no hábil)' : `Clic para filtrar el ${di.iso}`);
+                const clickAttr = di.esHabil ? `onclick="seleccionarFechaDesdeCalendario('${di.iso}')" style="cursor:pointer;` : `style="`;
+                return `<th ${clickAttr} text-align:center; padding:4px 3px; background:${bg}; color:${col}; border:1px solid #cbd5e1; min-width:26px; font-weight:800;" title="${ttl}">${di.d}</th>`;
+              }).join('')}
+            </tr>
+          </thead>
+        `;
+
+        let totAppGlobal = 0;
+        let totTerrGlobal = 0;
+        let bodyComp = '<tbody>';
+
+        if (!listaGComp.length) {
+          bodyComp += `<tr><td colspan="${ultimoDia + 4}" style="text-align:center; padding:22px; color:#64748b;">No hay ejecutados en App ni en Terreno para ${mesLabel}.</td></tr>`;
+        } else {
+          listaGComp.forEach(g => {
+            const mA = matrizApp[g] || {};
+            const mT = matrizTerr[g] || {};
+            let sumA = 0, diasA = 0, sumT = 0, diasT = 0;
+
+            const cellsA = diasInfo.map(di => {
+              const v = mA[di.d] || 0;
+              if (di.esHabil && v > 0) { sumA += v; diasA++; }
+              const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : '#ecfdf5');
+              const cTxt = v < metaPorGestor ? '#dc2626' : '#059669';
+              return `<td style="text-align:center; padding:4px 2px; border:1px solid #d1fae5; background:${bg}; font-weight:800; color:${v > 0 ? cTxt : 'transparent'};">${v > 0 ? v : ''}</td>`;
+            }).join('');
+
+            const cellsT = diasInfo.map(di => {
+              const v = mT[di.d] || 0;
+              if (di.esHabil && v > 0) { sumT += v; diasT++; }
+              const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : '#f5f3ff');
+              const cTxt = v < metaPorGestor ? '#dc2626' : '#6d28d9';
+              return `<td style="text-align:center; padding:4px 2px; border:1px solid #e9d5ff; background:${bg}; font-weight:800; color:${v > 0 ? cTxt : 'transparent'};">${v > 0 ? v : ''}</td>`;
+            }).join('');
+
+            const cellsD = diasInfo.map(di => {
+              const vA = mA[di.d] || 0;
+              const vT = mT[di.d] || 0;
+              const diff = vT - vA;
+              const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : (diff === 0 ? '#f8fafc' : (diff > 0 ? '#fef3c7' : '#fee2e2')));
+              const cTxt = diff === 0 ? '#94a3b8' : (diff > 0 ? '#92400e' : '#991b1b');
+              const txt = (vA > 0 || vT > 0) ? (diff > 0 ? `+${diff}` : `${diff}`) : '';
+              return `<td style="text-align:center; padding:3px 2px; border:1px solid #e2e8f0; background:${bg}; font-weight:900; font-size:10px; color:${cTxt};">${txt}</td>`;
+            }).join('');
+
+            totAppGlobal += sumA;
+            totTerrGlobal += sumT;
+            const diffTot = sumT - sumA;
+            const promA = diasA > 0 ? Math.round(sumA / diasA) : 0;
+            const promT = diasT > 0 ? Math.round(sumT / diasT) : 0;
+
+            bodyComp += `
+              <tr>
+                <td rowspan="3" style="padding:6px 10px; border:1px solid #94a3b8; font-weight:800; color:#0f172a; background:#fff; position:sticky; left:0; z-index:1; white-space:nowrap;">${sanitizarTexto(g)}</td>
+                <td style="padding:4px 6px; border:1px solid #d1fae5; background:#dcfce7; color:#065f46; font-weight:800; font-size:10.5px; white-space:nowrap;">✅ Agend.</td>
+                ${cellsA}
+                <td style="text-align:center; padding:4px 6px; border:1px solid #cbd5e1; background:#ecfdf5; font-weight:900; color:#065f46;">${sumA}</td>
+                <td style="text-align:center; padding:4px 6px; border:1px solid #cbd5e1; background:#ecfdf5; font-weight:700; color:#065f46;">${promA}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 6px; border:1px solid #e9d5ff; background:#ede9fe; color:#5b21b6; font-weight:800; font-size:10.5px; white-space:nowrap;">📲 Terreno</td>
+                ${cellsT}
+                <td style="text-align:center; padding:4px 6px; border:1px solid #cbd5e1; background:#f5f3ff; font-weight:900; color:#5b21b6;">${sumT}</td>
+                <td style="text-align:center; padding:4px 6px; border:1px solid #cbd5e1; background:#f5f3ff; font-weight:700; color:#5b21b6;">${promT}</td>
+              </tr>
+              <tr style="border-bottom:2px solid #94a3b8;">
+                <td style="padding:3px 6px; border:1px solid #cbd5e1; background:#f1f5f9; color:#334155; font-weight:800; font-size:10px; white-space:nowrap;">⚖️ Dif (T-A)</td>
+                ${cellsD}
+                <td style="text-align:center; padding:3px 6px; border:1px solid #cbd5e1; background:${diffTot === 0 ? '#f1f5f9' : (diffTot > 0 ? '#fef3c7' : '#fee2e2')}; font-weight:900; font-size:10.5px; color:${diffTot === 0 ? '#475569' : (diffTot > 0 ? '#92400e' : '#991b1b')};">${diffTot > 0 ? '+' + diffTot : diffTot}</td>
+                <td style="text-align:center; padding:3px 6px; border:1px solid #cbd5e1; background:#f1f5f9; color:#64748b;">-</td>
+              </tr>`;
+          });
+        }
+        bodyComp += '</tbody>';
+        tabla.innerHTML = htmlHeadComp + bodyComp;
+
+        const resumenEl = document.getElementById('calCarguesResumenMes');
+        if (resumenEl) {
+          const diffG = totTerrGlobal - totAppGlobal;
+          resumenEl.innerHTML = `
+            <span style="background:#f1f5f9; color:#334155; padding:4px 9px; border-radius:99px; border:1px solid #cbd5e1;">📅 ${totalDiasHabilesMes} días hábiles</span>
+            <span style="background:#dcfce7; color:#166534; padding:4px 9px; border-radius:99px; border:1px solid #86efac;">✅ Ejec. Agendamiento: ${totAppGlobal}</span>
+            <span style="background:#ede9fe; color:#5b21b6; padding:4px 9px; border-radius:99px; border:1px solid #c4b5fd;">📲 Ejec. Terreno: ${totTerrGlobal}</span>
+            <span style="background:${diffG === 0 ? '#e2e8f0' : (diffG > 0 ? '#fef3c7' : '#fee2e2')}; color:${diffG === 0 ? '#334155' : (diffG > 0 ? '#92400e' : '#991b1b')}; padding:4px 9px; border-radius:99px;">⚖️ Diferencia (T-A): ${diffG > 0 ? '+' + diffG : diffG}</span>
+          `;
+        }
+        return;
+      }
+
+      const matrizSubs = {}; // gestor -> { day: totalSubcomponentes }
+      let totalSubsMes = 0;
       if (matrizMetricaActual === 'TERRENO') {
         Object.values(terrenoConsolidadoMap).forEach(t => {
           if (!t || t.estado !== 'COMPLETADO' || !t.fecha) return;
@@ -17225,9 +17382,13 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           const day = parseInt(partes[2], 10);
           if (y !== calCarguesAnio || m !== calCarguesMes) return;
           const gNorm = t.funcionario || 'SIN ASIGNAR';
+          const nSubs = Number(t.totalSubcomponentes || (Array.isArray(t.subcomponentes) ? t.subcomponentes.length : 0)) || 0;
           gestoresSet.add(gNorm);
           if (!matriz[gNorm]) matriz[gNorm] = {};
+          if (!matrizSubs[gNorm]) matrizSubs[gNorm] = {};
           matriz[gNorm][day] = (matriz[gNorm][day] || 0) + 1;
+          matrizSubs[gNorm][day] = (matrizSubs[gNorm][day] || 0) + nSubs;
+          totalSubsMes += nSubs;
         });
       } else {
         casosReales.forEach(c => {
@@ -17311,7 +17472,9 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
             }
             const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : '#ffffff');
             const colorTxt = val < metaPorGestor ? '#dc2626' : '#059669';
-            return `<td style="text-align:center; padding:5px 3px; border:1px solid #e2e8f0; background:${bg}; font-weight:800; color:${val > 0 ? colorTxt : 'transparent'};">${val > 0 ? val : ''}</td>`;
+            const nSubDia = (matrizMetricaActual === 'TERRENO' && matrizSubs[g] && matrizSubs[g][di.d]) ? matrizSubs[g][di.d] : 0;
+            const subHtml = (matrizMetricaActual === 'TERRENO' && val > 0 && nSubDia > 0) ? `<div style="font-size:9px; color:#6d28d9; font-weight:700; line-height:1;">(${nSubDia}u)</div>` : '';
+            return `<td style="text-align:center; padding:4px 3px; border:1px solid #e2e8f0; background:${bg}; font-weight:800; color:${val > 0 ? colorTxt : 'transparent'};" title="${nSubDia > 0 ? `${val} caso(s) / ${nSubDia} subcomponente(s)` : ''}">${val > 0 ? val + subHtml : ''}</td>`;
           }).join('');
 
           granTotal += sumG;
@@ -17390,6 +17553,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           <span style="background:#f1f5f9; color:#334155; padding:4px 9px; border-radius:99px; border:1px solid #cbd5e1;">📅 ${totalDiasHabilesMes} días hábiles</span>
           <span style="background:#e0f2fe; color:#0369a1; padding:4px 9px; border-radius:99px; border:1px solid #7dd3fc;">👥 ${listaGestores.length} usuario(s)</span>
           <span style="background:#dcfce7; color:#166534; padding:4px 9px; border-radius:99px; border:1px solid #86efac;">📊 Total ${matrizMetricaActual}: ${granTotal}</span>
+          ${matrizMetricaActual === 'TERRENO' ? `<span style="background:#ede9fe; color:#5b21b6; padding:4px 9px; border-radius:99px; border:1px solid #c4b5fd;">🧩 Subcomponentes: ${totalSubsMes}</span>` : ''}
           <span style="background:#fef3c7; color:#92400e; padding:4px 9px; border-radius:99px; border:1px solid #fcd34d;">🎯 Meta diaria/usuario: ${metaPorGestor}</span>
         `;
       }
@@ -17437,6 +17601,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           <button type="button" id="btnMatMetAgend" onclick="cambiarMetricaMatriz('AGENDADOS')" class="day-btn" style="padding:4px 10px; font-size:11.5px;">🗓️ Agendados</button>
           <button type="button" id="btnMatMetCarg" onclick="cambiarMetricaMatriz('CARGADOS')" class="day-btn" style="padding:4px 10px; font-size:11.5px;">📁 Cargados</button>
           <button type="button" id="btnMatMetTerr" onclick="cambiarMetricaMatriz('TERRENO')" class="day-btn" style="padding:4px 10px; font-size:11.5px; border-color:#7c3aed; color:#5b21b6;">📲 Ejec. Terreno</button>
+          <button type="button" id="btnMatMetComp" onclick="cambiarMetricaMatriz('COMPARAR')" class="day-btn" style="padding:4px 10px; font-size:11.5px; border-color:#0f172a; color:#0f172a; font-weight:800;">🆚 Comparar (Lado a lado)</button>
           <input type="file" id="inpFileTerrenoXlsx" accept=".xlsx,.xls,.csv" style="display:none;" onchange="procesarExcelTerrenoConsolidado(event)" />
           <button type="button" onclick="document.getElementById('inpFileTerrenoXlsx').click()" class="btn b-dark" style="padding:4px 10px; font-size:11px; background:#6d28d9; margin-left:4px;" title="Cargar Informe Consolidado PQR y Unidades (.xlsx)">📥 Cargar Terreno (.xlsx)</button>
           <button type="button" id="btnToggleConciliacionTerreno" onclick="toggleVistaConciliacionTerreno()" class="btn b-amber" style="padding:4px 10px; font-size:11px;" title="Comparar Ejecutados en Agendamiento vs Ejecutados en Terreno">⚖️ Conciliar</button>
@@ -17464,3 +17629,4 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
 </body>
 </html>
+Mostrando index.html.
