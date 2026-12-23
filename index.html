@@ -10125,7 +10125,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           const enTer = idNorm && mapaTer && Object.prototype.hasOwnProperty.call(mapaTer, idNorm);
           if (esEjec || esDes || enTer) idsEjecutadosCierre.add(idNorm || c);
         });
-        const pendientesTerreno = totalPlaneacion;
+        const pendientesTerreno = Number(document.getElementById('k-plan')?.textContent) || totalPlaneacion;
         const pctTerreno = todosReales.length > 0 ? Math.round((idsEjecutadosCierre.size / todosReales.length) * 100) : 0;
         elCargadosEjec.style.display = 'grid';
         elCargadosEjec.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
