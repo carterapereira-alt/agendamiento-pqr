@@ -1678,8 +1678,8 @@
     .tools-dd-divider { height: 1px; background: #e2e8f0; margin: 4px 6px; }
 
 
-    /* === COCKPIT EJECUTIVO DE AUDITORÍA v196 === */
-    .audit-hero-v196 {
+    /* === COCKPIT EJECUTIVO DE AUDITORÍA v198 === */
+    .audit-hero-v198 {
       background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
       color: #fff; border-radius: 18px; padding: 18px 22px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
@@ -1861,7 +1861,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v196)
+          🔄 Actualizar App (v198)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -1875,7 +1875,7 @@
     <div class="brand">
       <div class="badge-logo" style="display:inline-flex; align-items:center; gap:8px; background:#235d3a; border:1px solid rgba(255,255,255,0.22);">
         <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20140%20140%22%20width%3D%22140%22%20height%3D%22140%22%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2270%22%20r%3D%2264%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232E7D32%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2239%22%20r%3D%227.5%22%20fill%3D%22%23689F38%22/%3E%3Cpath%20d%3D%22M35%2052%20L54%2052%20L54%2036%20L104%2036%20C68%2044%2047%2076%2035%20114%20Z%22%20fill%3D%22%233E2723%22/%3E%3Cpath%20d%3D%22M107%2037%20C115%2064%20105%2092%2084%20107%20L91%2099%20L76%20104%20L83%2095%20C67%20112%2050%20117%2038%20116%20C48%2084%2072%2050%20107%2037%20Z%22%20fill%3D%22%2343A047%22/%3E%3Cpath%20d%3D%22M44%20112%20C55%2085%2078%2054%20104%2041%20C108%2063%2099%2085%2081%2099%20L87%2092%20L73%2096%20L79%2089%20C66%20103%2053%20110%2044%20112%20Z%22%20fill%3D%22%23FFFFFF%22/%3E%3Cpath%20d%3D%22M66%2076%20Q82%2067%2097%2069%20Q83%2077%2066%2076%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M56%2091%20Q75%2082%2091%2085%20Q75%2093%2056%2091%20Z%22%20fill%3D%22%23558B2F%22/%3E%3Cpath%20d%3D%22M47%20104%20Q64%2097%2078%2099%20Q64%20106%2047%20104%20Z%22%20fill%3D%22%23558B2F%22/%3E%3C/svg%3E" alt="Logo Gestión Renovadora" style="width:26px; height:26px; object-fit:contain; background:#fff; border-radius:50%; padding:1px;" />
-        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v196</small></span>
+        <span>GESTIÓN RENOVADORA <small style="background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">v198</small></span>
       </div>
       <div>
         <div id="headerTitle" style="font-size:14.5px; font-weight:800;">Programación Inteligente, Rutas y Evidencias</div>
@@ -2029,7 +2029,7 @@
 
   <!-- PANEL EJECUTIVO DE AUDITORÍA INTEGRAL (SOLO VISIBLE PARA PERFIL AUDITORIA) -->
   <section id="panelAuditoria" class="audit-dashboard hidden">
-    <div class="audit-hero-v196">
+    <div class="audit-hero-v198">
       <div>
         <div style="font-size:17px; font-weight:900; letter-spacing:-0.3px;">🚀 Centro Ejecutivo de Auditoría Inteligente</div>
         <div style="font-size:12px; opacity:0.88; margin-top:3px;">Monitoreo en tiempo real • Metas dinámicas editables, proyección de cierre de jornada y salud operativa.</div>
@@ -14632,7 +14632,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           }
         }
       } catch (e) {}
-      window.location.replace(window.location.pathname + "?v196=" + Date.now());
+      window.location.replace(window.location.pathname + "?v198=" + Date.now());
     }
   
 
@@ -16628,7 +16628,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     // === INSTALACIÓN TIPO APK NATIVA (PWA STANDALONE + SERVICE WORKER) ===
     let deferredInstallPrompt = null;
 
-    // Instalación PWA/WebAPK desactivada en v196 por seguridad en dispositivos móviles
+    // Instalación PWA/WebAPK desactivada en v198 por seguridad en dispositivos móviles
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = null;
@@ -16720,7 +16720,87 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       "Ponle corazón a lo que haces hoy y verás cómo los resultados hablan por sí solos.",
       "Tu esfuerzo de hoy es la llave que abre las puertas de tus próximas metas.",
       "Sigue adelante con optimismo: lo mejor está por llegar para quien trabaja con fe.",
-      "Hoy es tu momento de brillar, sumar logros y sentirte orgulloso de tu camino."
+      "Hoy es tu momento de brillar, sumar logros y sentirte orgulloso de tu camino.",
+      "Todo lo puedo en Cristo que me fortalece. — Filipenses 4:13 (RVR1960)",
+      "Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas. — Josué 1:9 (RVR1960)",
+      "Encomienda a Jehová tus obras, y tus pensamientos serán afirmados. — Proverbios 16:3 (RVR1960)",
+      "Y todo lo que hagáis, hacedlo de corazón, como para el Señor y no para los hombres. — Colosenses 3:23 (RVR1960)",
+      "Fíate de Jehová de todo tu corazón, y no te apoyes en tu propia prudencia. Reconócelo en todos tus caminos, y él enderezará tus veredas. — Proverbios 3:5-6 (RVR1960)",
+      "El que es fiel en lo muy poco, también en lo más es fiel. — Lucas 16:10 (RVR1960)",
+      "Jehová es mi pastor; nada me faltará. — Salmos 23:1 (RVR1960)",
+      "No nos cansemos, pues, de hacer bien; porque a su tiempo segaremos, si no desmayamos. — Gálatas 6:9 (RVR1960)",
+      "Confiad en Jehová perpetuamente, porque en Jehová el Señor está la fortaleza de los siglos. — Isaías 26:4 (RVR1960)",
+      "Pon en manos de Jehová tus obras, y él hará. — Salmos 37:5 (RVR1960)",
+      "Esforzaos todos vosotros los que esperáis en Jehová, y tome aliento vuestro corazón. — Salmos 31:24 (RVR1960)",
+      "Pero los que esperan a Jehová tendrán nuevas fuerzas; levantarán alas como las águilas; correrán, y no se cansarán; caminarán, y no se fatigarán. — Isaías 40:31 (RVR1960)",
+      "En todo tiempo ama el amigo, y es como un hermano en tiempo de angustia. — Proverbios 17:17 (RVR1960)",
+      "Jehová guardará tu salida y tu entrada desde ahora y para siempre. — Salmos 121:8 (RVR1960)",
+      "Clama a mí, y yo te responderé, y te enseñaré cosas grandes y ocultas que tú no conoces. — Jeremías 33:3 (RVR1960)",
+      "El Señor es mi luz y mi salvación; ¿de quién temeré? — Salmos 27:1 (RVR1960)",
+      "Esforzaos, y aliéntese vuestro corazón, todos los que esperáis en Jehová. — Salmos 31:24 (RVR1960)",
+      "Deléitate asimismo en Jehová, y él te concederá las peticiones de tu corazón. — Salmos 37:4 (RVR1960)",
+      "Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones. — Salmos 46:1 (RVR1960)",
+      "Crea en mí, oh Dios, un corazón limpio, y renueva un espíritu recto dentro de mí. — Salmos 51:10 (RVR1960)",
+      "Echa sobre Jehová tu carga, y él te sustentará. — Salmos 55:22 (RVR1960)",
+      "Mi socorro viene de Jehová, que hizo los cielos y la tierra. — Salmos 121:2 (RVR1960)",
+      "Los que sembraron con lágrimas, con regocijo segarán. — Salmos 126:5 (RVR1960)",
+      "Jehová cumplirá su propósito en mí; tu misericordia, oh Jehová, es para siempre. — Salmos 138:8 (RVR1960)",
+      "Te alabaré; porque formidables, maravillosas son tus obras. — Salmos 139:14 (RVR1960)",
+      "En el día que temo, yo en ti confío. — Salmos 56:3 (RVR1960)",
+      "Cercano está Jehová a todos los que le invocan. — Salmos 145:18 (RVR1960)",
+      "Bueno es Jehová para con todos, y sus misericordias sobre todas sus obras. — Salmos 145:9 (RVR1960)",
+      "Tú encenderás mi lámpara; Jehová mi Dios alumbrará mis tinieblas. — Salmos 18:28 (RVR1960)",
+      "Bendice, alma mía, a Jehová, y no olvides ninguno de sus beneficios. — Salmos 103:2 (RVR1960)",
+      "Sobre toda cosa guardada, guarda tu corazón; porque de él mana la vida. — Proverbios 4:23 (RVR1960)",
+      "La bendición de Jehová es la que enriquece, y no añade tristeza con ella. — Proverbios 10:22 (RVR1960)",
+      "La mano de los diligentes señoreará; mas la negligencia será tributaria. — Proverbios 12:24 (RVR1960)",
+      "El corazón alegre hermosea el rostro. — Proverbios 15:13 (RVR1960)",
+      "Torre fuerte es el nombre de Jehová; a él correrá el justo, y será levantado. — Proverbios 18:10 (RVR1960)",
+      "Muchos pensamientos hay en el corazón del hombre; mas el consejo de Jehová permanecerá. — Proverbios 19:21 (RVR1960)",
+      "El corazón alegre constituye buen remedio. — Proverbios 17:22 (RVR1960)",
+      "¿Has visto hombre solícito en su trabajo? Delante de los reyes estará. — Proverbios 22:29 (RVR1960)",
+      "Porque siete veces cae el justo, y vuelve a levantarse. — Proverbios 24:16 (RVR1960)",
+      "El alma generosa será prosperada; y el que saciare, él también será saciado. — Proverbios 11:25 (RVR1960)",
+      "No temas, porque yo estoy contigo; no desmayes, porque yo soy tu Dios que te esfuerzo. — Isaías 41:10 (RVR1960)",
+      "Tú guardarás en completa paz a aquel cuyo pensamiento en ti persevera. — Isaías 26:3 (RVR1960)",
+      "He aquí Dios es salvación mía; me aseguraré y no temeré. — Isaías 12:2 (RVR1960)",
+      "Porque yo sé los pensamientos que tengo acerca de vosotros, pensamientos de paz, y no de mal, para daros el fin que esperáis. — Jeremías 29:11 (RVR1960)",
+      "Bueno es Jehová a los que en él esperan, al alma que le busca. — Lamentaciones 3:25 (RVR1960)",
+      "Nuevas son cada mañana; grande es tu fidelidad. — Lamentaciones 3:23 (RVR1960)",
+      "El Señor Jehová es mi fortaleza, el cual hace mis pies como de ciervas. — Habacuc 3:19 (RVR1960)",
+      "No con ejército, ni con fuerza, sino con mi Espíritu, ha dicho Jehová de los ejércitos. — Zacarías 4:6 (RVR1960)",
+      "Pedid, y se os dará; buscad, y hallaréis; llamad, y se os abrirá. — Mateo 7:7 (RVR1960)",
+      "Venid a mí todos los que estáis trabajados y cargados, y yo os haré descansar. — Mateo 11:28 (RVR1960)",
+      "Para los hombres esto es imposible; mas para Dios todo es posible. — Mateo 19:26 (RVR1960)",
+      "No temas, cree solamente. — Marcos 5:36 (RVR1960)",
+      "Si puedes creer, al que cree todo le es posible. — Marcos 9:23 (RVR1960)",
+      "Porque nada hay imposible para Dios. — Lucas 1:37 (RVR1960)",
+      "Dad, y se os dará; medida buena, apretada, remecida y rebosando darán en vuestro regazo. — Lucas 6:38 (RVR1960)",
+      "La paz os dejo, mi paz os doy; no se turbe vuestro corazón, ni tenga miedo. — Juan 14:27 (RVR1960)",
+      "Estas cosas os he hablado para que en mí tengáis paz. En el mundo tendréis aflicción; pero confiad, yo he vencido al mundo. — Juan 16:33 (RVR1960)",
+      "Yo soy la luz del mundo; el que me sigue, no andará en tinieblas. — Juan 8:12 (RVR1960)",
+      "Y sabemos que a los que aman a Dios, todas las cosas les ayudan a bien. — Romanos 8:28 (RVR1960)",
+      "Si Dios es por nosotros, ¿quién contra nosotros? — Romanos 8:31 (RVR1960)",
+      "Antes, en todas estas cosas somos más que vencedores por medio de aquel que nos amó. — Romanos 8:37 (RVR1960)",
+      "Gozaos en la esperanza; sufridos en la tribulación; constantes en la oración. — Romanos 12:12 (RVR1960)",
+      "Y el Dios de esperanza os llene de todo gozo y paz en el creer. — Romanos 15:13 (RVR1960)",
+      "Velad, estad firmes en la fe; portaos varonilmente, y esforzaos. — 1 Corintios 16:13 (RVR1960)",
+      "Bástate mi gracia; porque mi poder se perfecciona en la debilidad. — 2 Corintios 12:9 (RVR1960)",
+      "Por fe andamos, no por vista. — 2 Corintios 5:7 (RVR1960)",
+      "Estad siempre gozosos. Orad sin cesar. Dad gracias en todo. — 1 Tesalonicenses 5:16-18 (RVR1960)",
+      "Por nada estéis afanosos, sino sean conocidas vuestras peticiones delante de Dios en toda oración y ruego, con acción de gracias. — Filipenses 4:6 (RVR1960)",
+      "Mi Dios, pues, suplirá todo lo que os falta conforme a sus riquezas en gloria en Cristo Jesús. — Filipenses 4:19 (RVR1960)",
+      "Estando persuadido de esto, que el que comenzó en vosotros la buena obra, la perfeccionará. — Filipenses 1:6 (RVR1960)",
+      "Porque no nos ha dado Dios espíritu de cobardía, sino de poder, de amor y de dominio propio. — 2 Timoteo 1:7 (RVR1960)",
+      "Echando toda vuestra ansiedad sobre él, porque él tiene cuidado de vosotros. — 1 Pedro 5:7 (RVR1960)",
+      "La fe es la certeza de lo que se espera, la convicción de lo que no se ve. — Hebreos 11:1 (RVR1960)",
+      "No perdáis, pues, vuestra confianza, que tiene grande galardón. — Hebreos 10:35 (RVR1960)",
+      "Y si alguno de vosotros tiene falta de sabiduría, pídala a Dios, el cual da a todos abundantemente y sin reproche. — Santiago 1:5 (RVR1960)",
+      "Toda buena dádiva y todo don perfecto desciende de lo alto. — Santiago 1:17 (RVR1960)",
+      "Jehová te bendiga, y te guarde. — Números 6:24 (RVR1960)",
+      "Sé fuerte y valiente; no temas ni tengas miedo de ellos, porque Jehová tu Dios es el que va contigo. — Deuteronomio 31:6 (RVR1960)",
+      "El gozo de Jehová es vuestra fuerza. — Nehemías 8:10 (RVR1960)",
+      "Esfuérzate y hazlo; no temas ni desmayes, porque Jehová Dios estará contigo. — 1 Crónicas 28:20 (RVR1960)"
     ];
 
     function obtenerSaludoYFraseMotivacional() {
@@ -16896,14 +16976,14 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           };
 
           const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-          // Manifiesto desactivado en v196 para evitar conflictos WebAPK
+          // Manifiesto desactivado en v198 para evitar conflictos WebAPK
         } catch (e) {}
       });
     })();
 
 
     // === ACTUALIZACIÓN AUTOMÁTICA DE VERSIÓN PARA TODOS LOS USUARIOS (SIN BORRAR BASES OFFLINE) ===
-    const APP_VERSION_ACTUAL = 'v196';
+    const APP_VERSION_ACTUAL = 'v198';
     (async function verificarAutoActualizacionGlobal() {
       try {
         const verGuardada = localStorage.getItem('gestionpqr_app_version_activa');
