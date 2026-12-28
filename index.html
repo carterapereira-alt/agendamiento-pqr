@@ -18661,6 +18661,7 @@ function actualizarHubResumenMensual() {
     var dataRow = document.getElementById('hubMesDataRow');
     var mesLbl = document.getElementById('hubMesLabel');
     var badge = document.getElementById('hubBadgeEnVivo');
+    var wrap = document.getElementById('hubResumenMensualWrap');
     if (!headRow || !dataRow) return;
 
     var ahora = new Date();
@@ -18673,27 +18674,97 @@ function actualizarHubResumenMensual() {
 
     var hoyStr = anio + '-' + String(mes + 1).padStart(2, '0') + '-' + String(diaHoy).padStart(2, '0');
     var listaCasos = (typeof casos !== 'undefined' && Array.isArray(casos)) ? casos : [];
-    var pendCount = 0;
-    var agendHoyCount = 0;
+
+    // Detectar usuario activo y si es supervisor/oficina/admin
+    var sesion = (typeof sesionActual !== 'undefined' && sesionActual) ? sesionActual : null;
+    var rol = sesion ? String(sesion.rol || '').toUpperCase() : '';
+    var nombreUsuario = sesion ? String(sesion.nombre || sesion.gestor || sesion.usuario || '').toUpperCase().trim() : '';
+    var esAdminOSup = (rol === 'ADMIN' || rol === 'OFICINA' || rol === 'SUPERVISOR' || rol === 'AUDITOR' || !nombreUsuario || nombreUsuario === 'TODOS');
+
+    var agendHoy = 0;
+    var ejecHoy = 0;
+    var pendHoy = 0;
     var ejecutadosPorDia = {};
+    var porGestor = {};
     var metaDiaria = 15;
 
     for (var i = 0; i < listaCasos.length; i++) {
       var c = listaCasos[i];
+      var gestorCaso = String(c['Gestor'] || c['Asignado a'] || 'SIN ASIGNAR').toUpperCase().trim();
       var est = String(c['Estado Gestion'] || '').trim();
       var fCita = String(c['Fecha Cita'] || '').trim().slice(0, 10);
-      if (est === 'Por Agendar' || est === 'Pendiente' || est === 'Reagendar' || !est) pendCount++;
-      if (est === 'Agendado' && fCita === hoyStr) agendHoyCount++;
+
+      // Si es gestor de campo, filtrar solo sus propios casos
+      if (!esAdminOSup && gestorCaso !== nombreUsuario && gestorCaso.indexOf(nombreUsuario) === -1) {
+        continue;
+      }
+
+      if (!porGestor[gestorCaso]) {
+        porGestor[gestorCaso] = { agendHoy: 0, ejecHoy: 0, pendHoy: 0 };
+      }
+
+      var esHoyCita = (fCita === hoyStr);
+      if (est === 'Agendado' && esHoyCita) {
+        agendHoy++;
+        porGestor[gestorCaso].agendHoy++;
+      } else if (est === 'Ejecutado' && esHoyCita) {
+        ejecHoy++;
+        porGestor[gestorCaso].ejecHoy++;
+      } else if (est === 'Por Agendar' || est === 'Pendiente' || est === 'Reagendar' || !est) {
+        pendHoy++;
+        porGestor[gestorCaso].pendHoy++;
+      }
+
       if (est === 'Ejecutado' && fCita.indexOf(anio + '-' + String(mes + 1).padStart(2, '0')) === 0) {
         var dNum = parseInt(fCita.slice(8, 10), 10);
         if (!isNaN(dNum)) ejecutadosPorDia[dNum] = (ejecutadosPorDia[dNum] || 0) + 1;
       }
     }
 
+    var pendRutaHoy = Math.max(0, agendHoy - ejecHoy);
     if (badge) {
-      badge.textContent = '• ' + pendCount + ' casos pendientes • ' + agendHoyCount + ' agendados hoy';
+      badge.innerHTML = '✅ <strong>' + ejecHoy + '</strong> ejecutadas &nbsp;•&nbsp; 📅 <strong>' + agendHoy + '</strong> agendadas hoy &nbsp;•&nbsp; ⏳ <strong>' + pendHoy + '</strong> pendientes';
     }
 
+    // Construir resumen por gestor solo para Supervisor / Oficina / Admin
+    var supBoxId = 'hubPanoramaGestoresDia';
+    var supBox = document.getElementById(supBoxId);
+    if (esAdminOSup) {
+      if (!supBox && wrap) {
+        supBox = document.createElement('div');
+        supBox.id = supBoxId;
+        supBox.style.cssText = 'margin-bottom:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:10px; text-align:left;';
+        wrap.insertBefore(supBox, wrap.firstChild);
+      }
+      if (supBox) {
+        var keys = Object.keys(porGestor).sort();
+        var htmlSup = '<div style="font-size:11px; font-weight:800; color:#1b3b2b; text-transform:uppercase; margin-bottom:6px;">📊 Panorama del Día por Gestor (Hoy)</div>';
+        htmlSup += '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:11px; text-align:center; background:#fff; border-radius:8px; overflow:hidden;">';
+        htmlSup += '<thead><tr style="background:#143626; color:#fff;"><th style="padding:5px 8px; text-align:left;">Gestor</th><th style="padding:5px 6px;">Agend. Hoy</th><th style="padding:5px 6px;">Ejec. Hoy</th><th style="padding:5px 6px;">Pendientes</th></tr></thead><tbody>';
+        if (keys.length === 0) {
+          htmlSup += '<tr><td colspan="4" style="padding:8px; color:#64748b;">Sin datos cargados hoy</td></tr>';
+        } else {
+          for (var k = 0; k < keys.length; k++) {
+            var gName = keys[k];
+            var st = porGestor[gName];
+            var bg = (k % 2 === 0) ? '#ffffff' : '#f1f5f9';
+            htmlSup += '<tr style="background:' + bg + '; border-bottom:1px solid #e2e8f0;">';
+            htmlSup += '<td style="padding:5px 8px; text-align:left; font-weight:700; color:#0f172a;">' + gName + '</td>';
+            htmlSup += '<td style="padding:5px 6px; font-weight:800; color:#1d4ed8;">' + st.agendHoy + '</td>';
+            htmlSup += '<td style="padding:5px 6px; font-weight:800; color:#059669;">' + st.ejecHoy + '</td>';
+            htmlSup += '<td style="padding:5px 6px; font-weight:800; color:#b45309;">' + st.pendHoy + '</td>';
+            htmlSup += '</tr>';
+          }
+        }
+        htmlSup += '</tbody></table></div>';
+        supBox.innerHTML = htmlSup;
+        supBox.style.display = 'block';
+      }
+    } else if (supBox) {
+      supBox.style.display = 'none';
+    }
+
+    // Calendario horizontal del mes (1 al 31)
     var headHtml = '';
     var dataHtml = '';
     var totalMes = 0;
@@ -18732,6 +18803,7 @@ function actualizarHubResumenMensual() {
     if (elMeta) elMeta.textContent = metaDiaria;
   } catch (e) {}
 }
+
 setInterval(actualizarHubResumenMensual, 4000);
 setTimeout(actualizarHubResumenMensual, 1200);
 </script>
