@@ -9065,12 +9065,113 @@ Nota rápida (opcional):`,
       '2027-11-15', '2027-12-08', '2027-12-25'
     ]);
 
-    function esDiaNoHabilColombia(fechaObj) {
-      if (fechaObj.getDay() === 0) return true; // Domingo
+    // Cálculo dinámico de festivos oficiales de Colombia (Ley 51 de 1983 / Ley Emiliani + Pascua)
+    const _cacheFestivosColombia = {};
+    function _calcularPascuaJS(anio) {
+      const a = anio % 19;
+      const b = Math.floor(anio / 100);
+      const c = anio % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const mes = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+      const dia = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(anio, mes, dia);
+    }
+
+    function _siguienteLunesColombia(fecha) {
+      const res = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+      const dow = res.getDay();
+      if (dow !== 1) {
+        res.setDate(res.getDate() + (dow === 0 ? 1 : (8 - dow)));
+      }
+      return res;
+    }
+
+    function _formatearISOLocalCO(fechaObj) {
       const y = fechaObj.getFullYear();
       const m = String(fechaObj.getMonth() + 1).padStart(2, '0');
       const d = String(fechaObj.getDate()).padStart(2, '0');
-      return FESTIVOS_COLOMBIA.has(`${y}-${m}-${d}`);
+      return `${y}-${m}-${d}`;
+    }
+
+    function _parseFechaLocalCO(fechaOIso) {
+      if (!fechaOIso) return null;
+      if (fechaOIso instanceof Date) return isNaN(fechaOIso) ? null : fechaOIso;
+      const s = String(fechaOIso).trim().slice(0, 10);
+      if (s.length < 10) return null;
+      const p = s.split('-');
+      if (p.length !== 3) return null;
+      const dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      return isNaN(dt) ? null : dt;
+    }
+
+    function obtenerFestivosColombiaAnio(anio) {
+      if (_cacheFestivosColombia[anio]) return _cacheFestivosColombia[anio];
+      const set = new Set();
+      const add = (dt) => set.add(_formatearISOLocalCO(dt));
+      // Fechas fijas
+      [[0, 1], [4, 1], [6, 20], [7, 7], [11, 8], [11, 25]].forEach(([m, d]) => add(new Date(anio, m, d)));
+      // Trasladables al siguiente lunes (Ley Emiliani)
+      [[0, 6], [2, 19], [5, 29], [7, 15], [9, 12], [10, 1], [10, 11]].forEach(([m, d]) => add(_siguienteLunesColombia(new Date(anio, m, d))));
+      // Móviles dependientes de Pascua
+      const p = _calcularPascuaJS(anio);
+      const addOffset = (offset, emiliani) => {
+        const dt = new Date(p.getFullYear(), p.getMonth(), p.getDate() + offset);
+        add(emiliani ? _siguienteLunesColombia(dt) : dt);
+      };
+      addOffset(-3, false); // Jueves Santo
+      addOffset(-2, false); // Viernes Santo
+      addOffset(39, true);  // Ascensión del Señor
+      addOffset(60, true);  // Corpus Christi
+      addOffset(68, true);  // Sagrado Corazón de Jesús
+      _cacheFestivosColombia[anio] = set;
+      return set;
+    }
+
+    function esFestivoColombia(fechaOIso) {
+      const fObj = _parseFechaLocalCO(fechaOIso);
+      if (!fObj) return false;
+      const iso = _formatearISOLocalCO(fObj);
+      return FESTIVOS_COLOMBIA.has(iso) || obtenerFestivosColombiaAnio(fObj.getFullYear()).has(iso);
+    }
+
+    function esDiaNoHabilColombia(fechaObj) {
+      const fObj = _parseFechaLocalCO(fechaObj);
+      if (!fObj) return false;
+      if (fObj.getDay() === 0) return true; // Domingo
+      return esFestivoColombia(fObj);
+    }
+
+    // Peso laboral Colombia para agendamiento/promedios: L-V = 1.0 | Sáb = 0.5 | Dom/Festivo = 0
+    function obtenerPesoJornadaColombia(fechaOIso) {
+      const fObj = _parseFechaLocalCO(fechaOIso);
+      if (!fObj) return 1;
+      if (fObj.getDay() === 0 || esFestivoColombia(fObj)) return 0;
+      if (fObj.getDay() === 6) return 0.5;
+      return 1;
+    }
+
+    function obtenerMetaParaFechaColombia(fechaOIso, metaBase) {
+      const base = (metaBase !== undefined && metaBase !== null && !isNaN(metaBase))
+        ? Math.max(1, Number(metaBase))
+        : (typeof obtenerMetaDiariaActual === 'function' ? obtenerMetaDiariaActual() : 15);
+      const peso = obtenerPesoJornadaColombia(fechaOIso);
+      if (peso === 0) return 0;
+      if (peso === 0.5) return Math.ceil(base * 0.5);
+      return Math.round(base);
+    }
+
+    function formatearPromedioCO(val) {
+      const n = Number(val);
+      if (!isFinite(n) || n === 0) return '0';
+      return n.toFixed(1).replace(/\.0$/, '');
     }
 
     function calcularDiasDesdeRadicado(c) {
@@ -9934,23 +10035,39 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
     }
 
     function obtenerMetaDiariaActual() {
-      const saved = parseInt(localStorage.getItem('gestionpqr_meta_diaria') || '15', 10);
+      const raw = localStorage.getItem('gestionpqr_meta_diaria')
+        || localStorage.getItem('gestionpqr_meta_diaria_gestor')
+        || localStorage.getItem('gestionpqr_meta_diaria_gestor_v1')
+        || '15';
+      const saved = parseInt(raw, 10);
       return (!isNaN(saved) && saved >= 1 && saved <= 200) ? saved : 15;
+    }
+
+    function guardarMetaDiariaGlobal(nuevaMeta) {
+      const n = Math.max(1, Math.min(200, parseInt(nuevaMeta, 10) || 15));
+      localStorage.setItem('gestionpqr_meta_diaria', String(n));
+      localStorage.setItem('gestionpqr_meta_diaria_gestor', String(n));
+      localStorage.setItem('gestionpqr_meta_diaria_gestor_v1', String(n));
+      const inpAudit = document.getElementById('inpMetaDiariaAudit');
+      if (inpAudit) inpAudit.value = String(n);
+      const inpMat = document.getElementById('inpMetaMatriz');
+      if (inpMat) inpMat.value = String(n);
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof renderPanelAuditoria === 'function') renderPanelAuditoria();
+      if (typeof actualizarHubResumenMensual === 'function') actualizarHubResumenMensual();
+      return n;
     }
 
     function editarMetaDiariaRapida() {
       const actual = obtenerMetaDiariaActual();
-      const valStr = prompt('Editar Meta Diaria de ejecuciones por gestor:', String(actual));
+      const valStr = prompt('Editar Meta Diaria Lunes–Viernes por gestor (Sábados = media meta automática):', String(actual));
       if (valStr === null) return;
       const nueva = parseInt(valStr.trim(), 10);
       if (isNaN(nueva) || nueva < 1 || nueva > 200) {
         alert('Ingresa un número válido entre 1 y 200.');
         return;
       }
-      localStorage.setItem('gestionpqr_meta_diaria', String(nueva));
-      const inpAudit = document.getElementById('inpMetaDiariaAudit');
-      if (inpAudit) inpAudit.value = String(nueva);
-      if (typeof renderAll === 'function') renderAll();
+      guardarMetaDiariaGlobal(nueva);
     }
 
     function filtrarAgendadosVencidos() {
@@ -10105,17 +10222,24 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         renderPillsG('k-pend-gestores', contarPorG(pendTodosG));
         renderPillsG('k-agend-gestores', mAgend);
         renderPillsG('k-noejec-gestores', contarPorG(listNoEjecKpiG));
-        // Renderizar píldoras de Ejecutados con UN SOLO NOMBRE (simplifG) y % individual frente a la Meta Diaria
-        const _metaG = obtenerMetaDiariaActual();
+        // Renderizar píldoras de Ejecutados con UN SOLO NOMBRE (simplifG) y % individual frente a la Meta según calendario Colombia
+        const _metaBaseG = obtenerMetaDiariaActual();
+        const _esDiaUnicoG = Boolean(fRutaRaw || esGestorIndividualTerreno);
+        const _pesoEvalG = _esDiaUnicoG ? obtenerPesoJornadaColombia(fechaEval) : 1;
+        const _metaG = _esDiaUnicoG ? obtenerMetaParaFechaColombia(fechaEval, _metaBaseG) : _metaBaseG;
+        const _sufijoDiaG = _esDiaUnicoG ? (_pesoEvalG === 0.5 ? ' • Sáb ½d' : (_pesoEvalG === 0 ? ' • No hábil CO' : '')) : '';
         const _elEjecPills = document.getElementById('k-ejec-gestores');
         const _gsEjec = Object.keys(mEjec).sort((a, b) => (mEjec[b] || 0) - (mEjec[a] || 0));
         if (_elEjecPills) {
           _elEjecPills.innerHTML = _gsEjec.map(g => {
             const cnt = mEjec[g] || 0;
-            const pctM = _metaG > 0 ? Math.round((cnt / _metaG) * 100) : 0;
             const col = (typeof getColorGestor === 'function') ? getColorGestor(g) : '#059669';
             const nomCorto = (typeof simplifG === 'function') ? simplifG(g) : String(g).trim().split(/\s+/)[0];
-            return `<span class="kpi-g-pill" title="${g}: ${cnt}/${_metaG} (${pctM}%)"><span class="kpi-g-dot" style="background:${col};"></span>${nomCorto}: <strong>${cnt}/${_metaG} (${pctM}%)</strong></span>`;
+            if (_pesoEvalG === 0) {
+              return `<span class="kpi-g-pill" title="${g}: ${cnt} (día no hábil en Colombia)"><span class="kpi-g-dot" style="background:${col};"></span>${nomCorto}: <strong>${cnt}</strong></span>`;
+            }
+            const pctM = _metaG > 0 ? Math.round((cnt / _metaG) * 100) : 0;
+            return `<span class="kpi-g-pill" title="${g}: ${cnt}/${_metaG} (${pctM}%)${_sufijoDiaG}"><span class="kpi-g-dot" style="background:${col};"></span>${nomCorto}: <strong>${cnt}/${_metaG} (${pctM}%)</strong></span>`;
           }).join('');
         }
         renderPillsG('k-pct-gestores', mPct, '%');
@@ -10128,7 +10252,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         const totEjecG = _gsEjec.reduce((sum, g) => sum + (mEjec[g] || 0), 0);
         const totPctG = totAgendG > 0 ? Math.round((totEjecG / totAgendG) * 100) : 0;
 
-        // Meta total y porcentaje global frente a la meta (suma de gestores activos con meta)
+        // Meta total y porcentaje global frente a la meta (suma de gestores activos con meta según día Colombia)
         const _numGestoresMeta = Math.max(1, _gsEjec.length);
         const _metaTotalG = _metaG * _numGestoresMeta;
         const _pctMetaTotalG = _metaTotalG > 0 ? Math.round((totEjecG / _metaTotalG) * 100) : 0;
@@ -10145,7 +10269,9 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
         const _chipMetaG = document.getElementById('chip-meta-diaria');
         if (_chipMetaG) {
-          _chipMetaG.textContent = `🎯 ${totEjecG}/${_metaTotalG} (${_pctMetaTotalG}%) ✏️`;
+          _chipMetaG.textContent = _pesoEvalG === 0
+            ? `📅 No hábil CO (${totEjecG} ejec.) ✏️`
+            : `🎯 ${totEjecG}/${_metaTotalG} (${_pctMetaTotalG}%)${_pesoEvalG === 0.5 ? ' Sáb ½d' : ''} ✏️`;
         }
 
         setBar('b-pend', totPlanG > 0 ? Math.round((totPendG / totPlanG) * 100) : 0);
@@ -10265,17 +10391,26 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         }
       }
 
-      // Actualizar chip compacto de Meta Diaria editable dentro de Ejecutados (Filtro) y barra b-ejec
+      // Actualizar chip compacto de Meta Diaria editable dentro de Ejecutados (Filtro) y barra b-ejec (Calendario Colombia)
       const _chipMeta = document.getElementById('chip-meta-diaria');
       if (_chipMeta) {
-        const _metaPorGestor = obtenerMetaDiariaActual();
+        const _metaBaseChip = obtenerMetaDiariaActual();
+        const _esDiaUnicoChip = Boolean(fRutaRaw || esGestorIndividualTerreno);
+        const _pesoChip = _esDiaUnicoChip ? obtenerPesoJornadaColombia(fechaEval) : 1;
+        const _metaPorGestor = _esDiaUnicoChip ? obtenerMetaParaFechaColombia(fechaEval, _metaBaseChip) : _metaBaseChip;
         const _gValMeta = (document.getElementById('selGestor') || {}).value || 'TODOS';
         const _esTodos = (!_gValMeta || _gValMeta === 'TODOS');
         const _metaObj = _esTodos ? (_metaPorGestor * 5) : _metaPorGestor;
         const _pctMeta = _metaObj > 0 ? Math.round((kpiEjecCount / _metaObj) * 100) : 0;
-        _chipMeta.textContent = `🎯 ${kpiEjecCount}/${_metaObj} (${_pctMeta}%) ✏️`;
-        const _elBEjec = document.getElementById('b-ejec');
-        if (_elBEjec) _elBEjec.style.width = `${Math.min(100, _pctMeta)}%`;
+        if (_pesoChip === 0) {
+          _chipMeta.textContent = `📅 No hábil CO (${kpiEjecCount} ejec.) ✏️`;
+          const _elBEjec = document.getElementById('b-ejec');
+          if (_elBEjec) _elBEjec.style.width = '0%';
+        } else {
+          _chipMeta.textContent = `🎯 ${kpiEjecCount}/${_metaObj} (${_pctMeta}%)${_pesoChip === 0.5 ? ' Sáb ½d' : ''} ✏️`;
+          const _elBEjec = document.getElementById('b-ejec');
+          if (_elBEjec) _elBEjec.style.width = `${Math.min(100, _pctMeta)}%`;
+        }
       }
       document.getElementById('b-pct').style.width = `${pctAvanceDia}%`;
 
@@ -10750,11 +10885,17 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
     function guardarMetaDiariaAudit() {
       const inp = document.getElementById('inpMetaDiariaAudit');
       if (!inp) return;
-      const val = Math.max(1, Math.min(100, parseInt(inp.value, 10) || 15));
-      localStorage.setItem('gestionpqr_meta_diaria_gestor', String(val));
+      const val = Math.max(1, Math.min(200, parseInt(inp.value, 10) || 15));
+      if (typeof guardarMetaDiariaGlobal === 'function') {
+        guardarMetaDiariaGlobal(val);
+      } else {
+        localStorage.setItem('gestionpqr_meta_diaria', String(val));
+        localStorage.setItem('gestionpqr_meta_diaria_gestor', String(val));
+        localStorage.setItem('gestionpqr_meta_diaria_gestor_v1', String(val));
+        if (typeof renderPanelAuditoria === 'function') renderPanelAuditoria();
+      }
       inp.value = val;
-      if (typeof renderPanelAuditoria === 'function') renderPanelAuditoria();
-      if (typeof setSync === 'function') setSync('ok', `🎯 Meta diaria actualizada a ${val} casos por gestor`);
+      if (typeof setSync === 'function') setSync('ok', `🎯 Meta diaria L–V actualizada a ${val} casos por gestor (Sáb ½d: ${Math.ceil(val * 0.5)})`);
     }
 
     function renderPanelAuditoria() {
@@ -10772,15 +10913,18 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         document.getElementById('sla-primer-intento-sub').textContent = `${enPrimerIntento.length} de ${conGestion.length} citas al 1.er contacto`;
       }
 
-      // Meta diaria editable por el auditor (persistida en localStorage)
-      const metaPorGestor = Math.max(1, parseInt(localStorage.getItem('gestionpqr_meta_diaria_gestor') || '15', 10) || 15);
+      // Meta diaria editable por el auditor (unificada + ajuste automático Sáb ½d y Dom/Festivos Colombia)
+      const metaBaseAudit = obtenerMetaDiariaActual();
+      const pesoHoyAudit = obtenerPesoJornadaColombia(hoyStr);
+      const metaPorGestor = obtenerMetaParaFechaColombia(hoyStr, metaBaseAudit);
+      const notaJornadaAudit = pesoHoyAudit === 0.5 ? ` • Sáb ½d (base ${metaBaseAudit})` : (pesoHoyAudit === 0 ? ' • Día no hábil CO' : '');
       const inpMeta = document.getElementById('inpMetaDiariaAudit');
-      if (inpMeta && document.activeElement !== inpMeta) inpMeta.value = metaPorGestor;
+      if (inpMeta && document.activeElement !== inpMeta) inpMeta.value = metaBaseAudit;
 
       const gestoresActivosMeta = ['JUAN CAMILO MORA RENGIFO', 'JEFERSON TOLOZA TOLOZA', 'ELIANA RUIZ', 'MARTHA BENITEZ', 'DEIVIS BALZA'];
       const metaTotalDia = gestoresActivosMeta.length * metaPorGestor;
-      const ejecHoyTotal = reales.filter(c => c['Estado Gestion'] === 'Ejecutado' && c['Fecha Cita'] === hoyStr).length;
-      const agendHoyTotal = reales.filter(c => c['Estado Gestion'] === 'Agendado' && c['Fecha Cita'] === hoyStr).length;
+      const ejecHoyTotal = reales.filter(c => c['Estado Gestion'] === 'Ejecutado' && normalizarFechaCitaColombia(c['Fecha Cita']) === hoyStr).length;
+      const agendHoyTotal = reales.filter(c => c['Estado Gestion'] === 'Agendado' && normalizarFechaCitaColombia(c['Fecha Cita']) === hoyStr).length;
       const totalDiaAgend = ejecHoyTotal + agendHoyTotal;
       const pctMetaDia = metaTotalDia > 0 ? Math.min(100, Math.round((ejecHoyTotal / metaTotalDia) * 100)) : 0;
       const pctMetaDiaReal = metaTotalDia > 0 ? Math.round((ejecHoyTotal / metaTotalDia) * 100) : 0;
@@ -10788,20 +10932,40 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       const elMetaDia = document.getElementById('sla-meta-diaria');
       if (elMetaDia) {
-        elMetaDia.textContent = `${pctMetaDiaReal}%`;
-        elMetaDia.style.color = pctMetaDiaReal >= 80 ? '#059669' : (pctMetaDiaReal >= 50 ? '#d97706' : '#dc2626');
-        document.getElementById('sla-meta-diaria-sub').textContent = `${ejecHoyTotal} ejecutados hoy de meta global ${metaTotalDia} (${metaPorGestor} c/u)`;
+        const lblMetaKpi = elMetaDia.closest('.kpi') ? elMetaDia.closest('.kpi').querySelector('.kpi-lbl span') : null;
+        if (lblMetaKpi) {
+          lblMetaKpi.textContent = pesoHoyAudit === 0
+            ? 'Cumplimiento Meta Diaria (No hábil CO)'
+            : `Cumplimiento Meta Diaria (${metaPorGestor}/gestor${pesoHoyAudit === 0.5 ? ' • Sáb ½d' : ''})`;
+        }
+        if (pesoHoyAudit === 0) {
+          elMetaDia.textContent = 'No hábil';
+          elMetaDia.style.color = '#64748b';
+          document.getElementById('sla-meta-diaria-sub').textContent = `Hoy es domingo o festivo en Colombia (${ejecHoyTotal} registro(s) sin meta)`;
+        } else {
+          elMetaDia.textContent = `${pctMetaDiaReal}%`;
+          elMetaDia.style.color = pctMetaDiaReal >= 80 ? '#059669' : (pctMetaDiaReal >= 50 ? '#d97706' : '#dc2626');
+          document.getElementById('sla-meta-diaria-sub').textContent = `${ejecHoyTotal} ejecutados hoy de meta global ${metaTotalDia} (${metaPorGestor} c/u${notaJornadaAudit})`;
+        }
       }
 
       // Actualizar Anillos SVG (Gauges)
       const rMetaPath = document.getElementById('ring-meta-path');
       if (rMetaPath) {
-        const colM = pctMetaDiaReal >= 80 ? '#10b981' : (pctMetaDiaReal >= 50 ? '#f59e0b' : '#ef4444');
-        rMetaPath.setAttribute('stroke', colM);
-        rMetaPath.setAttribute('stroke-dasharray', `${pctMetaDia}, 100`);
-        document.getElementById('ring-meta-val').textContent = `${pctMetaDiaReal}%`;
-        document.getElementById('ring-meta-sub').textContent = `${ejecHoyTotal} / ${metaTotalDia}`;
-        document.getElementById('ring-meta-lbl').textContent = `Meta: ${metaPorGestor} por gestor`;
+        if (pesoHoyAudit === 0) {
+          rMetaPath.setAttribute('stroke', '#94a3b8');
+          rMetaPath.setAttribute('stroke-dasharray', '0, 100');
+          document.getElementById('ring-meta-val').textContent = '—';
+          document.getElementById('ring-meta-sub').textContent = `${ejecHoyTotal} / 0`;
+          document.getElementById('ring-meta-lbl').textContent = 'Día no hábil (CO)';
+        } else {
+          const colM = pctMetaDiaReal >= 80 ? '#10b981' : (pctMetaDiaReal >= 50 ? '#f59e0b' : '#ef4444');
+          rMetaPath.setAttribute('stroke', colM);
+          rMetaPath.setAttribute('stroke-dasharray', `${pctMetaDia}, 100`);
+          document.getElementById('ring-meta-val').textContent = `${pctMetaDiaReal}%`;
+          document.getElementById('ring-meta-sub').textContent = `${ejecHoyTotal} / ${metaTotalDia}`;
+          document.getElementById('ring-meta-lbl').textContent = `Meta: ${metaPorGestor} por gestor${pesoHoyAudit === 0.5 ? ' (Sáb ½d)' : ''}`;
+        }
       }
       const rAvPath = document.getElementById('ring-avance-path');
       if (rAvPath) {
@@ -10816,17 +10980,24 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       if (aiTxt && aiBadge) {
         const ahora = new Date();
         const horasTranscurridas = Math.max(0.5, (ahora.getHours() + ahora.getMinutes() / 60) - 7);
-        const jornadaTotalH = 10; // 7am a 5pm referencia
-        const proyeccion = horasTranscurridas < jornadaTotalH
+        const jornadaTotalH = pesoHoyAudit === 0.5 ? 5 : 10; // 7am-12pm Sábado (½ día) o 7am-5pm L-V
+        const proyeccion = (pesoHoyAudit > 0 && horasTranscurridas < jornadaTotalH)
           ? Math.round((ejecHoyTotal / horasTranscurridas) * jornadaTotalH)
           : ejecHoyTotal;
-        const vencidosAgend = reales.filter(c => c['Estado Gestion'] === 'Agendado' && c['Fecha Cita'] && c['Fecha Cita'] < hoyStr).length;
+        const vencidosAgend = reales.filter(c => c['Estado Gestion'] === 'Agendado' && normalizarFechaCitaColombia(c['Fecha Cita']) && normalizarFechaCitaColombia(c['Fecha Cita']) < hoyStr).length;
         const faltanMeta = Math.max(0, metaTotalDia - ejecHoyTotal);
-        aiBadge.textContent = `Proyección cierre: ~${proyeccion} casos`;
-        aiBadge.style.background = proyeccion >= metaTotalDia ? '#059669' : (proyeccion >= metaTotalDia * 0.7 ? '#d97706' : '#dc2626');
-        aiTxt.innerHTML = `Con una meta editable de <strong>${metaPorGestor} casos/gestor</strong> (${metaTotalDia} total hoy), el equipo lleva <strong>${ejecHoyTotal} ejecutados</strong> (${pctMetaDiaReal}%) y <strong>${agendHoyTotal} pendientes citados hoy</strong>. ` +
-          `Al ritmo actual, el cierre proyectado es de <strong>~${proyeccion} casos</strong>${faltanMeta > 0 ? ` (faltan <strong>${faltanMeta}</strong> para llegar a la meta)` : ' (¡meta cumplida!)'}. ` +
-          `${vencidosAgend > 0 ? `<span style="color:#b91c1c; font-weight:800;">⚠️ Atención: hay ${vencidosAgend} cita(s) agendada(s) vencida(s) de días anteriores sin ejecutar.</span>` : '<span style="color:#059669; font-weight:800;">✅ Sin citas vencidas de días anteriores.</span>'}`;
+        if (pesoHoyAudit === 0) {
+          aiBadge.textContent = 'Día no hábil (CO)';
+          aiBadge.style.background = '#64748b';
+          aiTxt.innerHTML = `Hoy es <strong>domingo o festivo oficial en Colombia</strong>: no se contabiliza meta ni promedio diario. Se registran <strong>${ejecHoyTotal} ejecutados</strong> y <strong>${agendHoyTotal} citados</strong>. ` +
+            `${vencidosAgend > 0 ? `<span style="color:#b91c1c; font-weight:800;">⚠️ Atención: hay ${vencidosAgend} cita(s) agendada(s) vencida(s) de días anteriores sin ejecutar.</span>` : '<span style="color:#059669; font-weight:800;">✅ Sin citas vencidas de días anteriores.</span>'}`;
+        } else {
+          aiBadge.textContent = `Proyección cierre: ~${proyeccion} casos`;
+          aiBadge.style.background = proyeccion >= metaTotalDia ? '#059669' : (proyeccion >= metaTotalDia * 0.7 ? '#d97706' : '#dc2626');
+          aiTxt.innerHTML = `Con una meta de <strong>${metaPorGestor} casos/gestor</strong> (${metaTotalDia} total hoy${notaJornadaAudit}), el equipo lleva <strong>${ejecHoyTotal} ejecutados</strong> (${pctMetaDiaReal}%) y <strong>${agendHoyTotal} pendientes citados hoy</strong>. ` +
+            `Al ritmo actual, el cierre proyectado es de <strong>~${proyeccion} casos</strong>${faltanMeta > 0 ? ` (faltan <strong>${faltanMeta}</strong> para llegar a la meta)` : ' (¡meta cumplida!)'}. ` +
+            `${vencidosAgend > 0 ? `<span style="color:#b91c1c; font-weight:800;">⚠️ Atención: hay ${vencidosAgend} cita(s) agendada(s) vencida(s) de días anteriores sin ejecutar.</span>` : '<span style="color:#059669; font-weight:800;">✅ Sin citas vencidas de días anteriores.</span>'}`;
+        }
       }
 
       // Tiempo promedio real de visita en terreno (Hora Cita vs Hora_Ejecucion)
@@ -17845,18 +18016,41 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       const inpMetaMat = document.getElementById('inpMetaMatriz');
       if (inpMetaMat) inpMetaMat.value = metaPorGestor;
 
+      const metaSabadoPorGestor = Math.ceil(metaPorGestor * 0.5);
       const diasInfo = [];
-      let totalDiasHabilesMes = 0;
+      let totalDiasHabilesMes = 0; // días equivalentes (L–V = 1.0, Sáb = 0.5)
+      let cantDiasLV = 0;
+      let cantSabados = 0;
       for (let d = 1; d <= ultimoDia; d++) {
         const fObj = new Date(calCarguesAnio, calCarguesMes, d);
         const dow = fObj.getDay();
         const iso = `${calCarguesAnio}-${String(calCarguesMes + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const esDomingo = dow === 0;
-        const esFestivo = typeof FESTIVOS_COLOMBIA !== 'undefined' && FESTIVOS_COLOMBIA.has(iso);
+        const esSabado = dow === 6;
+        const esFestivo = typeof esFestivoColombia === 'function' ? esFestivoColombia(iso) : (typeof FESTIVOS_COLOMBIA !== 'undefined' && FESTIVOS_COLOMBIA.has(iso));
         const esHabil = !esDomingo && !esFestivo;
-        if (esHabil) totalDiasHabilesMes++;
-        diasInfo.push({ d, iso, esDomingo, esFestivo, esHabil });
+        const peso = !esHabil ? 0 : (esSabado ? 0.5 : 1);
+        const metaDia = !esHabil ? 0 : (esSabado ? metaSabadoPorGestor : metaPorGestor);
+        if (esHabil) {
+          totalDiasHabilesMes += peso;
+          if (esSabado) cantSabados++; else cantDiasLV++;
+        }
+        diasInfo.push({ d, iso, esDomingo, esSabado, esFestivo, esHabil, peso, metaDia });
       }
+      const fmtNumCO = (v) => (typeof formatearPromedioCO === 'function') ? formatearPromedioCO(v) : (Number(v) ? Number(v).toFixed(1).replace(/\.0$/, '') : '0');
+      const totalDiasEquivTxt = fmtNumCO(totalDiasHabilesMes);
+      const renderThDiaCal = (di) => {
+        const bg = di.esDomingo ? '#e2e8f0' : (di.esFestivo ? '#fee2e2' : (di.iso === hoyISO ? '#bae6fd' : (di.esSabado ? '#fef3c7' : '#f8fafc')));
+        const col = di.esFestivo ? '#991b1b' : (di.esDomingo ? '#94a3b8' : (di.esSabado ? '#92400e' : '#0f172a'));
+        const ttl = di.esDomingo
+          ? 'Domingo (no hábil)'
+          : (di.esFestivo ? 'Festivo Colombia (no hábil)' : (di.esSabado ? `Sábado (medio día • 0.5 • Meta: ${di.metaDia}) • Clic para filtrar ${di.iso}` : `Clic para filtrar el ${di.iso}`));
+        const clickAttr = di.esHabil ? `onclick="seleccionarFechaDesdeCalendario('${di.iso}')" style="cursor:pointer;` : `style="`;
+        const lbl = di.esSabado && di.esHabil
+          ? `<div style="line-height:1;">${di.d}</div><div style="font-size:8px; line-height:1; color:#b45309;">½</div>`
+          : (di.esFestivo ? `<div style="line-height:1;">${di.d}</div><div style="font-size:8px; line-height:1;">F</div>` : `${di.d}`);
+        return `<th ${clickAttr} text-align:center; padding:4px 3px; background:${bg}; color:${col}; border:1px solid #cbd5e1; min-width:26px; font-weight:800;" title="${ttl}">${lbl}</th>`;
+      };
 
       const casosReales = casos.filter(c => !esCasoDePrueba(c));
       const gestoresSet = new Set();
@@ -17902,13 +18096,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
               <th rowspan="2" style="text-align:center; padding:6px 8px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155;">Prom.</th>
             </tr>
             <tr>
-              ${diasInfo.map(di => {
-                const bg = di.esDomingo ? '#e2e8f0' : (di.esFestivo ? '#fee2e2' : (di.iso === hoyISO ? '#bae6fd' : '#f8fafc'));
-                const col = di.esFestivo ? '#991b1b' : (di.esDomingo ? '#94a3b8' : '#0f172a');
-                const ttl = di.esDomingo ? 'Domingo (no hábil)' : (di.esFestivo ? 'Festivo Colombia (no hábil)' : `Clic para filtrar el ${di.iso}`);
-                const clickAttr = di.esHabil ? `onclick="seleccionarFechaDesdeCalendario('${di.iso}')" style="cursor:pointer;` : `style="`;
-                return `<th ${clickAttr} text-align:center; padding:4px 3px; background:${bg}; color:${col}; border:1px solid #cbd5e1; min-width:26px; font-weight:800;" title="${ttl}">${di.d}</th>`;
-              }).join('')}
+              ${diasInfo.map(renderThDiaCal).join('')}
             </tr>
           </thead>
         `;
@@ -17923,22 +18111,26 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           listaGComp.forEach(g => {
             const mA = matrizApp[g] || {};
             const mT = matrizTerr[g] || {};
-            let sumA = 0, diasA = 0, sumT = 0, diasT = 0;
+            let sumA = 0, pesoA = 0, sumT = 0, pesoT = 0;
 
             const cellsA = diasInfo.map(di => {
               const v = mA[di.d] || 0;
-              if (di.esHabil && v > 0) { sumA += v; diasA++; }
-              const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : '#ecfdf5');
-              const cTxt = v < metaPorGestor ? '#dc2626' : '#059669';
-              return `<td style="text-align:center; padding:4px 2px; border:1px solid #d1fae5; background:${bg}; font-weight:800; color:${v > 0 ? cTxt : 'transparent'};">${v > 0 ? v : ''}</td>`;
+              if (di.esHabil && v > 0) { sumA += v; pesoA += di.peso; }
+              const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : (di.esSabado ? '#fffbeb' : '#ecfdf5'));
+              const cTxt = v < di.metaDia ? '#dc2626' : '#059669';
+              const txtCell = di.esHabil ? (v > 0 ? v : '') : (di.esFestivo ? 'F' : 'D');
+              const colorCell = di.esHabil ? (v > 0 ? cTxt : 'transparent') : (di.esFestivo ? '#b91c1c' : '#94a3b8');
+              return `<td style="text-align:center; padding:4px 2px; border:1px solid #d1fae5; background:${bg}; font-weight:800; color:${colorCell};" title="${di.esHabil ? `${di.esSabado ? 'Sáb ½d' : 'L–V'}: ${v}/${di.metaDia}` : (di.esFestivo ? 'Festivo Colombia (excluido)' : 'Domingo (excluido)')}">${txtCell}</td>`;
             }).join('');
 
             const cellsT = diasInfo.map(di => {
               const v = mT[di.d] || 0;
-              if (di.esHabil && v > 0) { sumT += v; diasT++; }
-              const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : '#f5f3ff');
-              const cTxt = v < metaPorGestor ? '#dc2626' : '#6d28d9';
-              return `<td style="text-align:center; padding:4px 2px; border:1px solid #e9d5ff; background:${bg}; font-weight:800; color:${v > 0 ? cTxt : 'transparent'};">${v > 0 ? v : ''}</td>`;
+              if (di.esHabil && v > 0) { sumT += v; pesoT += di.peso; }
+              const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : (di.esSabado ? '#fffbeb' : '#f5f3ff'));
+              const cTxt = v < di.metaDia ? '#dc2626' : '#6d28d9';
+              const txtCell = di.esHabil ? (v > 0 ? v : '') : (di.esFestivo ? 'F' : 'D');
+              const colorCell = di.esHabil ? (v > 0 ? cTxt : 'transparent') : (di.esFestivo ? '#b91c1c' : '#94a3b8');
+              return `<td style="text-align:center; padding:4px 2px; border:1px solid #e9d5ff; background:${bg}; font-weight:800; color:${colorCell};">${txtCell}</td>`;
             }).join('');
 
             const cellsD = diasInfo.map(di => {
@@ -17947,15 +18139,15 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
               const diff = vT - vA;
               const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : (diff === 0 ? '#f8fafc' : (diff > 0 ? '#fef3c7' : '#fee2e2')));
               const cTxt = diff === 0 ? '#94a3b8' : (diff > 0 ? '#92400e' : '#991b1b');
-              const txt = (vA > 0 || vT > 0) ? (diff > 0 ? `+${diff}` : `${diff}`) : '';
+              const txt = di.esHabil ? ((vA > 0 || vT > 0) ? (diff > 0 ? `+${diff}` : `${diff}`) : '') : '';
               return `<td style="text-align:center; padding:3px 2px; border:1px solid #e2e8f0; background:${bg}; font-weight:900; font-size:10px; color:${cTxt};">${txt}</td>`;
             }).join('');
 
             totAppGlobal += sumA;
             totTerrGlobal += sumT;
             const diffTot = sumT - sumA;
-            const promA = diasA > 0 ? Math.round(sumA / diasA) : 0;
-            const promT = diasT > 0 ? Math.round(sumT / diasT) : 0;
+            const promA = pesoA > 0 ? fmtNumCO(sumA / pesoA) : '0';
+            const promT = pesoT > 0 ? fmtNumCO(sumT / pesoT) : '0';
 
             bodyComp += `
               <tr>
@@ -17986,7 +18178,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
         if (resumenEl) {
           const diffG = totTerrGlobal - totAppGlobal;
           resumenEl.innerHTML = `
-            <span style="background:#f1f5f9; color:#334155; padding:4px 9px; border-radius:99px; border:1px solid #cbd5e1;">📅 ${totalDiasHabilesMes} días hábiles</span>
+            <span style="background:#f1f5f9; color:#334155; padding:4px 9px; border-radius:99px; border:1px solid #cbd5e1;">📅 ${totalDiasEquivTxt} días equiv. (${cantDiasLV} L–V + ${cantSabados} Sáb ½d)</span>
             <span style="background:#dcfce7; color:#166534; padding:4px 9px; border-radius:99px; border:1px solid #86efac;">✅ Ejec. Agendamiento: ${totAppGlobal}</span>
             <span style="background:#ede9fe; color:#5b21b6; padding:4px 9px; border-radius:99px; border:1px solid #c4b5fd;">📲 Ejec. Terreno: ${totTerrGlobal}</span>
             <span style="background:${diffG === 0 ? '#e2e8f0' : (diffG > 0 ? '#fef3c7' : '#fee2e2')}; color:${diffG === 0 ? '#334155' : (diffG > 0 ? '#92400e' : '#991b1b')}; padding:4px 9px; border-radius:99px;">⚖️ Diferencia (T-A): ${diffG > 0 ? '+' + diffG : diffG}</span>
@@ -18054,16 +18246,10 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
             <th colspan="${ultimoDia}" style="text-align:center; padding:6px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; font-weight:800;">${mesLabel}</th>
             <th rowspan="2" style="text-align:center; padding:6px 8px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155;">Prom.</th>
             <th rowspan="2" style="text-align:center; padding:6px 8px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155;">Total</th>
-            <th rowspan="2" style="text-align:center; padding:6px 8px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155;">Meta<br/>Diaria<br/>Inspec</th>
+            <th rowspan="2" style="text-align:center; padding:6px 8px; background:#f1f5f9; border:1px solid #cbd5e1; color:#334155;" title="L–V: ${metaPorGestor} | Sábado (½ día): ${metaSabadoPorGestor}">Meta L–V<br/><span style="font-size:9.5px; color:#92400e;">Sáb: ${metaSabadoPorGestor}</span></th>
           </tr>
           <tr>
-            ${diasInfo.map(di => {
-              const bg = di.esDomingo ? '#e2e8f0' : (di.esFestivo ? '#fee2e2' : (di.iso === hoyISO ? '#bae6fd' : '#f8fafc'));
-              const col = di.esFestivo ? '#991b1b' : (di.esDomingo ? '#94a3b8' : '#0f172a');
-              const ttl = di.esDomingo ? 'Domingo (no hábil)' : (di.esFestivo ? 'Festivo Colombia (no hábil)' : `Clic para filtrar el ${di.iso}`);
-              const clickAttr = di.esHabil ? `onclick="seleccionarFechaDesdeCalendario('${di.iso}')" style="cursor:pointer;` : `style="`;
-              return `<th ${clickAttr} text-align:center; padding:4px 3px; background:${bg}; color:${col}; border:1px solid #cbd5e1; min-width:26px; font-weight:800;" title="${ttl}">${di.d}</th>`;
-            }).join('')}
+            ${diasInfo.map(renderThDiaCal).join('')}
           </tr>
         </thead>
       `;
@@ -18077,6 +18263,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       const totalesPorDia = {};
       const gestoresActivosPorDia = {};
       let granTotal = 0;
+      let sumPesoGestores = 0;
 
       if (!listaGestores.length) {
         htmlBody += `<tr><td colspan="${ultimoDia + 4}" style="text-align:center; padding:22px; color:#64748b;">No hay registros de <strong>${matrizMetricaActual}</strong> en ${mesLabel}.</td></tr>`;
@@ -18084,49 +18271,56 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
         listaGestores.forEach(g => {
           const mapaG = matriz[g] || {};
           let sumG = 0;
-          let diasConDatoG = 0;
+          let pesoG = 0;
 
           const celdasDias = diasInfo.map(di => {
             const val = mapaG[di.d] || 0;
             if (di.esHabil && val > 0) {
               sumG += val;
-              diasConDatoG++;
+              pesoG += di.peso;
               totalesPorDia[di.d] = (totalesPorDia[di.d] || 0) + val;
               gestoresActivosPorDia[di.d] = (gestoresActivosPorDia[di.d] || 0) + 1;
             }
-            const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : '#ffffff');
-            const colorTxt = val < metaPorGestor ? '#dc2626' : '#059669';
-            return `<td style="text-align:center; padding:5px 3px; border:1px solid #e2e8f0; background:${bg}; font-weight:800; color:${val > 0 ? colorTxt : 'transparent'};">${val > 0 ? val : ''}</td>`;
+            const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : (di.esSabado ? '#fffbeb' : '#ffffff'));
+            const colorTxt = val < di.metaDia ? '#dc2626' : '#059669';
+            const txtCell = di.esHabil ? (val > 0 ? val : '') : (di.esFestivo ? 'F' : 'D');
+            const colorCell = di.esHabil ? (val > 0 ? colorTxt : 'transparent') : (di.esFestivo ? '#b91c1c' : '#94a3b8');
+            const ttlCell = di.esHabil
+              ? (val > 0 ? `${g} • ${di.esSabado ? 'Sáb ½d' : 'L–V'}: ${val}/${di.metaDia}` : '')
+              : (di.esFestivo ? `Festivo Colombia (excluido de Total y Prom.)${val > 0 ? ` • ${val} reg.` : ''}` : `Domingo (excluido de Total y Prom.)${val > 0 ? ` • ${val} reg.` : ''}`);
+            return `<td style="text-align:center; padding:5px 3px; border:1px solid #e2e8f0; background:${bg}; font-weight:800; color:${colorCell};" title="${ttlCell}">${txtCell}</td>`;
           }).join('');
 
           granTotal += sumG;
-          const promG = diasConDatoG > 0 ? Math.round(sumG / diasConDatoG) : 0;
+          sumPesoGestores += pesoG;
+          const promG = pesoG > 0 ? fmtNumCO(sumG / pesoG) : '0';
 
           htmlBody += `
             <tr>
               <td style="padding:6px 10px; border:1px solid #cbd5e1; font-weight:700; color:#0f172a; background:#fff; position:sticky; left:0; z-index:1; white-space:nowrap;">${sanitizarTexto(g)}</td>
               ${celdasDias}
-              <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:800; color:#334155;">${promG}</td>
+              <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:800; color:#334155;" title="${sumG} ÷ ${fmtNumCO(pesoG)} días equiv. (L–V=1, Sáb=0.5, sin festivos)">${promG}</td>
               <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:900; color:#0f172a;">${sumG}</td>
-              <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:800; color:#475569;">${metaPorGestor}</td>
+              <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:800; color:#475569;" title="Meta L–V: ${metaPorGestor} | Sábado (½ día): ${metaSabadoPorGestor}">${metaPorGestor}</td>
             </tr>`;
         });
 
-        // Fila Promedio
+        // Fila Promedio (ponderado L–V=1, Sáb=0.5, excluyendo domingos y festivos Colombia)
         const celdasProm = diasInfo.map(di => {
           const totD = totalesPorDia[di.d] || 0;
           const cntG = gestoresActivosPorDia[di.d] || 0;
-          const promD = cntG > 0 ? Math.round(totD / cntG) : 0;
-          const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : '#f8fafc');
+          const promD = cntG > 0 ? fmtNumCO(totD / cntG) : '';
+          const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : (di.esSabado ? '#fffbeb' : '#f8fafc'));
           return `<td style="text-align:center; padding:5px 3px; border:1px solid #cbd5e1; background:${bg}; font-weight:700; color:#334155;">${di.esHabil && totD > 0 ? promD : ''}</td>`;
         }).join('');
-        const promGlobal = listaGestores.length > 0 ? Math.round(granTotal / listaGestores.length) : 0;
+        const promGlobal = listaGestores.length > 0 ? fmtNumCO(granTotal / listaGestores.length) : '0';
+        const promEquipoEquiv = sumPesoGestores > 0 ? fmtNumCO(granTotal / sumPesoGestores) : '0';
 
         htmlBody += `
           <tr>
             <td style="padding:6px 10px; border:1px solid #cbd5e1; font-weight:800; color:#334155; background:#f8fafc; position:sticky; left:0; z-index:1;">Promedio</td>
             ${celdasProm}
-            <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f1f5f9; font-weight:800; color:#334155;">${listaGestores.length && totalDiasHabilesMes ? Math.round(granTotal / Math.max(1, Object.keys(totalesPorDia).length) / listaGestores.length) : 0}</td>
+            <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f1f5f9; font-weight:800; color:#334155;" title="${granTotal} ÷ ${fmtNumCO(sumPesoGestores)} días-gestor equiv.">${promEquipoEquiv}</td>
             <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f1f5f9; font-weight:800; color:#334155;">${promGlobal}</td>
             <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f1f5f9; color:#64748b;">-</td>
           </tr>`;
@@ -18134,33 +18328,35 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
         // Fila Totales
         const celdasTot = diasInfo.map(di => {
           const totD = totalesPorDia[di.d] || 0;
-          const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : '#f8fafc');
+          const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : (di.esSabado ? '#fffbeb' : '#f8fafc'));
           return `<td style="text-align:center; padding:5px 3px; border:1px solid #cbd5e1; background:${bg}; font-weight:800; color:#0f172a;">${di.esHabil && totD > 0 ? totD : ''}</td>`;
         }).join('');
-        const diasConActividad = Object.keys(totalesPorDia).length;
-        const promTotDia = diasConActividad > 0 ? Math.round(granTotal / diasConActividad) : 0;
+        const pesoConActividad = diasInfo.reduce((acc, di) => acc + ((di.esHabil && (totalesPorDia[di.d] || 0) > 0) ? di.peso : 0), 0);
+        const promTotDia = pesoConActividad > 0 ? fmtNumCO(granTotal / pesoConActividad) : '0';
 
         htmlBody += `
           <tr>
             <td style="padding:6px 10px; border:1px solid #cbd5e1; font-weight:900; color:#0f172a; background:#f1f5f9; position:sticky; left:0; z-index:1;">Totales</td>
             ${celdasTot}
-            <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#e2e8f0; font-weight:800; color:#0f172a;">${promTotDia}</td>
+            <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#e2e8f0; font-weight:800; color:#0f172a;" title="${granTotal} ÷ ${fmtNumCO(pesoConActividad)} días equiv. con actividad">${promTotDia}</td>
             <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#e2e8f0; font-weight:900; color:#0f172a;">${granTotal}</td>
             <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#e2e8f0; color:#64748b;">-</td>
           </tr>`;
 
-        // Fila Meta
+        // Fila Meta (L–V meta completa, Sábado media meta, Dom/Festivos vacíos)
+        const metaGlobalSabado = Math.max(1, listaGestores.length) * metaSabadoPorGestor;
         const celdasMeta = diasInfo.map(di => {
-          const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : '#f8fafc');
-          return `<td style="text-align:center; padding:5px 3px; border:1px solid #cbd5e1; background:${bg}; font-weight:700; color:#475569;">${di.esHabil ? metaGlobalDiaria : ''}</td>`;
+          const bg = di.esDomingo ? '#f1f5f9' : (di.esFestivo ? '#fef2f2' : (di.esSabado ? '#fffbeb' : '#f8fafc'));
+          const mDiaGlobal = di.esHabil ? (di.esSabado ? metaGlobalSabado : metaGlobalDiaria) : '';
+          return `<td style="text-align:center; padding:5px 3px; border:1px solid #cbd5e1; background:${bg}; font-weight:700; color:#475569;">${mDiaGlobal}</td>`;
         }).join('');
-        const metaMensualTotal = totalDiasHabilesMes * metaGlobalDiaria;
+        const metaMensualTotal = diasInfo.reduce((acc, di) => acc + (di.esHabil ? (di.esSabado ? metaGlobalSabado : metaGlobalDiaria) : 0), 0);
 
         htmlBody += `
           <tr>
             <td style="padding:6px 10px; border:1px solid #cbd5e1; font-weight:800; color:#334155; background:#f8fafc; position:sticky; left:0; z-index:1;">Meta</td>
             ${celdasMeta}
-            <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f1f5f9; font-weight:800; color:#334155;">${metaMensualTotal}</td>
+            <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f1f5f9; font-weight:800; color:#334155;" title="Meta total del mes (${cantDiasLV} L–V + ${cantSabados} Sáb ½d)">${metaMensualTotal}</td>
             <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f1f5f9; color:#64748b;">-</td>
             <td style="text-align:center; padding:5px 6px; border:1px solid #cbd5e1; background:#f1f5f9; color:#64748b;">-</td>
           </tr>`;
@@ -18172,11 +18368,11 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       const resumenEl = document.getElementById('calCarguesResumenMes');
       if (resumenEl) {
         resumenEl.innerHTML = `
-          <span style="background:#f1f5f9; color:#334155; padding:4px 9px; border-radius:99px; border:1px solid #cbd5e1;">📅 ${totalDiasHabilesMes} días hábiles</span>
+          <span style="background:#f1f5f9; color:#334155; padding:4px 9px; border-radius:99px; border:1px solid #cbd5e1;">📅 ${totalDiasEquivTxt} días equiv. (${cantDiasLV} L–V + ${cantSabados} Sáb ½d)</span>
           <span style="background:#e0f2fe; color:#0369a1; padding:4px 9px; border-radius:99px; border:1px solid #7dd3fc;">👥 ${listaGestores.length} usuario(s)</span>
           <span style="background:#dcfce7; color:#166534; padding:4px 9px; border-radius:99px; border:1px solid #86efac;">📊 Total ${matrizMetricaActual}: ${granTotal}</span>
           ${matrizMetricaActual === 'TERRENO' ? `<span style="background:#ede9fe; color:#5b21b6; padding:4px 9px; border-radius:99px; border:1px solid #c4b5fd;">🧩 Subcomponentes: ${totalSubsMes}</span>` : ''}
-          <span style="background:#fef3c7; color:#92400e; padding:4px 9px; border-radius:99px; border:1px solid #fcd34d;">🎯 Meta diaria/usuario: ${metaPorGestor}</span>
+          <span style="background:#fef3c7; color:#92400e; padding:4px 9px; border-radius:99px; border:1px solid #fcd34d;">🎯 Meta L–V: ${metaPorGestor} • Sáb (½d): ${metaSabadoPorGestor}</span>
         `;
       }
     }
@@ -18206,7 +18402,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
         <div>
           <h3 style="font-size:15px; font-weight:800; color:#334155; letter-spacing:0.3px; text-transform:uppercase;">DETALLE PRODUCCION POR DIA Y USUARIO</h3>
-          <p style="font-size:11.5px; color:#64748b; margin-top:2px;">Matriz mensual de días hábiles de Colombia (excluye domingos y festivos). Los valores por debajo de la meta se resaltan en rojo.</p>
+          <p style="font-size:11.5px; color:#64748b; margin-top:2px;">Matriz mensual calendario Colombia: L–V = 1 día (meta completa), Sábado = ½ día (media meta), Domingos (D) y Festivos (F) excluidos.</p>
         </div>
         <button type="button" onclick="document.getElementById('modalCalendarioCargues').classList.add('hidden')" style="border:none; background:#f1f5f9; width:32px; height:32px; border-radius:50%; font-size:20px; cursor:pointer; color:#334155;">&times;</button>
       </div>
@@ -18252,7 +18448,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       <div id="wrapConciliacionTerreno" class="hidden" style="margin-top:10px; border:1.5px solid #c4b5fd; border-radius:10px; background:#faf5ff; padding:12px;"></div>
 
       <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:11px; color:#64748b; border-top:1px solid var(--border); padding-top:10px;">
-        <span>* Clic en cualquier encabezado de día hábil para filtrar el tablero y mapa en esa fecha. Domingos y festivos de Colombia se excluyen de Promedio, Total y Meta.</span>
+        <span>* Clic en cualquier encabezado de día hábil para filtrar el tablero y mapa en esa fecha. L–V = 1 día (meta completa), Sábado = 0.5 día (media meta). Domingos (D) y Festivos Colombia (F) se excluyen de Promedio, Total y Meta.</span>
         <button type="button" onclick="document.getElementById('modalCalendarioCargues').classList.add('hidden')" class="btn b-dark" style="padding:6px 14px;">Cerrar</button>
       </div>
     </div>
@@ -18674,13 +18870,41 @@ function actualizarHubResumenMensual() {
         .replace(/"/g, '&quot;');
     }
 
+    function fmtPromHub(v) {
+      if (typeof formatearPromedioCO === 'function') return formatearPromedioCO(v);
+      var n = Number(v);
+      if (!isFinite(n) || n === 0) return '0';
+      return n.toFixed(1).replace(/\.0$/, '');
+    }
+
+    function pesoDiaHub(fechaObj) {
+      if (typeof obtenerPesoJornadaColombia === 'function') return obtenerPesoJornadaColombia(fechaObj);
+      if (fechaObj.getDay() === 0) return 0;
+      var y = fechaObj.getFullYear();
+      var m = String(fechaObj.getMonth() + 1).padStart(2, '0');
+      var da = String(fechaObj.getDate()).padStart(2, '0');
+      var isoD = y + '-' + m + '-' + da;
+      if (typeof FESTIVOS_COLOMBIA !== 'undefined' && FESTIVOS_COLOMBIA.has(isoD)) return 0;
+      return fechaObj.getDay() === 6 ? 0.5 : 1;
+    }
+
+    function esFestivoHub(fechaObj) {
+      if (typeof esFestivoColombia === 'function') return esFestivoColombia(fechaObj);
+      var y = fechaObj.getFullYear();
+      var m = String(fechaObj.getMonth() + 1).padStart(2, '0');
+      var da = String(fechaObj.getDate()).padStart(2, '0');
+      return (typeof FESTIVOS_COLOMBIA !== 'undefined') && FESTIVOS_COLOMBIA.has(y + '-' + m + '-' + da);
+    }
+
     var ahora = new Date();
     var anio = ahora.getFullYear();
     var mes = ahora.getMonth();
     var diaHoy = ahora.getDate();
     var diasMes = new Date(anio, mes + 1, 0).getDate();
     var meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-    if (mesLbl) mesLbl.textContent = meses[mes] + ' ' + anio;
+    var metaDiaria = (typeof obtenerMetaDiariaActual === 'function') ? obtenerMetaDiariaActual() : 15;
+    var metaSabado = Math.ceil(metaDiaria * 0.5);
+    if (mesLbl) mesLbl.textContent = meses[mes] + ' ' + anio + ' • Sáb ½d • Sin fest. CO';
 
     var hoyStr = anio + '-' + String(mes + 1).padStart(2, '0') + '-' + String(diaHoy).padStart(2, '0');
     var mesPrefix = anio + '-' + String(mes + 1).padStart(2, '0');
@@ -18690,20 +18914,23 @@ function actualizarHubResumenMensual() {
     var sesion = (typeof sesionActual !== 'undefined' && sesionActual) ? sesionActual : null;
     var rol = sesion ? String(sesion.rol || '').toUpperCase() : '';
     var nombreUsuario = sesion ? String(sesion.nombre || sesion.gestor || sesion.usuario || '').toUpperCase().trim() : '';
-    var esAdminOSup = (rol === 'ADMIN' || rol === 'OFICINA' || rol === 'SUPERVISOR' || rol === 'AUDITOR' || !nombreUsuario || nombreUsuario === 'TODOS');
+    var esAdminOSup = (rol === 'ADMIN' || rol === 'OFICINA' || rol === 'SUPERVISOR' || rol === 'AUDITOR' || rol === 'AUDITORIA' || !nombreUsuario || nombreUsuario === 'TODOS');
 
     var agendHoy = 0;
     var ejecHoy = 0;
     var pendHoy = 0;
     var ejecutadosPorDia = {};
+    var ejecutadosExcluidosPorDia = {};
     var porGestor = {};
-    var metaDiaria = 15;
 
     for (var i = 0; i < listaCasos.length; i++) {
       var c = listaCasos[i];
+      if (typeof esCasoDePrueba === 'function' && esCasoDePrueba(c)) continue;
       var gestorCaso = String(c['Funcionario Asignado'] || c['Gestor'] || c['Asignado a'] || 'SIN ASIGNAR').toUpperCase().trim();
       var est = String(c['Estado Gestion'] || '').trim();
-      var fCita = String(c['Fecha Cita'] || '').trim().slice(0, 10);
+      var fCita = (typeof normalizarFechaCitaColombia === 'function')
+        ? normalizarFechaCitaColombia(c['Fecha Cita'])
+        : String(c['Fecha Cita'] || '').trim().slice(0, 10);
 
       // Si es gestor de campo, filtrar solo sus propios casos
       if (!esAdminOSup && gestorCaso !== nombreUsuario && gestorCaso.indexOf(nombreUsuario) === -1) {
@@ -18711,7 +18938,7 @@ function actualizarHubResumenMensual() {
       }
 
       if (!porGestor[gestorCaso]) {
-        porGestor[gestorCaso] = { agendHoy: 0, ejecHoy: 0, pendHoy: 0, diasMes: {}, totalMes: 0, diasConEjec: 0 };
+        porGestor[gestorCaso] = { agendHoy: 0, ejecHoy: 0, pendHoy: 0, diasMes: {}, diasExcluidos: {}, totalMes: 0, diasEquiv: 0 };
       }
 
       var esHoyCita = (fCita === hoyStr);
@@ -18727,16 +18954,24 @@ function actualizarHubResumenMensual() {
         porGestor[gestorCaso].ejecHoy++;
       }
 
-      if (est === 'Ejecutado' && fCita.indexOf(mesPrefix) === 0) {
+      if (est === 'Ejecutado' && fCita && fCita.indexOf(mesPrefix) === 0) {
         var dNum = parseInt(fCita.slice(8, 10), 10);
-        if (!isNaN(dNum)) {
-          ejecutadosPorDia[dNum] = (ejecutadosPorDia[dNum] || 0) + 1;
-          if (!porGestor[gestorCaso].diasMes[dNum]) {
-            porGestor[gestorCaso].diasMes[dNum] = 0;
-            porGestor[gestorCaso].diasConEjec++;
+        if (!isNaN(dNum) && dNum >= 1 && dNum <= diasMes) {
+          var fObjCita = new Date(anio, mes, dNum);
+          var pesoDia = pesoDiaHub(fObjCita);
+          if (pesoDia > 0) {
+            ejecutadosPorDia[dNum] = (ejecutadosPorDia[dNum] || 0) + 1;
+            if (!porGestor[gestorCaso].diasMes[dNum]) {
+              porGestor[gestorCaso].diasMes[dNum] = 0;
+              porGestor[gestorCaso].diasEquiv += pesoDia;
+            }
+            porGestor[gestorCaso].diasMes[dNum]++;
+            porGestor[gestorCaso].totalMes++;
+          } else {
+            // Registrar aparte solo para tooltip informativo (excluido de Total y Promedio)
+            ejecutadosExcluidosPorDia[dNum] = (ejecutadosExcluidosPorDia[dNum] || 0) + 1;
+            porGestor[gestorCaso].diasExcluidos[dNum] = (porGestor[gestorCaso].diasExcluidos[dNum] || 0) + 1;
           }
-          porGestor[gestorCaso].diasMes[dNum]++;
-          porGestor[gestorCaso].totalMes++;
         }
       }
     }
@@ -18800,25 +19035,31 @@ function actualizarHubResumenMensual() {
       cardsContainer.style.display = esAdminOSup ? 'none' : 'grid';
     }
 
-    // Calendario horizontal del mes (1 al 31)
+    // Calendario horizontal del mes (1 al 31) — Calendario Colombia (L–V=1, Sáb=0.5, sin Dom/Festivos)
     var headHtml = '';
     if (esAdminOSup) {
       headHtml += '<th style="padding:5px 8px; border:1px solid #e2e8f0; background:#143626; color:#fff; text-align:left; min-width:140px; position:sticky; left:0; z-index:2;">Gestor</th>';
-      headHtml += '<th style="padding:5px 4px; border:1px solid #e2e8f0; background:#143626; color:#fff; min-width:44px;">Total</th>';
-      headHtml += '<th style="padding:5px 4px; border:1px solid #e2e8f0; background:#143626; color:#fff; min-width:44px;">Prom.</th>';
+      headHtml += '<th style="padding:5px 4px; border:1px solid #e2e8f0; background:#143626; color:#fff; min-width:44px;" title="Total ejecuciones en días hábiles de Colombia">Total</th>';
+      headHtml += '<th style="padding:5px 4px; border:1px solid #e2e8f0; background:#143626; color:#fff; min-width:46px;" title="Promedio ponderado: L–V = 1 día, Sábado = 0.5 día, sin domingos ni festivos Colombia">Prom.</th>';
     }
     for (var d = 1; d <= diasMes; d++) {
       var fechaObj = new Date(anio, mes, d);
       var esDomingo = (fechaObj.getDay() === 0);
+      var esFestivo = esFestivoHub(fechaObj);
+      var esSabado = (fechaObj.getDay() === 6);
       var esHoy = (d === diaHoy);
-      var bgTh = esHoy ? '#dbeafe' : (esDomingo ? '#f1f5f9' : '#f8fafc');
-      var colorTh = esHoy ? '#1d4ed8' : (esDomingo ? '#94a3b8' : '#334155');
-      headHtml += '<th style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTh + '; color:' + colorTh + '; min-width:22px;">' + d + '</th>';
+      var bgTh = esHoy ? '#dbeafe' : (esFestivo ? '#fee2e2' : (esDomingo ? '#f1f5f9' : (esSabado ? '#fef3c7' : '#f8fafc')));
+      var colorTh = esHoy ? '#1d4ed8' : (esFestivo ? '#991b1b' : (esDomingo ? '#94a3b8' : (esSabado ? '#92400e' : '#334155')));
+      var ttlTh = esDomingo ? 'Domingo (no hábil)' : (esFestivo ? 'Festivo Colombia (no hábil)' : (esSabado ? 'Sábado (medio día • 0.5 • Meta: ' + metaSabado + ')' : 'Día hábil L–V (Meta: ' + metaDiaria + ')'));
+      var lblTh = (esSabado && !esFestivo)
+        ? '<div style="line-height:1;">' + d + '</div><div style="font-size:7.5px; line-height:1; color:#b45309;">½</div>'
+        : (esFestivo ? '<div style="line-height:1;">' + d + '</div><div style="font-size:7.5px; line-height:1;">F</div>' : '' + d);
+      headHtml += '<th style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTh + '; color:' + colorTh + '; min-width:22px;" title="' + ttlTh + '">' + lblTh + '</th>';
     }
     headRow.innerHTML = headHtml;
 
     if (esAdminOSup) {
-      // Construir una fila individual por cada gestor con actividad en el mes
+      // Construir una fila individual por cada gestor con actividad hábil en el mes
       var keysMes = Object.keys(porGestor).sort();
       var rowsHtml = '';
       var countMes = 0;
@@ -18827,29 +19068,40 @@ function actualizarHubResumenMensual() {
         var stMes = porGestor[gn];
         if (stMes.totalMes === 0) continue;
         countMes++;
-        var promG = stMes.diasConEjec > 0 ? (stMes.totalMes / stMes.diasConEjec).toFixed(1) : '0';
+        var promG = stMes.diasEquiv > 0 ? fmtPromHub(stMes.totalMes / stMes.diasEquiv) : '0';
         var rowBg = (countMes % 2 === 1) ? '#ffffff' : '#f8fafc';
         rowsHtml += '<tr style="background:' + rowBg + ';">';
         rowsHtml += '<td style="padding:5px 8px; border:1px solid #e2e8f0; background:' + rowBg + '; text-align:left; font-weight:700; color:#0f172a; white-space:nowrap; position:sticky; left:0; z-index:1;">' + escHtmlHub(gn) + '</td>';
         rowsHtml += '<td style="padding:4px 4px; border:1px solid #e2e8f0; background:#ecfdf5; color:#047857; font-weight:900;">' + stMes.totalMes + '</td>';
-        rowsHtml += '<td style="padding:4px 4px; border:1px solid #e2e8f0; background:#eff6ff; color:#1d4ed8; font-weight:800;">' + promG + '</td>';
+        rowsHtml += '<td style="padding:4px 4px; border:1px solid #e2e8f0; background:#eff6ff; color:#1d4ed8; font-weight:800;" title="' + stMes.totalMes + ' ÷ ' + fmtPromHub(stMes.diasEquiv) + ' días equiv. (L–V=1, Sáb=0.5, sin festivos)">' + promG + '</td>';
         for (var dm = 1; dm <= diasMes; dm++) {
           var fObj = new Date(anio, mes, dm);
           var esDom = (fObj.getDay() === 0);
+          var esFest = esFestivoHub(fObj);
+          var esSab = (fObj.getDay() === 6);
           var esH = (dm === diaHoy);
+          var metaDiaG = esSab ? metaSabado : metaDiaria;
           var cantG = stMes.diasMes[dm] || 0;
-          var bgTd = esH ? '#eff6ff' : (esDom ? '#f8fafc' : rowBg);
-          var colorTd = '#64748b';
-          if (cantG > 0) {
-            if (cantG >= metaDiaria) { bgTd = '#dcfce7'; colorTd = '#166534'; }
+          var exclG = stMes.diasExcluidos[dm] || 0;
+          var bgTd = esH ? '#eff6ff' : (esFest ? '#fef2f2' : (esDom ? '#f8fafc' : (esSab ? '#fffbeb' : rowBg)));
+          var colorTd = esFest ? '#b91c1c' : (esDom ? '#94a3b8' : '#64748b');
+          var txtTd = esFest ? 'F' : (esDom ? 'D' : (cantG > 0 ? cantG : '-'));
+          var ttlTd = '';
+          if (esFest) {
+            ttlTd = 'Festivo Colombia (excluido)' + (exclG > 0 ? ' • ' + exclG + ' reg. no contados' : '');
+          } else if (esDom) {
+            ttlTd = 'Domingo (excluido)' + (exclG > 0 ? ' • ' + exclG + ' reg. no contados' : '');
+          } else if (cantG > 0) {
+            if (cantG >= metaDiaG) { bgTd = '#dcfce7'; colorTd = '#166534'; }
             else { bgTd = '#fee2e2'; colorTd = '#991b1b'; }
+            ttlTd = (esSab ? 'Sábado ½d: ' : 'L–V: ') + cantG + '/' + metaDiaG;
           }
-          rowsHtml += '<td style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTd + '; color:' + colorTd + '; font-weight:800;">' + (cantG > 0 ? cantG : (esDom ? 'D' : '-')) + '</td>';
+          rowsHtml += '<td style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTd + '; color:' + colorTd + '; font-weight:800;"' + (ttlTd ? ' title="' + ttlTd + '"' : '') + '>' + txtTd + '</td>';
         }
         rowsHtml += '</tr>';
       }
       if (countMes === 0) {
-        rowsHtml = '<tr><td colspan="' + (diasMes + 3) + '" style="padding:10px; color:#64748b; text-align:center;">Sin ejecuciones registradas en el mes</td></tr>';
+        rowsHtml = '<tr><td colspan="' + (diasMes + 3) + '" style="padding:10px; color:#64748b; text-align:center;">Sin ejecuciones en días hábiles registradas en el mes</td></tr>';
       }
       tbody.innerHTML = rowsHtml;
     } else {
@@ -18860,27 +19112,57 @@ function actualizarHubResumenMensual() {
       }
       var dataHtml = '';
       var totalMes = 0;
-      var diasConEjec = 0;
+      var diasEquiv = 0;
       for (var d2 = 1; d2 <= diasMes; d2++) {
         var fechaObj2 = new Date(anio, mes, d2);
         var esDomingo2 = (fechaObj2.getDay() === 0);
+        var esFestivo2 = esFestivoHub(fechaObj2);
+        var esSabado2 = (fechaObj2.getDay() === 6);
         var esHoy2 = (d2 === diaHoy);
+        var peso2 = (esDomingo2 || esFestivo2) ? 0 : (esSabado2 ? 0.5 : 1);
+        var metaDia2 = esSabado2 ? metaSabado : metaDiaria;
         var cant = ejecutadosPorDia[d2] || 0;
-        totalMes += cant;
-        if (cant > 0) diasConEjec++;
-        var bgTd2 = esHoy2 ? '#eff6ff' : (esDomingo2 ? '#f8fafc' : '#ffffff');
-        var colorTd2 = '#64748b';
-        if (cant > 0) {
-          if (cant >= metaDiaria) { bgTd2 = '#dcfce7'; colorTd2 = '#166534'; }
-          else { bgTd2 = '#fee2e2'; colorTd2 = '#991b1b'; }
+        var excl2 = ejecutadosExcluidosPorDia[d2] || 0;
+        if (peso2 > 0) {
+          totalMes += cant;
+          if (cant > 0) diasEquiv += peso2;
         }
-        dataHtml += '<td style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTd2 + '; color:' + colorTd2 + '; font-weight:800;">' + (cant > 0 ? cant : (esDomingo2 ? 'D' : '-')) + '</td>';
+        var bgTd2 = esHoy2 ? '#eff6ff' : (esFestivo2 ? '#fef2f2' : (esDomingo2 ? '#f8fafc' : (esSabado2 ? '#fffbeb' : '#ffffff')));
+        var colorTd2 = esFestivo2 ? '#b91c1c' : (esDomingo2 ? '#94a3b8' : '#64748b');
+        var txtTd2 = esFestivo2 ? 'F' : (esDomingo2 ? 'D' : (cant > 0 ? cant : '-'));
+        var ttlTd2 = '';
+        if (esFestivo2) {
+          ttlTd2 = 'Festivo Colombia (excluido)' + (excl2 > 0 ? ' • ' + excl2 + ' reg. no contados' : '');
+        } else if (esDomingo2) {
+          ttlTd2 = 'Domingo (excluido)' + (excl2 > 0 ? ' • ' + excl2 + ' reg. no contados' : '');
+        } else if (cant > 0) {
+          if (cant >= metaDia2) { bgTd2 = '#dcfce7'; colorTd2 = '#166534'; }
+          else { bgTd2 = '#fee2e2'; colorTd2 = '#991b1b'; }
+          ttlTd2 = (esSabado2 ? 'Sábado ½d: ' : 'L–V: ') + cant + '/' + metaDia2;
+        }
+        dataHtml += '<td style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTd2 + '; color:' + colorTd2 + '; font-weight:800;"' + (ttlTd2 ? ' title="' + ttlTd2 + '"' : '') + '>' + txtTd2 + '</td>';
       }
       if (dataRow) dataRow.innerHTML = dataHtml;
-      var prom = diasConEjec > 0 ? (totalMes / diasConEjec).toFixed(1) : '0';
-      if (elProm) elProm.textContent = prom;
+      var prom = diasEquiv > 0 ? fmtPromHub(totalMes / diasEquiv) : '0';
+      if (elProm) {
+        elProm.textContent = prom;
+        elProm.parentElement.title = totalMes + ' ÷ ' + fmtPromHub(diasEquiv) + ' días equiv. (L–V=1, Sáb=0.5, sin domingos ni festivos Colombia)';
+      }
       if (elTot) elTot.textContent = totalMes;
-      if (elMeta) elMeta.textContent = metaDiaria;
+      if (elMeta) {
+        var pesoHoy = pesoDiaHub(ahora);
+        var lblMetaCard = elMeta.parentElement ? elMeta.parentElement.querySelector('div') : null;
+        if (pesoHoy === 0) {
+          elMeta.textContent = '—';
+          if (lblMetaCard) lblMetaCard.textContent = 'No Hábil';
+        } else if (pesoHoy === 0.5) {
+          elMeta.textContent = metaSabado;
+          if (lblMetaCard) lblMetaCard.textContent = 'Meta Sáb ½d';
+        } else {
+          elMeta.textContent = metaDiaria;
+          if (lblMetaCard) lblMetaCard.textContent = 'Meta Diaria';
+        }
+      }
     }
   } catch (e) {}
 }
