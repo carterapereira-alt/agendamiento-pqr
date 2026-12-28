@@ -18690,7 +18690,7 @@ function actualizarHubResumenMensual() {
 
     for (var i = 0; i < listaCasos.length; i++) {
       var c = listaCasos[i];
-      var gestorCaso = String(c['Gestor'] || c['Asignado a'] || 'SIN ASIGNAR').toUpperCase().trim();
+      var gestorCaso = String(c['Funcionario Asignado'] || c['Gestor'] || c['Asignado a'] || 'SIN ASIGNAR').toUpperCase().trim();
       var est = String(c['Estado Gestion'] || '').trim();
       var fCita = String(c['Fecha Cita'] || '').trim().slice(0, 10);
 
@@ -18723,7 +18723,7 @@ function actualizarHubResumenMensual() {
 
     var pendRutaHoy = Math.max(0, agendHoy - ejecHoy);
     if (badge) {
-      badge.innerHTML = '✅ <strong>' + ejecHoy + '</strong> ejecutadas &nbsp;•&nbsp; 📅 <strong>' + agendHoy + '</strong> agendadas hoy &nbsp;•&nbsp; ⏳ <strong>' + pendHoy + '</strong> pendientes';
+      badge.style.flexWrap = 'wrap'; badge.style.gap = '6px 10px'; badge.innerHTML = '<span style="white-space:nowrap;">✅ <strong>' + ejecHoy + '</strong> ejecutadas</span> <span style="color:#93c5fd;">•</span> <span style="white-space:nowrap;">📅 <strong>' + agendHoy + '</strong> agendadas hoy</span>';
     }
 
     // Construir resumen por gestor solo para Supervisor / Oficina / Admin
@@ -18740,20 +18740,26 @@ function actualizarHubResumenMensual() {
         var keys = Object.keys(porGestor).sort();
         var htmlSup = '<div style="font-size:11px; font-weight:800; color:#1b3b2b; text-transform:uppercase; margin-bottom:6px;">📊 Panorama del Día por Gestor (Hoy)</div>';
         htmlSup += '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:11px; text-align:center; background:#fff; border-radius:8px; overflow:hidden;">';
-        htmlSup += '<thead><tr style="background:#143626; color:#fff;"><th style="padding:5px 8px; text-align:left;">Gestor</th><th style="padding:5px 6px;">Agend. Hoy</th><th style="padding:5px 6px;">Ejec. Hoy</th><th style="padding:5px 6px;">Pendientes</th></tr></thead><tbody>';
+        htmlSup += '<thead><tr style="background:#143626; color:#fff;"><th style="padding:6px 10px; text-align:left;">Gestor</th><th style="padding:6px 8px;">Agend. Hoy</th><th style="padding:6px 8px;">Ejec. Hoy</th></tr></thead><tbody>';
         if (keys.length === 0) {
-          htmlSup += '<tr><td colspan="4" style="padding:8px; color:#64748b;">Sin datos cargados hoy</td></tr>';
+          htmlSup += '<tr><td colspan="3" style="padding:8px; color:#64748b;">Sin datos agendados o ejecutados hoy</td></tr>';
         } else {
+          var mostrados = 0;
           for (var k = 0; k < keys.length; k++) {
             var gName = keys[k];
             var st = porGestor[gName];
+            if (st.agendHoy === 0 && st.ejecHoy === 0) continue;
+            mostrados++;
             var bg = (k % 2 === 0) ? '#ffffff' : '#f1f5f9';
             htmlSup += '<tr style="background:' + bg + '; border-bottom:1px solid #e2e8f0;">';
             htmlSup += '<td style="padding:5px 8px; text-align:left; font-weight:700; color:#0f172a;">' + gName + '</td>';
             htmlSup += '<td style="padding:5px 6px; font-weight:800; color:#1d4ed8;">' + st.agendHoy + '</td>';
             htmlSup += '<td style="padding:5px 6px; font-weight:800; color:#059669;">' + st.ejecHoy + '</td>';
-            htmlSup += '<td style="padding:5px 6px; font-weight:800; color:#b45309;">' + st.pendHoy + '</td>';
+
             htmlSup += '</tr>';
+          }
+          if (mostrados === 0) {
+            htmlSup += '<tr><td colspan="3" style="padding:8px; color:#64748b;">Sin gestores con casos agendados o ejecutados hoy</td></tr>';
           }
         }
         htmlSup += '</tbody></table></div>';
