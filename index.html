@@ -18658,11 +18658,21 @@ function toggleOtrosProcesosHub() {
 function actualizarHubResumenMensual() {
   try {
     var headRow = document.getElementById('hubMesHeadRow');
-    var dataRow = document.getElementById('hubMesDataRow');
     var mesLbl = document.getElementById('hubMesLabel');
     var badge = document.getElementById('hubBadgeEnVivo');
     var wrap = document.getElementById('hubResumenMensualWrap');
-    if (!headRow || !dataRow) return;
+    var tablaMes = headRow ? (headRow.closest ? headRow.closest('table') : headRow.parentElement.parentElement) : null;
+    var tbody = tablaMes ? tablaMes.querySelector('tbody') : null;
+    var dataRow = document.getElementById('hubMesDataRow');
+    if (!headRow || !tbody) return;
+
+    function escHtmlHub(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     var ahora = new Date();
     var anio = ahora.getFullYear();
@@ -18673,6 +18683,7 @@ function actualizarHubResumenMensual() {
     if (mesLbl) mesLbl.textContent = meses[mes] + ' ' + anio;
 
     var hoyStr = anio + '-' + String(mes + 1).padStart(2, '0') + '-' + String(diaHoy).padStart(2, '0');
+    var mesPrefix = anio + '-' + String(mes + 1).padStart(2, '0');
     var listaCasos = (typeof casos !== 'undefined' && Array.isArray(casos)) ? casos : [];
 
     // Detectar usuario activo y si es supervisor/oficina/admin
@@ -18700,30 +18711,40 @@ function actualizarHubResumenMensual() {
       }
 
       if (!porGestor[gestorCaso]) {
-        porGestor[gestorCaso] = { agendHoy: 0, ejecHoy: 0, pendHoy: 0 };
+        porGestor[gestorCaso] = { agendHoy: 0, ejecHoy: 0, pendHoy: 0, diasMes: {}, totalMes: 0, diasConEjec: 0 };
       }
 
       var esHoyCita = (fCita === hoyStr);
       if (est === 'Agendado' && esHoyCita) {
         agendHoy++;
         porGestor[gestorCaso].agendHoy++;
-      } else if (est === 'Ejecutado' && esHoyCita) {
-        ejecHoy++;
-        porGestor[gestorCaso].ejecHoy++;
-      } else if (est === 'Por Agendar' || est === 'Pendiente' || est === 'Reagendar' || !est) {
         pendHoy++;
         porGestor[gestorCaso].pendHoy++;
+      } else if (est === 'Ejecutado' && esHoyCita) {
+        agendHoy++;
+        porGestor[gestorCaso].agendHoy++;
+        ejecHoy++;
+        porGestor[gestorCaso].ejecHoy++;
       }
 
-      if (est === 'Ejecutado' && fCita.indexOf(anio + '-' + String(mes + 1).padStart(2, '0')) === 0) {
+      if (est === 'Ejecutado' && fCita.indexOf(mesPrefix) === 0) {
         var dNum = parseInt(fCita.slice(8, 10), 10);
-        if (!isNaN(dNum)) ejecutadosPorDia[dNum] = (ejecutadosPorDia[dNum] || 0) + 1;
+        if (!isNaN(dNum)) {
+          ejecutadosPorDia[dNum] = (ejecutadosPorDia[dNum] || 0) + 1;
+          if (!porGestor[gestorCaso].diasMes[dNum]) {
+            porGestor[gestorCaso].diasMes[dNum] = 0;
+            porGestor[gestorCaso].diasConEjec++;
+          }
+          porGestor[gestorCaso].diasMes[dNum]++;
+          porGestor[gestorCaso].totalMes++;
+        }
       }
     }
 
-    var pendRutaHoy = Math.max(0, agendHoy - ejecHoy);
     if (badge) {
-      badge.style.flexWrap = 'wrap'; badge.style.gap = '6px 10px'; badge.innerHTML = '<span style="white-space:nowrap;">✅ <strong>' + ejecHoy + '</strong> ejecutadas</span> <span style="color:#93c5fd;">•</span> <span style="white-space:nowrap;">📅 <strong>' + agendHoy + '</strong> agendadas hoy</span>';
+      badge.style.flexWrap = 'wrap';
+      badge.style.gap = '6px 10px';
+      badge.innerHTML = '<span style="white-space:nowrap;">📅 <strong>' + agendHoy + '</strong> agendadas hoy</span> <span style="color:#93c5fd;">•</span> <span style="white-space:nowrap;">✅ <strong>' + ejecHoy + '</strong> ejecutadas</span> <span style="color:#93c5fd;">•</span> <span style="white-space:nowrap;">⏳ <strong>' + pendHoy + '</strong> pendientes</span>';
     }
 
     // Construir resumen por gestor solo para Supervisor / Oficina / Admin
@@ -18740,26 +18761,26 @@ function actualizarHubResumenMensual() {
         var keys = Object.keys(porGestor).sort();
         var htmlSup = '<div style="font-size:11px; font-weight:800; color:#1b3b2b; text-transform:uppercase; margin-bottom:6px;">📊 Panorama del Día por Gestor (Hoy)</div>';
         htmlSup += '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:11px; text-align:center; background:#fff; border-radius:8px; overflow:hidden;">';
-        htmlSup += '<thead><tr style="background:#143626; color:#fff;"><th style="padding:6px 10px; text-align:left;">Gestor</th><th style="padding:6px 8px;">Agend. Hoy</th><th style="padding:6px 8px;">Ejec. Hoy</th></tr></thead><tbody>';
+        htmlSup += '<thead><tr style="background:#143626; color:#fff;"><th style="padding:6px 10px; text-align:left;">Gestor</th><th style="padding:6px 8px;">Agend. Hoy</th><th style="padding:6px 8px;">Ejec. Hoy</th><th style="padding:6px 8px;">Pend. Hoy</th></tr></thead><tbody>';
+        var mostrados = 0;
         if (keys.length === 0) {
-          htmlSup += '<tr><td colspan="3" style="padding:8px; color:#64748b;">Sin datos agendados o ejecutados hoy</td></tr>';
+          htmlSup += '<tr><td colspan="4" style="padding:8px; color:#64748b;">Sin datos agendados o ejecutados hoy</td></tr>';
         } else {
-          var mostrados = 0;
           for (var k = 0; k < keys.length; k++) {
             var gName = keys[k];
             var st = porGestor[gName];
             if (st.agendHoy === 0 && st.ejecHoy === 0) continue;
             mostrados++;
-            var bg = (k % 2 === 0) ? '#ffffff' : '#f1f5f9';
+            var bg = (mostrados % 2 === 1) ? '#ffffff' : '#f1f5f9';
             htmlSup += '<tr style="background:' + bg + '; border-bottom:1px solid #e2e8f0;">';
-            htmlSup += '<td style="padding:5px 8px; text-align:left; font-weight:700; color:#0f172a;">' + gName + '</td>';
+            htmlSup += '<td style="padding:5px 8px; text-align:left; font-weight:700; color:#0f172a;">' + escHtmlHub(gName) + '</td>';
             htmlSup += '<td style="padding:5px 6px; font-weight:800; color:#1d4ed8;">' + st.agendHoy + '</td>';
             htmlSup += '<td style="padding:5px 6px; font-weight:800; color:#059669;">' + st.ejecHoy + '</td>';
-
+            htmlSup += '<td style="padding:5px 6px; font-weight:800; color:#b45309;">' + st.pendHoy + '</td>';
             htmlSup += '</tr>';
           }
           if (mostrados === 0) {
-            htmlSup += '<tr><td colspan="3" style="padding:8px; color:#64748b;">Sin gestores con casos agendados o ejecutados hoy</td></tr>';
+            htmlSup += '<tr><td colspan="4" style="padding:8px; color:#64748b;">Sin gestores con casos agendados o ejecutados hoy</td></tr>';
           }
         }
         htmlSup += '</tbody></table></div>';
@@ -18770,43 +18791,97 @@ function actualizarHubResumenMensual() {
       supBox.style.display = 'none';
     }
 
+    // Ocultar las 3 tarjetas de totales combinados cuando es Supervisor/Oficina/Admin
+    var elProm = document.getElementById('hubPromVal');
+    var elTot = document.getElementById('hubTotalVal');
+    var elMeta = document.getElementById('hubMetaVal');
+    var cardsContainer = document.getElementById('hubPildorasMovil');
+    if (cardsContainer) {
+      cardsContainer.style.display = esAdminOSup ? 'none' : 'grid';
+    }
+
     // Calendario horizontal del mes (1 al 31)
     var headHtml = '';
-    var dataHtml = '';
-    var totalMes = 0;
-    var diasConEjec = 0;
-
+    if (esAdminOSup) {
+      headHtml += '<th style="padding:5px 8px; border:1px solid #e2e8f0; background:#143626; color:#fff; text-align:left; min-width:140px; position:sticky; left:0; z-index:2;">Gestor</th>';
+      headHtml += '<th style="padding:5px 4px; border:1px solid #e2e8f0; background:#143626; color:#fff; min-width:44px;">Total</th>';
+      headHtml += '<th style="padding:5px 4px; border:1px solid #e2e8f0; background:#143626; color:#fff; min-width:44px;">Prom.</th>';
+    }
     for (var d = 1; d <= diasMes; d++) {
       var fechaObj = new Date(anio, mes, d);
       var esDomingo = (fechaObj.getDay() === 0);
       var esHoy = (d === diaHoy);
-      var cant = ejecutadosPorDia[d] || 0;
-      totalMes += cant;
-      if (cant > 0) diasConEjec++;
-
       var bgTh = esHoy ? '#dbeafe' : (esDomingo ? '#f1f5f9' : '#f8fafc');
       var colorTh = esHoy ? '#1d4ed8' : (esDomingo ? '#94a3b8' : '#334155');
-      headHtml += '<th style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTh + '; color:' + colorTh + '; min-width:20px;">' + d + '</th>';
-
-      var bgTd = esHoy ? '#eff6ff' : (esDomingo ? '#f8fafc' : '#ffffff');
-      var colorTd = '#64748b';
-      if (cant > 0) {
-        if (cant >= metaDiaria) { bgTd = '#dcfce7'; colorTd = '#166534'; }
-        else { bgTd = '#fee2e2'; colorTd = '#991b1b'; }
-      }
-      dataHtml += '<td style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTd + '; color:' + colorTd + '; font-weight:800;">' + (cant > 0 ? cant : (esDomingo ? 'D' : '-')) + '</td>';
+      headHtml += '<th style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTh + '; color:' + colorTh + '; min-width:22px;">' + d + '</th>';
     }
-
     headRow.innerHTML = headHtml;
-    dataRow.innerHTML = dataHtml;
 
-    var prom = diasConEjec > 0 ? (totalMes / diasConEjec).toFixed(1) : '0';
-    var elProm = document.getElementById('hubPromVal');
-    var elTot = document.getElementById('hubTotalVal');
-    var elMeta = document.getElementById('hubMetaVal');
-    if (elProm) elProm.textContent = prom;
-    if (elTot) elTot.textContent = totalMes;
-    if (elMeta) elMeta.textContent = metaDiaria;
+    if (esAdminOSup) {
+      // Construir una fila individual por cada gestor con actividad en el mes
+      var keysMes = Object.keys(porGestor).sort();
+      var rowsHtml = '';
+      var countMes = 0;
+      for (var gm = 0; gm < keysMes.length; gm++) {
+        var gn = keysMes[gm];
+        var stMes = porGestor[gn];
+        if (stMes.totalMes === 0) continue;
+        countMes++;
+        var promG = stMes.diasConEjec > 0 ? (stMes.totalMes / stMes.diasConEjec).toFixed(1) : '0';
+        var rowBg = (countMes % 2 === 1) ? '#ffffff' : '#f8fafc';
+        rowsHtml += '<tr style="background:' + rowBg + ';">';
+        rowsHtml += '<td style="padding:5px 8px; border:1px solid #e2e8f0; background:' + rowBg + '; text-align:left; font-weight:700; color:#0f172a; white-space:nowrap; position:sticky; left:0; z-index:1;">' + escHtmlHub(gn) + '</td>';
+        rowsHtml += '<td style="padding:4px 4px; border:1px solid #e2e8f0; background:#ecfdf5; color:#047857; font-weight:900;">' + stMes.totalMes + '</td>';
+        rowsHtml += '<td style="padding:4px 4px; border:1px solid #e2e8f0; background:#eff6ff; color:#1d4ed8; font-weight:800;">' + promG + '</td>';
+        for (var dm = 1; dm <= diasMes; dm++) {
+          var fObj = new Date(anio, mes, dm);
+          var esDom = (fObj.getDay() === 0);
+          var esH = (dm === diaHoy);
+          var cantG = stMes.diasMes[dm] || 0;
+          var bgTd = esH ? '#eff6ff' : (esDom ? '#f8fafc' : rowBg);
+          var colorTd = '#64748b';
+          if (cantG > 0) {
+            if (cantG >= metaDiaria) { bgTd = '#dcfce7'; colorTd = '#166534'; }
+            else { bgTd = '#fee2e2'; colorTd = '#991b1b'; }
+          }
+          rowsHtml += '<td style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTd + '; color:' + colorTd + '; font-weight:800;">' + (cantG > 0 ? cantG : (esDom ? 'D' : '-')) + '</td>';
+        }
+        rowsHtml += '</tr>';
+      }
+      if (countMes === 0) {
+        rowsHtml = '<tr><td colspan="' + (diasMes + 3) + '" style="padding:10px; color:#64748b; text-align:center;">Sin ejecuciones registradas en el mes</td></tr>';
+      }
+      tbody.innerHTML = rowsHtml;
+    } else {
+      // Vista individual para Gestor de campo (preservar fila hubMesDataRow)
+      if (!dataRow) {
+        tbody.innerHTML = '<tr id="hubMesDataRow"></tr>';
+        dataRow = document.getElementById('hubMesDataRow');
+      }
+      var dataHtml = '';
+      var totalMes = 0;
+      var diasConEjec = 0;
+      for (var d2 = 1; d2 <= diasMes; d2++) {
+        var fechaObj2 = new Date(anio, mes, d2);
+        var esDomingo2 = (fechaObj2.getDay() === 0);
+        var esHoy2 = (d2 === diaHoy);
+        var cant = ejecutadosPorDia[d2] || 0;
+        totalMes += cant;
+        if (cant > 0) diasConEjec++;
+        var bgTd2 = esHoy2 ? '#eff6ff' : (esDomingo2 ? '#f8fafc' : '#ffffff');
+        var colorTd2 = '#64748b';
+        if (cant > 0) {
+          if (cant >= metaDiaria) { bgTd2 = '#dcfce7'; colorTd2 = '#166534'; }
+          else { bgTd2 = '#fee2e2'; colorTd2 = '#991b1b'; }
+        }
+        dataHtml += '<td style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTd2 + '; color:' + colorTd2 + '; font-weight:800;">' + (cant > 0 ? cant : (esDomingo2 ? 'D' : '-')) + '</td>';
+      }
+      if (dataRow) dataRow.innerHTML = dataHtml;
+      var prom = diasConEjec > 0 ? (totalMes / diasConEjec).toFixed(1) : '0';
+      if (elProm) elProm.textContent = prom;
+      if (elTot) elTot.textContent = totalMes;
+      if (elMeta) elMeta.textContent = metaDiaria;
+    }
   } catch (e) {}
 }
 
