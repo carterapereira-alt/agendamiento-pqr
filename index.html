@@ -2146,8 +2146,8 @@
             </div>
           </div>
           <!-- Vista PC y Cuadrícula Responsive -->
-          <div id="hubTablaMesWrap" style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:10px; background:#fff;">
-            <table style="width:100%; border-collapse:collapse; font-size:10.5px; text-align:center;">
+          <div id="hubTablaMesWrap" style="position:relative; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid #e2e8f0; border-radius:10px; background:#fff; scroll-behavior:auto;">
+            <table style="width:max-content; min-width:100%; border-collapse:separate; border-spacing:0; font-size:10.5px; text-align:center;">
               <thead>
                 <tr id="hubMesHeadRow" style="background:#f1f5f9; color:#334155;"></tr>
               </thead>
@@ -6148,6 +6148,13 @@
       document.getElementById('hubWelcomeTitle').textContent = `Hola, ${ses.nombreDisplay}`;
       pintarMensajesMotivacionalesInicio();
       const ovHub = document.getElementById('selectorModuloOverlay'); ovHub.classList.remove('hidden'); ovHub.scrollTop = 0;
+      window._hubMesUserScrolled = false;
+      window._hubMesAutoScrolled = false;
+      window._hubMesLastScrollKey = '';
+      if (typeof actualizarHubResumenMensual === 'function') {
+        requestAnimationFrame(() => actualizarHubResumenMensual());
+        setTimeout(() => actualizarHubResumenMensual(), 120);
+      }
       iniciarRastreoGPS();
     }
 
@@ -19009,6 +19016,45 @@ function toggleOtrosProcesosHub() {
   }
 }
 
+function _hubVincularEventosScroll() {
+  var wrapTabla = document.getElementById('hubTablaMesWrap');
+  if (!wrapTabla || wrapTabla._hubScrollListenersReady) return;
+  wrapTabla._hubScrollListenersReady = true;
+  var marcarScrollManual = function () { window._hubMesUserScrolled = true; };
+  wrapTabla.addEventListener('pointerdown', marcarScrollManual, { passive: true });
+  wrapTabla.addEventListener('touchstart', marcarScrollManual, { passive: true });
+  wrapTabla.addEventListener('wheel', marcarScrollManual, { passive: true });
+  wrapTabla.addEventListener('keydown', marcarScrollManual, { passive: true });
+}
+
+function _hubPosicionarScrollUltimosDias(diasMes, maxDiaObjetivo) {
+  var wrapTabla = document.getElementById('hubTablaMesWrap');
+  if (!wrapTabla || window._hubMesUserScrolled) return;
+  if (wrapTabla.offsetParent === null || wrapTabla.clientWidth <= 0) return;
+  var maxScroll = wrapTabla.scrollWidth - wrapTabla.clientWidth;
+  if (maxScroll <= 0) return;
+
+  var scrollKey = diasMes + ':' + maxDiaObjetivo + ':' + wrapTabla.clientWidth + ':' + wrapTabla.scrollWidth;
+  if (window._hubMesAutoScrolled && window._hubMesLastScrollKey === scrollKey) return;
+
+  if (maxDiaObjetivo >= diasMes - 3) {
+    wrapTabla.scrollLeft = maxScroll;
+  } else {
+    var targetDia = Math.min(diasMes, Math.max(1, maxDiaObjetivo + 2));
+    var thTarget = wrapTabla.querySelector('th[data-hub-dia="' + targetDia + '"]');
+    if (thTarget) {
+      var targetRect = thTarget.getBoundingClientRect();
+      var wrapRect = wrapTabla.getBoundingClientRect();
+      var delta = targetRect.right - wrapRect.right;
+      wrapTabla.scrollLeft = Math.max(0, Math.min(maxScroll, wrapTabla.scrollLeft + delta));
+    } else {
+      wrapTabla.scrollLeft = maxScroll;
+    }
+  }
+  window._hubMesAutoScrolled = true;
+  window._hubMesLastScrollKey = scrollKey;
+}
+
 function actualizarHubResumenMensual() {
   try {
     var headRow = document.getElementById('hubMesHeadRow');
@@ -19019,6 +19065,7 @@ function actualizarHubResumenMensual() {
     var tbody = tablaMes ? tablaMes.querySelector('tbody') : null;
     var dataRow = document.getElementById('hubMesDataRow');
     if (!headRow || !tbody) return;
+    _hubVincularEventosScroll();
 
     function escHtmlHub(s) {
       return String(s || '')
@@ -19026,6 +19073,101 @@ function actualizarHubResumenMensual() {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function capitalizarTokenHub(tok) {
+      var minor = { de: true, del: true, la: true, las: true, los: true, y: true, da: true, das: true, dos: true, van: true, von: true };
+      var parts = String(tok || '').toLowerCase().split(/\s+/);
+      for (var i = 0; i < parts.length; i++) {
+        if (!parts[i]) continue;
+        if (i === 0 || !minor[parts[i]]) {
+          parts[i] = parts[i].charAt(0).toUpperCase() + parts[i].slice(1);
+        }
+      }
+      return parts.join(' ');
+    }
+
+    function parsearPartesNombreHub(fullName) {
+      var particles = { DE: true, DEL: true, LA: true, LAS: true, LOS: true, Y: true, DA: true, DAS: true, DOS: true, VAN: true, VON: true, SAN: true, SANTA: true };
+      var raw = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+      var tokens = [];
+      for (var i = 0; i < raw.length; i++) {
+        var acc = raw[i];
+        while (particles[raw[i].toUpperCase()] && i + 1 < raw.length) {
+          i++;
+          acc += ' ' + raw[i];
+        }
+        tokens.push(acc);
+      }
+      return tokens;
+    }
+
+    function nombreCortoHub(fullName, usarOtroNombre) {
+      var up = String(fullName || '').toUpperCase().trim();
+      if (!up || up === 'SIN ASIGNAR') return 'Sin asig.';
+      if (up.indexOf('JUAN CAMILO') !== -1 && up.indexOf('MORA') !== -1) {
+        return usarOtroNombre ? 'J. Mora' : 'C. Mora';
+      }
+      if ((up.indexOf('JEFERSON') !== -1 || up.indexOf('JEFFERSON') !== -1) && up.indexOf('TOLOZA') !== -1) {
+        return 'J. Toloza';
+      }
+      var tokens = parsearPartesNombreHub(fullName);
+      if (!tokens.length) return 'Gestor';
+      if (tokens.length === 1) return capitalizarTokenHub(tokens[0]);
+
+      var nombreIdx = 0;
+      var apellidoIdx = 1;
+      if (tokens.length >= 4) {
+        nombreIdx = usarOtroNombre ? 1 : 0;
+        apellidoIdx = 2;
+      }
+      var ini = tokens[nombreIdx].charAt(0).toUpperCase();
+      var apellido = capitalizarTokenHub(tokens[apellidoIdx]);
+      return ini + '. ' + apellido;
+    }
+
+    function resolverEtiquetasGestoresHub(keysActivos) {
+      var mapa = {};
+      var conteo = {};
+      for (var i = 0; i < keysActivos.length; i++) {
+        var gn = keysActivos[i];
+        var lbl = nombreCortoHub(gn, false);
+        mapa[gn] = lbl;
+        conteo[lbl] = (conteo[lbl] || 0) + 1;
+      }
+      // Paso 2: si hay colisión, alternar a la inicial del otro nombre cuando existe
+      for (var j = 0; j < keysActivos.length; j++) {
+        var g = keysActivos[j];
+        var cur = mapa[g];
+        if (conteo[cur] > 1) {
+          var alt = nombreCortoHub(g, true);
+          if (alt !== cur && !conteo[alt]) {
+            conteo[cur]--;
+            mapa[g] = alt;
+            conteo[alt] = 1;
+          }
+        }
+      }
+      // Paso 3: si aún hay colisión (mismo nombre inicial y primer apellido), añadir inicial del 2.º apellido
+      var finalUsados = {};
+      for (var k = 0; k < keysActivos.length; k++) {
+        var g2 = keysActivos[k];
+        var lbl2 = mapa[g2];
+        if (conteo[lbl2] > 1) {
+          var tks = parsearPartesNombreHub(g2);
+          if (tks.length >= 3) {
+            var segIni = tks[tks.length - 1].charAt(0).toUpperCase();
+            var cand = lbl2 + ' ' + segIni + '.';
+            if (!finalUsados[cand]) {
+              mapa[g2] = cand;
+              finalUsados[cand] = true;
+              continue;
+            }
+          }
+        }
+        finalUsados[lbl2] = true;
+      }
+      return mapa;
     }
 
     function fmtPromHub(v) {
@@ -19062,7 +19204,10 @@ function actualizarHubResumenMensual() {
     var meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     var metaDiaria = (typeof obtenerMetaDiariaActual === 'function') ? obtenerMetaDiariaActual() : 15;
     var metaSabado = Math.ceil(metaDiaria * 0.5);
-    if (mesLbl) mesLbl.textContent = meses[mes] + ' ' + anio + ' • Sáb ½d • Sin fest. CO';
+    if (mesLbl) {
+      var nuevoMesLbl = meses[mes] + ' ' + anio + ' • Sáb ½d • Sin fest. CO';
+      if (mesLbl.textContent !== nuevoMesLbl) mesLbl.textContent = nuevoMesLbl;
+    }
 
     var hoyStr = anio + '-' + String(mes + 1).padStart(2, '0') + '-' + String(diaHoy).padStart(2, '0');
     var mesPrefix = anio + '-' + String(mes + 1).padStart(2, '0');
@@ -19080,6 +19225,7 @@ function actualizarHubResumenMensual() {
     var ejecutadosPorDia = {};
     var ejecutadosExcluidosPorDia = {};
     var porGestor = {};
+    var ultimoDiaConEjec = 0;
 
     for (var i = 0; i < listaCasos.length; i++) {
       var c = listaCasos[i];
@@ -19119,6 +19265,7 @@ function actualizarHubResumenMensual() {
           var pesoDia = pesoDiaHub(fObjCita);
           if (pesoDia > 0) {
             ejecutadosPorDia[dNum] = (ejecutadosPorDia[dNum] || 0) + 1;
+            if (dNum > ultimoDiaConEjec) ultimoDiaConEjec = dNum;
             if (!porGestor[gestorCaso].diasMes[dNum]) {
               porGestor[gestorCaso].diasMes[dNum] = 0;
               porGestor[gestorCaso].diasEquiv += pesoDia;
@@ -19137,7 +19284,11 @@ function actualizarHubResumenMensual() {
     if (badge) {
       badge.style.flexWrap = 'wrap';
       badge.style.gap = '6px 10px';
-      badge.innerHTML = '<span style="white-space:nowrap;">📅 <strong>' + agendHoy + '</strong> agendadas hoy</span> <span style="color:#93c5fd;">•</span> <span style="white-space:nowrap;">✅ <strong>' + ejecHoy + '</strong> ejecutadas</span> <span style="color:#93c5fd;">•</span> <span style="white-space:nowrap;">⏳ <strong>' + pendHoy + '</strong> pendientes</span>';
+      var badgeHtml = '<span style="white-space:nowrap;">📅 <strong>' + agendHoy + '</strong> agendadas hoy</span> <span style="color:#93c5fd;">•</span> <span style="white-space:nowrap;">✅ <strong>' + ejecHoy + '</strong> ejecutadas</span> <span style="color:#93c5fd;">•</span> <span style="white-space:nowrap;">⏳ <strong>' + pendHoy + '</strong> pendientes</span>';
+      if (badge._lastHtml !== badgeHtml) {
+        badge.innerHTML = badgeHtml;
+        badge._lastHtml = badgeHtml;
+      }
     }
 
     // Construir resumen por gestor solo para Supervisor / Oficina / Admin
@@ -19177,7 +19328,10 @@ function actualizarHubResumenMensual() {
           }
         }
         htmlSup += '</tbody></table></div>';
-        supBox.innerHTML = htmlSup;
+        if (supBox._lastHtml !== htmlSup) {
+          supBox.innerHTML = htmlSup;
+          supBox._lastHtml = htmlSup;
+        }
         supBox.style.display = 'block';
       }
     } else if (supBox) {
@@ -19194,11 +19348,13 @@ function actualizarHubResumenMensual() {
     }
 
     // Calendario horizontal del mes (1 al 31) — Calendario Colombia (L–V=1, Sáb=0.5, sin Dom/Festivos)
+    // Columnas Gestor (Inicial. Apellido), Total y Prom. quedan fijas a la izquierda para dar más espacio a los días
+    var bCell = 'border-right:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0;';
     var headHtml = '';
     if (esAdminOSup) {
-      headHtml += '<th style="padding:5px 8px; border:1px solid #e2e8f0; background:#143626; color:#fff; text-align:left; min-width:140px; position:sticky; left:0; z-index:2;">Gestor</th>';
-      headHtml += '<th style="padding:5px 4px; border:1px solid #e2e8f0; background:#143626; color:#fff; min-width:44px;" title="Total ejecuciones en días hábiles de Colombia">Total</th>';
-      headHtml += '<th style="padding:5px 4px; border:1px solid #e2e8f0; background:#143626; color:#fff; min-width:46px;" title="Promedio ponderado: L–V = 1 día, Sábado = 0.5 día, sin domingos ni festivos Colombia">Prom.</th>';
+      headHtml += '<th style="padding:5px 6px; ' + bCell + ' background:#143626; color:#fff; text-align:left; width:82px; min-width:82px; max-width:82px; position:sticky; left:0; z-index:4;">Gestor</th>';
+      headHtml += '<th style="padding:5px 3px; ' + bCell + ' background:#143626; color:#fff; width:40px; min-width:40px; max-width:40px; position:sticky; left:82px; z-index:4;" title="Total ejecuciones en días hábiles de Colombia">Total</th>';
+      headHtml += '<th style="padding:5px 3px; ' + bCell + ' background:#143626; color:#fff; width:42px; min-width:42px; max-width:42px; position:sticky; left:122px; z-index:4; box-shadow:2px 0 5px -2px rgba(15,23,42,0.28);" title="Promedio ponderado: L–V = 1 día, Sábado = 0.5 día, sin domingos ni festivos Colombia">Prom.</th>';
     }
     for (var d = 1; d <= diasMes; d++) {
       var fechaObj = new Date(anio, mes, d);
@@ -19212,26 +19368,34 @@ function actualizarHubResumenMensual() {
       var lblTh = (esSabado && !esFestivo)
         ? '<div style="line-height:1;">' + d + '</div><div style="font-size:7.5px; line-height:1; color:#b45309;">½</div>'
         : (esFestivo ? '<div style="line-height:1;">' + d + '</div><div style="font-size:7.5px; line-height:1;">F</div>' : '' + d);
-      headHtml += '<th style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTh + '; color:' + colorTh + '; min-width:22px;" title="' + ttlTh + '">' + lblTh + '</th>';
+      headHtml += '<th data-hub-dia="' + d + '" style="padding:4px 2px; ' + bCell + ' background:' + bgTh + '; color:' + colorTh + '; width:23px; min-width:23px;" title="' + ttlTh + '">' + lblTh + '</th>';
     }
-    headRow.innerHTML = headHtml;
+    if (headRow._lastHtml !== headHtml) {
+      headRow.innerHTML = headHtml;
+      headRow._lastHtml = headHtml;
+    }
 
     if (esAdminOSup) {
       // Construir una fila individual por cada gestor con actividad hábil en el mes
       var keysMes = Object.keys(porGestor).sort();
+      var keysActivosMes = [];
+      for (var ka = 0; ka < keysMes.length; ka++) {
+        if (porGestor[keysMes[ka]].totalMes > 0) keysActivosMes.push(keysMes[ka]);
+      }
+      var etiquetasHub = resolverEtiquetasGestoresHub(keysActivosMes);
       var rowsHtml = '';
       var countMes = 0;
-      for (var gm = 0; gm < keysMes.length; gm++) {
-        var gn = keysMes[gm];
+      for (var gm = 0; gm < keysActivosMes.length; gm++) {
+        var gn = keysActivosMes[gm];
         var stMes = porGestor[gn];
-        if (stMes.totalMes === 0) continue;
         countMes++;
+        var gCorto = etiquetasHub[gn] || nombreCortoHub(gn, false);
         var promG = stMes.diasEquiv > 0 ? fmtPromHub(stMes.totalMes / stMes.diasEquiv) : '0';
         var rowBg = (countMes % 2 === 1) ? '#ffffff' : '#f8fafc';
         rowsHtml += '<tr style="background:' + rowBg + ';">';
-        rowsHtml += '<td style="padding:5px 8px; border:1px solid #e2e8f0; background:' + rowBg + '; text-align:left; font-weight:700; color:#0f172a; white-space:nowrap; position:sticky; left:0; z-index:1;">' + escHtmlHub(gn) + '</td>';
-        rowsHtml += '<td style="padding:4px 4px; border:1px solid #e2e8f0; background:#ecfdf5; color:#047857; font-weight:900;">' + stMes.totalMes + '</td>';
-        rowsHtml += '<td style="padding:4px 4px; border:1px solid #e2e8f0; background:#eff6ff; color:#1d4ed8; font-weight:800;" title="' + stMes.totalMes + ' ÷ ' + fmtPromHub(stMes.diasEquiv) + ' días equiv. (L–V=1, Sáb=0.5, sin festivos)">' + promG + '</td>';
+        rowsHtml += '<td style="padding:5px 6px; ' + bCell + ' background:' + rowBg + '; text-align:left; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:82px; min-width:82px; max-width:82px; position:sticky; left:0; z-index:2;" title="' + escHtmlHub(gn) + '">' + escHtmlHub(gCorto) + '</td>';
+        rowsHtml += '<td style="padding:4px 3px; ' + bCell + ' background:#ecfdf5; color:#047857; font-weight:900; width:40px; min-width:40px; max-width:40px; position:sticky; left:82px; z-index:2;">' + stMes.totalMes + '</td>';
+        rowsHtml += '<td style="padding:4px 3px; ' + bCell + ' background:#eff6ff; color:#1d4ed8; font-weight:800; width:42px; min-width:42px; max-width:42px; position:sticky; left:122px; z-index:2; box-shadow:2px 0 5px -2px rgba(15,23,42,0.18);" title="' + stMes.totalMes + ' ÷ ' + fmtPromHub(stMes.diasEquiv) + ' días equiv. (L–V=1, Sáb=0.5, sin festivos)">' + promG + '</td>';
         for (var dm = 1; dm <= diasMes; dm++) {
           var fObj = new Date(anio, mes, dm);
           var esDom = (fObj.getDay() === 0);
@@ -19254,18 +19418,22 @@ function actualizarHubResumenMensual() {
             else { bgTd = '#fee2e2'; colorTd = '#991b1b'; }
             ttlTd = (esSab ? 'Sábado ½d: ' : 'L–V: ') + cantG + '/' + metaDiaG;
           }
-          rowsHtml += '<td style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTd + '; color:' + colorTd + '; font-weight:800;"' + (ttlTd ? ' title="' + ttlTd + '"' : '') + '>' + txtTd + '</td>';
+          rowsHtml += '<td style="padding:4px 2px; ' + bCell + ' background:' + bgTd + '; color:' + colorTd + '; font-weight:800; width:23px; min-width:23px;"' + (ttlTd ? ' title="' + ttlTd + '"' : '') + '>' + txtTd + '</td>';
         }
         rowsHtml += '</tr>';
       }
       if (countMes === 0) {
         rowsHtml = '<tr><td colspan="' + (diasMes + 3) + '" style="padding:10px; color:#64748b; text-align:center;">Sin ejecuciones en días hábiles registradas en el mes</td></tr>';
       }
-      tbody.innerHTML = rowsHtml;
+      if (tbody._lastHtml !== rowsHtml) {
+        tbody.innerHTML = rowsHtml;
+        tbody._lastHtml = rowsHtml;
+      }
     } else {
       // Vista individual para Gestor de campo (preservar fila hubMesDataRow)
       if (!dataRow) {
         tbody.innerHTML = '<tr id="hubMesDataRow"></tr>';
+        tbody._lastHtml = '';
         dataRow = document.getElementById('hubMesDataRow');
       }
       var dataHtml = '';
@@ -19298,9 +19466,12 @@ function actualizarHubResumenMensual() {
           else { bgTd2 = '#fee2e2'; colorTd2 = '#991b1b'; }
           ttlTd2 = (esSabado2 ? 'Sábado ½d: ' : 'L–V: ') + cant + '/' + metaDia2;
         }
-        dataHtml += '<td style="padding:4px 2px; border:1px solid #e2e8f0; background:' + bgTd2 + '; color:' + colorTd2 + '; font-weight:800;"' + (ttlTd2 ? ' title="' + ttlTd2 + '"' : '') + '>' + txtTd2 + '</td>';
+        dataHtml += '<td style="padding:4px 2px; ' + bCell + ' background:' + bgTd2 + '; color:' + colorTd2 + '; font-weight:800; width:23px; min-width:23px;"' + (ttlTd2 ? ' title="' + ttlTd2 + '"' : '') + '>' + txtTd2 + '</td>';
       }
-      if (dataRow) dataRow.innerHTML = dataHtml;
+      if (dataRow && dataRow._lastHtml !== dataHtml) {
+        dataRow.innerHTML = dataHtml;
+        dataRow._lastHtml = dataHtml;
+      }
       var prom = diasEquiv > 0 ? fmtPromHub(totalMes / diasEquiv) : '0';
       if (elProm) {
         elProm.textContent = prom;
@@ -19322,6 +19493,12 @@ function actualizarHubResumenMensual() {
         }
       }
     }
+
+    // Posicionar el scroll horizontal ("ascensor") en los últimos días cuando el Hub se abre o actualiza
+    var maxDiaObjetivo = Math.max(diaHoy, ultimoDiaConEjec);
+    requestAnimationFrame(function () {
+      _hubPosicionarScrollUltimosDias(diasMes, maxDiaObjetivo);
+    });
   } catch (e) {}
 }
 
