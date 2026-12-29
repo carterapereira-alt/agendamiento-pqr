@@ -25,7 +25,7 @@
   " />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>GESTION RENOVADORA v1.29.2 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
+  <title>GESTION RENOVADORA v1.29.4 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
@@ -3133,6 +3133,222 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
   padding: 2px 7px !important;
 }
 
+
+/* === v1.29.3 MAPA BARRIOS CALI, REUBICAR PIN (OFICINA), TODOS LOS POR AGENDAR, ROLES LIMPIOS, TARJETAS Y HEADER COMPACTO === */
+#barraGestorInicioMovil { display: none !important; }
+
+/* Desactivar modo Compacta: Oficina siempre ve toda la información al agendar */
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card .v29-hide-compact {
+  display: block !important;
+}
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card .intentos-bar.v29-hide-compact {
+  display: flex !important;
+}
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card span.v29-hide-compact {
+  display: inline !important;
+}
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card button.v29-hide-compact {
+  display: inline-flex !important;
+}
+
+/* KPI bar reducida (2 tarjetas: Agendadas y Ejecutadas del día) para Terreno y Supervisor */
+section.kpi-bar.kpi-bar-solo-terreno {
+  grid-template-columns: 1fr !important;
+}
+section.kpi-bar.kpi-bar-solo-terreno .kpi-mini-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* Fila unificada de pestañas + Acciones + Buscador en Agendamiento */
+.esc-tabs-acciones-busq {
+  padding: 7px 10px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.esc-tabs-acciones-busq .quick-tabs-bar {
+  padding: 0 !important;
+  border-bottom: none !important;
+  background: transparent !important;
+  display: contents;
+}
+.esc-busq-inline {
+  flex: 1 1 165px;
+  min-width: 140px;
+  padding: 4.5px 9px !important;
+  font-size: 11.5px !important;
+  border-radius: 9px !important;
+  border: 1.5px solid #cbd5e1 !important;
+  background: #fff !important;
+  height: 29px;
+}
+.esc-busq-inline:focus { border-color: var(--primary) !important; }
+.esc-comunas-row {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  background: #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.esc-comunas-row #chipsComunasRapidas {
+  padding: 0 !important;
+  border-bottom: none !important;
+  background: transparent !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+/* Cabecera del mapa compacta (máximo 2 renglones en escritorio) */
+.map-head-row1 {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-bottom: 1px solid #edf2f7 !important;
+  padding: 5px 10px !important;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+.sel-gestor-mapa {
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #94a3b8;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  max-width: 165px;
+  height: 26px;
+}
+.sel-gestor-mapa:focus { border-color: #0284c7; outline: none; }
+#barraCapasCompactaMapa {
+  padding: 4px 10px !important;
+  gap: 5px !important;
+}
+.btn-toggle-barrios {
+  background: #fff;
+  border: 1.5px solid #16a34a;
+  color: #166534;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.btn-toggle-barrios.on {
+  background: #166534;
+  border-color: #14532d;
+  color: #fff;
+}
+
+/* Etiquetas vectoriales nativas de Barrios de Cali sobre Esri (cero bloqueos) */
+.v293-barrio-label {
+  pointer-events: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  color: #1e293b;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: center;
+  text-shadow:
+    -1.2px -1.2px 0 rgba(255,255,255,0.95),
+     1.2px -1.2px 0 rgba(255,255,255,0.95),
+    -1.2px  1.2px 0 rgba(255,255,255,0.95),
+     1.2px  1.2px 0 rgba(255,255,255,0.95),
+     0px    0px   4px rgba(255,255,255,0.95);
+  opacity: 0.9;
+}
+#mapaUnificado.mapa-satelite-activo .v293-barrio-label {
+  color: #f8fafc;
+  text-shadow:
+    -1.2px -1.2px 0 rgba(15,23,42,0.92),
+     1.2px -1.2px 0 rgba(15,23,42,0.92),
+    -1.2px  1.2px 0 rgba(15,23,42,0.92),
+     1.2px  1.2px 0 rgba(15,23,42,0.92),
+     0px    0px   5px rgba(0,0,0,0.95);
+}
+
+/* Reubicación manual de pines (solo usuario oficina) */
+#contenedorMapaVisual { position: relative; }
+.mapa-modo-reubicar #mapaUnificado { cursor: crosshair !important; }
+.v293-pin-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 620;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  border: 1.5px solid #38bdf8;
+  border-radius: 12px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 94%;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.45);
+}
+.v293-pin-banner button {
+  border: none;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v293-hint-oficina {
+  font-size: 10px;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+/* Compactación limpia de tarjetas e itinerario sin perder información única */
+.card {
+  padding: 9px 11px !important;
+  gap: 4px !important;
+  border-radius: 11px !important;
+}
+.card .card-top { gap: 4px !important; }
+.card .dir-title { font-size: 13.5px !important; line-height: 1.25 !important; }
+.card .sub-info { font-size: 11.8px !important; line-height: 1.28 !important; }
+.card .motivo-txt { font-size: 11.2px !important; line-height: 1.25 !important; }
+.card .intentos-bar { padding: 4px 8px !important; font-size: 11px !important; gap: 6px !important; }
+.card .evidencia-terreno-bar { padding: 5px 8px !important; font-size: 11px !important; gap: 5px !important; }
+.card .actions { padding-top: 5px !important; gap: 4px !important; }
+.card .btn { padding: 5px 8px !important; font-size: 11px !important; border-radius: 7px !important; }
+.card .badge-seq { font-size: 11px !important; padding: 2.5px 8px !important; }
+.card.ejecutada .badge-seq { font-size: 11.5px !important; padding: 2.5px 8px !important; }
+.card .badge-st { font-size: 10px !important; padding: 2px 7px !important; }
+
+.crono-head { padding: 6px 12px !important; }
+.crono-table th { padding: 5px 8px !important; font-size: 10px !important; }
+.crono-table td { padding: 5px 8px !important; font-size: 11.3px !important; line-height: 1.28 !important; }
+.crono-table-wrap { max-height: 215px !important; }
+
   </style>
 </head>
 <body>
@@ -3779,19 +3995,18 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         </button>
       </aside>
       <div class="esc-main-col">
-      <div class="panel-head">
-        <div style="display:flex; flex-direction:column; gap:2px; min-width:0;">
+      <div class="panel-head" style="padding:8px 12px !important;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; flex-wrap:wrap;">
           <h2>📞 Agendamiento <span class="count-pill" id="cnt-llamadas">0</span></h2>
-          <span style="font-size:11px; color:#64748b; font-weight:600;">Ordenados por cercanía • Arrastra al timeline del mapa</span>
-        </div>
-        <div class="v29-solo-escritorio" style="align-items:center; gap:5px; flex-wrap:wrap;">
-          <button type="button" onclick="v29AbrirCmdPalette()" class="v29-btn-ghost is-kbd" title="Abrir buscador y paleta de comandos (Ctrl+K)">🔍 <kbd>Ctrl+K</kbd></button>
-          <button type="button" id="v29BtnCardsMode" onclick="v29ToggleCardsCompact()" class="v29-btn-ghost" title="Alternar tarjetas limpias compactas o con todo el detalle">▤ Compacta</button>
-          <button type="button" id="v29BtnAcciones" onclick="v29ToggleAccionesMenu(event)" class="v29-btn-ghost is-primary" title="BD Coords, Reactivar, Reasignar, Incapacidad y Centro Ejecutivo">⚡ Acciones ▾</button>
+          <span style="font-size:10.5px; color:#64748b; font-weight:600;">Orden: Barrio → Dirección → Comuna → Vencimiento</span>
         </div>
       </div>
-      <div id="quickTabsFiltro" class="quick-tabs-bar" role="tablist" aria-label="Filtros rápidos diarios"></div>
-      <div class="filter-row" style="align-items:center;">
+      <div class="esc-tabs-acciones-busq">
+        <div id="quickTabsFiltro" class="quick-tabs-bar" role="tablist" aria-label="Filtros rápidos diarios"></div>
+        <button type="button" id="v29BtnAcciones" onclick="v29ToggleAccionesMenu(event)" class="v29-btn-ghost is-primary" style="height:29px;" title="BD Coords, Reactivar, Reasignar, Incapacidad y Centro Ejecutivo">⚡ Acciones ▾</button>
+        <input type="text" id="buscador" oninput="renderAll()" maxlength="80" class="inp esc-busq-inline" placeholder="🔍 Buscar caso, dir., barrio, cliente..." />
+      </div>
+      <div class="esc-comunas-row">
         <select id="filtroIzq" onchange="renderAll()" class="hidden" aria-hidden="true" tabindex="-1">
           <optgroup label="1. Trabajo diario">
             <option value="POR_AGENDAR">Por Agendar</option>
@@ -3833,14 +4048,13 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
             <option value="TODOS_CON_EJECUTADOS">Todos (incl. cerrados)</option>
           </optgroup>
         </select>
-        <select id="filtroComuna" onchange="renderAll()" class="inp" style="min-width:155px; font-weight:700; border-color:#7dd3fc; background:#f0f9ff; color:#0369a1;" title="Filtrar casos por Comuna específica">
+        <select id="filtroComuna" onchange="renderAll()" class="inp" style="min-width:138px; padding:4px 8px; font-size:11px; font-weight:700; border-color:#7dd3fc; background:#f0f9ff; color:#0369a1; height:27px;" title="Filtrar casos por Comuna específica">
           <option value="TODAS">🏘️ Todas las Comunas</option>
         </select>
-        <input type="text" id="buscador" oninput="renderAll()" maxlength="80" class="inp grow" placeholder="🔍 Buscar caso, dirección, barrio, cliente..." />
+        <div id="chipsComunasRapidas"></div>
       </div>
       <div id="barFiltroActivoKpi" class="bar-filtro-activo-kpi hidden"></div>
       <div id="barTerrenoPendientesAviso" class="bar-terreno-pend hidden"></div>
-      <div id="chipsComunasRapidas" style="padding:7px 14px; border-bottom:1px solid var(--border); background:#f8fafc; display:flex; flex-wrap:wrap; gap:5px; align-items:center;"></div>
       <div id="listaLlamadas" class="scroll-area"></div>
       </div>
     </section>
@@ -3848,74 +4062,63 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
     <!-- COLUMNA DERECHA -->
     <section id="panelTerreno" class="panel">
       <div class="map-card">
-        <!-- FILA 1: ACCIONES PRINCIPALES DEL MAPA + DÍA DE RUTA -->
-        <div class="gps-status-bar" style="background:#f8fafc; border-bottom:1px solid var(--border); padding:8px 12px;">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span id="txtGpsBanner" style="font-size:12px; font-weight:800; color:#0f172a;">📍 Mapa de Rutas</span>
-            <div id="barSelectorDia" class="day-chips" style="margin-left:4px;">
-              <button type="button" id="btnDiaHoy" onclick="seleccionarDiaRapido('HOY')" class="day-btn active">Hoy</button>
-              <button type="button" id="btnDiaManana" onclick="seleccionarDiaRapido('MANANA')" class="day-btn">Mañana</button>
-              <input type="date" id="fechaRuta" onchange="marcarBotonFechaRutaCustom()" class="inp" style="padding:3px 7px; font-size:11.5px;" />
-              <button type="button" id="btnDiaTodos" onclick="seleccionarDiaRapido('TODOS')" class="day-btn">Todos</button>
+        <!-- FILA 1 COMPACTA: DÍA + GESTOR (DESPLEGABLE) + BOTONES DEL MAPA -->
+        <div class="gps-status-bar map-head-row1">
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            <span id="txtGpsBanner" style="font-size:11.5px; font-weight:800; color:#0f172a;">📍 Mapa</span>
+            <div id="barSelectorDia" class="day-chips" style="gap:3px;">
+              <button type="button" id="btnDiaHoy" onclick="seleccionarDiaRapido('HOY')" class="day-btn active" style="padding:3px 7px; font-size:10.5px;">Hoy</button>
+              <button type="button" id="btnDiaManana" onclick="seleccionarDiaRapido('MANANA')" class="day-btn" style="padding:3px 7px; font-size:10.5px;">Mañana</button>
+              <input type="date" id="fechaRuta" onchange="marcarBotonFechaRutaCustom()" class="inp" style="padding:2px 5px; font-size:10.5px; height:25px;" />
+              <button type="button" id="btnDiaTodos" onclick="seleccionarDiaRapido('TODOS')" class="day-btn" style="padding:3px 7px; font-size:10.5px;">Todos</button>
             </div>
+            <select id="selGestorMapa" onchange="seleccionarUsuarioMapa(this.value)" class="sel-gestor-mapa" aria-label="Seleccionar gestor en el mapa">
+              <option value="TODOS">🌐 Todos</option>
+              <option value="JUAN CAMILO MORA RENGIFO">🔵 Juan Camilo</option>
+              <option value="JEFERSON TOLOZA TOLOZA">🟢 Jeferson</option>
+              <option value="ELIANA RUIZ">🟠 Eliana</option>
+              <option value="MARTHA BENITEZ">🩷 Martha</option>
+              <option value="DEIVIS BALZA">🩵 Deivis</option>
+              <option value="GESTOR PRUEBA">🧪 QA</option>
+            </select>
           </div>
-          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-            <button type="button" id="btnBajarFotosBD" onclick="sincronizarFotosBDMovilEnSegundoPlano(true)" class="btn b-dark hidden" style="padding:4px 8px; font-size:11px; background:#0369a1;" title="Descargar todas las fotos de evidencia al celular">💾 Fotos BD</button>
-            <a id="btnRutaGoogleMaps" href="#" target="_blank" rel="noopener noreferrer" class="btn b-map" style="padding:4px 9px; font-size:11px;" title="Abrir recorrido completo en Google Maps">
-              🧭 Google Maps
-            </a>
-            <button type="button" onclick="centrarEnMiGps()" class="btn b-green" style="padding:4px 8px; font-size:11px;" title="Centrar vista en los pines">🎯 Centrar</button>
-            <button type="button" id="btnExpandirMapa" onclick="toggleExpandirMapa()" class="btn b-dark" style="padding:4px 9px; font-size:11px; background:#0284c7;" title="Ampliar mapa a pantalla completa (Esc para salir)">⛶ Ampliar</button>
-            <button type="button" id="btnToggleMapaVisibilidad" onclick="toggleVisibilidadMapa()" class="btn b-dark" style="padding:4px 8px; font-size:11px; background:#475569;" title="Mostrar u ocultar mapa">🗺️ Ocultar</button>
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+            <button type="button" id="btnBajarFotosBD" onclick="sincronizarFotosBDMovilEnSegundoPlano(true)" class="btn b-dark hidden" style="padding:3px 7px; font-size:10.5px; background:#0369a1;" title="Descargar todas las fotos de evidencia al celular">💾 Fotos BD</button>
+            <button type="button" onclick="centrarEnMiGps()" class="btn b-green" style="padding:3px 7px; font-size:10.5px;" title="Centrar vista en los pines">🎯 Centrar</button>
+            <button type="button" id="btnExpandirMapa" onclick="toggleExpandirMapa()" class="btn b-dark" style="padding:3px 8px; font-size:10.5px; background:#0284c7;" title="Ampliar mapa a pantalla completa (Esc para salir)">⛶ Ampliar</button>
+            <button type="button" id="btnToggleMapaVisibilidad" onclick="toggleVisibilidadMapa()" class="btn b-dark" style="padding:3px 7px; font-size:10.5px; background:#475569;" title="Mostrar u ocultar mapa">🗺️ Ocultar</button>
           </div>
         </div>
 
-        <!-- FILA 2: SELECTOR UNIFICADO DE GESTORES (CON CONTEO DE AGENDADOS Y EJECUTADOS EN UN SOLO LUGAR) -->
-        <div id="contadorEjecutadosPorGestor" class="hidden" style="padding:7px 12px; background:#ffffff; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:5px; align-items:center; font-size:11.5px;"></div>
+        <!-- Contenedores ocultos por compatibilidad de referencias -->
+        <div id="contadorEjecutadosPorGestor" class="hidden"></div>
+        <div id="barraUsuariosMapa" class="hidden"></div>
 
-        <!-- Barra alternativa solo para perfiles donde no se muestra el tablero unificado -->
-        <div id="barraUsuariosMapa" class="legend-bar hidden" style="padding:6px 12px;">
-          <span class="legend-item" style="margin-right:2px;">🛵 <strong>Gestor:</strong></span>
-          <button type="button" data-gestor-mapa="TODOS" onclick="seleccionarUsuarioMapa('TODOS')" class="legend-chip">🌐 Todos</button>
-          <button type="button" data-gestor-mapa="JUAN CAMILO MORA RENGIFO" onclick="seleccionarUsuarioMapa('JUAN CAMILO MORA RENGIFO')" class="legend-chip active"><span class="legend-dot" style="background:#2563eb;"></span> Juan Camilo</button>
-          <button type="button" data-gestor-mapa="JEFERSON TOLOZA TOLOZA" onclick="seleccionarUsuarioMapa('JEFERSON TOLOZA TOLOZA')" class="legend-chip"><span class="legend-dot" style="background:#059669;"></span> Jeferson</button>
-          <button type="button" data-gestor-mapa="ELIANA RUIZ" onclick="seleccionarUsuarioMapa('ELIANA RUIZ')" class="legend-chip"><span class="legend-dot" style="background:#ea580c;"></span> Eliana</button>
-          <button type="button" data-gestor-mapa="MARTHA BENITEZ" onclick="seleccionarUsuarioMapa('MARTHA BENITEZ')" class="legend-chip"><span class="legend-dot" style="background:#db2777;"></span> Martha</button>
-          <button type="button" data-gestor-mapa="DEIVIS BALZA" onclick="seleccionarUsuarioMapa('DEIVIS BALZA')" class="legend-chip"><span class="legend-dot" style="background:#0891b2;"></span> Deivis</button>
-          <button type="button" data-gestor-mapa="GESTOR PRUEBA" onclick="seleccionarUsuarioMapa('GESTOR PRUEBA')" class="legend-chip"><span class="legend-dot" style="background:#7c3aed;"></span> QA</button>
-        </div>
-
-        <!-- FILA 3: CAPAS COMPACTAS DEL MAPA (EJECUTADAS, ZONA POR AGENDAR, CALOR Y NOVEDADES) -->
-        <div id="barraCapasCompactaMapa" style="padding:6px 12px; background:#f1f5f9; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; font-size:11px;">
-          <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+        <!-- FILA 2 COMPACTA: CAPAS (EJECUTADAS, BARRIOS CALI, TODOS LOS POR AGENDAR SOLO OFICINA) + CONTADORES -->
+        <div id="barraCapasCompactaMapa" style="padding:4px 10px; background:#f8fafc; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px; font-size:10.5px;">
+          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
             <span style="font-weight:800; color:#475569;">Capas:</span>
-
-            <!-- Ejecutadas del día -->
-            <span id="barFiltroEjecutadas" style="display:inline-flex; align-items:center; gap:4px;">
-              <button type="button" id="btnToggleExecUnico" onclick="toggleEjecutadasMapaUnico()" class="toggle-exec-btn on" style="padding:4px 10px; font-size:11px; background:#4f46e5; border-color:#3730a3;" title="Mostrar u ocultar en el mapa las ejecutadas de la fecha principal seleccionada">✔ Ejecutadas (<span id="cnt-exec-terreno">0</span>)</button>
+            <span id="barFiltroEjecutadas" style="display:inline-flex; align-items:center; gap:3px;">
+              <button type="button" id="btnToggleExecUnico" onclick="toggleEjecutadasMapaUnico()" class="toggle-exec-btn on" style="padding:3px 8px; font-size:10.5px; background:#4f46e5; border-color:#3730a3;" title="Mostrar u ocultar en el mapa las ejecutadas de la fecha principal seleccionada">✔ Ejecutadas (<span id="cnt-exec-terreno">0</span>)</button>
               <input type="hidden" id="fechaEjecutadas" value="" />
             </span>
-
-            <!-- Mapa 2: Pendientes por agendar en zona -->
-            <span id="barraMapa2Terreno" class="hidden" style="display:inline-flex; align-items:center; gap:5px;">
-              <button type="button" id="btnToggleMapa2" onclick="toggleMapa2Oportunidades()" class="btn-mapa2" style="padding:4px 9px; font-size:11px;">
-                🧭 <span id="lblBtnToggleMapa2">Por Agendar en Zona</span> (<span id="cnt-mapa2-oportunidades">0</span>)
+            <button type="button" id="btnToggleBarriosCali" onclick="toggleBarriosMapaCali()" class="btn-toggle-barrios on" title="Mostrar u ocultar nombres de barrios de Cali sobre el mapa">🏷️ Barrios</button>
+            <span id="barraMapa2Terreno" class="hidden" style="display:inline-flex; align-items:center; gap:4px;">
+              <button type="button" id="btnToggleMapa2" onclick="toggleMapa2Oportunidades()" class="btn-mapa2" style="padding:3px 8px; font-size:10.5px;" title="Mostrar u ocultar TODOS los casos Por Agendar del gestor seleccionado">
+                🧭 <span id="lblBtnToggleMapa2">Por Agendar</span> (<span id="cnt-mapa2-oportunidades">0</span>)
               </button>
-              <label style="display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:700; color:#92400e; cursor:pointer; background:#fffbeb; padding:3px 7px; border-radius:8px; border:1px solid #fcd34d;" title="Filtrar solo los que caben en tu tiempo libre actual">
+              <label style="display:inline-flex; align-items:center; gap:3px; font-size:10px; font-weight:700; color:#92400e; cursor:pointer; background:#fffbeb; padding:2px 6px; border-radius:7px; border:1px solid #fcd34d;" title="Filtrar solo los que caben en tu tiempo libre actual">
                 <input type="checkbox" id="chkSoloCabenHueco" onchange="renderAll()" /> En hueco
               </label>
               <span id="badgeHuecoAgenda" class="hidden"></span>
               <span id="badgeCriterioMapa2" class="hidden"></span>
             </span>
-
-            <!-- Mapa de Calor -->
-            <button type="button" id="btnToggleHeatmap" onclick="toggleMapaCalor()" class="day-btn" style="padding:4px 8px; font-size:11px; border-color:#f97316; color:#c2410c; font-weight:800;" title="Ver zonas calientes de casos próximos a vencer">🔥 Calor</button>
+            <span id="hintReubicarPinOficina" class="v293-hint-oficina hidden" title="Exclusivo usuario oficina: arrastra un pin o toca Reubicar en su cartel para corregir su ubicación">📌 Arrastra un pin para reubicar</span>
           </div>
 
-          <!-- Resumen compacto de Novedades en Sitio + Activas -->
-          <div id="barraConteoNovedadesTerreno" style="display:inline-flex; flex-wrap:wrap; gap:5px; align-items:center;">
-            <span style="background:#e0f2fe; color:#0369a1; padding:3px 8px; border-radius:99px; font-weight:800;">Activas: <strong id="cnt-ruta">0</strong></span>
-            <span style="background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:3px 8px; border-radius:99px; font-weight:800;" title="Novedades reportadas en terreno: Cerrado / Desocupado / No atiende">
+          <div id="barraConteoNovedadesTerreno" style="display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center;">
+            <span style="background:#e0f2fe; color:#0369a1; padding:2px 7px; border-radius:99px; font-weight:800;">Activas: <strong id="cnt-ruta">0</strong></span>
+            <span style="background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:2px 7px; border-radius:99px; font-weight:800;" title="Novedades reportadas en terreno: Cerrado / Desocupado / No atiende">
               🚪 Sitio: 🔒<strong id="cnt-nov-cerrado">0</strong> · 🏚️<strong id="cnt-nov-desocupado">0</strong> · 📵<strong id="cnt-nov-noatiende">0</strong> (<strong id="cnt-nov-total">0</strong>)
             </span>
           </div>
@@ -3928,25 +4131,34 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         </div>
 
         <div id="contenedorMapaVisual">
+          <div id="bannerModoReubicarPin" class="v293-pin-banner hidden">
+            <span id="txtModoReubicarPin">📌 Haz clic en el mapa donde queda el predio</span>
+            <button type="button" onclick="cancelarReubicacionPinManual()" style="background:#ef4444; color:#fff;">✖ Cancelar</button>
+          </div>
+          <div id="bannerConfirmarReubicacion" class="v293-pin-banner hidden" style="border-color:#10b981;">
+            <span id="txtConfirmarReubicacion">¿Guardar nueva ubicación?</span>
+            <button type="button" id="btnConfirmarReubicPin" onclick="confirmarReubicacionPinManual()" style="background:#10b981; color:#fff;">✅ Guardar</button>
+            <button type="button" onclick="cancelarReubicacionPinManual()" style="background:#64748b; color:#fff;">↩️ Revertir</button>
+          </div>
           <div id="mapaUnificado"></div>
         </div>
-        <div id="v29TimelineBar" class="v29-timeline-bar hidden" aria-label="Línea de tiempo inteligente de agendamiento 07:00 a 17:00"></div>
+        <div id="v29TimelineBar" class="v29-timeline-bar hidden" aria-label="Línea de tiempo inteligente de agendamiento 07:00 a 18:00"></div>
       </div>
 
       <!-- HISTORIAL CRONOLÓGICO DE AGENDADOS -->
       <div id="seccionCronometro" class="crono-section">
         <div class="crono-head">
-          <div style="font-size:13px; font-weight:800;">⏱️ Itinerario de Visitas y Tiempos Estimados</div>
-          <div class="reloj-vivo" id="relojVivo">🕒 --:--:--</div>
+          <div style="font-size:12.5px; font-weight:800;">⏱️ Itinerario <span id="lblFechaItinerario" style="color:#93c5fd; font-weight:700;"></span></div>
+          <div class="reloj-vivo" id="relojVivo" style="font-size:11.5px; padding:3px 9px;">🕒 --:--:--</div>
         </div>
         <div class="crono-table-wrap">
           <table class="crono-table">
             <thead>
               <tr>
-                <th>Orden / Ventana</th>
-                <th>Caso, Dirección y Contratos</th>
-                <th>Distancia al predio</th>
-                <th>Cronómetro / Alerta</th>
+                <th>Orden / Hora</th>
+                <th>Caso, Dirección y Barrio</th>
+                <th>Distancia</th>
+                <th>Estado</th>
               </tr>
             </thead>
             <tbody id="tablaCronometroBody"></tbody>
@@ -7693,8 +7905,10 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
     let mapaUnificado = null;
     let capaMarcadores = null;
     let capaMapa2Oportunidades = null;
-    let capaHeatmap = null;
-    let mostrarHeatmap = false;
+    let capaBarriosCali = null;
+    let mostrarBarriosCali = (localStorage.getItem('gr_mapa_barrios_on') ?? '1') === '1';
+    let casoReubicandoPin = null;
+    let reubicacionPendienteConfirm = null;
     let mostrarMapa2Oportunidades = false;
     let jornadaTerrenoSeleccionada = 'JORNADA MAÑANA';
     let idsAlertasTerrenoVistas = new Set(JSON.parse(localStorage.getItem('gestionpqr_alertas_terreno_vistas') || '[]'));
@@ -8471,8 +8685,16 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         seleccionarSeccionTrabajo('NOVEDAD_GESTOR');
         return;
       }
+      const _kpiBarEl = document.querySelector('section.kpi-bar');
+      const _selGM = document.getElementById('selGestorMapa');
+      const _hintReub = document.getElementById('hintReubicarPinOficina');
+      const _bGM = document.getElementById('barraGestorInicioMovil');
+      if (_bGM) _bGM.classList.add('hidden');
+      if (_hintReub) _hintReub.classList.toggle('hidden', !esOfi);
+
       if (ses.rol === 'TERRENO') {
         bloqueoTerreno = true;
+        if (_kpiBarEl) _kpiBarEl.classList.add('kpi-bar-solo-terreno');
         document.getElementById('panelAuditoria').classList.add('hidden');
         document.getElementById('btnSubirExcel').classList.add('hidden');
         document.getElementById('btnRecuperarDrive').classList.add('hidden');
@@ -8480,52 +8702,46 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         const _lnkEjT = document.getElementById('btnLinkEjecucionTop'); if (_lnkEjT) _lnkEjT.classList.add('hidden');
         document.getElementById('btnBajarFotosBD').classList.remove('hidden');
         document.getElementById('btnExportarExcel').classList.add('hidden');
-        document.getElementById('kpiCardPend').classList.add('hidden');
-        const _kcReag1 = document.getElementById('kpiCardReag'); if (_kcReag1) _kcReag1.classList.add('hidden');
-        const _kcDes1 = document.getElementById('kpiCardDesiste'); if (_kcDes1) _kcDes1.classList.add('hidden');
+        ['kpiCardPlan', 'kpiCardPend', 'kpiCardReag', 'kpiCardDesiste', 'kpiCardNoEjec', 'kpiCardPct', 'kpiCardTotalCargados'].forEach(kid => {
+          const kEl = document.getElementById(kid);
+          if (kEl) kEl.classList.add('hidden');
+        });
+        document.getElementById('kpiCardAgend').classList.remove('hidden');
+        document.getElementById('kpiCardEjec').classList.remove('hidden');
+        mostrarMapa2Oportunidades = false;
+        const _bm2T = document.getElementById('barraMapa2Terreno'); if (_bm2T) _bm2T.classList.add('hidden');
+        const _barAlT = document.getElementById('barAlertaAtrasadosKpi'); if (_barAlT) _barAlT.classList.add('hidden');
+        const _barTpT = document.getElementById('barTerrenoPendientesAviso'); if (_barTpT) _barTpT.classList.add('hidden');
+        document.getElementById('seccionCronometro').classList.remove('hidden');
+        document.getElementById('barraUsuariosMapa').classList.add('hidden');
+        document.getElementById('contadorEjecutadosPorGestor').classList.add('hidden');
 
         aplicarVisibilidadReportesSoloEscritorio();
-      if (ses.perfil === 'SUPERVISOR') {
+        if (ses.perfil === 'SUPERVISOR') {
           sel.value = 'TODOS';
           sel.classList.remove('hidden');
+          if (_selGM) { _selGM.classList.remove('hidden'); _selGM.value = 'TODOS'; }
           badgeFijo.textContent = `👁️ ${ses.nombreDisplay} • Supervisión`;
           badgeFijo.classList.remove('hidden');
           document.getElementById('btnExportarExcel').classList.toggle('hidden', window.innerWidth <= 820);
-          document.getElementById('kpiCardPct').classList.remove('hidden');
-          document.getElementById('lblKpiAgend').textContent = 'Total Agendados Día';
-          document.getElementById('lblKpiEjec').textContent = 'Ejecutados (Filtro)';
+          document.getElementById('lblKpiAgend').textContent = 'Agendadas del Día';
+          document.getElementById('lblKpiEjec').textContent = 'Ejecutadas del Día';
           document.getElementById('barSelectorDia').classList.remove('hidden');
           document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
-          document.getElementById('barraUsuariosMapa').classList.add('hidden');
-          document.getElementById('barraGestorInicioMovil').classList.remove('hidden');
-          document.getElementById('contadorEjecutadosPorGestor').classList.remove('hidden');
-          document.getElementById('seccionCronometro').classList.remove('hidden');
-          document.getElementById('barraMapa2Terreno').classList.remove('hidden');
           actualizarChipsUsuarioMapa('TODOS', false);
-          document.getElementById('headerTitle').textContent = '👁️ Supervisión • Todas las Rutas';
+          document.getElementById('headerTitle').textContent = '👁️ Supervisión • Rutas del Día';
           const _lnkEjS = document.getElementById('btnLinkEjecucionTop'); if (_lnkEjS) _lnkEjS.classList.remove('hidden');
         } else {
-          // Vista exclusiva simplificada para Gestor Individual en Terreno
           sel.value = ses.perfil;
           sel.classList.add('hidden');
-          const cGestor = COLORES_GESTOR[ses.perfil] || '#0284c7';
+          if (_selGM) { _selGM.classList.add('hidden'); _selGM.value = ses.perfil; }
           badgeFijo.textContent = `👤 ${ses.perfil}`;
           badgeFijo.classList.remove('hidden');
           document.getElementById('headerTitle').textContent = 'Ruta del Día • Terreno';
-
-          // Mostrar únicamente KPIs de Agendados Hoy y Ejecutados Hoy
-          document.getElementById('kpiCardPct').classList.add('hidden');
-          document.getElementById('lblKpiAgend').textContent = 'Agendados Hoy';
-          document.getElementById('lblKpiEjec').textContent = 'Ejecutados Hoy';
-
-          // Ocultar selector de otros días, filtro de ejecutadas de otras fechas, barra de otros usuarios e itinerario cronológico
+          document.getElementById('lblKpiAgend').textContent = 'Agendadas Hoy';
+          document.getElementById('lblKpiEjec').textContent = 'Ejecutadas Hoy';
           document.getElementById('barSelectorDia').classList.add('hidden');
           document.getElementById('barFiltroEjecutadas').classList.add('hidden');
-          document.getElementById('barraUsuariosMapa').classList.add('hidden');
-          document.getElementById('barraGestorInicioMovil').classList.add('hidden');
-          document.getElementById('contadorEjecutadosPorGestor').classList.add('hidden');
-          document.getElementById('seccionCronometro').classList.add('hidden');
-          document.getElementById('barraMapa2Terreno').classList.remove('hidden');
           actualizarChipsUsuarioMapa(ses.perfil, true);
         }
         cambiarModo('TERRENO');
@@ -8545,19 +8761,20 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         document.getElementById('btnCrearPrueba').classList.add('hidden');
         document.getElementById('btnBajarFotosBD').classList.add('hidden');
         document.getElementById('btnExportarExcel').classList.remove('hidden');
-        document.getElementById('kpiCardPend').classList.remove('hidden');
+        if (_kpiBarEl) _kpiBarEl.classList.remove('kpi-bar-solo-terreno');
+        if (_selGM) _selGM.classList.remove('hidden');
+        ['kpiCardPlan', 'kpiCardPend', 'kpiCardAgend', 'kpiCardNoEjec', 'kpiCardEjec', 'kpiCardPct', 'kpiCardTotalCargados'].forEach(kid => { const kEl = document.getElementById(kid); if (kEl) kEl.classList.remove('hidden'); });
         const _kcReag2 = document.getElementById('kpiCardReag'); if (_kcReag2) _kcReag2.classList.remove('hidden');
         const _kcDes2 = document.getElementById('kpiCardDesiste'); if (_kcDes2) _kcDes2.classList.remove('hidden');
-        document.getElementById('kpiCardPct').classList.remove('hidden');
         document.getElementById('lblKpiAgend').textContent = 'Total Agendados Día';
         document.getElementById('lblKpiEjec').textContent = 'Ejecutados (Filtro)';
         document.getElementById('barSelectorDia').classList.remove('hidden');
         document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
         document.getElementById('barraUsuariosMapa').classList.add('hidden');
-        document.getElementById('barraGestorInicioMovil').classList.remove('hidden');
+        if (_bGM) _bGM.classList.add('hidden');
         document.getElementById('contadorEjecutadosPorGestor').classList.add('hidden');
         document.getElementById('seccionCronometro').classList.remove('hidden');
-        document.getElementById('barraMapa2Terreno').classList.remove('hidden');
+        document.getElementById('barraMapa2Terreno').classList.add('hidden');
         document.getElementById('headerTitle').textContent = '📊 Consola de Indicadores • GESTIONPQR';
         const _lnkEjA = document.getElementById('btnLinkEjecucionTop'); if (_lnkEjA) _lnkEjA.classList.remove('hidden');
         aplicarVisibilidadReportesSoloEscritorio();
@@ -8578,17 +8795,18 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         document.getElementById('btnCrearPrueba').classList.remove('hidden');
         document.getElementById('btnBajarFotosBD').classList.add('hidden');
         document.getElementById('btnExportarExcel').classList.remove('hidden');
-        document.getElementById('kpiCardPend').classList.remove('hidden');
+        if (_kpiBarEl) _kpiBarEl.classList.remove('kpi-bar-solo-terreno');
+        if (_selGM) _selGM.classList.remove('hidden');
+        ['kpiCardPlan', 'kpiCardPend', 'kpiCardAgend', 'kpiCardNoEjec', 'kpiCardEjec', 'kpiCardPct', 'kpiCardTotalCargados'].forEach(kid => { const kEl = document.getElementById(kid); if (kEl) kEl.classList.remove('hidden'); });
         const _kcReag2 = document.getElementById('kpiCardReag'); if (_kcReag2) _kcReag2.classList.remove('hidden');
         const _kcDes2 = document.getElementById('kpiCardDesiste'); if (_kcDes2) _kcDes2.classList.remove('hidden');
-        document.getElementById('kpiCardPct').classList.remove('hidden');
         document.getElementById('lblKpiAgend').textContent = 'Total Agendados Día';
         document.getElementById('lblKpiEjec').textContent = 'Ejecutados (Filtro)';
         document.getElementById('barSelectorDia').classList.remove('hidden');
         document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
         document.getElementById('barraUsuariosMapa').classList.add('hidden');
-        document.getElementById('barraGestorInicioMovil').classList.remove('hidden');
-        document.getElementById('contadorEjecutadosPorGestor').classList.remove('hidden');
+        if (_bGM) _bGM.classList.add('hidden');
+        document.getElementById('contadorEjecutadosPorGestor').classList.add('hidden');
         document.getElementById('seccionCronometro').classList.remove('hidden');
         document.getElementById('barraMapa2Terreno').classList.remove('hidden');
         document.getElementById('headerTitle').textContent = esAlex
@@ -8666,93 +8884,123 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
 
 
     const COORD_BARRIOS_CALI = {
-      // Comuna 11
-      'PRIMAVERA': [3.4315, -76.5080],
-      'LA PRIMAVERA': [3.4315, -76.5080],
-      'EL JARDIN': [3.4245, -76.5120],
-      'LOS CONQUISTADORES': [3.4265, -76.5110],
-      'SAN CARLOS': [3.4230, -76.5140],
-      'PRADOS DE ORIENTE': [3.4250, -76.5115],
-      'SAN PEDRO CLAVER': [3.4215, -76.5135],
-      'LA ESPERANZA': [3.4280, -76.5125],
-      'AGUABLANCA': [3.4330, -76.5105],
-      'LA GRAN COLOMBIA': [3.4295, -76.5130],
-      'SAN BENITO': [3.4225, -76.5155],
-      'LEON XIII': [3.4270, -76.5145],
-      // Comuna 12
-      'NUEVA FLORESTA': [3.4325, -76.5015],
-      '12 DE OCTUBRE': [3.4275, -76.4985],
-      'DOCE DE OCTUBRE': [3.4275, -76.4985],
-      'EL RODEO': [3.4355, -76.5035],
-      'SINDICAL': [3.4365, -76.4995],
-      'BELLO HORIZONTE': [3.4385, -76.5015],
-      'VILLANUEVA': [3.4395, -76.5045],
-      'ASTURIAS': [3.4410, -76.5005],
-      'EDUARDO SANTOS': [3.4340, -76.4970],
-      'ALFONSO BARBERENA': [3.4295, -76.5060],
-      'EL PARAISO': [3.4375, -76.5065],
-      'FENALCO KENNEDY': [3.4310, -76.4975],
-      'VILLACOLOMBIA': [3.4420, -76.5020],
-      'EL TRONCAL': [3.4450, -76.5050],
-      // Comuna 13
-      'ULPIANO LLOREDA': [3.4255, -76.4895],
-      'EL VERGEL': [3.4220, -76.4910],
-      'EL POBLADO I': [3.4195, -76.4925],
-      'EL POBLADO II': [3.4175, -76.4905],
-      'VILLA DEL LAGO': [3.4185, -76.4935],
-      'LOS LAGOS': [3.4165, -76.4890],
-      'CHARCO AZUL': [3.4210, -76.4885],
-      'LOS ROBLES': [3.4145, -76.4945],
-      'LOS COMUNEROS II': [3.4135, -76.4910],
-      'COMUNEROS II': [3.4135, -76.4910],
-      'RICARDO BALCAZAR': [3.4240, -76.4935],
-      'OMAR TORRIJOS': [3.4155, -76.4875],
-      'EL DIAMANTE': [3.4130, -76.4965],
-      'Lleras Restrepo': [3.4115, -76.4950],
-      'LLERAS RESTREPO': [3.4115, -76.4950],
-      'RODRIGO LARA BONILLA': [3.4235, -76.4875],
-      'YIRA CASTRO': [3.4180, -76.4870],
-      // Comuna 14
-      'PROMOCIONES POPULARES': [3.4285, -76.4795],
-      'LOS NARANJOS': [3.4310, -76.4820],
-      'LOS NARANJOS I': [3.4315, -76.4830],
-      'LOS NARANJOS II': [3.4295, -76.4810],
-      'MANUELA BELTRAN': [3.4235, -76.4775],
-      'LAS ORQUIDEAS': [3.4210, -76.4750],
-      'ALIRIO MORA BELTRAN': [3.4215, -76.4760],
-      'JOSE MANUEL MARROQUIN I': [3.4265, -76.4835],
-      'JOSE MANUEL MARROQUIN II': [3.4250, -76.4815],
-      'MARROQUIN I': [3.4265, -76.4835],
-      'MARROQUIN II': [3.4250, -76.4815],
-      'PUERTA DEL SOL': [3.4275, -76.4765],
-      'ALFONSO BONILLA ARAGON': [3.4225, -76.4805],
-      'BONILLA ARAGON': [3.4225, -76.4805],
-      // Comuna 15
-      'VALLADO': [3.4045, -76.4945],
-      'EL VALLADO': [3.4045, -76.4945],
-      'CIUDAD CORDOBA': [3.4060, -76.5045],
-      'MOJICA': [3.4125, -76.4895],
-      'EL RETIRO': [3.4095, -76.4970],
-      'COMUNEROS I': [3.4110, -76.4930],
-      'LOS COMUNEROS I': [3.4110, -76.4930],
-      'LAUREANO GOMEZ': [3.4080, -76.5015],
-      'EL MORICHAL': [3.4025, -76.5020],
-      'LLANO VERDE': [3.3985, -76.4935],
-      'CIUDADELA INVICALI': [3.4015, -76.4965],
-      'ANTONIO NARIÑO': [3.4105, -76.5055],
-      // Comuna 21
-      'PIZAMOS I': [3.4360, -76.4715],
-      'PIZAMOS II': [3.4380, -76.4695],
-      'PIZAMOS III': [3.4395, -76.4680],
-      'EL REMANSO': [3.4395, -76.4730],
-      'VALLEGRANDE': [3.4335, -76.4765],
-      'POTRERO GRANDE': [3.4310, -76.4685],
-      'DESEPAZ': [3.4345, -76.4665],
-      'COMPARTIR': [3.4375, -76.4655],
-      'TALANGA': [3.4415, -76.4675],
-      'PLANTA DE TRATAMIENTO': [3.4430, -76.4710],
-      'SOL DE ORIENTE': [3.4355, -76.4745],
-      'CALIMIO DESEPAZ': [3.4330, -76.4645]
+      '12 DE OCTUBRE': [3.42750, -76.49850],
+      '20 DE JULIO': [3.43492, -76.51277],
+      'AGUABLANCA': [3.43192, -76.51818],
+      'ALFONSO BARBERENA': [3.43421, -76.50870],
+      'ALFONSO BONILLA ARAGON': [3.41943, -76.48304],
+      'ALIRIO MORA BELTRAN': [3.43652, -76.47916],
+      'ANTONIO NARINO': [3.41050, -76.50550],
+      'ASTURIAS': [3.43807, -76.50292],
+      'BAJOS DE CIUDAD CORDOBA': [3.40217, -76.50237],
+      'BELLO HORIZONTE': [3.43318, -76.50378],
+      'BONILLA ARAGON': [3.42250, -76.48050],
+      'BOYACA': [3.42339, -76.51966],
+      'CALIMIO DESEPAZ': [3.41364, -76.46852],
+      'CALIPSO': [3.42509, -76.49884],
+      'CHARCO AZUL': [3.44185, -76.48499],
+      'CIUDAD CORDOBA': [3.40066, -76.50954],
+      'CIUDAD CORDOBA RESERVADO': [3.39541, -76.50966],
+      'CIUDAD TALANGA': [3.43408, -76.46718],
+      'CIUDADELA DEL RIO CVC': [3.42764, -76.46561],
+      'CIUDADELA INVICALI': [3.40150, -76.49650],
+      'COMPARTIR': [3.43175, -76.46556],
+      'COMUNEROS I': [3.41100, -76.49300],
+      'COMUNEROS II': [3.41350, -76.49100],
+      'DESEPAZ': [3.43450, -76.46650],
+      'DESEPAZ INVICALI': [3.42489, -76.46341],
+      'DOCE DE OCTUBRE': [3.42782, -76.50286],
+      'EDUARDO SANTOS': [3.42930, -76.50512],
+      'EL DIAMANTE': [3.42126, -76.50243],
+      'EL JARDIN': [3.42527, -76.51763],
+      'EL MORICHAL': [3.39862, -76.50387],
+      'EL PARAISO': [3.43219, -76.50665],
+      'EL POBLADO I': [3.41910, -76.49773],
+      'EL POBLADO II': [3.42051, -76.49063],
+      'EL PONDAJE': [3.42978, -76.49665],
+      'EL PRADO': [3.43493, -76.51698],
+      'EL RECUERDO': [3.43005, -76.51573],
+      'EL REMANSO': [3.41827, -76.46448],
+      'EL RETIRO': [3.41016, -76.49861],
+      'EL RODEO': [3.43585, -76.50519],
+      'EL TRONCAL': [3.44500, -76.50500],
+      'EL VALLADO': [3.40674, -76.49984],
+      'EL VERGEL': [3.41575, -76.50067],
+      'FENALCO KENNEDY': [3.43854, -76.49926],
+      'JOSE HOLGUIN GARCES': [3.40888, -76.52088],
+      'JOSE MANUEL MARROQUIN ETAPA I': [3.42478, -76.47939],
+      'JOSE MANUEL MARROQUIN ETAPA II': [3.43046, -76.48220],
+      'JOSE MANUEL MARROQUIN ETAPA III': [3.43302, -76.48555],
+      'JOSE MANUEL MARROQUIN I': [3.42650, -76.48350],
+      'JOSE MANUEL MARROQUIN II': [3.42500, -76.48150],
+      'JOSE MARIA CORDOBA': [3.42357, -76.51048],
+      'JULIO RINCON': [3.42594, -76.50218],
+      'LA ESPERANZA': [3.42036, -76.51965],
+      'LA FORTALEZA': [3.42679, -76.51287],
+      'LA GRAN COLOMBIA': [3.42194, -76.50660],
+      'LA INDEPENDENCIA': [3.41663, -76.51875],
+      'LA PRIMAVERA': [3.42251, -76.50875],
+      'LAGUNA DEL PONDAJE': [3.43242, -76.49173],
+      'LAS ORQUIDEAS': [3.41434, -76.47693],
+      'LAUREANO GOMEZ': [3.41263, -76.49488],
+      'LEON 13': [3.42614, -76.50941],
+      'LEON XIII': [3.42700, -76.51450],
+      'LLANO VERDE': [3.39270, -76.50772],
+      'LLERAS CINTA LARGA': [3.43771, -76.49161],
+      'LLERAS RESTREPO': [3.43711, -76.49336],
+      'LOS COMUNEROS I': [3.41100, -76.49300],
+      'LOS COMUNEROS I ETAPA': [3.41081, -76.49236],
+      'LOS COMUNEROS II': [3.41350, -76.49100],
+      'LOS COMUNEROS II ETAPA': [3.42483, -76.49330],
+      'LOS CONQUISTADORES': [3.42595, -76.50693],
+      'LOS LAGOS': [3.42947, -76.48612],
+      'LOS LIDERES': [3.41965, -76.46547],
+      'LOS NARANJOS': [3.43100, -76.48200],
+      'LOS NARANJOS I': [3.43350, -76.48097],
+      'LOS NARANJOS II': [3.43269, -76.47675],
+      'LOS ROBLES': [3.42194, -76.49542],
+      'LOS SAUCES': [3.41824, -76.51368],
+      'MANUELA BELTRAN': [3.42005, -76.47252],
+      'MARACAIBO': [3.41879, -76.51693],
+      'MARROQUIN I': [3.42650, -76.48350],
+      'MARROQUIN II': [3.42500, -76.48150],
+      'MOJICA': [3.41582, -76.48789],
+      'NUEVA FLORESTA': [3.43250, -76.50150],
+      'NUEVA FLORESTA DEL ICT': [3.43697, -76.49846],
+      'OMAR TORRIJOS': [3.42524, -76.48696],
+      'PIZAMOS I': [3.40261, -76.47422],
+      'PIZAMOS II': [3.40450, -76.47240],
+      'PIZAMOS III': [3.43950, -76.46800],
+      'PIZAMOS III LAS DALIAS': [3.40870, -76.47524],
+      'PLANTA DE TRATAMIENTO': [3.44300, -76.47100],
+      'POTRERO GRANDE': [3.40846, -76.46966],
+      'PRADOS DE ORIENTE': [3.43225, -76.51365],
+      'PRIMAVERA': [3.42191, -76.50867],
+      'PROMOCIONES POPULARES': [3.42850, -76.47950],
+      'PROMOCIONES POPULARES B': [3.42529, -76.46789],
+      'PUERTA DEL SOL': [3.42879, -76.47219],
+      'RICARDO BALCAZAR': [3.43333, -76.49309],
+      'RODRIGO LARA BONILLA': [3.42598, -76.48928],
+      'SAN BENITO': [3.42888, -76.50979],
+      'SAN CARLOS': [3.42274, -76.51300],
+      'SAN PEDRO CLAVER': [3.42481, -76.50480],
+      'SECT ASPROSOCIAL DIAMANTE': [3.42370, -76.49841],
+      'SINDICAL': [3.43097, -76.50105],
+      'SOL DE ORIENTE': [3.43550, -76.47450],
+      'TALANGA': [3.44150, -76.46750],
+      'ULPIANO LLOREDA': [3.44198, -76.49012],
+      'VALLADO': [3.40450, -76.49450],
+      'VALLE GRANDE': [3.43889, -76.47147],
+      'VALLEGRANDE': [3.43350, -76.47650],
+      'VILLA BLANCA': [3.42972, -76.49508],
+      'VILLA DEL LAGO': [3.43808, -76.48927],
+      'VILLA DEL SUR': [3.41227, -76.51869],
+      'VILLA NUEVA': [3.43066, -76.50888],
+      'VILLA SAN MARCOS': [3.42699, -76.47550],
+      'VILLACOLOMBIA': [3.44200, -76.50200],
+      'VILLAMERCEDES I VILLALUZ LAS GARZAS': [3.40657, -76.47704],
+      'VILLANUEVA': [3.43950, -76.50450],
+      'YIRA CASTRO': [3.42564, -76.49722]
     };
 
     // Malla Vial de Alta Precisión en Oriente de Cali (Ejes estructurantes Calles/Carreras/Diagonales/Transversales)
@@ -8834,13 +9082,13 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
     }
 
     const COORD_COMUNAS_CALI = {
-      '11': [3.4260, -76.5090],
-      '12': [3.4290, -76.5010],
-      '13': [3.4160, -76.4915],
-      '14': [3.4255, -76.4785],
-      '15': [3.4065, -76.4985],
-      '21': [3.4365, -76.4725],
-      'DEFAULT': [3.4216, -76.4920]
+      '11': [3.42380, -76.51495],
+      '12': [3.43464, -76.50210],
+      '13': [3.42463, -76.49367],
+      '14': [3.42547, -76.47771],
+      '15': [3.40424, -76.50256],
+      '21': [3.42489, -76.46844],
+      'DEFAULT': [3.42323, -76.49244]
     };
 
     function normalizarDirParaMapa(dir) {
@@ -8900,8 +9148,10 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
           Object.values(bdClientesByContrato).forEach(regC => {
             if (!regC || !regC.contrato) return;
             const dEst = regC.dirEst || regC.dirOrig || '';
-            const baseKey = normalizarDireccionBasePredio(dEst);
-            if (!baseKey || baseKey.length < 5) return;
+            const dirSolo = normalizarDireccionBasePredio(dEst);
+            if (!dirSolo || dirSolo.length < 5) return;
+            const bNormIdb = normalizarBarrioCali(regC.barrio || '');
+            const baseKey = bNormIdb ? `${dirSolo}|${bNormIdb}` : dirSolo;
             regC.predioBaseKey = baseKey;
             const attr = extraerAtributoInternoPredio(dEst) || regC.atributo || '';
             regC.atributo = attr;
@@ -8984,7 +9234,7 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
       const sinExacta = [];
       activos.forEach(c => {
         const orig = obtenerOrigenCoordenadaCaso(c);
-        if (orig.tipo === 'CONTRATO_RUTERO' || orig.tipo === 'CELDA_EXCEL') porContrato.push(c);
+        if (orig.tipo === 'GPS_MANUAL' || orig.tipo === 'CONTRATO_RUTERO' || orig.tipo === 'CELDA_EXCEL') porContrato.push(c);
         else if (orig.tipo === 'DIR_ESTANDARIZADA') porDirEst.push(c);
         else sinExacta.push(c);
       });
@@ -9019,6 +9269,254 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
       }
     }
 
+    // === v1.29.3 NORMALIZADORES CANÓNICOS: BARRIO, COMUNA Y DIRECCIÓN COLOMBIANA SIN TRUNCAR "P" ===
+    const ALIAS_BARRIOS_CALI = {
+      'BONILLA ARAGON': 'ALFONSO BONILLA ARAGON',
+      'CALIMIO': 'CALIMIO DESEPAZ',
+      'CIUDADELA INVICALI': 'DESEPAZ INVICALI',
+      'COMUNERO I': 'LOS COMUNEROS I ETAPA',
+      'COMUNERO II': 'LOS COMUNEROS II ETAPA',
+      'COMUNEROS I': 'LOS COMUNEROS I ETAPA',
+      'COMUNEROS II': 'LOS COMUNEROS II ETAPA',
+      'CONQUISTADORES': 'LOS CONQUISTADORES',
+      'DECEPAZ': 'DESEPAZ INVICALI',
+      'DESEPAZ': 'DESEPAZ INVICALI',
+      'DIAMANTE': 'EL DIAMANTE',
+      'DOCE DE OCTUBRE': '12 DE OCTUBRE',
+      'EL POBLADO': 'EL POBLADO I',
+      'EL REMANZO': 'EL REMANSO',
+      'ESPERANZA': 'LA ESPERANZA',
+      'INVICALI': 'DESEPAZ INVICALI',
+      'JARDIN': 'EL JARDIN',
+      'JOSE MANUEL MARROQUIN I': 'JOSE MANUEL MARROQUIN ETAPA I',
+      'JOSE MANUEL MARROQUIN II': 'JOSE MANUEL MARROQUIN ETAPA II',
+      'JOSE MANUEL MARROQUIN III': 'JOSE MANUEL MARROQUIN ETAPA III',
+      'LEON XIII': 'LEON 13',
+      'LOS COMUNEROS I': 'LOS COMUNEROS I ETAPA',
+      'LOS COMUNEROS II': 'LOS COMUNEROS II ETAPA',
+      'MARROQUIN': 'JOSE MANUEL MARROQUIN ETAPA I',
+      'MARROQUIN I': 'JOSE MANUEL MARROQUIN ETAPA I',
+      'MARROQUIN II': 'JOSE MANUEL MARROQUIN ETAPA II',
+      'MARROQUIN III': 'JOSE MANUEL MARROQUIN ETAPA III',
+      'MORICHAL': 'EL MORICHAL',
+      'NARANJOS': 'LOS NARANJOS',
+      'NARANJOS I': 'LOS NARANJOS I',
+      'NARANJOS II': 'LOS NARANJOS II',
+      'NUEVA FLORESTA': 'NUEVA FLORESTA DEL ICT',
+      'PARAISO': 'EL PARAISO',
+      'PIZAMOS': 'PIZAMOS I',
+      'PIZAMOS III': 'PIZAMOS III LAS DALIAS',
+      'POBLADO': 'EL POBLADO I',
+      'POBLADO I': 'EL POBLADO I',
+      'POBLADO II': 'EL POBLADO II',
+      'PRIMAVERA': 'LA PRIMAVERA',
+      'PROMOCIONES POPULARES': 'PROMOCIONES POPULARES B',
+      'REMANSO': 'EL REMANSO',
+      'RETIRO': 'EL RETIRO',
+      'RODEO': 'EL RODEO',
+      'TRONCAL': 'EL TRONCAL',
+      'VALLADO': 'EL VALLADO',
+      'VALLEGRANDE': 'VALLE GRANDE',
+      'VEINTE DE JULIO': '20 DE JULIO',
+      'VERGEL': 'EL VERGEL',
+      'VILLANUEVA': 'VILLA NUEVA'
+    };
+
+    const BARRIO_A_COMUNA_CALI = {
+      '12 DE OCTUBRE': '12',
+      '20 DE JULIO': '11',
+      'AGUABLANCA': '11',
+      'ALFONSO BARBERENA': '12',
+      'ALFONSO BONILLA ARAGON': '14',
+      'ALIRIO MORA BELTRAN': '14',
+      'ANTONIO NARINO': '15',
+      'ASTURIAS': '12',
+      'BAJOS DE CIUDAD CORDOBA': '15',
+      'BELLO HORIZONTE': '12',
+      'BONILLA ARAGON': '14',
+      'BOYACA': '11',
+      'CALIMIO': '21',
+      'CALIMIO DESEPAZ': '21',
+      'CALIPSO': '13',
+      'CHARCO AZUL': '13',
+      'CIUDAD CORDOBA': '15',
+      'CIUDAD CORDOBA RESERVADO': '15',
+      'CIUDAD TALANGA': '21',
+      'CIUDADELA DEL RIO CVC': '21',
+      'CIUDADELA INVICALI': '15',
+      'COMPARTIR': '21',
+      'COMUNERO I': '15',
+      'COMUNERO II': '13',
+      'COMUNEROS I': '15',
+      'COMUNEROS II': '13',
+      'CONQUISTADORES': '11',
+      'DECEPAZ': '21',
+      'DESEPAZ': '21',
+      'DESEPAZ INVICALI': '21',
+      'DIAMANTE': '13',
+      'DOCE DE OCTUBRE': '12',
+      'EDUARDO SANTOS': '12',
+      'EL DIAMANTE': '13',
+      'EL JARDIN': '11',
+      'EL MORICHAL': '15',
+      'EL PARAISO': '12',
+      'EL POBLADO': '13',
+      'EL POBLADO I': '13',
+      'EL POBLADO II': '13',
+      'EL PONDAJE': '13',
+      'EL PRADO': '11',
+      'EL RECUERDO': '11',
+      'EL REMANSO': '21',
+      'EL REMANZO': '21',
+      'EL RETIRO': '15',
+      'EL RODEO': '12',
+      'EL TRONCAL': '12',
+      'EL VALLADO': '15',
+      'EL VERGEL': '13',
+      'ESPERANZA': '11',
+      'FENALCO KENNEDY': '12',
+      'INVICALI': '21',
+      'JARDIN': '11',
+      'JOSE HOLGUIN GARCES': '11',
+      'JOSE MANUEL MARROQUIN ETAPA I': '14',
+      'JOSE MANUEL MARROQUIN ETAPA II': '14',
+      'JOSE MANUEL MARROQUIN ETAPA III': '13',
+      'JOSE MANUEL MARROQUIN I': '14',
+      'JOSE MANUEL MARROQUIN II': '14',
+      'JOSE MANUEL MARROQUIN III': '13',
+      'JOSE MARIA CORDOBA': '11',
+      'JULIO RINCON': '12',
+      'LA ESPERANZA': '11',
+      'LA FORTALEZA': '11',
+      'LA GRAN COLOMBIA': '11',
+      'LA INDEPENDENCIA': '11',
+      'LA PRIMAVERA': '11',
+      'LAGUNA DEL PONDAJE': '13',
+      'LAS ORQUIDEAS': '14',
+      'LAUREANO GOMEZ': '15',
+      'LEON 13': '11',
+      'LEON XIII': '11',
+      'LLANO VERDE': '15',
+      'LLERAS CINTA LARGA': '13',
+      'LLERAS RESTREPO': '13',
+      'LOS COMUNEROS I': '15',
+      'LOS COMUNEROS I ETAPA': '15',
+      'LOS COMUNEROS II': '13',
+      'LOS COMUNEROS II ETAPA': '13',
+      'LOS CONQUISTADORES': '11',
+      'LOS LAGOS': '13',
+      'LOS LIDERES': '21',
+      'LOS NARANJOS': '14',
+      'LOS NARANJOS I': '14',
+      'LOS NARANJOS II': '14',
+      'LOS ROBLES': '13',
+      'LOS SAUCES': '11',
+      'MANUELA BELTRAN': '14',
+      'MARACAIBO': '11',
+      'MARROQUIN': '14',
+      'MARROQUIN I': '14',
+      'MARROQUIN II': '14',
+      'MARROQUIN III': '13',
+      'MOJICA': '15',
+      'MORICHAL': '15',
+      'NARANJOS': '14',
+      'NARANJOS I': '14',
+      'NARANJOS II': '14',
+      'NUEVA FLORESTA': '12',
+      'NUEVA FLORESTA DEL ICT': '12',
+      'OMAR TORRIJOS': '13',
+      'PARAISO': '12',
+      'PIZAMOS': '21',
+      'PIZAMOS I': '21',
+      'PIZAMOS II': '21',
+      'PIZAMOS III': '21',
+      'PIZAMOS III LAS DALIAS': '21',
+      'PLANTA DE TRATAMIENTO': '21',
+      'POBLADO': '13',
+      'POBLADO I': '13',
+      'POBLADO II': '13',
+      'POTRERO GRANDE': '21',
+      'PRADOS DE ORIENTE': '11',
+      'PRIMAVERA': '11',
+      'PROMOCIONES POPULARES': '14',
+      'PROMOCIONES POPULARES B': '14',
+      'PUERTA DEL SOL': '14',
+      'REMANSO': '21',
+      'RETIRO': '15',
+      'RICARDO BALCAZAR': '13',
+      'RODEO': '12',
+      'RODRIGO LARA BONILLA': '13',
+      'SAN BENITO': '11',
+      'SAN CARLOS': '11',
+      'SAN PEDRO CLAVER': '11',
+      'SECT ASPROSOCIAL DIAMANTE': '13',
+      'SINDICAL': '12',
+      'SOL DE ORIENTE': '21',
+      'TALANGA': '21',
+      'TRONCAL': '12',
+      'ULPIANO LLOREDA': '13',
+      'VALLADO': '15',
+      'VALLE GRANDE': '21',
+      'VALLEGRANDE': '21',
+      'VEINTE DE JULIO': '11',
+      'VERGEL': '13',
+      'VILLA BLANCA': '13',
+      'VILLA DEL LAGO': '13',
+      'VILLA DEL SUR': '11',
+      'VILLA NUEVA': '12',
+      'VILLA SAN MARCOS': '14',
+      'VILLACOLOMBIA': '12',
+      'VILLAMERCEDES I VILLALUZ LAS GARZAS': '21',
+      'VILLANUEVA': '12',
+      'YIRA CASTRO': '13'
+    };
+
+    let _COORD_BARRIOS_CALI_NORM = null;
+    function obtenerMapaBarriosNormalizado() {
+      if (!_COORD_BARRIOS_CALI_NORM) {
+        const mapa = {};
+        Object.entries(COORD_BARRIOS_CALI).forEach(([k, v]) => {
+          const kn = normalizarBarrioCali(k);
+          if (kn && Array.isArray(v) && !mapa[kn]) mapa[kn] = v;
+        });
+        _COORD_BARRIOS_CALI_NORM = mapa;
+      }
+      return _COORD_BARRIOS_CALI_NORM;
+    }
+
+    function normalizarBarrioCali(raw) {
+      let s = String(raw || '')
+        .toUpperCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/^\s*(BARRIO|BRR|B\.|URB\.?|URBANIZACION|SECTOR|P\.?J\.?)\s+/g, '')
+        .replace(/[^A-Z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (/^\d{4}\s+\d{2}\s+\d{2}/.test(s)) return '';
+      s = s.replace(/\b1$/, 'I').replace(/\b2$/, 'II').replace(/\b3$/, 'III');
+      return ALIAS_BARRIOS_CALI[s] || s;
+    }
+
+    function normalizarComunaCali(rawComuna, rawBarrio) {
+      const txt = String(rawComuna || '').toUpperCase().replace(/[^0-9]/g, '');
+      if (txt) {
+        const n = parseInt(txt, 10);
+        if (!isNaN(n) && n >= 1 && n <= 22) return String(n);
+      }
+      const bKey = normalizarBarrioCali(rawBarrio);
+      return BARRIO_A_COMUNA_CALI[bKey] || '';
+    }
+
+    function normalizarTipoViaCali(raw) {
+      const t = String(raw || '').toUpperCase().replace(/\./g, '').trim();
+      if (/^(CL|CLL|CALLE)$/.test(t)) return 'CL';
+      if (/^(CR|KR|KRA|CARRERA)$/.test(t)) return 'CR';
+      if (/^(DG|DIAG|DIAGONAL)$/.test(t)) return 'DG';
+      if (/^(TV|TR|TRANSV|TRANSVERSAL)$/.test(t)) return 'TV';
+      if (/^(AV|AVENIDA)$/.test(t)) return 'AV';
+      return t.slice(0, 2) || 'ZZ';
+    }
+
     function normalizarDireccionBasePredio(dirRaw) {
       let s = String(dirRaw || '')
         .toUpperCase()
@@ -9033,18 +9531,25 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         .replace(/\s+/g, ' ')
         .trim();
 
-      // Eliminar sufijos de unidades internas (Piso 1/2, Apto 1/2, Local, Int, Bloque, Torre, Oficina, etc.)
-      s = s.replace(/\b(PISO|P|APTO|APARTAMENTO|AP|LOCAL|LC|LOC|INT|INTERIOR|BLOQUE|BLQ|TORRE|TRR|OFICINA|OF|CONSULTORIO|CONS|CASA|CS|MZ|MANZANA|LOTE|LT|ETAPA|ET|SECTOR|URB|CONJ|CONJUNTO|EDIFICIO|ED|CAM)\b.*$/g, '').trim();
-      // Unir número + letra de vía (ej: "27 D" -> "27D", "28 H" -> "28H")
-      s = s.replace(/(\d)\s+([A-Z])\b/g, '$1$2');
-      // Extraer Vía Principal + N1 + (opcional prefijo vía secundaria CL/CR/DG/TV/AV) + N2 + Placa (ignorando códigos de apto/piso como 0200, 0101, 201 al final)
-      const mBase = s.match(/^(CL|CR|DG|TV|AV)\s+(\d+[A-Z0-9]*)(?:\s+(?:CL|CR|DG|TV|AV))?\s+(\d+[A-Z0-9]*)\s+(\d{1,3})\b/);
+      const mBase = s.match(/^(CL|CR|DG|TV|AV)\s*(\d{1,3})\s*([A-Z]\d?)?\s*(BIS)?(?:\s+(?:CL|CR|DG|TV|AV))?\s+(\d{1,3})\s*([A-Z]\d?)?\s*(BIS)?\s+(\d{1,3})\b/);
       if (mBase) {
-        const placaNum = parseInt(mBase[4], 10);
-        const placaNorm = !isNaN(placaNum) ? String(placaNum) : mBase[4];
-        return `${mBase[1]} ${mBase[2]} ${mBase[3]} ${placaNorm}`;
+        const tipo = mBase[1];
+        const n1 = parseInt(mBase[2], 10);
+        const l1 = mBase[3] || '';
+        const b1 = mBase[4] || '';
+        const n2 = parseInt(mBase[5], 10);
+        const l2 = mBase[6] || '';
+        const b2 = mBase[7] || '';
+        const placa = parseInt(mBase[8], 10);
+        return `${tipo} ${n1}${l1}${b1} ${n2}${l2}${b2} ${placa}`;
       }
+
+      s = s.replace(/\b(PISO|APTO|APARTAMENTO|AP|LOCAL|LC|LOC|INT|INTERIOR|BLOQUE|BLQ|TORRE|TRR|OFICINA|OF|CONSULTORIO|CONS|CASA|CS|LOTE|LT|ETAPA|ET|SECTOR|URB|CONJ|CONJUNTO|EDIFICIO|ED|CAM)\b.*$/g, '').trim();
       return s;
+    }
+
+    function obtenerPredioBaseSolo(key) {
+      return String(key || '').split('|')[0].trim();
     }
 
     function extraerAtributoInternoPredio(dirRaw) {
@@ -9215,6 +9720,10 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
 
     function obtenerOrigenCoordenadaCaso(c) {
       if (!c) return { tipo: 'SIN_COORD', etiqueta: '⚠️ Sin coordenada exacta (Barrio)', coords: null };
+      const coordsMan = extraerCoordsManualesObs(c['Observacion']);
+      if (coordsMan) {
+        return { tipo: 'GPS_MANUAL', etiqueta: '📌 Ubicación ajustada manualmente (Oficina)', coords: coordsMan };
+      }
       const infoBd = obtenerInfoPredioDesdeBdClientes(c);
       if (infoBd && infoBd.coords) {
         if (infoBd.origenCruce === 'CONTRATO') {
@@ -9236,175 +9745,295 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
       document.getElementById('modalBdClientes').classList.remove('hidden');
     }
 
+    // Parser RFC-4180 rápido para CSV grandes (203k+ filas, comas entre comillas en GEOREFERENCIACION MAPS y SUSCRIPTOR)
+    function parsearLineaCsvRapido(line, delim) {
+      const out = [];
+      let cur = '';
+      let inQ = false;
+      const len = line.length;
+      for (let i = 0; i < len; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && i + 1 < len && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQ = !inQ;
+          }
+        } else if (ch === delim && !inQ) {
+          out.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
+    function calcularMedianaNumerica(arr) {
+      if (!arr || !arr.length) return 0;
+      const sorted = arr.slice().sort((a, b) => a - b);
+      const mid = sorted.length >> 1;
+      return (sorted.length & 1) ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5;
+    }
+
     async function procesarArchivoBdClientes(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const msg = document.getElementById('msgProgresoBdClientes');
-      msg.textContent = '⏳ Leyendo y ordenando internamente por DIRECCION ESTANDARIZADA...';
+      const esCsv = /\.csv$/i.test(String(file.name || ''));
+      msg.textContent = esCsv
+        ? '⏳ Leyendo CSV de gran volumen en modo ultrarrápido (sin congelar)...'
+        : '⏳ Leyendo archivo Excel de Rutero...';
 
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        try {
-          const wb = XLSX.read(ev.target.result, { type: 'array' });
+      try {
+        let headers = [];
+        let dataRows = []; // Arreglos posicionales (mucho más liviano que 203k objetos)
+
+        if (esCsv) {
+          const textRaw = await file.text();
+          const cleanText = textRaw.replace(/^﻿/, '');
+          const lines = cleanText.split(/\r?\n/);
+          if (!lines.length || !lines[0].trim()) {
+            msg.textContent = '⚠️ El archivo CSV está vacío.';
+            return;
+          }
+          const headerLine = lines[0];
+          const delim = (headerLine.split(';').length > headerLine.split(',').length) ? ';' : ',';
+          headers = parsearLineaCsvRapido(headerLine, delim).map(h => String(h || '').replace(/^﻿/, '').trim());
+          for (let i = 1; i < lines.length; i++) {
+            const ln = lines[i];
+            if (!ln) continue;
+            dataRows.push(parsearLineaCsvRapido(ln, delim));
+          }
+        } else {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
           const sheetName = wb.SheetNames.find(n => n.toUpperCase().includes('RUTERO')) || wb.SheetNames[0];
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
-
-          if (!rows.length) {
+          const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+          if (!aoa.length) {
             msg.textContent = '⚠️ El archivo Excel está vacío.';
             return;
           }
+          headers = aoa[0].map(h => String(h || '').replace(/^﻿/, '').trim());
+          dataRows = aoa.slice(1).filter(r => Array.isArray(r) && r.length > 0);
+        }
 
-          // Ordenar internamente por DIRECCION ESTANDARIZADA
-          rows.sort((a, b) => {
-            const da = String(a['DIRECCION ESTANDARIZADA'] || a['DIRECCION'] || '').trim();
-            const db = String(b['DIRECCION ESTANDARIZADA'] || b['DIRECCION'] || '').trim();
-            return da.localeCompare(db);
-          });
+        if (!dataRows.length) {
+          msg.textContent = '⚠️ No se encontraron registros de datos en el archivo.';
+          return;
+        }
 
-          // Detectar dinámicamente encabezados (sin importar tildes, mayúsculas o espacios extra)
-          const sampleKeys = Object.keys(rows[0] || {});
-          const findCol = (predicados) => {
-            for (const pred of predicados) {
-              const found = sampleKeys.find(k => {
-                const normK = k.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
-                return pred(normK);
-              });
-              if (found) return found;
-            }
-            return null;
-          };
-          const colContrato = findCol([k => k === 'CONTRATO', k => k.includes('CONTRATO')]);
-          const colDirEst = findCol([k => k === 'DIRECCION ESTANDARIZADA', k => k.includes('ESTANDARIZADA')]);
-          const colDirOrig = findCol([k => k === 'DIRECCION', k => k.includes('DIRECCION')]);
-          const colBarrio = findCol([k => k === 'BARRIO ESTANDARIZADO', k => k === 'DES_CBARRIO', k => k.includes('BARRIO')]);
-          const colGeo = findCol([k => k.includes('GEOREFERENCIACION'), k => k.includes('MAPS'), k => k.includes('COORDENADA')]);
-          const colLat = findCol([k => k === 'LATITUD' || k === 'LAT']);
-          const colLng = findCol([k => k === 'LONGITUD' || k === 'LON' || k === 'LNG']);
-          const colUnidades = findCol([
-            k => k === 'UH. ACTUAL',
-            k => k === 'UH ACTUAL',
-            k => k === 'UNIDADES',
-            k => k === 'CANTIDAD UNIDADES',
-            k => k === 'UNIDADES HABITACIONALES',
-            k => k === 'UH',
-            k => k === 'NUM_UNIDADES',
-            k => k === 'TOTAL_UNIDADES',
-            k => k.includes('UNIDAD') && !k.includes('TOTALES') && !k.includes('PREDIO')
-          ]);
-          const colCantContPredio = findCol([k => k === 'CANT_CONTRATOS_PREDIO', k => k.includes('CANT_CONTRATOS')]);
-          const colUnidTotPredio = findCol([k => k === 'UNIDADES_TOTALES_PREDIO', k => k.includes('UNIDADES_TOTALES')]);
-          const colContsPredio = findCol([k => k === 'CONTRATOS_PREDIO', k => k.includes('CONTRATOS_PREDIO')]);
-          const colTipoEntrada = findCol([k => k === 'TIPO ENTRADA ACTUAL', k => k.includes('TIPO ENTRADA')]);
-          const colDetalleRNR = findCol([k => k === 'DETALLE_R_NR_CONTRATO', k => k.includes('DETALLE_R_NR')]);
-          const colUhR = findCol([k => k === 'UH_R_CONTRATO']);
-          const colUhNR = findCol([k => k === 'UH_NR_CONTRATO']);
+        const normHdrs = headers.map(k => String(k || '').replace(/^﻿/, '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim());
+        const findColIdx = (predicados) => {
+          for (const pred of predicados) {
+            const idx = normHdrs.findIndex(pred);
+            if (idx >= 0) return idx;
+          }
+          return -1;
+        };
 
-          const byContrato = {};
-          const byPredioBase = {};
-          let conCoordsCount = 0;
+        const idxContrato = findColIdx([k => k === 'CONTRATO', k => k.includes('CONTRATO') && !k.includes('CANT_') && !k.includes('PREDIO')]);
+        const idxDirEst = findColIdx([k => k === 'DIRECCION ESTANDARIZADA', k => k.includes('ESTANDARIZADA') && k.includes('DIR')]);
+        const idxDirOrig = findColIdx([k => k === 'DIRECCION', k => k.includes('DIRECCION') && !k.includes('MEDIDOR')]);
+        const idxBarrio = findColIdx([k => k === 'BARRIO ESTANDARIZADO', k => k === 'DES_CBARRIO', k => k.includes('BARRIO')]);
+        const idxComuna = findColIdx([k => k === 'COMUNA', k => k === 'COMUNA ESTANDARIZADA', k => k.includes('COMUNA')]);
+        const idxGeo = findColIdx([k => k === 'GEOREFERENCIACION MAPS', k => k.includes('GEOREFERENCIACION'), k => k.includes('MAPS'), k => k.includes('COORDENADA')]);
+        const idxLat = findColIdx([k => k === 'LATITUD' || k === 'LAT']);
+        const idxLng = findColIdx([k => k === 'LONGITUD' || k === 'LON' || k === 'LNG']);
+        const idxUnidades = findColIdx([
+          k => k === 'UH. ACTUAL',
+          k => k === 'UH ACTUAL',
+          k => k === 'UNIDADES',
+          k => k === 'CANTIDAD UNIDADES',
+          k => k === 'UNIDADES HABITACIONALES',
+          k => k === 'UH',
+          k => k === 'NUM_UNIDADES',
+          k => k === 'TOTAL_UNIDADES',
+          k => k.includes('UNIDAD') && !k.includes('TOTALES') && !k.includes('PREDIO')
+        ]);
+        const idxCantContPredio = findColIdx([k => k === 'CANT_CONTRATOS_PREDIO', k => k.includes('CANT_CONTRATOS')]);
+        const idxUnidTotPredio = findColIdx([k => k === 'UNIDADES_TOTALES_PREDIO', k => k.includes('UNIDADES_TOTALES')]);
+        const idxContsPredio = findColIdx([k => k === 'CONTRATOS_PREDIO', k => k.includes('CONTRATOS_PREDIO')]);
+        const idxTipoEntrada = findColIdx([k => k === 'TIPO ENTRADA ACTUAL', k => k.includes('TIPO ENTRADA')]);
+        const idxDetalleRNR = findColIdx([k => k === 'DETALLE_R_NR_CONTRATO', k => k.includes('DETALLE_R_NR')]);
+        const idxUhR = findColIdx([k => k === 'UH_R_CONTRATO']);
+        const idxUhNR = findColIdx([k => k === 'UH_NR_CONTRATO']);
 
-          for (let i = 0; i < rows.length; i++) {
-            const r = rows[i];
-            const contratoRaw = colContrato ? String(r[colContrato] || '').trim() : '';
-            const contrato = contratoRaw.replace(/^0+/, '') || contratoRaw;
-            const dirOrig = colDirOrig ? String(r[colDirOrig] || '').trim() : '';
-            const dirEst = (colDirEst ? String(r[colDirEst] || '').trim() : '') || dirOrig;
-            const barrio = colBarrio ? String(r[colBarrio] || '').trim() : '';
-            const coords = colGeo
-              ? parsearCoordenadasBd(r[colGeo])
-              : (colLat && colLng ? parsearCoordenadasBd(r[colLat], r[colLng]) : null);
-            if (coords) conCoordsCount++;
+        msg.textContent = `⏳ Validando ${dataRows.length.toLocaleString('es-CO')} filas y calculando centroides reales por barrio...`;
 
-            const rawUnid = colUnidades ? parseInt(String(r[colUnidades] || '').replace(/\D/g, ''), 10) : NaN;
-            const unidades = (!isNaN(rawUnid) && rawUnid >= 1) ? rawUnid : 1;
-            const atributo = extraerAtributoInternoPredio(dirEst || dirOrig);
+        // PASADA 1: Parsear coordenadas de GEOREFERENCIACION MAPS (o Lat/Lng) y calcular la mediana REAL por barrio
+        const coordsParsed = new Array(dataRows.length);
+        const barriosNormArr = new Array(dataRows.length);
+        const muestrasPorBarrio = {};
 
-            const predioBaseKey = normalizarDireccionBasePredio(dirEst || dirOrig);
+        for (let i = 0; i < dataRows.length; i++) {
+          const r = dataRows[i];
+          const bRaw = idxBarrio >= 0 ? String(r[idxBarrio] || '').trim() : '';
+          const bNorm = normalizarBarrioCali(bRaw);
+          barriosNormArr[i] = bNorm;
 
-            if (contrato && contrato !== '0') {
-              const prevC = byContrato[contrato];
-              byContrato[contrato] = {
-                contrato,
-                dirEst,
-                dirOrig,
-                barrio,
-                coords: coords || (prevC ? prevC.coords : null),
-                predioBaseKey,
-                unidades: prevC ? Math.max(prevC.unidades || 1, unidades) : unidades,
-                atributo: atributo || (prevC ? prevC.atributo : ''),
-                cantContPredio: colCantContPredio ? (parseInt(String(r[colCantContPredio] || '').replace(/\D/g, ''), 10) || 0) : 0,
-                unidTotPredio: colUnidTotPredio ? (parseInt(String(r[colUnidTotPredio] || '').replace(/\D/g, ''), 10) || 0) : 0,
-                contsPredioStr: colContsPredio ? String(r[colContsPredio] || '').trim() : '',
-                uhR: colUhR ? (parseInt(String(r[colUhR] || '').replace(/\D/g, ''), 10) || 0) : (prevC ? (prevC.uhR || 0) : 0),
-                uhNR: colUhNR ? (parseInt(String(r[colUhNR] || '').replace(/\D/g, ''), 10) || 0) : (prevC ? (prevC.uhNR || 0) : 0),
-                detalleRNR: colDetalleRNR ? String(r[colDetalleRNR] || '').trim() : (prevC ? (prevC.detalleRNR || '') : '')
-              };
-              if (!colUhR && !colUhNR && colTipoEntrada) {
-                const tVal = String(r[colTipoEntrada] || 'R').trim().toUpperCase();
-                if (tVal === 'R') byContrato[contrato].uhR += unidades;
-                else byContrato[contrato].uhNR += unidades;
-                const partesRNR = [];
-                if (byContrato[contrato].uhR > 0) partesRNR.push(`${byContrato[contrato].uhR}R`);
-                if (byContrato[contrato].uhNR > 0) partesRNR.push(`${byContrato[contrato].uhNR}NR`);
-                byContrato[contrato].detalleRNR = partesRNR.join(' · ');
-              }
-            }
-
-            if (predioBaseKey && predioBaseKey.length >= 5) {
-              if (!byPredioBase[predioBaseKey]) {
-                byPredioBase[predioBaseKey] = {
-                  dirBase: predioBaseKey,
-                  dirEstEjemplo: dirEst,
-                  barrio,
-                  coords: coords || null,
-                  contratos: [],
-                  contratosDetalle: [],
-                  totalUnidades: 0
-                };
-              }
-              if (!byPredioBase[predioBaseKey].coords && coords) {
-                byPredioBase[predioBaseKey].coords = coords;
-              }
-              if (contrato && contrato !== '0') {
-                if (!byPredioBase[predioBaseKey].contratos.includes(contrato)) {
-                  byPredioBase[predioBaseKey].contratos.push(contrato);
-                  byPredioBase[predioBaseKey].contratosDetalle.push({ contrato, unidades, dirEst, atributo });
-                  byPredioBase[predioBaseKey].totalUnidades += unidades;
-                }
-              } else {
-                byPredioBase[predioBaseKey].totalUnidades += unidades;
+          let c = null;
+          if (idxGeo >= 0) {
+            c = parsearCoordenadasBd(r[idxGeo]);
+          }
+          if (!c && idxLat >= 0 && idxLng >= 0) {
+            c = parsearCoordenadasBd(r[idxLat], r[idxLng]);
+          }
+          // Solo si las columnas explícitas vinieron vacías/'0', escanear otras celdas de la fila
+          if (!c) {
+            for (let k = 0; k < r.length; k++) {
+              if (k === idxGeo || k === idxLat || k === idxLng || k === idxContrato) continue;
+              const vs = String(r[k] || '').trim();
+              if (vs.length >= 12 && vs.length <= 45 && /3\.\d{3,}/.test(vs) && /-76\.\d{3,}/.test(vs)) {
+                c = parsearCoordenadasBd(vs);
+                if (c) break;
               }
             }
           }
-
-          bdClientesByContrato = byContrato;
-          bdClientesByPredioBase = byPredioBase;
-          bdClientesTotalFilas = rows.length;
-
-          const db = await abrirIdbClientes();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE_BD_INDEX, 'readwrite');
-            tx.objectStore(STORE_BD_INDEX).put({
-              id: 'INDEX_PRINCIPAL',
-              fechaCarga: Date.now(),
-              totalFilas: rows.length,
-              byContrato,
-              byPredioBase
-            });
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-          });
-
-          actualizarBadgesBdClientes();
-          msg.innerHTML = `✅ <strong>¡BD Local Actualizada!</strong> ${rows.length.toLocaleString('es-CO')} filas procesadas (${conCoordsCount.toLocaleString('es-CO')} con coordenadas). ⏳ Compartiendo coordenadas en la nube con todo el equipo...`;
-          setSync('warn', `☁️ Subiendo coordenadas de BD Clientes a la nube para todo el equipo...`);
-          renderAll();
-          await subirBdClientesCompartidaANube(byContrato, byPredioBase, msg);
-        } catch (err) {
-          msg.textContent = '❌ Error leyendo el archivo Excel: ' + err.message;
+          coordsParsed[i] = c;
+          if (c && bNorm) {
+            if (!muestrasPorBarrio[bNorm]) muestrasPorBarrio[bNorm] = { lats: [], lngs: [] };
+            if (muestrasPorBarrio[bNorm].lats.length < 2500) {
+              muestrasPorBarrio[bNorm].lats.push(c[0]);
+              muestrasPorBarrio[bNorm].lngs.push(c[1]);
+            }
+          }
         }
-      };
-      reader.readAsArrayBuffer(file);
+
+        // Centroides REALES calculados dinámicamente desde tu propio CSV/Excel (sin depender de coordenadas fijas)
+        const centroidesDinamicos = {};
+        Object.entries(muestrasPorBarrio).forEach(([bKey, m]) => {
+          if (m.lats.length >= 10) {
+            centroidesDinamicos[bKey] = [calcularMedianaNumerica(m.lats), calcularMedianaNumerica(m.lngs)];
+          }
+        });
+
+        // PASADA 2: Indexar por CONTRATO (col 1) y por (DIRECCION ESTANDARIZADA | BARRIO) descartando solo errores graves (>3.0 km del centroide real de su propio barrio)
+        const byContrato = {};
+        const byPredioBase = {};
+        let conCoordsCount = 0;
+        let descartadasOutlier = 0;
+        let vaciasEnArchivo = 0;
+
+        for (let i = 0; i < dataRows.length; i++) {
+          const r = dataRows[i];
+          const contratoRaw = idxContrato >= 0 ? String(r[idxContrato] || '').trim() : '';
+          const contrato = contratoRaw.replace(/^0+/, '') || contratoRaw;
+          const dirOrig = idxDirOrig >= 0 ? String(r[idxDirOrig] || '').trim() : '';
+          const dirEst = (idxDirEst >= 0 ? String(r[idxDirEst] || '').trim() : '') || dirOrig;
+          const barrio = idxBarrio >= 0 ? String(r[idxBarrio] || '').trim() : '';
+          const barrioNormExcel = barriosNormArr[i];
+          const comunaVal = idxComuna >= 0 ? normalizarComunaCali(r[idxComuna], barrioNormExcel) : normalizarComunaCali('', barrioNormExcel);
+          let coords = coordsParsed[i];
+
+          if (!coords) {
+            vaciasEnArchivo++;
+          } else {
+            const cenReal = centroidesDinamicos[barrioNormExcel];
+            if (cenReal && calcularDistanciaMetros(coords[0], coords[1], cenReal[0], cenReal[1]) > 3000) {
+              coords = null;
+              descartadasOutlier++;
+            } else {
+              conCoordsCount++;
+            }
+          }
+
+          const rawUnid = idxUnidades >= 0 ? parseInt(String(r[idxUnidades] || '').replace(/\D/g, ''), 10) : NaN;
+          const unidades = (!isNaN(rawUnid) && rawUnid >= 1) ? rawUnid : 1;
+          const atributo = extraerAtributoInternoPredio(dirEst || dirOrig);
+
+          const dirBaseSolo = normalizarDireccionBasePredio(dirEst || dirOrig);
+          const predioBaseKey = (dirBaseSolo && barrioNormExcel) ? `${dirBaseSolo}|${barrioNormExcel}` : dirBaseSolo;
+
+          if (contrato && contrato !== '0') {
+            const prevC = byContrato[contrato];
+            byContrato[contrato] = {
+              contrato,
+              dirEst,
+              dirOrig,
+              barrio,
+              comuna: comunaVal || (prevC ? (prevC.comuna || '') : ''),
+              coords: coords || (prevC ? prevC.coords : null),
+              predioBaseKey,
+              unidades: prevC ? Math.max(prevC.unidades || 1, unidades) : unidades,
+              atributo: atributo || (prevC ? prevC.atributo : ''),
+              cantContPredio: idxCantContPredio >= 0 ? (parseInt(String(r[idxCantContPredio] || '').replace(/\D/g, ''), 10) || 0) : 0,
+              unidTotPredio: idxUnidTotPredio >= 0 ? (parseInt(String(r[idxUnidTotPredio] || '').replace(/\D/g, ''), 10) || 0) : 0,
+              contsPredioStr: idxContsPredio >= 0 ? String(r[idxContsPredio] || '').trim() : '',
+              uhR: idxUhR >= 0 ? (parseInt(String(r[idxUhR] || '').replace(/\D/g, ''), 10) || 0) : (prevC ? (prevC.uhR || 0) : 0),
+              uhNR: idxUhNR >= 0 ? (parseInt(String(r[idxUhNR] || '').replace(/\D/g, ''), 10) || 0) : (prevC ? (prevC.uhNR || 0) : 0),
+              detalleRNR: idxDetalleRNR >= 0 ? String(r[idxDetalleRNR] || '').trim() : (prevC ? (prevC.detalleRNR || '') : '')
+            };
+            if (idxUhR < 0 && idxUhNR < 0 && idxTipoEntrada >= 0) {
+              const tVal = String(r[idxTipoEntrada] || 'R').trim().toUpperCase();
+              if (tVal === 'R') byContrato[contrato].uhR += unidades;
+              else byContrato[contrato].uhNR += unidades;
+              const partesRNR = [];
+              if (byContrato[contrato].uhR > 0) partesRNR.push(`${byContrato[contrato].uhR}R`);
+              if (byContrato[contrato].uhNR > 0) partesRNR.push(`${byContrato[contrato].uhNR}NR`);
+              byContrato[contrato].detalleRNR = partesRNR.join(' · ');
+            }
+          }
+
+          if (dirBaseSolo && dirBaseSolo.length >= 5 && predioBaseKey) {
+            if (!byPredioBase[predioBaseKey]) {
+              byPredioBase[predioBaseKey] = {
+                dirBase: predioBaseKey,
+                dirEstEjemplo: dirEst,
+                barrio,
+                coords: coords || null,
+                contratos: [],
+                contratosDetalle: [],
+                totalUnidades: 0
+              };
+            }
+            if (!byPredioBase[predioBaseKey].coords && coords) {
+              byPredioBase[predioBaseKey].coords = coords;
+            }
+            if (contrato && contrato !== '0') {
+              if (!byPredioBase[predioBaseKey].contratos.includes(contrato)) {
+                byPredioBase[predioBaseKey].contratos.push(contrato);
+                byPredioBase[predioBaseKey].contratosDetalle.push({ contrato, unidades, dirEst, atributo });
+                byPredioBase[predioBaseKey].totalUnidades += unidades;
+              }
+            } else {
+              byPredioBase[predioBaseKey].totalUnidades += unidades;
+            }
+          }
+        }
+
+        // Invalidar cache de anclas de barrio para que reconstruya con los nuevos datos reales
+        _indiceAnclasBarrio = null;
+        _indiceAnclasBarrioSize = -1;
+
+        bdClientesByContrato = byContrato;
+        bdClientesByPredioBase = byPredioBase;
+        bdClientesTotalFilas = dataRows.length;
+
+        const db = await abrirIdbClientes();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_BD_INDEX, 'readwrite');
+          tx.objectStore(STORE_BD_INDEX).put({
+            id: 'INDEX_PRINCIPAL',
+            fechaCarga: Date.now(),
+            totalFilas: dataRows.length,
+            byContrato,
+            byPredioBase
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+
+        actualizarBadgesBdClientes();
+        msg.innerHTML = `✅ <strong>¡BD Local Actualizada!</strong> ${dataRows.length.toLocaleString('es-CO')} filas • <strong>${conCoordsCount.toLocaleString('es-CO')}</strong> con coord. exacta de <code>GEOREFERENCIACION MAPS</code> (${vaciasEnArchivo.toLocaleString('es-CO')} en 0/vacías · ${descartadasOutlier.toLocaleString('es-CO')} atípicas >3 km del barrio). ⏳ Compartiendo con todo el equipo...`;
+        setSync('warn', `☁️ Subiendo coordenadas de BD Clientes a la nube para todo el equipo...`);
+        renderAll();
+        await subirBdClientesCompartidaANube(byContrato, byPredioBase, msg);
+      } catch (err) {
+        msg.textContent = '❌ Error leyendo el archivo: ' + err.message;
+      }
     }
 
     let bdClientesNubeSincronizada = false;
@@ -9422,8 +10051,10 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
       casos.forEach(c => {
         const listaContsCaso = obtenerListaContratosCaso(c);
         if (!listaContsCaso.length) {
-          const dirBase = normalizarDireccionBasePredio(c['Dirección'] || '');
-          const grp = dirBase ? byPredioBase[dirBase] : null;
+          const dirBaseSoloC = normalizarDireccionBasePredio(c['Dirección'] || '');
+          const bNormC = normalizarBarrioCali(c['Barrio'] || '');
+          const dirBase = (dirBaseSoloC && bNormC) ? `${dirBaseSoloC}|${bNormC}` : dirBaseSoloC;
+          const grp = (dirBase && byPredioBase[dirBase]) ? byPredioBase[dirBase] : (dirBaseSoloC ? byPredioBase[dirBaseSoloC] : null);
           if (dirBase && !agregados.has(dirBase)) {
             agregados.add(dirBase);
             registrosCompactos.push({
@@ -9441,8 +10072,10 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
           listaContsCaso.forEach(cont => {
             const sinCeros = cont.replace(/^0+/, '') || cont;
             const reg = byContrato[cont] || byContrato[sinCeros] || null;
-            const dirBase = reg ? reg.predioBaseKey : normalizarDireccionBasePredio(c['Dirección'] || '');
-            const grp = dirBase ? byPredioBase[dirBase] : null;
+            const dirBaseSoloC = normalizarDireccionBasePredio(c['Dirección'] || '');
+            const bNormC = normalizarBarrioCali(c['Barrio'] || '');
+            const dirBase = reg ? reg.predioBaseKey : ((dirBaseSoloC && bNormC) ? `${dirBaseSoloC}|${bNormC}` : dirBaseSoloC);
+            const grp = (dirBase && byPredioBase[dirBase]) ? byPredioBase[dirBase] : (dirBaseSoloC ? byPredioBase[dirBaseSoloC] : null);
             const coords = (reg && reg.coords) ? reg.coords : (grp && grp.coords ? grp.coords : null);
             const dirEst = (reg && reg.dirEst) ? reg.dirEst : (grp ? grp.dirEstEjemplo : (c['Dirección'] || ''));
             const barrio = (reg && reg.barrio) ? reg.barrio : (grp ? grp.barrio : (c['Barrio'] || ''));
@@ -9517,9 +10150,10 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
           const infoBd = obtenerInfoPredioDesdeBdClientes(c);
           if (!infoBd || !infoBd.coords) return false;
           const prevObs = String(c['Observacion'] || '');
+          if (extraerCoordsManualesObs(prevObs)) return false;
           const nuevoSello = `[GPS:${Number(infoBd.coords[0]).toFixed(6)},${Number(infoBd.coords[1]).toFixed(6)}]`;
           if (prevObs.includes(nuevoSello)) return false;
-          const baseLimpia = limpiarObservacionVisible(prevObs);
+          const baseLimpia = preservarSellosInternosObs(limpiarObservacionVisible(prevObs), prevObs);
           c['Observacion'] = baseLimpia ? `${baseLimpia} ${nuevoSello}` : nuevoSello;
           coordsCasosMapa[c['Caso']] = infoBd.coords;
           if (infoBd.alertaMulticontrato && infoBd.totalContratos > extraerCantidadContratos(c)) {
@@ -9741,7 +10375,7 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
 
     function obtenerInfoPredioDesdeBdClientes(c) {
       if (!c) return null;
-      const hayBd = bdClientesTotalFilas > 0 || Object.keys(bdClientesByContrato).length > 0 || Object.keys(bdClientesByPredioBase).length === 0 ? (bdClientesTotalFilas > 0 || Object.keys(bdClientesByContrato).length > 0 || Object.keys(bdClientesByPredioBase).length > 0) : false;
+      const hayBd = bdClientesTotalFilas > 0 || Object.keys(bdClientesByContrato).length > 0 || Object.keys(bdClientesByPredioBase).length > 0;
       if (!hayBd) return null;
 
       const contratosCaso = obtenerListaContratosCaso(c);
@@ -9773,9 +10407,18 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
       const dirCasoBase = normalizarDireccionBasePredio(
         (regPrincipal && regPrincipal.dirEst) ? regPrincipal.dirEst : (c['Dirección'] || '')
       );
-      const grupoPredio = (regPrincipal && regPrincipal.predioBaseKey && bdClientesByPredioBase[regPrincipal.predioBaseKey])
+      const barrioCasoNorm = normalizarBarrioCali(c['Barrio'] || (regPrincipal && regPrincipal.barrio) || '');
+      const claveDirBarrio = (dirCasoBase && barrioCasoNorm) ? `${dirCasoBase}|${barrioCasoNorm}` : '';
+      let grupoPredio = (regPrincipal && regPrincipal.predioBaseKey && bdClientesByPredioBase[regPrincipal.predioBaseKey])
         ? bdClientesByPredioBase[regPrincipal.predioBaseKey]
-        : (dirCasoBase ? bdClientesByPredioBase[dirCasoBase] : null);
+        : (claveDirBarrio && bdClientesByPredioBase[claveDirBarrio] ? bdClientesByPredioBase[claveDirBarrio] : null);
+      if (!grupoPredio && dirCasoBase && bdClientesByPredioBase[dirCasoBase]) {
+        const candGrp = bdClientesByPredioBase[dirCasoBase];
+        const bCand = normalizarBarrioCali(candGrp.barrio || '');
+        if (!barrioCasoNorm || !bCand || bCand === barrioCasoNorm) {
+          grupoPredio = candGrp;
+        }
+      }
 
       // Jerarquía estricta: 1) Coordenada por Contrato/Multicontrato en Rutero 203k -> 2) Dirección Estandarizada
       let coords = null;
@@ -9792,9 +10435,13 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         ? regPrincipal.dirEst
         : (grupoPredio ? grupoPredio.dirEstEjemplo : '');
 
-      const barrio = (regPrincipal && regPrincipal.barrio)
+      const barrioCasoRaw = String(c['Barrio'] || '').trim();
+      const barrioBdRaw = (regPrincipal && regPrincipal.barrio)
         ? regPrincipal.barrio
         : (grupoPredio ? grupoPredio.barrio : '');
+      const barrio = (/^\d{4}-\d{2}-\d{2}T/.test(barrioCasoRaw) || !barrioCasoRaw)
+        ? barrioBdRaw
+        : ((origenCruce === 'CONTRATO' && barrioBdRaw && normalizarBarrioCali(barrioBdRaw) === normalizarBarrioCali(barrioCasoRaw)) ? barrioBdRaw : barrioCasoRaw);
 
       const mapaRuteroUnico = new Map();
       const registrarEnMapaRutero = (item) => {
@@ -10060,6 +10707,15 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
 
     cargarIndiceBdClientesDesdeIDB().then(() => indexarDesdeBaseCatastralLocal());
 
+    function extraerCoordsManualesObs(obs) {
+      const m = String(obs || '').match(/\[GPS_MANUAL:(-?\d+\.\d+),(-?\d+\.\d+)\]/);
+      if (!m) return null;
+      const lat = parseFloat(m[1]);
+      const lng = parseFloat(m[2]);
+      if (isNaN(lat) || isNaN(lng) || lat < 3.20 || lat > 3.65 || lng < -76.75 || lng > -76.30) return null;
+      return [lat, lng];
+    }
+
     function extraerCoordsDeObservacion(obs) {
       const m = String(obs || '').match(/\[GPS:(-?\d+\.\d+),(-?\d+\.\d+)\]/);
       if (!m) return null;
@@ -10151,6 +10807,8 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
     function preservarSellosInternosObs(obsNueva, obsOriginal) {
       let res = String(obsNueva || '').trim();
       const orig = String(obsOriginal || '');
+      const mMan = orig.match(/\[GPS_MANUAL:-?\d+\.\d+,-?\d+\.\d+\]/);
+      if (mMan && !/\[GPS_MANUAL:[^\]]+\]/.test(res)) res = res ? `${res} ${mMan[0]}` : mMan[0];
       const mRf = orig.match(/\[RF:[^\]]+\]/);
       if (mRf && !/\[RF:[^\]]+\]/.test(res)) res = res ? `${res} ${mRf[0]}` : mRf[0];
       const mTer = orig.match(/\[TER_OK:[^\]]*\]/);
@@ -10160,6 +10818,7 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
 
     function limpiarObservacionVisible(obs) {
       return String(obs || '')
+        .replace(/\s*\[GPS_MANUAL:-?\d+\.\d+,-?\d+\.\d+\]/g, '')
         .replace(/\s*\[GPS:-?\d+\.\d+,-?\d+\.\d+\]/g, '')
         .replace(/\s*\[RF:[^\]]+\]/g, '')
         .replace(/\s*\[TER_OK:[^\]]*\]/g, '')
@@ -10184,9 +10843,12 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
     
     function renderBadgeCoordAprox(c) {
       if (!c) return '';
+      if (extraerCoordsManualesObs(c['Observacion'])) {
+        return `<span style="display:inline-flex; align-items:center; gap:3px; background:#dcfce7; color:#166534; border:1px solid #86efac; padding:1px 7px; border-radius:6px; font-size:10px; font-weight:800;" title="Coordenada ajustada manualmente desde Oficina y sincronizada para terreno">📌 Ubicación ajustada</span>`;
+      }
       const orig = obtenerOrigenCoordenadaCaso(c);
       if (orig && orig.tipo === 'SIN_COORD') {
-        return `<span style="display:inline-flex; align-items:center; gap:3px; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:1px 7px; border-radius:6px; font-size:10.5px; font-weight:800;" title="Este caso no tiene coordenada exacta en el archivo de 203k; se ubica dentro de su barrio/comuna real.">⚠️ Ubicación aproximada</span>`;
+        return `<span style="display:inline-flex; align-items:center; gap:3px; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:1px 7px; border-radius:6px; font-size:10px; font-weight:800;" title="Estimado por barrio y dirección (sin coordenada exacta en el Excel). Oficina puede arrastrar el pin.">⚠️ Aprox. barrio</span>`;
       }
       return '';
     }
@@ -10203,37 +10865,330 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         baseLimpia = preservarSellosInternosObs(baseLimpia, c['Observacion']);
       }
       if (!c) return baseLimpia;
+      if (/\[GPS_MANUAL:[^\]]+\]/.test(baseLimpia)) return baseLimpia;
       const coords = obtenerCoordsBaseRapido(c);
       if (!coords || !coords[0] || !coords[1]) return baseLimpia;
       const sello = `[GPS:${Number(coords[0]).toFixed(6)},${Number(coords[1]).toFixed(6)}]`;
       return baseLimpia ? `${baseLimpia} ${sello}` : sello;
     }
 
-    function obtenerCoordsBaseRapido(c) {
-      // 1. Máxima prioridad: Cruce por Contrato / Multicontrato -> Dirección Estandarizada en Rutero Maestro (203k)
-      const infoBd = obtenerInfoPredioDesdeBdClientes(c);
-      if (infoBd && infoBd.coords) {
-        coordsCasosMapa[c['Caso']] = infoBd.coords;
-        return infoBd.coords;
+    // === v1.29.3 MOTOR GEOGRÁFICO VALIDADO POR BARRIO + INTERPOLACIÓN LOCAL + PIN MANUAL OFICINA ===
+    function esCoordCoherenteConZona(coords, barrioNorm, comunaNorm) {
+      if (!coords || !Array.isArray(coords)) return false;
+      const [lat, lng] = coords;
+      if (isNaN(lat) || isNaN(lng) || lat < 3.20 || lat > 3.65 || lng < -76.75 || lng > -76.30) return false;
+      const mapaBarrios = obtenerMapaBarriosNormalizado();
+      if (barrioNorm && mapaBarrios[barrioNorm]) {
+        const b = mapaBarrios[barrioNorm];
+        return calcularDistanciaMetros(lat, lng, b[0], b[1]) <= 2200;
       }
-      // 2. Segunda prioridad: Coordenada GPS vinculada en la observación del caso
-      const coordsObs = extraerCoordsDeObservacion(c && c['Observacion']);
-      if (coordsObs) {
+      if (comunaNorm && COORD_COMUNAS_CALI[comunaNorm]) {
+        const cm = COORD_COMUNAS_CALI[comunaNorm];
+        return calcularDistanciaMetros(lat, lng, cm[0], cm[1]) <= 3200;
+      }
+      return true;
+    }
+
+    let _indiceAnclasBarrio = null;
+    let _indiceAnclasBarrioSize = -1;
+
+    function obtenerAnclasRealesBarrio(barrioNorm) {
+      const totalKeys = Object.keys(bdClientesByPredioBase || {}).length;
+      if (!_indiceAnclasBarrio || _indiceAnclasBarrioSize !== totalKeys) {
+        const idx = {};
+        Object.values(bdClientesByPredioBase || {}).forEach(grp => {
+          if (!grp || !grp.coords) return;
+          const bKey = normalizarBarrioCali(grp.barrio);
+          if (!bKey) return;
+          const p = parsearDireccionNumerica(grp.dirEstEjemplo || grp.dirBase || '');
+          if (p.tipo === 'ZZ' || p.num1 === 9999) return;
+          if (!idx[bKey]) idx[bKey] = [];
+          idx[bKey].push({ coords: grp.coords, p });
+        });
+        _indiceAnclasBarrio = idx;
+        _indiceAnclasBarrioSize = totalKeys;
+      }
+      return _indiceAnclasBarrio[barrioNorm] || [];
+    }
+
+    function proyectarCoordAproxEnBarrio(c, barrioNorm, comunaNorm, baseBarrio) {
+      const p = parsearDireccionNumerica(c['Dirección']);
+      const anclas = obtenerAnclasRealesBarrio(barrioNorm);
+
+      if (p.tipo !== 'ZZ' && p.num1 !== 9999 && anclas.length > 0) {
+        const mismaVia = anclas.filter(a => a.p.tipo === p.tipo && a.p.num1 === p.num1 && a.p.num2 !== 9999);
+        if (mismaVia.length >= 2 && p.num2 !== 9999) {
+          mismaVia.sort((a, b) => a.p.num2 - b.p.num2);
+          let ant = null, sig = null;
+          for (const a of mismaVia) {
+            if (a.p.num2 <= p.num2) ant = a;
+            if (a.p.num2 >= p.num2 && !sig) sig = a;
+          }
+          if (ant && sig && ant !== sig && (sig.p.num2 - ant.p.num2) <= 12) {
+            const t = (p.num2 - ant.p.num2) / (sig.p.num2 - ant.p.num2);
+            const est = [
+              ant.coords[0] + (sig.coords[0] - ant.coords[0]) * t,
+              ant.coords[1] + (sig.coords[1] - ant.coords[1]) * t
+            ];
+            if (calcularDistanciaMetros(est[0], est[1], baseBarrio[0], baseBarrio[1]) <= 1100) return est;
+          }
+          const masCerc = mismaVia.reduce((best, cur) =>
+            Math.abs(cur.p.num2 - p.num2) < Math.abs(best.p.num2 - p.num2) ? cur : best
+          );
+          if (Math.abs(masCerc.p.num2 - p.num2) <= 6) {
+            const dPl = p.num3 !== 9999 ? ((p.num3 - (masCerc.p.num3 !== 9999 ? masCerc.p.num3 : 50)) * 0.000008) : 0;
+            const est = [masCerc.coords[0] + dPl, masCerc.coords[1] + dPl];
+            if (calcularDistanciaMetros(est[0], est[1], baseBarrio[0], baseBarrio[1]) <= 1100) return est;
+          }
+        }
+
+        if (p.num2 !== 9999) {
+          const cercanos = anclas
+            .filter(a => a.p.tipo === p.tipo && Math.abs(a.p.num1 - p.num1) <= 3 && a.p.num2 !== 9999)
+            .map(a => ({ a, score: Math.abs(a.p.num1 - p.num1) * 4 + Math.abs(a.p.num2 - p.num2) }))
+            .sort((x, y) => x.score - y.score)
+            .slice(0, 3);
+          if (cercanos.length > 0) {
+            let sumW = 0, sLat = 0, sLng = 0;
+            cercanos.forEach(({ a, score }) => {
+              const w = 1 / Math.max(1, score + 1);
+              sumW += w;
+              sLat += a.coords[0] * w;
+              sLng += a.coords[1] * w;
+            });
+            const est = [sLat / sumW, sLng / sumW];
+            if (calcularDistanciaMetros(est[0], est[1], baseBarrio[0], baseBarrio[1]) <= 1200) return est;
+          }
+        }
+      }
+
+      if (p.tipo !== 'ZZ' && p.num1 !== 9999) {
+        const sufVal = p.suf1 ? (p.suf1.charCodeAt(0) - 64) : 0;
+        const h1 = ((p.num1 % 10) - 5) * 0.00032 + Math.max(-0.00025, Math.min(0.00025, sufVal * 0.000018));
+        const h2 = p.num2 !== 9999 ? ((p.num2 % 10) - 5) * 0.00032 : 0;
+        const h3 = p.num3 !== 9999 ? ((p.num3 % 100) - 50) * 0.000007 : 0;
+        const dLat = Math.max(-0.0032, Math.min(0.0032, (p.tipo === 'CL' || p.tipo === 'DG' ? h1 : h2) + h3));
+        const dLng = Math.max(-0.0032, Math.min(0.0032, (p.tipo === 'CR' || p.tipo === 'TV' ? h1 : h2) - h3));
+        return [baseBarrio[0] + dLat, baseBarrio[1] + dLng];
+      }
+
+      return baseBarrio;
+    }
+
+    function obtenerCoordsBaseRapido(c) {
+      if (!c) return COORD_COMUNAS_CALI.DEFAULT;
+      const mapaBarrios = obtenerMapaBarriosNormalizado();
+      const infoBd = obtenerInfoPredioDesdeBdClientes(c);
+      const barrioCasoNorm = normalizarBarrioCali(c['Barrio'] || (infoBd && infoBd.barrio) || '');
+      const comunaCasoNorm = normalizarComunaCali(c['Comuna'], barrioCasoNorm);
+      const baseBarrio = mapaBarrios[barrioCasoNorm]
+        || COORD_COMUNAS_CALI[comunaCasoNorm]
+        || COORD_COMUNAS_CALI.DEFAULT;
+
+      const coordsManual = extraerCoordsManualesObs(c['Observacion']);
+      if (coordsManual) {
+        coordsCasosMapa[c['Caso']] = coordsManual;
+        return coordsManual;
+      }
+
+      if (infoBd && infoBd.coords) {
+        const esValida = infoBd.origenCruce === 'CONTRATO'
+          || esCoordCoherenteConZona(infoBd.coords, barrioCasoNorm, comunaCasoNorm);
+        if (esValida) {
+          coordsCasosMapa[c['Caso']] = infoBd.coords;
+          return infoBd.coords;
+        }
+      }
+
+      const coordsObs = extraerCoordsDeObservacion(c['Observacion']);
+      if (coordsObs && esCoordCoherenteConZona(coordsObs, barrioCasoNorm, comunaCasoNorm)) {
         coordsCasosMapa[c['Caso']] = coordsObs;
         return coordsObs;
       }
+
       const dirRef = (infoBd && infoBd.dirEstandarizada) ? infoBd.dirEstandarizada : c['Dirección'];
-      const barrioKey = String((infoBd && infoBd.barrio) ? infoBd.barrio : (c['Barrio'] || '')).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-      const clave = `${dirRef}|${barrioKey}|Cali`;
-      if (cacheGeo[clave]) return cacheGeo[clave];
-      if (coordsCasosMapa[c['Caso']]) return coordsCasosMapa[c['Caso']];
-      const baseBarrio = COORD_BARRIOS_CALI[barrioKey] || COORD_COMUNAS_CALI[String(c['Comuna'] || '').trim()] || COORD_COMUNAS_CALI.DEFAULT;
-      // Seguridad geográfica: cuando no hay coordenada exacta del Rutero (203k),
-      // NO usar malla vial (evita que un pin salte a otra comuna). Se mantiene estrictamente en su barrio/comuna real.
-      const seed = Number(String(c['Caso']).replace(/\D/g, '').slice(-3) || 10);
-      const resAprox = [baseBarrio[0] + ((seed % 10) - 5) * 0.00018, baseBarrio[1] + (((seed * 7) % 10) - 5) * 0.00018];
+      const clave = `${normalizarDireccionBasePredio(dirRef)}|${barrioCasoNorm}|Cali`;
+      if (cacheGeo[clave] && esCoordCoherenteConZona(cacheGeo[clave], barrioCasoNorm, comunaCasoNorm)) {
+        coordsCasosMapa[c['Caso']] = cacheGeo[clave];
+        return cacheGeo[clave];
+      }
+
+      const resAprox = proyectarCoordAproxEnBarrio(c, barrioCasoNorm, comunaCasoNorm, baseBarrio);
       coordsCasosMapa[c['Caso']] = resAprox;
       return resAprox;
+    }
+
+    // === v1.29.3 REUBICACIÓN MANUAL DE PINES (EXCLUSIVO USUARIO OFICINA) ===
+    function puedeReubicarPinesMapa() {
+      return esUsuarioOficina(sesionActual);
+    }
+
+    function iniciarReubicacionPinMapa(casoId) {
+      if (!puedeReubicarPinesMapa()) return;
+      const c = casos.find(x => String(x['Caso']) === String(casoId));
+      if (!c) return;
+      if (mapaUnificado) mapaUnificado.closePopup();
+      casoReubicandoPin = String(casoId);
+      reubicacionPendienteConfirm = null;
+      const cont = document.getElementById('contenedorMapaVisual');
+      if (cont) cont.classList.add('mapa-modo-reubicar');
+      const bMod = document.getElementById('bannerModoReubicarPin');
+      const bConf = document.getElementById('bannerConfirmarReubicacion');
+      const txtMod = document.getElementById('txtModoReubicarPin');
+      if (bConf) bConf.classList.add('hidden');
+      if (txtMod) txtMod.textContent = `📌 Haz clic en el mapa donde queda #${casoId} (${c['Dirección']} • ${c['Barrio']})`;
+      if (bMod) bMod.classList.remove('hidden');
+    }
+
+    function solicitarConfirmacionReubicacion(casoId, nuevaLat, nuevaLng, markerRef, origLatLng) {
+      if (!puedeReubicarPinesMapa()) return;
+      const c = casos.find(x => String(x['Caso']) === String(casoId));
+      if (!c) return;
+      reubicacionPendienteConfirm = {
+        casoId: String(casoId),
+        lat: Number(nuevaLat.toFixed(6)),
+        lng: Number(nuevaLng.toFixed(6)),
+        markerRef: markerRef || null,
+        origLatLng: origLatLng || null
+      };
+      const bMod = document.getElementById('bannerModoReubicarPin');
+      const bConf = document.getElementById('bannerConfirmarReubicacion');
+      const txtC = document.getElementById('txtConfirmarReubicacion');
+      if (bMod) bMod.classList.add('hidden');
+      const cont = document.getElementById('contenedorMapaVisual');
+      if (cont) cont.classList.remove('mapa-modo-reubicar');
+      casoReubicandoPin = null;
+      if (txtC) {
+        txtC.innerHTML = `📌 <strong>#${sanitizarTexto(casoId)}</strong> → nueva coord: <code>${reubicacionPendienteConfirm.lat}, ${reubicacionPendienteConfirm.lng}</code> (se actualizará para Terreno)`;
+      }
+      if (bConf) bConf.classList.remove('hidden');
+    }
+
+    function cancelarReubicacionPinManual() {
+      if (reubicacionPendienteConfirm && reubicacionPendienteConfirm.markerRef && reubicacionPendienteConfirm.origLatLng) {
+        reubicacionPendienteConfirm.markerRef.setLatLng(reubicacionPendienteConfirm.origLatLng);
+      }
+      casoReubicandoPin = null;
+      reubicacionPendienteConfirm = null;
+      const cont = document.getElementById('contenedorMapaVisual');
+      if (cont) cont.classList.remove('mapa-modo-reubicar');
+      const bMod = document.getElementById('bannerModoReubicarPin');
+      const bConf = document.getElementById('bannerConfirmarReubicacion');
+      if (bMod) bMod.classList.add('hidden');
+      if (bConf) bConf.classList.add('hidden');
+    }
+
+    async function confirmarReubicacionPinManual() {
+      if (!puedeReubicarPinesMapa() || !reubicacionPendienteConfirm) return;
+      const { casoId, lat, lng } = reubicacionPendienteConfirm;
+      const c = casos.find(x => String(x['Caso']) === String(casoId));
+      const btn = document.getElementById('btnConfirmarReubicPin');
+      if (!c) { cancelarReubicacionPinManual(); return; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
+
+      const prevSinGps = String(c['Observacion'] || '')
+        .replace(/\s*\[GPS_MANUAL:-?\d+\.\d+,-?\d+\.\d+\]/g, '')
+        .replace(/\s*\[GPS:-?\d+\.\d+,-?\d+\.\d+\]/g, '')
+        .trim();
+      const nuevoSello = `[GPS_MANUAL:${lat.toFixed(6)},${lng.toFixed(6)}]`;
+      const obsFinal = prevSinGps ? `${prevSinGps} ${nuevoSello}` : nuevoSello;
+
+      c['Observacion'] = obsFinal;
+      coordsCasosMapa[casoId] = [lat, lng];
+      const barrioNorm = normalizarBarrioCali(c['Barrio'] || '');
+      const dirKey = `${normalizarDireccionBasePredio(c['Dirección'])}|${barrioNorm}|Cali`;
+      if (cacheGeo[dirKey]) {
+        delete cacheGeo[dirKey];
+        try { localStorage.setItem('geo_cali_v3', JSON.stringify(cacheGeo)); } catch (e) {}
+      }
+
+      const bConf = document.getElementById('bannerConfirmarReubicacion');
+      if (bConf) bConf.classList.add('hidden');
+      reubicacionPendienteConfirm = null;
+      if (btn) { btn.disabled = false; btn.textContent = '✅ Guardar'; }
+
+      const payload = {
+        accion: 'ACTUALIZAR',
+        Caso: c['Caso'],
+        'Funcionario Asignado': c['Funcionario Asignado'] || '',
+        'Fecha Cita': c['Fecha Cita'] || '',
+        'Hora Cita': c['Hora Cita'] || '',
+        'Estado Gestion': c['Estado Gestion'] || 'Por Llamar',
+        'Orden Ruta': c['Orden Ruta'] || '',
+        'Observacion': obsFinal,
+        'Multicontrato': c['Multicontrato'] || 1
+      };
+
+      const res = await enviarPayloadConRespaldoOffline(payload, c);
+      if (typeof v29MostrarToast === 'function') {
+        v29MostrarToast(res && res.offline
+          ? `📴 Pin #${casoId} guardado local (${lat}, ${lng}) • Se subirá al volver señal`
+          : `✅ Ubicación de #${casoId} actualizada y compartida para Terreno`);
+      }
+      setSync(res && res.offline ? 'warn' : 'ok', `📌 Pin #${casoId} reubicado (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
+    }
+
+    async function restaurarCoordAutoCaso(casoId) {
+      if (!puedeReubicarPinesMapa()) return;
+      const c = casos.find(x => String(x['Caso']) === String(casoId));
+      if (!c) return;
+      const obsSinMan = String(c['Observacion'] || '')
+        .replace(/\s*\[GPS_MANUAL:-?\d+\.\d+,-?\d+\.\d+\]/g, '')
+        .trim();
+      c['Observacion'] = obsSinMan;
+      delete coordsCasosMapa[casoId];
+      const payload = {
+        accion: 'ACTUALIZAR',
+        Caso: c['Caso'],
+        'Funcionario Asignado': c['Funcionario Asignado'] || '',
+        'Fecha Cita': c['Fecha Cita'] || '',
+        'Hora Cita': c['Hora Cita'] || '',
+        'Estado Gestion': c['Estado Gestion'] || 'Por Llamar',
+        'Orden Ruta': c['Orden Ruta'] || '',
+        'Observacion': obsSinMan,
+        'Multicontrato': c['Multicontrato'] || 1
+      };
+      await enviarPayloadConRespaldoOffline(payload, c);
+      if (typeof v29MostrarToast === 'function') v29MostrarToast(`↩️ Pin #${casoId} restaurado a cálculo automático`);
+    }
+
+    function toggleBarriosMapaCali() {
+      mostrarBarriosCali = !mostrarBarriosCali;
+      try { localStorage.setItem('gr_mapa_barrios_on', mostrarBarriosCali ? '1' : '0'); } catch (e) {}
+      const btn = document.getElementById('btnToggleBarriosCali');
+      if (btn) {
+        btn.classList.toggle('on', mostrarBarriosCali);
+        btn.textContent = mostrarBarriosCali ? '🏷️ Barrios' : '🏷️ Barrios: OFF';
+      }
+      renderEtiquetasBarriosCali();
+    }
+
+    function renderEtiquetasBarriosCali() {
+      if (!mapaUnificado || !capaBarriosCali) return;
+      capaBarriosCali.clearLayers();
+      if (!mostrarBarriosCali) return;
+      const zm = mapaUnificado.getZoom();
+      if (zm < 12) return;
+      const mapaNorm = obtenerMapaBarriosNormalizado();
+      const minSepM = zm >= 14 ? 220 : (zm === 13 ? 450 : 850);
+      const puestos = [];
+      Object.entries(mapaNorm).forEach(([bNombre, coords]) => {
+        if (!Array.isArray(coords) || coords.length < 2) return;
+        if (puestos.some(p => calcularDistanciaMetros(p[0], p[1], coords[0], coords[1]) < minSepM)) return;
+        puestos.push(coords);
+        const mk = L.marker(coords, {
+          interactive: false,
+          keyboard: false,
+          zIndexOffset: -500,
+          icon: L.divIcon({
+            className: 'v293-barrio-label',
+            html: `<span>${sanitizarTexto(bNombre)}</span>`,
+            iconSize: [130, 16],
+            iconAnchor: [65, 8]
+          })
+        });
+        mk.addTo(capaBarriosCali);
+      });
     }
 
     function crearCapaArcGisResiliente(servicio, atribucion, avisoId) {
@@ -10319,19 +11274,38 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         layers: [capaInicial]
       });
 
+      const _mapaDiv = document.getElementById('mapaUnificado');
+      if (_mapaDiv) _mapaDiv.classList.toggle('mapa-satelite-activo', claveBaseGuardada === 'satelite');
       mapaUnificado.on('baselayerchange', (ev) => {
         const clave = nombreCapaPorInstancia.get(ev.layer);
         if (clave) {
           try { localStorage.setItem('gr_mapa_capa_base', clave); } catch (e) {}
+          const md = document.getElementById('mapaUnificado');
+          if (md) md.classList.toggle('mapa-satelite-activo', clave === 'satelite');
         }
         const aviso = document.getElementById('avisoTileMapaBase');
         if (aviso) aviso.classList.add('hidden');
       });
 
       L.control.layers(capasBaseControl).addTo(mapaUnificado);
+      capaBarriosCali = L.layerGroup().addTo(mapaUnificado);
       capaMarcadores = L.layerGroup().addTo(mapaUnificado);
       capaMapa2Oportunidades = L.layerGroup().addTo(mapaUnificado);
-      capaHeatmap = L.layerGroup().addTo(mapaUnificado);
+      const _btnBar = document.getElementById('btnToggleBarriosCali');
+      if (_btnBar) {
+        _btnBar.classList.toggle('on', mostrarBarriosCali);
+        _btnBar.textContent = mostrarBarriosCali ? '🏷️ Barrios' : '🏷️ Barrios: OFF';
+      }
+      renderEtiquetasBarriosCali();
+      mapaUnificado.on('zoomend', renderEtiquetasBarriosCali);
+      mapaUnificado.on('click', (ev) => {
+        if (casoReubicandoPin && puedeReubicarPinesMapa() && ev && ev.latlng) {
+          const mk = (typeof v29ObtenerMarcadorPorCaso === 'function') ? v29ObtenerMarcadorPorCaso(casoReubicandoPin) : null;
+          const origLL = mk ? mk.getLatLng() : null;
+          if (mk) mk.setLatLng(ev.latlng);
+          solicitarConfirmacionReubicacion(casoReubicandoPin, ev.latlng.lat, ev.latlng.lng, mk, origLL);
+        }
+      });
       mapaUnificado.on('popupopen', () => { popupMapaAbierto = true; });
       mapaUnificado.on('popupclose', () => { popupMapaAbierto = false; });
       const _elMapa = document.getElementById('mapaUnificado');
@@ -10356,8 +11330,9 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         badge.textContent = mostrarMapa2Oportunidades ? '🟡 Mostrando Cercanas en Mapa' : 'Solo Ruta Agendada';
         badge.style.background = mostrarMapa2Oportunidades ? '#fef3c7' : '#fff';
       }
-      if (mostrarMapa2Oportunidades && !mapaVisible) {
-        toggleVisibilidadMapa();
+      if (mostrarMapa2Oportunidades) {
+        mapaYaCentradoInicial = false;
+        if (!mapaVisible) toggleVisibilidadMapa();
       }
       renderAll();
     }
@@ -10483,33 +11458,42 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         .trim();
     }
 
+    // v1.29.3: Muestra SIEMPRE TODOS los casos "Por Agendar" del gestor seleccionado
+    // (sin excluir por fecha Hoy/Mañana/Todos ni por cercanía a la ruta activa),
+    // priorizando: 1) Mismo Barrio de ruta -> 2) Misma Vía/Dirección -> 3) Misma Comuna -> 4) Resto del gestor,
+    // y dentro de cada grupo por Barrio -> Dirección -> Comuna -> Fecha por vencerse.
     function obtenerOportunidadesCercanasGestor(gestorNombre, paradasAgendadasHoy) {
-      const gKey = String(gestorNombre || '').toUpperCase().trim();
+      const gRaw = String(gestorNombre || '').toUpperCase().trim();
+      const gKey = (gRaw === 'TODOS' || gRaw === 'GESTOR PRUEBA') ? gRaw : (normalizarGestorCanonico(gRaw) || gRaw);
       if (!gKey) return [];
 
-      const pendientesGestor = casos.filter(c =>
-        !esCasoDePrueba(c) &&
-        (gKey === 'TODOS' || String(c['Funcionario Asignado'] || '').toUpperCase().trim() === gKey) &&
-        ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion'])
-      );
+      const pendientesGestor = casos.filter(c => {
+        if (gKey === 'GESTOR PRUEBA') {
+          if (!esCasoDePrueba(c)) return false;
+        } else {
+          if (esCasoDePrueba(c)) return false;
+          if (gKey !== 'TODOS' && normalizarGestorCanonico(c['Funcionario Asignado']) !== gKey) return false;
+        }
+        const estNorm = normalizarEstadoGestion(c['Estado Gestion']);
+        return ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(estNorm);
+      });
       if (!pendientesGestor.length) return [];
 
-      // Conteo de Edificios / Conjuntos Multicontrato en la misma dirección base
       const conteoPorEdificio = {};
       pendientesGestor.forEach(c => {
-        const kEd = `${String(c['Barrio'] || '').toUpperCase().trim()}|${normalizarClaveEdificio(c['Dirección'])}`;
+        const kEd = `${normalizarBarrioCali(c['Barrio'])}|${normalizarClaveEdificio(c['Dirección'])}`;
         if (kEd.length > 4) conteoPorEdificio[kEd] = (conteoPorEdificio[kEd] || 0) + 1;
       });
 
-      const barriosRuta = new Set(paradasAgendadasHoy.map(p => String(p['Barrio'] || '').toUpperCase().trim()).filter(Boolean));
-      const comunasRuta = new Set(paradasAgendadasHoy.map(p => String(p['Comuna'] || '').trim()).filter(Boolean));
-      const viasRuta = paradasAgendadasHoy.map(p => parsearDireccionNumerica(p['Dirección']));
+      const paradasArr = Array.isArray(paradasAgendadasHoy) ? paradasAgendadasHoy : [];
+      const barriosRuta = new Set(paradasArr.map(p => normalizarBarrioCali(p['Barrio'])).filter(Boolean));
+      const comunasRuta = new Set(paradasArr.map(p => normalizarComunaCali(p['Comuna'], p['Barrio'])).filter(Boolean));
+      const viasRuta = paradasArr.map(p => parsearDireccionNumerica(p['Dirección']));
 
-      const puntosRef = paradasAgendadasHoy.map(p => obtenerCoordsBaseRapido(p));
+      const puntosRef = paradasArr.map(p => obtenerCoordsBaseRapido(p));
       if (miGpsLocal && miGpsLocal.lat && miGpsLocal.lng) {
         puntosRef.push([miGpsLocal.lat, miGpsLocal.lng]);
       }
-      // Incluir también la ubicación GPS reportada en la nube del gestor seleccionado (útil para Oficina, Supervisor y Auditoría)
       if (gKey === 'TODOS') {
         Object.values(gpsGestores).forEach(g => {
           if (g && g.lat && g.lng) puntosRef.push([Number(g.lat), Number(g.lng)]);
@@ -10518,14 +11502,13 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         puntosRef.push([Number(gpsGestores[gKey].lat), Number(gpsGestores[gKey].lng)]);
       }
 
-      const sinReferenciaActiva = puntosRef.length === 0;
-      const huecoInfo = calcularHuecoLibreActual(paradasAgendadasHoy);
+      const huecoInfo = calcularHuecoLibreActual(paradasArr);
       const resultados = [];
 
       pendientesGestor.forEach(cand => {
         const cCoords = obtenerCoordsBaseRapido(cand);
-        const cBarrio = String(cand['Barrio'] || '').toUpperCase().trim();
-        const cComuna = String(cand['Comuna'] || '').trim();
+        const cBarrioNorm = normalizarBarrioCali(cand['Barrio']);
+        const cComunaNorm = normalizarComunaCali(cand['Comuna'], cBarrioNorm);
         const cVia = parsearDireccionNumerica(cand['Dirección']);
 
         let minDistM = Infinity;
@@ -10540,64 +11523,62 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
         }
 
         const mismaVia = viasRuta.some(v => v.tipo !== 'ZZ' && v.tipo === cVia.tipo && Math.abs(v.num1 - cVia.num1) <= 2);
-        const mismoBarrio = cBarrio && barriosRuta.has(cBarrio);
-        const mismaComuna = cComuna && comunasRuta.has(cComuna);
+        const mismoBarrio = Boolean(cBarrioNorm && barriosRuta.has(cBarrioNorm));
+        const mismaComuna = Boolean(cComunaNorm && comunasRuta.has(cComunaNorm));
 
-        let nivel = 0;
+        let nivel = 4;
         let etiquetaNivel = '';
-        let claseNivel = '';
+        let claseNivel = 'niv-comuna';
 
-        if (mismaVia || (minDistM !== Infinity && minDistM <= 650)) {
+        if (mismoBarrio) {
           nivel = 1;
-          const distStr = minDistM !== Infinity ? `${minDistM} m` : 'misma vía';
+          const distStr = minDistM !== Infinity ? ` • ~${Math.round(minDistM)} m` : '';
+          etiquetaNivel = `🏘️ Mismo Barrio (${cand['Barrio'] || cBarrioNorm}${distStr})`;
+          claseNivel = 'niv-barrio';
+        } else if (mismaVia || (minDistM !== Infinity && minDistM <= 650)) {
+          nivel = 2;
+          const distStr = minDistM !== Infinity ? `${Math.round(minDistM)} m` : 'misma vía';
           etiquetaNivel = `📍 Cerca por Dirección (${distStr})`;
           claseNivel = 'niv-dir';
-        } else if (mismoBarrio) {
-          nivel = 2;
-          const distStr = minDistM !== Infinity ? ` • ~${minDistM} m` : '';
-          etiquetaNivel = `🏘️ Mismo Barrio (${cand['Barrio']}${distStr})`;
-          claseNivel = 'niv-barrio';
         } else if (mismaComuna) {
           nivel = 3;
           const distStr = minDistM !== Infinity ? ` • ~${(minDistM / 1000).toFixed(1)} km` : '';
-          etiquetaNivel = `🗺️ Misma Comuna ${cComuna}${distStr}`;
+          etiquetaNivel = `🗺️ Misma Comuna ${cComunaNorm}${distStr}`;
           claseNivel = 'niv-comuna';
-        } else if (sinReferenciaActiva) {
-          // Si aún no hay citas agendadas hoy ni GPS activo, mostrar todos los pendientes por agendar del gestor para planificar en el mapa
+        } else {
+          // SIEMPRE incluir todos los demás "Por Agendar" del gestor (nunca descartarlos con nivel = 0)
           nivel = 4;
-          etiquetaNivel = `📌 Por Agendar • ${cand['Barrio'] || 'Comuna ' + cComuna}`;
+          const distStr = minDistM !== Infinity ? ` • ~${(minDistM / 1000).toFixed(1)} km` : '';
+          etiquetaNivel = `📌 Por Agendar • ${cand['Barrio'] || ('Comuna ' + cComunaNorm)}${distStr}`;
           claseNivel = 'niv-comuna';
         }
 
-        if (nivel > 0) {
-          const dRad = calcularDiasDesdeRadicado(cand);
-          const dAns = calcularDiasANS(cand);
-          const esCriticoAns = (dRad !== null && dRad >= 5) || dAns <= 1;
-          const durMin = calcularDuracionPorContratos(extraerCantidadContratos(cand)).minutos;
-          const cabeEnHueco = huecoInfo.minutosDisponibles >= durMin;
-          const kEd = `${cBarrio}|${normalizarClaveEdificio(cand['Dirección'])}`;
-          const casosMismoEdificio = conteoPorEdificio[kEd] || 1;
+        const dRad = calcularDiasDesdeRadicado(cand);
+        const dAns = calcularDiasANS(cand);
+        const esCriticoAns = (dRad !== null && dRad >= 5) || dAns <= 1;
+        const durMin = calcularDuracionPorContratos(extraerCantidadContratos(cand)).minutos;
+        const cabeEnHueco = huecoInfo.minutosDisponibles >= durMin;
+        const kEd = `${cBarrioNorm}|${normalizarClaveEdificio(cand['Dirección'])}`;
+        const casosMismoEdificio = conteoPorEdificio[kEd] || 1;
 
-          resultados.push({
-            casoObj: cand,
-            nivel,
-            etiquetaNivel,
-            claseNivel,
-            distanciaM: minDistM === Infinity ? 9999 : minDistM,
-            distDesdeMiGpsM,
-            esCriticoAns,
-            durMin,
-            cabeEnHueco,
-            casosMismoEdificio
-          });
-        }
+        resultados.push({
+          casoObj: cand,
+          nivel,
+          etiquetaNivel,
+          claseNivel,
+          distanciaM: minDistM === Infinity ? 99999 : Math.round(minDistM),
+          distDesdeMiGpsM,
+          esCriticoAns,
+          durMin,
+          cabeEnHueco,
+          casosMismoEdificio
+        });
       });
 
-      // Ordenar: 1) Jerarquía Dirección -> Barrio -> Comuna -> Zona general, 2) Críticos ANS, 3) Menor distancia
+      // Prioridad exacta: nivel de coincidencia con ruta -> Barrio -> Dirección -> Comuna -> Fecha por vencerse
       resultados.sort((a, b) => {
         if (a.nivel !== b.nivel) return a.nivel - b.nivel;
-        if (a.esCriticoAns !== b.esCriticoAns) return a.esCriticoAns ? -1 : 1;
-        return a.distanciaM - b.distanciaM;
+        return claveRutaPreAgendamiento(a.casoObj).localeCompare(claveRutaPreAgendamiento(b.casoObj));
       });
       return resultados;
     }
@@ -10777,27 +11758,22 @@ Nota rápida (opcional):`,
       setSync(res.offline ? 'warn' : 'ok', `🚪 "${motivo}" guardado en Caso #${c['Caso']} (${selloGeo}) ✔`);
     }
 
-    function toggleMapaCalor() {
-      mostrarHeatmap = !mostrarHeatmap;
-      const btn = document.getElementById('btnToggleHeatmap');
-      if (btn) {
-        btn.style.background = mostrarHeatmap ? 'linear-gradient(135deg, #ea580c, #dc2626)' : '#fff';
-        btn.style.color = mostrarHeatmap ? '#fff' : '#c2410c';
-        btn.textContent = mostrarHeatmap ? '🔥 Calor: ON' : '🔥 Mapa de Calor';
-      }
-      renderAll();
-    }
-
     async function geocodificarDireccion(c) {
+      const coordsManual = extraerCoordsManualesObs(c && c['Observacion']);
+      if (coordsManual) {
+        coordsCasosMapa[c['Caso']] = coordsManual;
+        return coordsManual;
+      }
       const infoBd = obtenerInfoPredioDesdeBdClientes(c);
-      if (infoBd && infoBd.coords) {
+      const barrioNorm = normalizarBarrioCali(c['Barrio'] || (infoBd && infoBd.barrio) || '');
+      const comunaNorm = normalizarComunaCali(c['Comuna'], barrioNorm);
+      if (infoBd && infoBd.coords && (infoBd.origenCruce === 'CONTRATO' || esCoordCoherenteConZona(infoBd.coords, barrioNorm, comunaNorm))) {
         coordsCasosMapa[c['Caso']] = infoBd.coords;
         return infoBd.coords;
       }
       const dirUsar = (infoBd && infoBd.dirEstandarizada) ? infoBd.dirEstandarizada : c['Dirección'];
-      const barrioKey = String((infoBd && infoBd.barrio) ? infoBd.barrio : (c['Barrio'] || '')).toUpperCase().trim();
-      const clave = `${dirUsar}|${barrioKey}|Cali`;
-      if (cacheGeo[clave]) {
+      const clave = `${normalizarDireccionBasePredio(dirUsar)}|${barrioNorm}|Cali`;
+      if (cacheGeo[clave] && esCoordCoherenteConZona(cacheGeo[clave], barrioNorm, comunaNorm)) {
         coordsCasosMapa[c['Caso']] = cacheGeo[clave];
         return cacheGeo[clave];
       }
@@ -10810,7 +11786,7 @@ Nota rápida (opcional):`,
 
       const dirLimpia = normalizarDirParaMapa(dirUsar);
       try {
-        const q = encodeURIComponent(`${dirLimpia}, ${barrioKey}, Cali, Colombia`);
+        const q = encodeURIComponent(`${dirLimpia}, ${barrioNorm}, Cali, Colombia`);
         const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox=-76.535,3.465,-76.455,3.380&q=${q}`;
         const ctrlGeo = new AbortController();
         const tGeo = setTimeout(() => ctrlGeo.abort(), 1500);
@@ -10818,10 +11794,8 @@ Nota rápida (opcional):`,
         clearTimeout(tGeo);
         const data = await res.json();
         if (data && data[0]) {
-          const lat = parseFloat(data[0].lat);
-          const lon = parseFloat(data[0].lon);
-          if (lat >= 3.38 && lat <= 3.47 && lon >= -76.535 && lon <= -76.45) {
-            const coords = [lat, lon];
+          const coords = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+          if (esCoordCoherenteConZona(coords, barrioNorm, comunaNorm)) {
             cacheGeo[clave] = coords;
             coordsCasosMapa[c['Caso']] = coords;
             localStorage.setItem('geo_cali_v3', JSON.stringify(cacheGeo));
@@ -11038,7 +12012,9 @@ Nota rápida (opcional):`,
     const marcadoresPersistentes = {};
     const marcadoresOporPersistentes = {};
 
-    function upsertMarcadorPersistente(diccionario, capaDestino, keyId, coords, iconObj, popupHtml, zOffset = 0) {
+    function upsertMarcadorPersistente(diccionario, capaDestino, keyId, coords, iconObj, popupHtml, zOffset = 0, draggable = false) {
+      const esCasoMovible = /^(ACT|EJEC|DES|OPOR)_/.test(String(keyId));
+      const puedeDrag = Boolean(draggable && esCasoMovible && puedeReubicarPinesMapa());
       const prev = diccionario[keyId];
       if (prev) {
         const curLL = prev.marker.getLatLng();
@@ -11053,9 +12029,26 @@ Nota rápida (opcional):`,
           prev.marker.setPopupContent(popupHtml);
           prev.popupHtml = popupHtml;
         }
+        if (prev.marker.dragging) {
+          if (puedeDrag) prev.marker.dragging.enable();
+          else prev.marker.dragging.disable();
+        }
         return prev.marker;
       }
-      const mk = zOffset ? L.marker(coords, { icon: iconObj, zIndexOffset: zOffset }) : L.marker(coords, { icon: iconObj });
+      const opts = { icon: iconObj, draggable: puedeDrag, autoPan: puedeDrag };
+      if (zOffset) opts.zIndexOffset = zOffset;
+      const mk = L.marker(coords, opts);
+      if (esCasoMovible) {
+        mk.on('dragstart', function () {
+          mk._origDragLL = mk.getLatLng();
+        });
+        mk.on('dragend', function () {
+          if (!puedeReubicarPinesMapa()) return;
+          const cId = String(keyId).replace(/^(ACT|EJEC|DES|OPOR)_/, '');
+          const pos = mk.getLatLng();
+          solicitarConfirmacionReubicacion(cId, pos.lat, pos.lng, mk, mk._origDragLL);
+        });
+      }
       mk.bindPopup(popupHtml).addTo(capaDestino);
       diccionario[keyId] = { marker: mk, iconHtml: iconObj.options.html, popupHtml };
       return mk;
@@ -11149,6 +12142,8 @@ Nota rápida (opcional):`,
               <button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" style="background:#0f172a; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">✏️ Modificar</button>
               <button onclick="abrirDrawer('${casoSafe}', true)" style="background:#f59e0b; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🔄 Reagendar</button>
               <button onclick="marcarEjecutadaRapido('${casoSafe}')" style="background:#10b981; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">✅ Ejecutada</button>
+              ${puedeReubicarPinesMapa() ? `<button onclick="iniciarReubicacionPinMapa('${casoSafe}')" style="background:#0f766e; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">📌 Reubicar</button>` : ''}
+              ${puedeReubicarPinesMapa() && extraerCoordsManualesObs(p['Observacion']) ? `<button onclick="restaurarCoordAutoCaso('${casoSafe}')" style="background:#64748b; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">↩️ Auto</button>` : ''}
             </div>
           </div>
         `;
@@ -11212,7 +12207,8 @@ Nota rápida (opcional):`,
             ${contratosHtmlPopEjec}
               <span style="font-size:11px; color:#475569;">📅 Fecha: ${sanitizarTexto(p['Fecha Cita'])} ${horaEjec ? '• ⏱️ Cierre real: <strong>' + horaEjec + '</strong>' : ''}</span>
               <div style="margin-top:7px; display:flex; gap:5px; flex-wrap:wrap;">
-                <button onclick="verCasoDesdeMapa('${casoEjecSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; width:100%;">🔎 Ver Caso Completo</button>
+                <button onclick="verCasoDesdeMapa('${casoEjecSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; flex:1;">🔎 Ver Caso</button>
+                ${puedeReubicarPinesMapa() ? `<button onclick="iniciarReubicacionPinMapa('${casoEjecSafe}')" style="background:#0f766e; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📌 Reubicar</button>` : ''}
               </div>
             </div>
           `;
@@ -11384,7 +12380,7 @@ Nota rápida (opcional):`,
               <div style="margin-top:7px; display:flex; gap:4px; flex-wrap:wrap;">
                 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p['Dirección'] + ', ' + p['Barrio'] + ', Cali, Colombia')}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 7px; border-radius:6px; text-decoration:none; font-size:10.5px; font-weight:700;">🗺️ Ir</a>
                 ${puedeAgendarPQR(sesionActual)
-                  ? `<button onclick="abrirDrawer('${casoSafe}', false)" style="background:#0284c7; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📅 Agendar desde Oficina</button>`
+                  ? `<button onclick="abrirDrawer('${casoSafe}', false)" style="background:#0284c7; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📅 Agendar</button>${puedeReubicarPinesMapa() ? `<button onclick="iniciarReubicacionPinMapa('${casoSafe}')" style="background:#0f766e; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📌 Reubicar</button>` : ''}${puedeReubicarPinesMapa() && extraerCoordsManualesObs(p['Observacion']) ? `<button onclick="restaurarCoordAutoCaso('${casoSafe}')" style="background:#64748b; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">↩️ Auto</button>` : ''}`
                   : (sesionActual && sesionActual.rol === 'AUDITORIA'
                       ? `<button onclick="verCasoDesdeMapa('${casoSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">👁️ Ver Caso</button>`
                       : `<button onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" style="background:#059669; color:#fff; border:none; padding:4px 7px; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">⚡ Ejecutar Ya</button>
@@ -11399,82 +12395,12 @@ Nota rápida (opcional):`,
         }
       }
 
-      if (capaHeatmap) {
-        capaHeatmap.clearLayers();
-        if (mostrarHeatmap) {
-          const gSel = document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'TODOS';
-          const pendientesCalor = casos.filter(c => {
-            if (esCasoDePrueba(c)) return false;
-            if (['Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion'])) return false;
-            if (gSel !== 'TODOS' && gSel !== 'GESTOR PRUEBA' && String(c['Funcionario Asignado'] || '').toUpperCase().trim() !== gSel) return false;
-            return true;
-          });
-
-          // Agrupar por celda espacial (~400m) para calcular intensidad térmica y saturación
-          const clusters = {};
-          pendientesCalor.forEach(c => {
-            const pt = obtenerCoordsBaseRapido(c);
-            const key = `${Math.round(pt[0] * 250)}_${Math.round(pt[1] * 250)}`;
-            if (!clusters[key]) {
-              clusters[key] = { latSum: 0, lngSum: 0, total: 0, criticos: 0, barrio: c['Barrio'] || '', comuna: c['Comuna'] || '' };
-            }
-            const dRad = calcularDiasDesdeRadicado(c);
-            const esCrit = (dRad !== null && dRad >= 5) || calcularDiasANS(c) <= 1;
-            clusters[key].latSum += pt[0];
-            clusters[key].lngSum += pt[1];
-            clusters[key].total += 1;
-            if (esCrit) clusters[key].criticos += 1;
-          });
-
-          Object.values(clusters).forEach(cl => {
-            const cLat = cl.latSum / cl.total;
-            const cLng = cl.lngSum / cl.total;
-            puntosTotales.push([cLat, cLng]);
-
-            const peso = cl.total + (cl.criticos * 2);
-            const esMuyCritico = cl.criticos >= 1 || cl.total >= 4;
-            const esMedio = !esMuyCritico && cl.total >= 2;
-
-            const colorHalo = esMuyCritico ? '#dc2626' : (esMedio ? '#f97316' : '#eab308');
-            const radioM = Math.min(580, 210 + peso * 45);
-
-            // Halo térmico exterior difuminado
-            L.circle([cLat, cLng], {
-              radius: radioM,
-              color: colorHalo,
-              weight: 1,
-              opacity: 0.35,
-              fillColor: colorHalo,
-              fillOpacity: esMuyCritico ? 0.28 : 0.20
-            }).addTo(capaHeatmap);
-
-            // Núcleo térmico central
-            L.circle([cLat, cLng], {
-              radius: Math.round(radioM * 0.48),
-              color: colorHalo,
-              weight: 1.5,
-              opacity: 0.6,
-              fillColor: colorHalo,
-              fillOpacity: esMuyCritico ? 0.45 : 0.32
-            }).bindPopup(`
-              <div style="font-family:Inter,sans-serif; min-width:190px;">
-                <span style="background:${colorHalo}; color:#fff; padding:2px 8px; border-radius:99px; font-size:10.5px; font-weight:800;">🔥 ZONA TÉRMICA • COMUNA ${sanitizarTexto(cl.comuna)}</span><br/>
-                <strong style="display:inline-block; margin-top:4px;">${sanitizarTexto(cl.barrio)}</strong><br/>
-                <span style="font-size:12px;">📌 Pendientes en sector: <strong>${cl.total}</strong></span><br/>
-                <span style="font-size:12px; color:#b91c1c;">🚨 Próximos a vencer (días 5-6): <strong>${cl.criticos}</strong></span><br/>
-                <span style="font-size:11px; color:#475569;">${esMuyCritico ? '💡 Sugerencia: Enviar gestor de apoyo a este sector.' : '✅ Carga manejable en zona.'}</span>
-              </div>
-            `).addTo(capaHeatmap);
-          });
-        }
-      }
-
       if (miGen !== mapaRenderGenId || popupMapaAbierto) return;
 
       const keysActivos = new Set();
       itemsPrincipales.forEach(it => {
         keysActivos.add(it.keyId);
-        const _mk = upsertMarcadorPersistente(marcadoresPersistentes, capaMarcadores, it.keyId, it.coords, it.icon, it.popupHtml, it.zOffset);
+        const _mk = upsertMarcadorPersistente(marcadoresPersistentes, capaMarcadores, it.keyId, it.coords, it.icon, it.popupHtml, it.zOffset, puedeReubicarPinesMapa());
         if (_mk && !_mk._v29HoverBound && (it.keyId.startsWith('ACT_') || it.keyId.startsWith('EJEC_'))) {
           _mk._v29HoverBound = true;
           const _cId = it.keyId.replace(/^(ACT|EJEC)_/, '');
@@ -11493,7 +12419,7 @@ Nota rápida (opcional):`,
         const keysOporActivos = new Set();
         itemsOportunidades.forEach(it => {
           keysOporActivos.add(it.keyId);
-          const _mkOp = upsertMarcadorPersistente(marcadoresOporPersistentes, capaMapa2Oportunidades, it.keyId, it.coords, it.icon, it.popupHtml, it.zOffset);
+          const _mkOp = upsertMarcadorPersistente(marcadoresOporPersistentes, capaMapa2Oportunidades, it.keyId, it.coords, it.icon, it.popupHtml, it.zOffset, puedeReubicarPinesMapa());
           if (_mkOp && !_mkOp._v29HoverBound && it.keyId.startsWith('OPOR_')) {
             _mkOp._v29HoverBound = true;
             const _cIdOp = it.keyId.replace(/^OPOR_/, '');
@@ -11532,11 +12458,12 @@ Nota rápida (opcional):`,
         for (const item of listaItems) {
           if (genOrigen !== mapaRenderGenId || procesados >= 4) break;
           const c = item.casoObj;
+          if (extraerCoordsManualesObs(c && c['Observacion'])) continue;
           const infoBd = obtenerInfoPredioDesdeBdClientes(c);
           if (infoBd && infoBd.coords) continue;
           const dirUsar = (infoBd && infoBd.dirEstandarizada) ? infoBd.dirEstandarizada : c['Dirección'];
-          const barrioKey = String((infoBd && infoBd.barrio) ? infoBd.barrio : (c['Barrio'] || '')).toUpperCase().trim();
-          const clave = `${dirUsar}|${barrioKey}|Cali`;
+          const barrioNorm = normalizarBarrioCali(c['Barrio'] || (infoBd && infoBd.barrio) || '');
+          const clave = `${normalizarDireccionBasePredio(dirUsar)}|${barrioNorm}|Cali`;
           if (cacheGeo[clave]) continue;
 
           procesados++;
@@ -11779,145 +12706,105 @@ Nota rápida (opcional):`,
     }
 
     function parsearDireccionNumerica(dirRaw) {
-      const dir = String(dirRaw || '').toUpperCase().replace(/#/g, ' ').trim();
-      const m = dir.match(/^(CL|CLL|CALLE|CR|KR|CARRERA|DG|DIAG|TV|TR)\s*(\d+)\s*[A-Z]*\s*(\d*)\s*-?\s*(\d*)/);
-      const tipo = m ? m[1].slice(0, 2) : 'ZZ';
-      const num1 = m ? parseInt(m[2], 10) : 9999;
-      const num2 = (m && m[3]) ? parseInt(m[3], 10) : 9999;
-      const num3 = (m && m[4]) ? parseInt(m[4], 10) : 9999;
-      return { tipo, num1, num2, num3, dir };
+      const s = String(dirRaw || '')
+        .toUpperCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[#°º\-]/g, ' ')
+        .replace(/\bCARRERA\b|\bKRA\b|\bKR\b/g, 'CR')
+        .replace(/\bCALLE\b|\bCLL\b/g, 'CL')
+        .replace(/\bAVENIDA\b|\bAV\b/g, 'AV')
+        .replace(/\bDIAGONAL\b|\bDIAG\b/g, 'DG')
+        .replace(/\bTRANSVERSAL\b|\bTRANSV\b|\bTR\b/g, 'TV')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const m = s.match(/^(CL|CR|DG|TV|AV)\s*(\d{1,3})\s*([A-Z]\d?)?\s*(BIS)?(?:\s+(?:CL|CR|DG|TV|AV))?\s*(\d{1,3})?\s*([A-Z]\d?)?\s*(BIS)?\s*(\d{1,3})?/);
+      if (!m) return { tipo: 'ZZ', num1: 9999, suf1: '', num2: 9999, suf2: '', num3: 9999, dir: s };
+      return {
+        tipo: normalizarTipoViaCali(m[1]),
+        num1: parseInt(m[2], 10),
+        suf1: `${m[3] || ''}${m[4] || ''}`,
+        num2: m[5] ? parseInt(m[5], 10) : 9999,
+        suf2: `${m[6] || ''}${m[7] || ''}`,
+        num3: m[8] ? parseInt(m[8], 10) : 9999,
+        dir: s
+      };
+    }
+
+    function obtenerPesoVencimientoRadicado(c) {
+      const fLim = String(c['FECHA LIMITE RADICADO'] || '').split('T')[0].trim();
+      const fRad = String(c['Fecha Radicado'] || '').split('T')[0].trim();
+      const diasAns = calcularDiasANS(c);
+      const diasRad = calcularDiasDesdeRadicado(c);
+      return {
+        diasAns: (diasAns === null || isNaN(diasAns)) ? 999 : diasAns,
+        fLim: (fLim && fLim.length >= 10) ? fLim.slice(0, 10) : '9999-99-99',
+        fRad: (fRad && fRad.length >= 10) ? fRad.slice(0, 10) : '9999-99-99',
+        diasRadInv: diasRad !== null ? (1000 - diasRad) : 1000
+      };
     }
 
     function claveRutaPreAgendamiento(c) {
-      const bar = String(c['Barrio'] || 'ZZZ').toUpperCase().trim();
+      const bar = normalizarBarrioCali(c['Barrio']) || 'ZZZ';
       const p = parsearDireccionNumerica(c['Dirección']);
-      const fechaRad = String(c['Fecha Radicado'] || '9999-99-99').split('T')[0].slice(0, 10) || '9999-99-99';
-      return `${bar}|${p.tipo}|${String(p.num1).padStart(4, '0')}|${String(p.num2).padStart(4, '0')}|${String(p.num3).padStart(4, '0')}|${fechaRad}`;
+      const com = (normalizarComunaCali(c['Comuna'], bar) || '99').padStart(2, '0');
+      const v = obtenerPesoVencimientoRadicado(c);
+      return [
+        bar,
+        p.tipo,
+        String(p.num1).padStart(4, '0'),
+        String(p.suf1 || '').padEnd(4, ' '),
+        String(p.num2).padStart(4, '0'),
+        String(p.suf2 || '').padEnd(4, ' '),
+        String(p.num3).padStart(4, '0'),
+        com,
+        v.fLim,
+        v.fRad
+      ].join('|');
     }
 
-    // Ordenamiento inteligente de recorrido continuo:
-    // 1. Agrupa TODOS los casos del mismo barrio juntos (priorizando primero el barrio donde ya haya citas agendadas para la fecha activa o el más cercano al punto de partida).
-    // 2. Dentro de cada barrio y al saltar entre barrios vecinos, encadena por menor distancia geográfica real (vecino más cercano) + dirección y desempata por Fecha de Radicado más antigua.
+    // Prioridad exacta solicitada v1.29.3:
+    // 1) Barrio -> 2) Dirección -> 3) Comuna -> 4) Fecha de radicado por vencerse
     function ordenarPorRecorridoBarrioDistanciaYRadicado(listaCasos) {
       if (!Array.isArray(listaCasos) || listaCasos.length <= 1) return [...listaCasos];
 
-      // Detectar barrio ancla si ya hay citas agendadas para la fecha de ruta seleccionada
-      const fRuta = document.getElementById('fechaRuta') ? document.getElementById('fechaRuta').value : '';
-      const citasAncla = casos.filter(x => x['Estado Gestion'] === 'Agendado' && (!fRuta || x['Fecha Cita'] === fRuta));
-      const barriosConCita = new Set(citasAncla.map(x => String(x['Barrio'] || '').toUpperCase().trim()).filter(Boolean));
-
-      // Agrupar casos por barrio
-      const gruposPorBarrio = {};
+      const grupos = {};
       listaCasos.forEach(c => {
-        const bar = String(c['Barrio'] || 'SIN BARRIO').toUpperCase().trim();
-        if (!gruposPorBarrio[bar]) gruposPorBarrio[bar] = [];
-        gruposPorBarrio[bar].push(c);
+        const bar = normalizarBarrioCali(c['Barrio']) || 'SIN BARRIO';
+        if (!grupos[bar]) grupos[bar] = [];
+        grupos[bar].push(c);
       });
 
-      // Ordenar internamente cada barrio por recorrido continuo de distancia + dirección + fecha radicado
-      function ordenarInternoBarrio(items, puntoEntradaCoords) {
-        if (items.length <= 1) return items;
-        const pendientes = [...items];
-        // Elegir punto de inicio dentro del barrio: el más cercano al punto de entrada (si existe) o el de menor nomenclatura/radicado más antiguo
-        pendientes.sort((a, b) => claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b)));
-
-        let actualIdx = 0;
-        if (puntoEntradaCoords) {
-          let minD = Infinity;
-          pendientes.forEach((it, idx) => {
-            const cIt = obtenerCoordsBaseRapido(it);
-            const d = calcularDistanciaMetros(puntoEntradaCoords[0], puntoEntradaCoords[1], cIt[0], cIt[1]);
-            if (d < minD) { minD = d; actualIdx = idx; }
-          });
-        }
-
-        const rutaBarrio = [pendientes.splice(actualIdx, 1)[0]];
-        while (pendientes.length > 0) {
-          const ultimo = rutaBarrio[rutaBarrio.length - 1];
-          const cUlt = obtenerCoordsBaseRapido(ultimo);
-          const pUlt = parsearDireccionNumerica(ultimo['Dirección']);
-
-          let mejorIdx = 0;
-          let mejorScore = Infinity;
-
-          pendientes.forEach((cand, idx) => {
-            const cCand = obtenerCoordsBaseRapido(cand);
-            const distM = calcularDistanciaMetros(cUlt[0], cUlt[1], cCand[0], cCand[1]);
-            const pCand = parsearDireccionNumerica(cand['Dirección']);
-            // Bonus si es la misma calle o carrera para mantener recorrido lineal por cuadras
-            const bonusMismaVia = (pUlt.tipo === pCand.tipo && pUlt.num1 === pCand.num1) ? -250 : 0;
-            // Desempate por fecha de radicado más antigua (segundos convertidos a metros equivalentes mínimos)
-            const fRad = String(cand['Fecha Radicado'] || '9999-99-99').slice(0, 10);
-            const fUlt = String(ultimo['Fecha Radicado'] || '9999-99-99').slice(0, 10);
-            const bonusAntiguedad = fRad < fUlt ? -35 : 0;
-
-            const score = distM + bonusMismaVia + bonusAntiguedad;
-            if (score < mejorScore) {
-              mejorScore = score;
-              mejorIdx = idx;
-            }
-          });
-
-          rutaBarrio.push(pendientes.splice(mejorIdx, 1)[0]);
-        }
-        return rutaBarrio;
-      }
-
-      // Calcular centroide de cada barrio para encadenar barrios vecinos cuando se agota un barrio
-      const nombresBarrios = Object.keys(gruposPorBarrio);
-      const centroidesBarrio = {};
-      nombresBarrios.forEach(bar => {
-        const pts = gruposPorBarrio[bar].map(obtenerCoordsBaseRapido);
-        const lat = pts.reduce((s, p) => s + p[0], 0) / pts.length;
-        const lng = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-        centroidesBarrio[bar] = [lat, lng];
-      });
-
-      // Seleccionar barrio inicial: si hay cita agendada hoy, empezar por ese barrio; si no, por el barrio con caso más antiguo/alfabético
-      nombresBarrios.sort((a, b) => {
-        const aTiene = barriosConCita.has(a) ? 0 : 1;
-        const bTiene = barriosConCita.has(b) ? 0 : 1;
-        if (aTiene !== bTiene) return aTiene - bTiene;
-        return a.localeCompare(b);
-      });
-
-      const barriosPendientes = [...nombresBarrios];
+      const barriosOrdenados = Object.keys(grupos).sort((a, b) => a.localeCompare(b, 'es'));
       const resultadoFinal = [];
-      let ultimoPuntoGlobal = citasAncla.length ? obtenerCoordsBaseRapido(citasAncla[citasAncla.length - 1]) : null;
+      barriosOrdenados.forEach(bar => {
+        const items = [...grupos[bar]];
+        items.sort((a, b) => {
+          const pA = parsearDireccionNumerica(a['Dirección']);
+          const pB = parsearDireccionNumerica(b['Dirección']);
+          if (pA.tipo !== pB.tipo) return pA.tipo.localeCompare(pB.tipo);
+          if (pA.num1 !== pB.num1) return pA.num1 - pB.num1;
+          if (pA.suf1 !== pB.suf1) return pA.suf1.localeCompare(pB.suf1);
+          if (pA.num2 !== pB.num2) return pA.num2 - pB.num2;
+          if (pA.suf2 !== pB.suf2) return pA.suf2.localeCompare(pB.suf2);
+          if (pA.num3 !== pB.num3) return pA.num3 - pB.num3;
+          const cA = (normalizarComunaCali(a['Comuna'], bar) || '99').padStart(2, '0');
+          const cB = (normalizarComunaCali(b['Comuna'], bar) || '99').padStart(2, '0');
+          if (cA !== cB) return cA.localeCompare(cB);
+          const vA = obtenerPesoVencimientoRadicado(a);
+          const vB = obtenerPesoVencimientoRadicado(b);
+          if (vA.fLim !== vB.fLim) return vA.fLim.localeCompare(vB.fLim);
+          if (vA.diasRadInv !== vB.diasRadInv) return vA.diasRadInv - vB.diasRadInv;
+          return vA.fRad.localeCompare(vB.fRad);
+        });
+        resultadoFinal.push(...items);
+      });
 
-      while (barriosPendientes.length > 0) {
-        let idxBarrioElegido = 0;
-        if (ultimoPuntoGlobal) {
-          let minDistBarrio = Infinity;
-          barriosPendientes.forEach((bar, idx) => {
-            const cen = centroidesBarrio[bar];
-            const d = calcularDistanciaMetros(ultimoPuntoGlobal[0], ultimoPuntoGlobal[1], cen[0], cen[1]);
-            // Mantener prioridad si el barrio ya tiene citas agendadas hoy
-            const ajuste = barriosConCita.has(bar) ? -1500 : 0;
-            if (d + ajuste < minDistBarrio) {
-              minDistBarrio = d + ajuste;
-              idxBarrioElegido = idx;
-            }
-          });
-        }
-
-        const barrioActual = barriosPendientes.splice(idxBarrioElegido, 1)[0];
-        const casosOrdenadosBarrio = ordenarInternoBarrio(gruposPorBarrio[barrioActual], ultimoPuntoGlobal);
-        resultadoFinal.push(...casosOrdenadosBarrio);
-
-        const ultimoDelBarrio = casosOrdenadosBarrio[casosOrdenadosBarrio.length - 1];
-        if (ultimoDelBarrio) {
-          ultimoPuntoGlobal = obtenerCoordsBaseRapido(ultimoDelBarrio);
-        }
-      }
-
-      // Calcular distancia de continuidad respecto al punto anterior en la cola para mostrarla en la tarjeta
       resultadoFinal.forEach((item, idx) => {
         if (idx === 0) {
           item._saltoDesdeAnterior = { mismoBarrio: true, distanciaM: 0, esInicio: true };
         } else {
           const prev = resultadoFinal[idx - 1];
-          const mismoBarrio = String(prev['Barrio'] || '').toUpperCase().trim() === String(item['Barrio'] || '').toUpperCase().trim();
+          const mismoBarrio = normalizarBarrioCali(prev['Barrio']) === normalizarBarrioCali(item['Barrio']);
           const c1 = obtenerCoordsBaseRapido(prev);
           const c2 = obtenerCoordsBaseRapido(item);
           const distM = Math.round(calcularDistanciaMetros(c1[0], c1[1], c2[0], c2[1]) * 1.2);
@@ -12439,7 +13326,7 @@ Nota rápida (opcional):`,
       return {
         cls: 't-late',
         rowCls: 'row-retraso',
-        texto: `🚨 EXCEDIDO: +${fmtRetraso} (Fin est. ${minutesToHHMM(minsFinVentana)})`
+        texto: `🚨 EXCEDIDO: +${fmtRetraso}`
       };
     }
 
@@ -12451,17 +13338,29 @@ Nota rápida (opcional):`,
       const tbody = document.getElementById('tablaCronometroBody');
       if (!tbody) return;
 
+      const selGEl = document.getElementById('selGestor');
+      const gFiltroCrono = selGEl ? selGEl.value : 'TODOS';
+      const fRutaCrono = document.getElementById('fechaRuta') ? document.getElementById('fechaRuta').value : '';
+      const lblFechaIt = document.getElementById('lblFechaItinerario');
+      if (lblFechaIt) {
+        const fechasSet = new Set(ultimosAgendadosCrono.map(x => String(x['Fecha Cita'] || '').slice(0, 10)).filter(Boolean));
+        const fechaHdr = fRutaCrono || (fechasSet.size === 1 ? Array.from(fechasSet)[0] : '');
+        lblFechaIt.textContent = fechaHdr ? `• ${fechaHdr}` : (ultimosAgendadosCrono.length ? '• Varias fechas' : '');
+      }
+
       if (!ultimosAgendadosCrono.length) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b; padding:14px;">Sin inspecciones agendadas o ejecutadas para el filtro seleccionado.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b; padding:10px;">Sin visitas agendadas o ejecutadas para el filtro actual.</td></tr>';
         return;
       }
 
-      // Agrupar cronológicamente por gestor + fecha para evaluar la secuencia consecutiva real de cada gestor
+      const fechasUnicas = new Set(ultimosAgendadosCrono.map(x => String(x['Fecha Cita'] || '').slice(0, 10)).filter(Boolean));
+      const fechaHeaderRef = fRutaCrono || (fechasUnicas.size === 1 ? Array.from(fechasUnicas)[0] : '');
+      const mostrarGestorEnFila = gFiltroCrono === 'TODOS';
       const ultimoPorGestorDia = {};
 
       tbody.innerHTML = ultimosAgendadosCrono.map((c, idx) => {
         const gKey = String(c['Funcionario Asignado'] || '').toUpperCase().trim();
-        const fKey = c['Fecha Cita'] || obtenerFechaLocalISO(0);
+        const fKey = String(c['Fecha Cita'] || obtenerFechaLocalISO(0)).slice(0, 10);
         const claveSecuencia = `${gKey}|${fKey}`;
         const prevMismoGestorDia = ultimoPorGestorDia[claveSecuencia] || null;
         ultimoPorGestorDia[claveSecuencia] = c;
@@ -12476,26 +13375,25 @@ Nota rápida (opcional):`,
         const distM = c['Estado Gestion'] === 'Agendado' ? obtenerDistanciaGestorAPredio(c) : null;
         const distFmt = formatearDistancia(distM);
         const distHtml = distFmt
-          ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>`
-          : `<span style="font-size:11px; color:#94a3b8;">${c['Estado Gestion'] === 'Ejecutado' ? 'Completada' : 'Sin distancia calc.'}</span>`;
+          ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}" style="font-size:10.5px; padding:2px 6px;">${distFmt.texto}</span>`
+          : `<span style="font-size:10.5px; color:#94a3b8;">${c['Estado Gestion'] === 'Ejecutado' ? 'Completada' : '—'}</span>`;
 
         const casoSafe = sanitizarTexto(c['Caso']);
+        const mostrarFechaFila = fKey && (!fechaHeaderRef || fKey !== fechaHeaderRef);
         return `
           <tr class="${st.rowCls}">
-            <td>
-              <strong>#${idx + 1}</strong> • <span style="font-weight:800; color:#0f172a;">${sanitizarTexto(ventana || '--:--')}</span><br/>
-              <span style="font-size:10.5px; color:#64748b;">${sanitizarTexto(c['Fecha Cita'] || '')}</span>
+            <td style="white-space:nowrap;">
+              <strong>#${idx + 1}</strong> · <span style="font-weight:800; color:#0f172a;">${sanitizarTexto(ventana || '--:--')}</span>
+              ${mostrarFechaFila ? `<br/><span style="font-size:10px; color:#64748b;">${sanitizarTexto(fKey.slice(5))}</span>` : ''}
             </td>
             <td>
-              <span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:1px 6px; border-radius:5px; font-size:10.5px; font-weight:800; margin-right:4px;">Caso #${casoSafe}</span>
-              <strong style="color:#0f172a;">${sanitizarTexto(c['Dirección'])}</strong>
-              ${nCont > 1 ? `<span class="badge-multi" style="margin-left:4px;">🏢 ${nCont} cont. (${dur.minutos}m)</span>` : ''}
-              ${c._pendienteSync ? `<span class="badge-offline-item" style="margin-left:4px;">📴 Cola local</span>` : ''}<br/>
-              <span class="gestor-pill" style="background:${gColor}; font-size:9.5px; padding:1px 6px;">${gNombre}</span>
-              <span style="font-size:11px; color:#64748b;"> • ${sanitizarTexto(c['Barrio'])}</span>
+              <span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:1px 5px; border-radius:5px; font-size:10px; font-weight:800; margin-right:4px;">#${casoSafe}</span><strong style="color:#0f172a;">${sanitizarTexto(c['Dirección'])}</strong><span style="font-size:10.5px; color:#475569;"> · ${sanitizarTexto(c['Barrio'])}</span>
+              ${mostrarGestorEnFila ? ` <span class="gestor-pill" style="background:${gColor}; font-size:9px; padding:1px 5px;">${gNombre}</span>` : ''}
+              ${nCont > 1 ? ` <span class="badge-multi" style="font-size:9.5px; padding:1px 5px;">🏢 ${nCont}c (${dur.minutos}m)</span>` : ''}
+              ${c._pendienteSync ? ` <span class="badge-offline-item" style="font-size:9.5px; padding:1px 5px;">📴 Local</span>` : ''}
             </td>
             <td>${distHtml}</td>
-            <td><span class="badge-timer ${st.cls}">${st.texto}</span></td>
+            <td><span class="badge-timer ${st.cls}" style="font-size:10.5px; padding:2px 6px;">${st.texto}</span></td>
           </tr>
         `;
       }).join('');
@@ -12512,13 +13410,13 @@ Nota rápida (opcional):`,
           btn.style.display = 'inline-flex';
         }
       });
+      const selMapa = document.getElementById('selGestorMapa');
+      if (selMapa) {
+        selMapa.value = gestorVal;
+        selMapa.classList.toggle('hidden', Boolean(soloPropio));
+      }
       const selRapido = document.getElementById('selGestorInicioRapido');
       if (selRapido) selRapido.value = gestorVal;
-      const chipsTop = document.querySelectorAll('#chipsGestorInicioRapido .legend-chip');
-      chipsTop.forEach(btn => {
-        const val = btn.getAttribute('data-gestor-top');
-        btn.classList.toggle('active', val === gestorVal);
-      });
     }
 
     function seleccionarUsuarioMapa(gestorVal) {
@@ -13651,7 +14549,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         : agend;
       const barAlertaTop = document.getElementById('barAlertaAtrasadosKpi');
       if (barAlertaTop) {
-        const hayAlgoCuadre = (_agAtrasTop.length > 0) || (cruceReal.difTerNoApp > 0) || (_agOtrasTop.length > 0);
+        const hayAlgoCuadre = puedeAgendarPQR(sesionActual) && ((_agAtrasTop.length > 0) || (cruceReal.difTerNoApp > 0) || (_agOtrasTop.length > 0));
         barAlertaTop.classList.toggle('hidden', !hayAlgoCuadre);
         if (hayAlgoCuadre) {
           const scopeLbl = g === 'TODOS' ? 'Equipo' : simplificarNombreCortoKpi(g);
@@ -13696,7 +14594,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       const barTerPend = document.getElementById('barTerrenoPendientesAviso');
       if (barTerPend) {
-        const hayPendTerInfo = (cruceReal.difTerNoApp > 0) || (cruceReal.pendEnExcelTerreno > 0);
+        const hayPendTerInfo = puedeAgendarPQR(sesionActual) && ((cruceReal.difTerNoApp > 0) || (cruceReal.pendEnExcelTerreno > 0));
         barTerPend.classList.toggle('hidden', !hayPendTerInfo);
         if (hayPendTerInfo) {
           const scopeTxt = g === 'TODOS' ? 'Equipo' : simplificarNombreCortoKpi(g);
@@ -13728,7 +14626,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const conteoComunas = {};
       base.forEach(c => {
         if (!cumpleFiltroIzqCaso(c, fIzq, ctxFiltro)) return;
-        const com = String(c['Comuna'] || 'SIN COMUNA').trim();
+        const com = normalizarComunaCali(c['Comuna'], c['Barrio']) || 'SIN COMUNA';
         conteoComunas[com] = (conteoComunas[com] || 0) + 1;
       });
 
@@ -13773,7 +14671,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       }
 
       const cola = base.filter(c => {
-        const comCaso = String(c['Comuna'] || 'SIN COMUNA').trim();
+        const comCaso = normalizarComunaCali(c['Comuna'], c['Barrio']) || 'SIN COMUNA';
         if (fComuna !== 'TODAS' && comCaso !== fComuna) return false;
         if (!cumpleFiltroIzqCaso(c, fIzq, ctxFiltro)) return false;
         if (q) {
@@ -13791,14 +14689,12 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       const barFlt = document.getElementById('barFiltroActivoKpi');
       if (barFlt) {
-        const hayFiltroExtra = !FILTROS_RAPIDOS_SET.has(fIzq) || (g && g !== 'TODOS' && g !== 'GESTOR PRUEBA') || fComuna !== 'TODAS' || Boolean(q);
+        const hayFiltroExtra = !FILTROS_RAPIDOS_SET.has(fIzq) || fComuna !== 'TODAS' || Boolean(q);
         barFlt.classList.toggle('hidden', !hayFiltroExtra);
         if (hayFiltroExtra) {
           const selIzqEl = document.getElementById('filtroIzq');
           const lblFlt = (selIzqEl && selIzqEl.selectedOptions && selIzqEl.selectedOptions[0]) ? selIzqEl.selectedOptions[0].textContent : fIzq;
           const partes = [`<span>🎯 <strong>${sanitizarTexto(lblFlt)}</strong></span>`];
-          if (g && g !== 'TODOS' && g !== 'GESTOR PRUEBA') partes.push(`<span>👤 ${sanitizarTexto(g.split(' ').slice(0,2).join(' '))}</span>`);
-          if (fRutaRaw) partes.push(`<span>📅 ${sanitizarTexto(fRutaRaw)}</span>`);
           if (fComuna !== 'TODAS') partes.push(`<span>🏘️ C-${sanitizarTexto(fComuna)}</span>`);
           if (q) partes.push(`<span>🔍 "${sanitizarTexto(q)}"</span>`);
           partes.push(`<span style="color:#0369a1;">(${colaOrdenada.length})</span>`);
@@ -13821,7 +14717,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       // Si el Supervisor entra en "Hoy" y hoy tiene 0 citas programadas pero sí existen rutas agendadas activas en la base,
       // mostrar automáticamente todas las rutas agendadas activas en el mapa para que nunca vea el mapa vacío.
-      if (sesionActual && sesionActual.rol === 'TERRENO' && fFecha === hoyISO && rutaActiva.length === 0 && agend.length > 0) {
+      if (sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil === 'SUPERVISOR' && fFecha === hoyISO && rutaActiva.length === 0 && agend.length > 0) {
         fFecha = '';
         const inpR = document.getElementById('fechaRuta');
         if (inpR) inpR.value = '';
@@ -13879,45 +14775,19 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       if (elNovT) elNovT.textContent = cntCerrado + cntDesocupado + cntNoAtiende;
 
       const esSupervisorOEscritorio = sesionActual && (esRolSistemas(sesionActual) || sesionActual.rol === 'ESCRITORIO' || esRolSupervisor(sesionActual));
-      const puedeVerMapa2 = Boolean(sesionActual);
+      const puedeVerMapa2 = Boolean(sesionActual && puedeAgendarPQR(sesionActual));
       const gestorObjetivoMapa2 = esGestorIndividualTerreno ? sesionActual.perfil : g;
       const barraM2 = document.getElementById('barraMapa2Terreno');
-      if (barraM2) barraM2.classList.remove('hidden');
-
-      // Renderizar Contador de Ejecutados por cada Gestor para Supervisor y Usuario de Escritorio
-      const contEjecGestorBox = document.getElementById('contadorEjecutadosPorGestor');
-      if (contEjecGestorBox) {
-        if (esSupervisorOEscritorio) {
-          const gestoresActivos = [
-            { key: 'JUAN CAMILO MORA RENGIFO', corto: 'Juan Camilo', color: '#2563eb' },
-            { key: 'JEFERSON TOLOZA TOLOZA', corto: 'Jeferson', color: '#059669' },
-            { key: 'ELIANA RUIZ', corto: 'Eliana', color: '#ea580c' },
-            { key: 'MARTHA BENITEZ', corto: 'Martha', color: '#db2777' },
-            { key: 'DEIVIS BALZA', corto: 'Deivis', color: '#0891b2' }
-          ];
-          const fechaEvalEjec = fEjec || hoyISO;
-          const tarjetasCont = gestoresActivos.map(ga => {
-            const subCasos = casos.filter(c => !esCasoDePrueba(c) && normalizarGestorCanonico(c['Funcionario Asignado']) === ga.key);
-            const ejecDia = subCasos.filter(c => c['Estado Gestion'] === 'Ejecutado' && !esCierreEnEscritorio(c) && (!fEjec || normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEvalEjec)).length;
-            const agendFiltro = subCasos.filter(c => c['Estado Gestion'] === 'Agendado' && (!fFecha || normalizarFechaCitaColombia(c['Fecha Cita']) === fFecha)).length;
-            const agendTotal = subCasos.filter(c => c['Estado Gestion'] === 'Agendado').length;
-            const labelAgend = (fFecha && agendTotal !== agendFiltro) ? `${agendFiltro}/${agendTotal}` : `${agendFiltro}`;
-            const isSel = g === ga.key;
-            return `<button type="button" onclick="seleccionarUsuarioMapa('${ga.key}')" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:99px; cursor:pointer; font-size:11.5px; font-weight:800; border:${isSel ? '2px solid #0f172a' : '1px solid #cbd5e1'}; background:${isSel ? '#0f172a' : '#fff'}; color:${isSel ? '#fff' : '#0f172a'}; transition:all 0.12s;" title="Clic para ver en el mapa y arriba los totales de ${ga.corto}">
-              <span style="width:8px; height:8px; border-radius:50%; background:${ga.color}; display:inline-block; ${isSel ? 'box-shadow:0 0 0 1.5px #fff;' : ''}"></span>
-              <span>${ga.corto}</span>
-            </button>`;
-          }).join('');
-          const chipTodosHtml = `<button type="button" onclick="seleccionarUsuarioMapa('TODOS')" style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:99px; cursor:pointer; font-size:11.5px; font-weight:800; border:${g === 'TODOS' ? '2px solid #0f172a' : '1px solid #cbd5e1'}; background:${g === 'TODOS' ? '#0f172a' : '#fff'}; color:${g === 'TODOS' ? '#fff' : '#0f172a'};">🌐 Todos</button>`;
-          const chipQaHtml = `<button type="button" onclick="seleccionarUsuarioMapa('GESTOR PRUEBA')" style="display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:99px; cursor:pointer; font-size:11.5px; font-weight:800; border:${g === 'GESTOR PRUEBA' ? '2px solid #7c3aed' : '1px solid #ddd6fe'}; background:${g === 'GESTOR PRUEBA' ? '#f3e8ff' : '#fff'}; color:#6d28d9;" title="Ver casos de prueba QA">🧪 QA</button>`;
-          const cerradosEscDia = base.filter(c => esCierreEnEscritorio(c) && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEvalEjec).length;
-          const badgeEscHtml = `<span style="display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:8px; font-size:11px; font-weight:800; background:#e0e7ff; border:1px solid #818cf8; color:#312e81;" title="Casos cerrados desde Oficina/Supervisor">🖥️ Esc: <strong>${cerradosEscDia}</strong></span>`;
-          contEjecGestorBox.innerHTML = `<span style="font-weight:800; color:#334155;">🛵 Gestor:</span>` + chipTodosHtml + tarjetasCont + chipQaHtml + badgeEscHtml;
-          contEjecGestorBox.classList.remove('hidden');
-        } else {
-          contEjecGestorBox.classList.add('hidden');
-        }
+      if (barraM2) barraM2.classList.toggle('hidden', !puedeVerMapa2);
+      const selGM = document.getElementById('selGestorMapa');
+      if (selGM) {
+        selGM.value = g;
+        selGM.classList.toggle('hidden', Boolean(esGestorIndividualTerreno));
       }
+      const contEjecGestorBox = document.getElementById('contadorEjecutadosPorGestor');
+      if (contEjecGestorBox) contEjecGestorBox.classList.add('hidden');
+      const hintReub = document.getElementById('hintReubicarPinOficina');
+      if (hintReub) hintReub.classList.toggle('hidden', !puedeReubicarPinesMapa());
 
       let oportunidadesMapa2 = puedeVerMapa2
         ? obtenerOportunidadesCercanasGestor(gestorObjetivoMapa2, rutaActiva)
@@ -13962,7 +14832,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       const tarjetasOportunidadesHtml = (puedeVerMapa2 && mostrarMapa2Oportunidades && oportunidadesMapa2.length)
         ? `<div style="padding:8px 12px; background:#fef3c7; border:1.5px solid #f59e0b; border-radius:10px; font-size:12px; font-weight:800; color:#92400e;">
-             🧭 MAPA 2 • ${oportunidadesMapa2.length} Predio(s) por Agendar cerca de tu ruta (Ordenados por Dirección → Barrio → Comuna):
+             🧭 ${oportunidadesMapa2.length} Predio(s) Por Agendar del gestor (Barrio → Dirección → Comuna → Vencimiento):
            </div>` +
           oportunidadesMapa2.map((op, i) => cardHtml(op.casoObj, 'OPORTUNIDAD_TERRENO', i + 1, op)).join('')
         : '';
@@ -13976,7 +14846,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           }).join('')
         : '';
 
-      const avisoOtrasFechasHtml = (!tarjetasActivasHtml && agend.length > 0 && fFecha)
+      const avisoOtrasFechasHtml = (!esGestorIndividualTerreno && !tarjetasActivasHtml && agend.length > 0 && fFecha)
         ? `<div style="text-align:center; padding:22px 16px; background:#f0f9ff; border:1.5px solid #7dd3fc; border-radius:14px;">
              <div style="font-size:13.5px; font-weight:800; color:#0369a1; margin-bottom:6px;">📅 No hay citas agendadas para ${sanitizarTexto(fFecha)}</div>
              <div style="font-size:12px; color:#334155; margin-bottom:10px;">Pero existen <strong>${agend.length} visita(s) agendada(s)</strong> en otras fechas para este filtro.</div>
@@ -14788,6 +15658,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
     function actualizarEnlaceMapaRuta(paradas) {
       const btn = document.getElementById('btnRutaGoogleMaps');
+      if (!btn) return;
       if (!paradas.length) {
         btn.href = 'https://www.google.com/maps';
         return;
@@ -14940,11 +15811,11 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const colorGestor = getColorGestor(gestorNombre, est);
       const borderStyle = esEjec ? '' : (esTerreno ? `border-left: 4px solid ${colorGestor};` : '');
 
-      const etiquetaOrden = esOportunidad ? `🧭 Oportunidad #${idx}` : (esDesiste ? `✖ Desiste #${idx}` : (esEjec ? `✔ Ejecutada <span style="font-size:16.5px; font-weight:900; background:#fff; color:#312e81; padding:0 6px; border-radius:5px; margin-left:4px;">#${idx}</span>` : (esTerreno ? `Parada #${idx}` : `Comuna ${sanitizarTexto(c['Comuna'])} • #${idx}`)));
       const nCont = extraerCantidadContratos(c);
       const durInfo = calcularDuracionPorContratos(nCont);
       const ventanaTexto = formatearVentanaCita(c['Hora Cita'], nCont);
       const casoSafe = sanitizarTexto(c['Caso']);
+      const etiquetaOrden = esOportunidad ? `🧭 ${idx} • #${casoSafe}` : (esDesiste ? `✖ ${idx} • #${casoSafe}` : (esEjec ? `✔ ${idx} • #${casoSafe}` : `${idx} • #${casoSafe}`));
 
       const distM = est === 'Agendado' ? obtenerDistanciaGestorAPredio(c) : null;
       const distFmt = formatearDistancia(distM);
@@ -14986,14 +15857,12 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       return `
         <div class="card ${esOportunidad ? 'oportunidad-card' : (esDesiste ? 'desistida' : (esEjec ? 'ejecutada' : (yaAgendado && !esTerreno ? 'agendada-card' : (!esTerreno && vencePronto ? 'prio-alta' : ''))))}" data-caso="${casoSafe}" data-ctx="${contexto}" draggable="${contexto === 'ESCRITORIO' && !yaAgendado && !esEjec && !esDesiste && puedeAgendarPQR(sesionActual) ? 'true' : 'false'}" onmouseenter="v29HighlightPin('${casoSafe}', true)" onmouseleave="v29HighlightPin('${casoSafe}', false)" ondragstart="v29OnDragStartCard(event, '${casoSafe}')" ondragend="v29OnDragEndCard(event)" style="${esOportunidad ? '' : borderStyle}">
           <div class="card-top">
-            <div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px;">
               <span class="badge-seq" style="background:${esDesiste ? '#dc2626' : (esEjec ? '#4f46e5' : (esTerreno ? colorGestor : '#090e1a'))};">${etiquetaOrden}</span>
-              ${esEjec && c['Hora_Ejecucion'] ? `<span class="badge-hora" style="background:#e0e7ff; color:#312e81; border:1px solid #a5b4fc;">✔ Cerró: ${sanitizarTexto(c['Hora_Ejecucion'])}</span>` : ''}
-              ${(() => { const _fcN = normalizarFechaCitaColombia(c['Fecha Cita']); const _esVenc = (c['Estado Gestion'] === 'Agendado' && _fcN && _fcN < obtenerFechaLocalISO(0)); return ventanaTexto ? `<span class="badge-hora" style="${_esVenc ? 'background:#fee2e2; color:#991b1b; border:1px solid #f87171;' : ''}">${_fcN ? '📅 ' + sanitizarTexto(_fcN) + ' • ' : ''}⏰ ${sanitizarTexto(ventanaTexto)}${_esVenc ? ' (Vencido)' : ''}</span>` : ''; })()}
-              ${(() => { const _tOk = obtenerRegistroTerrenoCaso(c).ok; const _dotColor = esDesiste ? '#dc2626' : (esEjec ? '#4f46e5' : (vencePronto ? '#dc2626' : (_tOk ? '#f59e0b' : '#10b981'))); const _dotTip = esDesiste ? 'Cliente desiste' : (esEjec ? 'Ejecutado' : (vencePronto ? 'Prioridad ANS / Urgente' : (_tOk ? 'OK en Excel Terreno' : 'Estado normal'))); return `<span class="v29-status-dot v29-solo-escritorio" style="background:${_dotColor};" title="${_dotTip}"></span>`; })()}<strong style="font-size:12px; color:#2563eb; margin-left:4px;">#${casoSafe}</strong>
+              ${(() => { const _tOk = obtenerRegistroTerrenoCaso(c).ok; const _dotColor = esDesiste ? '#dc2626' : (esEjec ? '#4f46e5' : (vencePronto ? '#dc2626' : (_tOk ? '#f59e0b' : '#10b981'))); const _dotTip = esDesiste ? 'Cliente desiste' : (esEjec ? 'Ejecutado' : (vencePronto ? 'Prioridad ANS / Urgente' : (_tOk ? 'OK en Excel Terreno' : 'Estado normal'))); return `<span class="v29-status-dot v29-solo-escritorio" style="background:${_dotColor};" title="${_dotTip}"></span>`; })()}
               ${c._pendienteSync ? `<span class="badge-offline-item">📴 Guardado sin señal</span>` : ''}
               ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
-              <span class="${contexto === 'ESCRITORIO' ? 'v29-hide-compact' : ''}">
+              <span style="display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px;">
                 ${nCont >= 2 ? `<span class="badge-multi">🏢 ${durInfo.etiqueta}</span>` : ''}
                 ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
                 ${esCasoDePrueba(c) ? `<span style="background:#7c3aed; color:#fff; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">🧪 PRUEBA QA (NO SUMA)</span>` : ''}
@@ -15021,11 +15890,11 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
               ) : ''}
             </div>
             <div class="sub-info"><strong>${sanitizarTexto(c['Nombre del contacto'])}</strong> ${tels.length ? '• 📱 ' + tels.map(x => `${sanitizarTexto(x.limpio)} (${x.tipo})`).join(' / ') : ''}</div>
-            <div class="motivo-txt ${contexto === 'ESCRITORIO' ? 'v29-hide-compact' : ''}">${sanitizarTexto(c['Proceso'])} • ${sanitizarTexto(c['Motivo 2'])} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + sanitizarTexto(String(c['FECHA LIMITE RADICADO']).slice(0,10)) : ''}</div>
-            <div class="${contexto === 'ESCRITORIO' ? 'v29-hide-compact' : ''}">${renderBadgeRutaFormap(c)} ${renderBadgeCoordAprox(c)}${renderBloqueContratosYUnidades(c, infoBdCard, casoSafe)}</div>
+            <div class="motivo-txt">${sanitizarTexto(c['Proceso'])} • ${sanitizarTexto(c['Motivo 2'])} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + sanitizarTexto(String(c['FECHA LIMITE RADICADO']).slice(0,10)) : ''}</div>
+            <div>${renderBadgeRutaFormap(c)} ${renderBadgeCoordAprox(c)}${renderBloqueContratosYUnidades(c, infoBdCard, casoSafe)}</div>
           </div>
 
-          ${c['Fecha Cita'] ? `<div style="font-size:12px; font-weight:700; color:${esEjec ? '#312e81' : '#0369a1'};">🗓️ Fecha: ${sanitizarTexto(c['Fecha Cita'])} ${ventanaTexto ? '• ' + sanitizarTexto(ventanaTexto) : ''} ${c['Hora_Ejecucion'] ? '• ✓ Cierre: ' + sanitizarTexto(c['Hora_Ejecucion']) : ''}</div>` : ''}
+          ${c['Fecha Cita'] ? (() => { const _fcN = normalizarFechaCitaColombia(c['Fecha Cita']); const _esVenc = (c['Estado Gestion'] === 'Agendado' && _fcN && _fcN < obtenerFechaLocalISO(0)); return `<div style="font-size:11.5px; font-weight:700; color:${_esVenc ? '#991b1b' : (esEjec ? '#312e81' : '#0369a1')};">🗓️ ${sanitizarTexto(c['Fecha Cita'])}${ventanaTexto ? ' • ' + sanitizarTexto(ventanaTexto) : ''}${_esVenc ? ' <span style="background:#fee2e2; color:#991b1b; border:1px solid #f87171; border-radius:5px; padding:0 5px; font-size:10px; font-weight:800;">Vencido</span>' : ''}${c['Hora_Ejecucion'] ? ' • ✓ Cierre: ' + sanitizarTexto(c['Hora_Ejecucion']) : ''}</div>`; })() : ''}
 
           ${totalFotosMostrar > 0 ? (
             sesionActual && sesionActual.rol === 'TERRENO'
@@ -15045,7 +15914,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           ` : '')}
 
           ${contexto === 'ESCRITORIO' ? `
-            <div class="intentos-bar v29-hide-compact">
+            <div class="intentos-bar">
               <span>📞 Intentos: <strong>${Number(c['Intentos_Llamada'] || 0)}</strong></span>
               ${c['Fecha_Primer_Intento'] ? `<span>• 1.er contacto: ${sanitizarTexto(String(c['Fecha_Primer_Intento']).slice(0,10))}</span>` : ''}
               <span>• 📸 Fotos adjuntas: <strong>${urlsFotos.length} / 4</strong></span>
@@ -15094,12 +15963,11 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
                 ${esTerreno && est === 'Agendado' && (!sesionActual || sesionActual.perfil !== 'SUPERVISOR' || puedeAgendarPQR(sesionActual)) ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green">✅ Ya Ejecutada</button>` : ''}
                 ${contexto === 'EJECUTADA_TERRENO' && puedeAgendarPQR(sesionActual) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;">✏️ Modificar</button>` : ''}
 
-                ${contexto === 'ESCRITORIO' ? `<button type="button" onclick="event.stopPropagation(); v29ToggleCardExpand(this)" class="v29-btn-more v29-solo-escritorio" title="Mostrar u ocultar detalles completos del caso">⋯ Más</button>` : ''}
-                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call v29-hide-compact" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
+                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
                 ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && (yaAgendado || esEjec || esDesiste) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
                 ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esDesiste ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
                 ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esEjec && !esDesiste ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green" title="Marcar caso como ejecutado directamente desde escritorio">✅ Ejecutada</button>` : ''}
-                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esEjec && !esDesiste ? `<button onclick="marcarClienteDesisteRapido('${casoSafe}')" class="btn b-call v29-hide-compact" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;" title="Marcar que Veolia informó que el cliente desiste del proceso">✖ Desiste</button>` : ''}
+                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esEjec && !esDesiste ? `<button onclick="marcarClienteDesisteRapido('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;" title="Marcar que Veolia informó que el cliente desiste del proceso">✖ Desiste</button>` : ''}
                 ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && esCasoDePrueba(c) ? `<button onclick="eliminarCasoDePrueba('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#b91c1c;" title="Eliminar este caso de prueba">🗑️ Borrar Prueba</button>` : ''}
                 ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && puedeAgendarPQR(sesionActual) && !yaAgendado && !esEjec && !esDesiste ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
               `}
@@ -15315,7 +16183,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       const lblMapa2 = document.getElementById('lblBtnToggleMapa2');
       if (lblMapa2) {
-        lblMapa2.textContent = puedeAgendarPQR(sesionActual) ? 'Por Agendar en Zona' : 'Pendientes en Zona';
+        lblMapa2.textContent = puedeAgendarPQR(sesionActual) ? 'Por Agendar' : 'Pendientes';
       }
     }
 
@@ -16205,7 +17073,7 @@ Escribe una observación breve (opcional):`, limpiarObservacionVisible(c['Observ
             }
             if (coordsFinal) {
               const prevObs = String(cExist['Observacion'] || '');
-              if (!prevObs.includes(selloGps)) {
+              if (!extraerCoordsManualesObs(prevObs) && !prevObs.includes(selloGps)) {
                 cExist['Observacion'] = `${prevObs.replace(/\s*\[GPS:-?\d+\.\d+,-?\d+\.\d+\]/g, '').trim()} ${selloGps}`.trim();
                 coordsCasosMapa[id] = coordsFinal;
                 huboUpdateExist = true;
@@ -17178,7 +18046,8 @@ Escribe una observación breve (opcional):`, limpiarObservacionVisible(c['Observ
       }
 
       // 2. Contratos agrupados en el mismo predio base (203k Rutero)
-      const grp = dirBase ? bdClientesByPredioBase[dirBase] : null;
+      const bNormRut = normalizarBarrioCali(item.barrioEstandarizado || item.desCbarrio || item.barrio || '');
+      const grp = (dirBase && bNormRut && bdClientesByPredioBase[`${dirBase}|${bNormRut}`]) ? bdClientesByPredioBase[`${dirBase}|${bNormRut}`] : (dirBase ? bdClientesByPredioBase[dirBase] : null);
       let coordsPredio = parsearCoordenadasBd(item.georeferenciacionMaps || '');
       if (grp) {
         if (!coordsPredio && grp.coords) coordsPredio = grp.coords;
@@ -17199,7 +18068,7 @@ Escribe una observación breve (opcional):`, limpiarObservacionVisible(c['Observ
           const sinC = ctCode.replace(/^0+/, '') || ctCode;
           const rc = bdClientesByContrato[ctCode] || bdClientesByContrato[sinC];
           if (rc && dirBase) {
-            const rcDirBase = rc.predioBaseKey || normalizarDireccionBasePredio(rc.dirEst || rc.dirOrig || '');
+            const rcDirBase = obtenerPredioBaseSolo(rc.predioBaseKey || normalizarDireccionBasePredio(rc.dirEst || rc.dirOrig || ''));
             if (rcDirBase && rcDirBase !== dirBase) return;
           }
           agregarContratoItem(ctCode, rc ? rc.unidades : 1, rc ? rc.dirEst : dirRaw, false, '', rc ? rc.detalleRNR : '');
@@ -17539,7 +18408,7 @@ function actualizarEstadoRed(online) {
         for (const reg of Object.values(bdClientesByContrato)) {
           if (encontrados.length >= 40) break;
           if (esDirCompleta) {
-            const regBase = reg.predioBaseKey || normalizarDireccionBasePredio(reg.dirEst || reg.dirOrig || '');
+            const regBase = obtenerPredioBaseSolo(reg.predioBaseKey || normalizarDireccionBasePredio(reg.dirEst || reg.dirOrig || ''));
             if (regBase !== qDirBase) continue;
           } else {
             const haystack = modoBusqueda === 'contrato'
@@ -23011,7 +23880,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     function exportarRespaldoConfigV17() {
       if (!esRolSistemas()) return bloquearAccionSiSupervisor('exportar el respaldo de configuración');
       const backup = {
-        version: 'v1.29.2',
+        version: 'v1.29.4',
         exportadoEn: new Date().toISOString(),
         exportadoPor: sesionActual ? sesionActual.nombreDisplay : 'SISTEMAS',
         vinculaciones: vinculacionesMapV17,
@@ -24268,17 +25137,7 @@ setTimeout(actualizarHubResumenMensual, 1200);
   </div>
 
 
-  <!-- === v1.29 PALETA DE COMANDOS CTRL+K === -->
-  <div id="v29CmdPalette" class="v29-cmd-backdrop hidden" onclick="if(event.target===this) v29CerrarCmdPalette()">
-    <div class="v29-cmd-box" role="dialog" aria-modal="true" aria-label="Paleta de comandos rápida">
-      <input type="text" id="v29CmdInput" class="v29-cmd-inp" placeholder="Escribe un #caso, cliente, barrio, gestor o acción (ej. optimizar, reasignar, terreno)..." oninput="v29RenderCmdList()" onkeydown="v29CmdKeyDown(event)" autocomplete="off" />
-      <div id="v29CmdList" class="v29-cmd-list"></div>
-      <div class="v29-cmd-foot">
-        <span>↑↓ navegar • Enter ejecutar</span>
-        <span>Esc cerrar</span>
-      </div>
-    </div>
-  </div>
+  <!-- Paleta Ctrl+K retirada en v1.29.3 -->
 
   <!-- === v1.29.1 TOAST === -->
   <div id="v29ToastUndo" class="v29-toast hidden" role="status" aria-live="polite">
@@ -24288,7 +25147,7 @@ setTimeout(actualizarHubResumenMensual, 1200);
   <script id="v29UiUpgrade">
     // === v1.29.2 MÓDULO NO DESTRUCTIVO: MAPA ESRI SIN LÍNEAS, TIMELINE 07:00-18:00 (SNAP 15m + ALMUERZO) Y CTRL+K ===
     let v29KpiColapsado = (localStorage.getItem('gr_v29_kpi_colapsado') ?? '1') === '1';
-    let v29CardsCompact = (localStorage.getItem('gr_v29_cards_compact') ?? '1') === '1';
+    let v29CardsCompact = false;
     let v29DraggedCasoId = null;
     let v29UltimaRutaActiva = [];
     let v29ToastTimer = null;
@@ -24325,8 +25184,7 @@ setTimeout(actualizarHubResumenMensual, 1200);
     }
 
     function v29ToggleCardsCompact() {
-      v29CardsCompact = !v29CardsCompact;
-      localStorage.setItem('gr_v29_cards_compact', v29CardsCompact ? '1' : '0');
+      v29CardsCompact = false;
       v29AplicarPreferenciasVisuales();
     }
 
@@ -24558,8 +25416,8 @@ setTimeout(actualizarHubResumenMensual, 1200);
 
       box.innerHTML = `
         <div class="v29-tl-head">
-          <span>🕒 Timeline 07:00–18:00 • <strong>${sanitizarTexto(gCorto)}</strong> (${sanitizarTexto(notaFecha)})</span>
-          <span>${tl.totalCitas} cita(s) • ${dragEnabled ? 'Arrastra una tarjeta «Por Agendar» a un hueco verde' : 'Selecciona un gestor arriba para arrastrar citas'}</span>
+          <span>🕒 Franjas 07:00–18:00 • <strong>${tl.totalCitas} cita(s)</strong></span>
+          <span>${dragEnabled ? 'Arrastra «Por Agendar» a un hueco verde' : 'Elige un gestor en el desplegable para arrastrar citas'}</span>
         </div>
         <div class="v29-tl-strip">${bloquesHtml}</div>
       `;
@@ -24676,7 +25534,7 @@ setTimeout(actualizarHubResumenMensual, 1200);
       const accionesBase = [
         { label: '🎯 Centrar mapa en los pines', tag: 'Mapa', run: () => centrarEnMiGps() },
         { label: '⛶ Ampliar / reducir mapa', tag: 'Mapa', run: () => toggleExpandirMapa() },
-        { label: '🔥 Activar / ocultar Mapa de Calor', tag: 'Mapa', run: () => toggleMapaCalor() },
+        { label: '🏷️ Mostrar / ocultar Barrios de Cali', tag: 'Mapa', run: () => toggleBarriosMapaCali() },
         { label: '📊 Mostrar / ocultar detalle KPIs', tag: 'Vista', run: () => v29ToggleKpiPanel() },
         { label: '▤ Alternar tarjetas Compacta / Detalle', tag: 'Vista', run: () => v29ToggleCardsCompact() },
         { label: '⚠️ Mostrar / ocultar alertas y cuadre', tag: 'Vista', run: () => v29ToggleAlertas() },
@@ -24778,13 +25636,8 @@ setTimeout(actualizarHubResumenMensual, 1200);
     }
 
     document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
-        if (v29EsEscritorioActivo() && puedeAgendarPQR(sesionActual)) {
-          e.preventDefault();
-          v29AbrirCmdPalette();
-        }
-      } else if (e.key === 'Escape') {
-        v29CerrarCmdPalette();
+      if (e.key === 'Escape') {
+        if (typeof cancelarReubicacionPinManual === 'function') cancelarReubicacionPinManual();
         document.body.classList.remove('v29-acciones-abiertas');
       }
     });
@@ -24798,4 +25651,3 @@ setTimeout(actualizarHubResumenMensual, 1200);
 
 </body>
 </html>
-Mostrando index.html.
