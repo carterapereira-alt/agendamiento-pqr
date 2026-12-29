@@ -1578,7 +1578,8 @@
       .topbar .sync-txt,
       .topbar .sync-btn,
       .topbar .top-tools-wrap,
-      .topbar .sel-dark {
+      .topbar .sel-dark,
+      .topbar .badge-rol-topbar-v17 {
         display: none !important;
       }
       .topbar .brand {
@@ -3192,6 +3193,28 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
   }
   section.kpi-bar.kpi-bar-solo-terreno .kpi-head-chips {
     justify-content: flex-start !important;
+    max-width: 100% !important;
+  }
+  section.kpi-bar.kpi-bar-solo-terreno .kpi-g-pill {
+    white-space: normal !important;
+    word-break: break-word !important;
+    max-width: 100% !important;
+    font-size: 9.8px !important;
+    line-height: 1.2 !important;
+    padding: 2.5px 6px !important;
+    border-radius: 9px !important;
+    text-align: left !important;
+  }
+  section.kpi-bar.kpi-bar-solo-terreno .kpi-reconcilia-line {
+    font-size: 9px !important;
+    line-height: 1.25 !important;
+    max-width: 100% !important;
+  }
+  section.kpi-bar.kpi-bar-solo-terreno .kpi-micro-chip {
+    font-size: 9px !important;
+    padding: 1.5px 5px !important;
+    white-space: normal !important;
+    text-align: left !important;
   }
 }
 
@@ -3680,7 +3703,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
   <div id="alertaTerrenoOficina" class="alerta-terreno-oficina hidden">
     <div id="txtAlertaTerrenoOficina" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;"></div>
     <div style="display:flex; gap:6px; align-items:center;">
-      <button type="button" onclick="filtrarAgendadosEnTerreno()" class="btn b-amber" style="padding:4px 10px; font-size:11px;">👁️ Ver en Lista</button>
+      <button type="button" onclick="filtrarAgendadosEnTerreno()" class="btn b-amber" style="padding:4px 10px; font-size:11px;">Ver en Lista</button>
       <button type="button" onclick="descartarAlertaTerrenoOficina()" class="btn b-call" style="padding:4px 9px; font-size:11px;">✓ Enterado</button>
     </div>
   </div>
@@ -3814,6 +3837,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
           </div>
         </div>
         <div id="k-ejec-gestores" class="kpi-gestor-pills"></div>
+        <div id="k-ejec-reconcilia" class="kpi-reconcilia-line is-info hidden" style="background:#ecfdf5; border-color:#a7f3d0; color:#065f46;"></div>
         <div class="prog prog-micro" style="background:#d1fae5;"><div id="b-ejec" style="background:linear-gradient(90deg,#10b981,#059669); width:0%"></div></div>
       </div>
 
@@ -4773,7 +4797,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
   <!-- SECCIÓN INTEGRADA 3: NOVEDAD GESTOR (CONTROL DE JORNADA CON MARCA DE AGUA GPS + NOVEDADES OPERATIVAS) -->
   <section id="seccionNovedadGestor" class="hidden">
     <div id="bannerSoloLecturaNovedad" class="banner-solo-lectura-v17 hidden">
-      <span>👁️ <strong>PANEL DE SUPERVISIÓN</strong> • Seguimiento en vivo de jornada, preoperacionales, kilometraje, documentos y rodamientos.</span>
+      <span><strong>PANEL DE SUPERVISIÓN</strong> • Seguimiento en vivo de jornada, preoperacionales, kilometraje, documentos y rodamientos.</span>
       <span style="background:rgba(255,255,255,0.18); padding:3px 9px; border-radius:99px; font-size:10.5px;">Gestión operativa: SISTEMAS / FLOTA</span>
     </div>
     <div class="ng-hero">
@@ -5224,7 +5248,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
       <button type="button" id="ccTabBtn-SISTEMAS" onclick="cambiarTabCentroControl('SISTEMAS')" class="cc-tab-btn solo-admin-ejecutivo" style="border-color:#10b981; color:#065f46;">🔗 6. Vinculaciones y Bitácora</button>
     </div>
     <div id="bannerSoloLecturaCC" class="banner-solo-lectura-v17 hidden">
-      <span>👁️ <strong>PANEL DE SUPERVISIÓN</strong> • Acceso a estadísticas, gráficas, seguimiento en vivo, analítica de flota y descarga de reportes.</span>
+      <span><strong>PANEL DE SUPERVISIÓN</strong> • Acceso a estadísticas, gráficas, seguimiento en vivo, analítica de flota y descarga de reportes.</span>
       <span style="background:rgba(255,255,255,0.18); padding:3px 9px; border-radius:99px; font-size:10.5px;">Control total: Rol SISTEMAS</span>
     </div>
 
@@ -5787,7 +5811,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
             <div style="display:flex; gap:5px; align-items:center;">
               <button type="button" onclick="reiniciarSeleccionHorario()" class="btn-toggle-busy" style="background:#dbeafe; color:#1d4ed8;" title="Liberar hora seleccionada y recalcular franjas disponibles">🔄 Reiniciar hora</button>
               <button type="button" id="btnToggleOcupadas" onclick="toggleMostrarOcupadas()" class="btn-toggle-busy">
-                👁️ Mostrar ocupadas
+                Mostrar ocupadas
               </button>
             </div>
           </div>
@@ -5917,7 +5941,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
             <select id="admUsrRol" onchange="alCambiarRolEnModalAdmin()" class="fc" style="font-weight:700;">
               <option value="SISTEMAS">🛠️ Sistemas (Control Total + Usuarios + Vinculaciones)</option>
               <option value="TERRENO">🛵 Gestor Terreno</option>
-              <option value="SUPERVISOR">👁️ Supervisor (Supervisión en Terreno)</option>
+              <option value="SUPERVISOR">Supervisor (Supervisión en Terreno)</option>
               <option value="FLOTA">🪪 Flota, Placas y Novedades (Sin Agendamiento)</option>
               <option value="AUDITORIA">📊 Auditoría e Indicadores</option>
               <option value="ESCRITORIO">🖥️ Oficina / Agendamiento PQR</option>
@@ -7041,7 +7065,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
         b.textContent = `🛠️ SISTEMAS • ${ses.nombreDisplay}`;
       } else if (esRolSupervisor(ses)) {
         b.className = 'badge-rol-topbar-v17 is-supervisor';
-        b.textContent = `👁️ SUPERVISIÓN • ${ses.nombreDisplay}`;
+        b.textContent = `SUPERVISIÓN • ${ses.nombreDisplay}`;
       } else {
         b.className = 'badge-rol-topbar-v17 hidden';
         b.textContent = '';
@@ -7163,7 +7187,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
     function bloquearAccionSiSupervisor(accionLabel = 'modificar información') {
       if (esRolSupervisor(sesionActual)) {
         registrarTrazaSistemas('BLOQUEO_SOLO_LECTURA', `Intento bloqueado de ${accionLabel}`);
-        alert(`👁️ Perfil de Supervisión: esta acción (${accionLabel}) está habilitada para el rol SISTEMAS.`);
+        alert(`Perfil de Supervisión: esta acción (${accionLabel}) está habilitada para el rol SISTEMAS.`);
         return true;
       }
       return false;
@@ -7609,7 +7633,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
                   ? '🪪 Flota, Placas y Novedades'
                   : (u.rol === 'AUDITORIA'
                       ? '📊 Consulta / Auditoría'
-                      : (u.perfil === 'SUPERVISOR' ? '👁️ Supervisor' : '🛵 Gestor Terreno'))));
+                      : (u.perfil === 'SUPERVISOR' ? 'Supervisor' : '🛵 Gestor Terreno'))));
         const pillsVinc = vinc.modulos.map(mid => `<span class="vinc-pill-mini">${sanitizarTexto(mid)}</span>`).join('');
         const protegido = ['oficina', 'arodriguezb', 'sistemas', 'supervisor'].includes(uKey);
         return `
@@ -8103,7 +8127,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
     function toggleMostrarOcupadas() {
       mostrarOcupadasEnGrid = !mostrarOcupadasEnGrid;
       const btn = document.getElementById('btnToggleOcupadas');
-      btn.textContent = mostrarOcupadasEnGrid ? '🙈 Ocultar ocupadas' : '👁️ Mostrar ocupadas';
+      btn.textContent = mostrarOcupadasEnGrid ? '🙈 Ocultar ocupadas' : 'Mostrar ocupadas';
       actualizarDisponibilidadHoraria(false);
     }
 
@@ -8145,7 +8169,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
       badge.classList.toggle('on', mostrarEjecEnMapa);
       const cnt = document.getElementById('cnt-exec-terreno') ? document.getElementById('cnt-exec-terreno').textContent : '0';
       badge.innerHTML = mostrarEjecEnMapa
-        ? `👁️ Mostrando (<span id="cnt-exec-terreno">${cnt}</span>)`
+        ? `Mostrando (<span id="cnt-exec-terreno">${cnt}</span>)`
         : `🙈 Ocultas (<span id="cnt-exec-terreno">${cnt}</span>)`;
     }
 
@@ -8425,7 +8449,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
         box.classList.remove('hidden');
         inpNombre.required = true;
         if (chipsBox) chipsBox.classList.add('hidden');
-        if (lbl) { lbl.textContent = '👁️ Nombre completo del Supervisor (Obligatorio) *'; lbl.style.color = '#0e7490'; }
+        if (lbl) { lbl.textContent = 'Nombre completo del Supervisor (Obligatorio) *'; lbl.style.color = '#0e7490'; }
         if (hint) { hint.textContent = '* Supervisión en terreno: seguimiento en vivo de rutas, mapa, contratos, novedades y preoperacionales.'; hint.style.color = '#0369a1'; }
       } else if (u === 'oficina') {
         box.classList.remove('hidden');
@@ -8763,7 +8787,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
           sel.value = 'TODOS';
           sel.classList.remove('hidden');
           if (_selGM) { _selGM.classList.remove('hidden'); _selGM.value = 'TODOS'; }
-          badgeFijo.textContent = `👁️ ${ses.nombreDisplay} • Supervisión`;
+          badgeFijo.textContent = `${ses.nombreDisplay} • Supervisión`;
           badgeFijo.classList.remove('hidden');
           document.getElementById('btnExportarExcel').classList.toggle('hidden', window.innerWidth <= 820);
           document.getElementById('lblKpiAgend').textContent = 'Agendadas del Día';
@@ -8771,7 +8795,7 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
           document.getElementById('barSelectorDia').classList.remove('hidden');
           document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
           actualizarChipsUsuarioMapa('TODOS', false);
-          document.getElementById('headerTitle').textContent = '👁️ Supervisión • Rutas del Día';
+          document.getElementById('headerTitle').textContent = 'Supervisión • Rutas del Día';
           const _lnkEjS = document.getElementById('btnLinkEjecucionTop'); if (_lnkEjS) _lnkEjS.classList.remove('hidden');
         } else {
           sel.value = ses.perfil;
@@ -8919,6 +8943,8 @@ body.v295-sin-escritorio-pqr #chip-meta-diaria {
       const mbNav = document.getElementById('mobileBottomNav');
       if (mbNav) mbNav.classList.add('hidden');
       document.body.classList.remove('v295-sin-escritorio-pqr');
+      if (typeof supervisorAutoSwitchTodosHecho !== 'undefined') supervisorAutoSwitchTodosHecho = false;
+      if (typeof filtroListaSoloTerreno !== 'undefined') filtroListaSoloTerreno = 'AMBOS';
       document.getElementById('inpClave').value = '';
       document.getElementById('inpNombreAgendador').value = '';
       verificarCampoNombreOficina();
@@ -12428,7 +12454,7 @@ Nota rápida (opcional):`,
                 ${puedeAgendarPQR(sesionActual)
                   ? `<button onclick="abrirDrawer('${casoSafe}', false)" style="background:#0284c7; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📅 Agendar</button>${puedeReubicarPinesMapa() ? `<button onclick="iniciarReubicacionPinMapa('${casoSafe}')" style="background:#0f766e; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📌 Reubicar</button>` : ''}${puedeReubicarPinesMapa() && extraerCoordsManualesObs(p['Observacion']) ? `<button onclick="restaurarCoordAutoCaso('${casoSafe}')" style="background:#64748b; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">↩️ Auto</button>` : ''}`
                   : (sesionActual && sesionActual.rol === 'AUDITORIA'
-                      ? `<button onclick="verCasoDesdeMapa('${casoSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">👁️ Ver Caso</button>`
+                      ? `<button onclick="verCasoDesdeMapa('${casoSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">Ver Caso</button>`
                       : `<button onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" style="background:#059669; color:#fff; border:none; padding:4px 7px; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">⚡ Ejecutar Ya</button>
                          <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'CERRADO')" style="background:#475569; color:#fff; border:none; padding:4px 6px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;">🔒 Cerrado</button>
                          <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'DESOCUPADO')" style="background:#64748b; color:#fff; border:none; padding:4px 6px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;">🏚️ Desocupado</button>
@@ -12527,8 +12553,15 @@ Nota rápida (opcional):`,
       }
     }
 
+    let supervisorAutoSwitchTodosHecho = false;
+    let filtroListaSoloTerreno = 'AMBOS';
+    let mostrarTodasEjecListaSup = false;
+
     function seleccionarDiaRapido(opcion) {
       mapaYaCentradoInicial = false;
+      filtroListaSoloTerreno = 'AMBOS';
+      mostrarTodasEjecListaSup = false;
+      supervisorAutoSwitchTodosHecho = true;
       const inp = document.getElementById('fechaRuta');
       const inpExec = document.getElementById('fechaEjecutadas');
       document.getElementById('btnDiaHoy').classList.remove('active');
@@ -12554,6 +12587,9 @@ Nota rápida (opcional):`,
     }
 
     function marcarBotonFechaRutaCustom() {
+      filtroListaSoloTerreno = 'AMBOS';
+      mostrarTodasEjecListaSup = false;
+      supervisorAutoSwitchTodosHecho = true;
       document.getElementById('btnDiaHoy').classList.remove('active');
       document.getElementById('btnDiaManana').classList.remove('active');
       document.getElementById('btnDiaTodos').classList.remove('active');
@@ -13751,6 +13787,37 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
     function filtrarDesdeTarjetaKpi(filtro, permitirToggle = true) {
       const sel = document.getElementById('filtroIzq');
+      const panelEsc = document.getElementById('panelEscritorio');
+      if (!puedeAgendarPQR(sesionActual)) {
+        if (panelEsc) panelEsc.classList.add('hidden');
+        if (filtro === 'EJECUTADOS_DIA') {
+          filtroListaSoloTerreno = (permitirToggle && filtroListaSoloTerreno === 'EJECUTADOS') ? 'AMBOS' : 'EJECUTADOS';
+          mostrarTodasEjecListaSup = false;
+          if (filtroListaSoloTerreno === 'EJECUTADOS') {
+            mostrarEjecEnMapa = true;
+            const _btnEx = document.getElementById('btnToggleExecUnico');
+            if (_btnEx) { _btnEx.classList.add('on'); _btnEx.style.background = '#4f46e5'; _btnEx.style.borderColor = '#3730a3'; }
+            const _inpEx = document.getElementById('fechaEjecutadas');
+            const _inpRt = document.getElementById('fechaRuta');
+            if (_inpEx && !_inpEx.value) _inpEx.value = (_inpRt && _inpRt.value) ? _inpRt.value : obtenerFechaLocalISO(0);
+          }
+        } else if (filtro === 'AGENDADOS_DIA') {
+          filtroListaSoloTerreno = (permitirToggle && filtroListaSoloTerreno === 'AGENDADOS') ? 'AMBOS' : 'AGENDADOS';
+          mostrarTodasEjecListaSup = false;
+        } else {
+          filtroListaSoloTerreno = 'AMBOS';
+          mostrarTodasEjecListaSup = false;
+        }
+        if (sel) sel.value = filtro;
+        renderAll();
+        const destino = (filtro === 'EJECUTADOS_DIA' || filtro === 'AGENDADOS_DIA')
+          ? (document.getElementById('listaRuta') || document.getElementById('panelTerreno'))
+          : (document.getElementById('seccionCronometro') || document.getElementById('panelTerreno'));
+        if (destino && window.innerWidth <= 1024) {
+          destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
       if (sel) {
         if (permitirToggle && sel.value === filtro && filtro !== 'POR_AGENDAR') {
           sel.value = 'POR_AGENDAR';
@@ -13759,17 +13826,6 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         }
       }
       renderAll();
-      const panelEsc = document.getElementById('panelEscritorio');
-      if (!puedeAgendarPQR(sesionActual)) {
-        if (panelEsc) panelEsc.classList.add('hidden');
-        const destino = (filtro === 'EJECUTADOS_DIA')
-          ? (document.getElementById('listaRuta') || document.getElementById('panelTerreno'))
-          : (document.getElementById('seccionCronometro') || document.getElementById('panelTerreno'));
-        if (destino && window.innerWidth <= 1024) {
-          destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        return;
-      }
       if (panelEsc && window.innerWidth <= 1024) {
         panelEsc.classList.remove('hidden');
         panelEsc.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -13779,17 +13835,28 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
     function filtrarPorTarjetaYGestor(filtro, gestorKey) {
       const sel = document.getElementById('filtroIzq');
       const selG = document.getElementById('selGestor');
-      const gCanon = normalizarGestorCanonico(gestorKey || '') || gestorKey;
-      const yaMismo = sel && selG && sel.value === filtro && selG.value === gCanon;
-      if (selG) selG.value = yaMismo ? 'TODOS' : gCanon;
-      if (sel) sel.value = yaMismo ? 'POR_AGENDAR' : filtro;
-      const esInd = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
-      if (typeof actualizarChipsUsuarioMapa === 'function' && selG) actualizarChipsUsuarioMapa(selG.value, esInd);
-      renderAll();
       const panelEsc = document.getElementById('panelEscritorio');
+      const gCanon = normalizarGestorCanonico(gestorKey || '') || gestorKey;
+      const esInd = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
       if (!puedeAgendarPQR(sesionActual)) {
         if (panelEsc) panelEsc.classList.add('hidden');
-        const destino = (filtro === 'EJECUTADOS_DIA')
+        const modoTarget = filtro === 'EJECUTADOS_DIA' ? 'EJECUTADOS' : (filtro === 'AGENDADOS_DIA' ? 'AGENDADOS' : 'AMBOS');
+        const yaMismoSup = selG && selG.value === gCanon && filtroListaSoloTerreno === modoTarget;
+        if (selG && !esInd) selG.value = yaMismoSup ? 'TODOS' : gCanon;
+        if (sel) sel.value = yaMismoSup ? 'POR_AGENDAR' : filtro;
+        filtroListaSoloTerreno = yaMismoSup ? 'AMBOS' : modoTarget;
+        mostrarTodasEjecListaSup = false;
+        if (filtroListaSoloTerreno === 'EJECUTADOS') {
+          mostrarEjecEnMapa = true;
+          const _btnEx = document.getElementById('btnToggleExecUnico');
+          if (_btnEx) { _btnEx.classList.add('on'); _btnEx.style.background = '#4f46e5'; _btnEx.style.borderColor = '#3730a3'; }
+          const _inpEx = document.getElementById('fechaEjecutadas');
+          const _inpRt = document.getElementById('fechaRuta');
+          if (_inpEx && !_inpEx.value) _inpEx.value = (_inpRt && _inpRt.value) ? _inpRt.value : obtenerFechaLocalISO(0);
+        }
+        if (typeof actualizarChipsUsuarioMapa === 'function' && selG) actualizarChipsUsuarioMapa(selG.value, esInd);
+        renderAll();
+        const destino = (filtro === 'EJECUTADOS_DIA' || filtro === 'AGENDADOS_DIA')
           ? (document.getElementById('listaRuta') || document.getElementById('panelTerreno'))
           : (document.getElementById('seccionCronometro') || document.getElementById('panelTerreno'));
         if (destino && window.innerWidth <= 1024) {
@@ -13797,6 +13864,11 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         }
         return;
       }
+      const yaMismo = sel && selG && sel.value === filtro && selG.value === gCanon;
+      if (selG) selG.value = yaMismo ? 'TODOS' : gCanon;
+      if (sel) sel.value = yaMismo ? 'POR_AGENDAR' : filtro;
+      if (typeof actualizarChipsUsuarioMapa === 'function' && selG) actualizarChipsUsuarioMapa(selG.value, esInd);
+      renderAll();
       if (panelEsc && window.innerWidth <= 1024) {
         panelEsc.classList.remove('hidden');
         panelEsc.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -14024,7 +14096,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       }
       const fRuta = document.getElementById('fechaRuta');
       const fExec = document.getElementById('fechaEjecutadas');
-      if (fExec && fRuta) fExec.value = fRuta.value || '';
+      if (fExec && fRuta) fExec.value = fRuta.value || obtenerFechaLocalISO(0);
       modoFiltroEjecutadas = mostrarEjecEnMapa ? 'CUSTOM' : 'NINGUNO';
       renderAll();
     }
@@ -14286,6 +14358,45 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         const _pesoEvalG = _esDiaUnicoG ? obtenerPesoJornadaColombia(fechaEval) : 1;
         const _metaG = _esDiaUnicoG ? obtenerMetaParaFechaColombia(fechaEval, _metaBaseG) : _metaBaseG;
         const _sufijoDiaG = _esDiaUnicoG ? (_pesoEvalG === 0.5 ? ' • Sáb ½d' : (_pesoEvalG === 0 ? ' • No hábil CO' : '')) : '';
+        const _pesoHoyCO = obtenerPesoJornadaColombia(hoyISO);
+        const _metaHoyUnit = obtenerMetaParaFechaColombia(hoyISO, _metaBaseG);
+
+        // En vista "Todos", calcular días reales trabajados, meta acumulada real y cifras de HOY por gestor
+        const _diasPorG = {};
+        const _diasUnicosEjecAll = new Set();
+        const _ejecHoyPorG = {};
+        const _agendHoyPorG = {};
+        const _agendActivosPorG = contarPorG(listAgendTodosBaseG);
+        baseFiltradaG.forEach(c => {
+          const gk = String(c['Funcionario Asignado'] || '').trim();
+          if (!gk || gk === 'GESTOR PRUEBA') return;
+          const fc = normalizarFechaCitaColombia(c['Fecha Cita']);
+          if (c['Estado Gestion'] === 'Ejecutado') {
+            if (fc) {
+              if (!_diasPorG[gk]) _diasPorG[gk] = new Set();
+              _diasPorG[gk].add(fc);
+              _diasUnicosEjecAll.add(fc);
+              if (fc === hoyISO) _ejecHoyPorG[gk] = (_ejecHoyPorG[gk] || 0) + 1;
+            }
+          } else if (c['Estado Gestion'] === 'Agendado' && fc === hoyISO) {
+            _agendHoyPorG[gk] = (_agendHoyPorG[gk] || 0) + 1;
+          }
+        });
+        const _ejecHoyTotal = Object.values(_ejecHoyPorG).reduce((a, b) => a + b, 0);
+        const _agendHoyTotal = Object.values(_agendHoyPorG).reduce((a, b) => a + b, 0);
+        const _pesoDiasPorG = {};
+        const _metaAcumPorG = {};
+        Object.keys(_diasPorG).forEach(gk => {
+          let pSum = 0;
+          let mSum = 0;
+          _diasPorG[gk].forEach(d => {
+            pSum += obtenerPesoJornadaColombia(d);
+            mSum += obtenerMetaParaFechaColombia(d, _metaBaseG);
+          });
+          _pesoDiasPorG[gk] = pSum > 0 ? pSum : _diasPorG[gk].size;
+          _metaAcumPorG[gk] = mSum;
+        });
+
         const _elEjecPills = document.getElementById('k-ejec-gestores');
         const _gsEjecSet = new Set([...Object.keys(mEjec), ...Object.keys(mAgend)]);
         const _gsEjec = Array.from(_gsEjecSet).sort((a, b) => (mEjec[b] || 0) - (mEjec[a] || 0));
@@ -14296,10 +14407,21 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             const gCanon = normalizarGestorCanonico(gk) || gk;
             const col = (typeof getColorGestor === 'function') ? getColorGestor(gk) : '#059669';
             const nomCorto = simplifG(gk);
-            const isAct = (fIzqAct === 'EJECUTADOS_DIA') && (gSelAct === gCanon);
+            const isAct = (puedeAgendarPQR(sesionActual) ? (fIzqAct === 'EJECUTADOS_DIA') : (filtroListaSoloTerreno === 'EJECUTADOS')) && (gSelAct === gCanon);
             const gSafe = sanitizarTexto(gCanon).replace(/&#39;/g, "\\'").replace(/'/g, "\\'");
             const badgeTer = nTerPend > 0 ? ` <span style="color:#0369a1; font-size:9.5px; font-weight:800;">+${nTerPend}T</span>` : '';
             const titleTer = nTerPend > 0 ? ` (+${nTerPend} ya OK en Terreno pend. cerrar en App)` : '';
+            if (!_esDiaUnicoG) {
+              const diasCntG = _diasPorG[gk] ? _diasPorG[gk].size : 0;
+              const pesoG = _pesoDiasPorG[gk] || Math.max(1, diasCntG);
+              const promG = diasCntG > 0 ? (cnt / pesoG) : 0;
+              const hoyG = _ejecHoyPorG[gk] || 0;
+              const metaAcumG = _metaAcumPorG[gk] || 0;
+              const pctAcumG = metaAcumG > 0 ? Math.round((cnt / metaAcumG) * 100) : 0;
+              const hoyMetaTxt = _pesoHoyCO > 0 ? `Hoy: ${hoyG}/${_metaHoyUnit}` : `Hoy: ${hoyG}`;
+              const tipTodos = `${sanitizarTexto(gk)}: ${cnt} ejec. en ${diasCntG} día(s) (${formatearPromedioCO(promG)}/día háb.) • ${hoyMetaTxt}${metaAcumG > 0 ? ' • Meta acum.: ' + cnt + '/' + metaAcumG + ' (' + pctAcumG + '%)' : ''}${titleTer} (Clic para filtrar)`;
+              return `<button type="button" class="kpi-g-pill${isAct ? ' kpi-g-pill-active' : ''}" onclick="event.stopPropagation(); filtrarPorTarjetaYGestor('EJECUTADOS_DIA', '${gSafe}');" title="${tipTodos}"><span class="kpi-g-dot" style="background:${col};"></span>${nomCorto}: <strong>${cnt}</strong> · ${formatearPromedioCO(promG)}/d · Hoy ${hoyG}${badgeTer}</button>`;
+            }
             if (_pesoEvalG === 0) {
               return `<button type="button" class="kpi-g-pill${isAct ? ' kpi-g-pill-active' : ''}" onclick="event.stopPropagation(); filtrarPorTarjetaYGestor('EJECUTADOS_DIA', '${gSafe}');" title="${sanitizarTexto(gk)}: ${cnt}${titleTer} (día no hábil CO)"><span class="kpi-g-dot" style="background:${col};"></span>${nomCorto}: <strong>${cnt}</strong>${badgeTer}</button>`;
             }
@@ -14308,6 +14430,23 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           }).join('') : '<span class="kpi-empty-hint">Sin casos</span>';
         }
         renderPillsG('k-pct-gestores', mPct, '%', 'AGENDADOS_DIA', 'Avance ruta App');
+
+        // En vista "Todos" de la tarjeta AGENDADOS, mostrar claramente activas vs total histórico
+        if (!_esDiaUnicoG) {
+          const _elAgPillsT = document.getElementById('k-agend-gestores');
+          if (_elAgPillsT) {
+            const _entriesAgT = Object.entries(mAgend).sort((a, b) => b[1] - a[1]);
+            _elAgPillsT.innerHTML = _entriesAgT.length ? _entriesAgT.map(([gKey, val]) => {
+              const gCanon = normalizarGestorCanonico(gKey) || gKey;
+              const color = (typeof getColorGestor === 'function') ? getColorGestor(gKey) : '#64748b';
+              const isAct = (puedeAgendarPQR(sesionActual) ? (fIzqAct === 'AGENDADOS_DIA') : (filtroListaSoloTerreno === 'AGENDADOS')) && (gSelAct === gCanon);
+              const gSafe = sanitizarTexto(gCanon).replace(/&#39;/g, "\\'").replace(/'/g, "\\'");
+              const actG = _agendActivosPorG[gKey] || 0;
+              const ejecG = mEjec[gKey] || 0;
+              return `<button type="button" class="kpi-g-pill${isAct ? ' kpi-g-pill-active' : ''}" onclick="event.stopPropagation(); filtrarPorTarjetaYGestor('AGENDADOS_DIA', '${gSafe}');" title="${sanitizarTexto(gKey)}: ${actG} activa(s) abiertas + ${ejecG} ejecutada(s) = ${val} total (Clic para filtrar)"><span class="kpi-g-dot" style="background:${color};"></span>${simplifG(gKey)}: <strong>${actG} act.</strong> · ${val} tot.</button>`;
+            }).join('') : '<span class="kpi-empty-hint">Sin casos</span>';
+          }
+        }
 
         const totPlanG = listPlanKpiG.length;
         const totPendG = pendTodosG.length;
@@ -14322,6 +14461,15 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         const _ejecParaMeta = gSelAct ? (mEjec[gSelAct] || 0) : totEjecG;
         const _metaTotalG = _metaG * _numGestoresMeta;
         const _pctMetaTotalG = _metaTotalG > 0 ? Math.round((_ejecParaMeta / _metaTotalG) * 100) : 0;
+        const _ejecHoyParaMeta = gSelAct ? (_ejecHoyPorG[gSelAct] || 0) : _ejecHoyTotal;
+        const _metaHoyTotalG = _metaHoyUnit * _numGestoresMeta;
+        const _pctMetaHoyG = _metaHoyTotalG > 0 ? Math.round((_ejecHoyParaMeta / _metaHoyTotalG) * 100) : 0;
+        const _metaAcumGlobalG = gSelAct
+          ? (_metaAcumPorG[gSelAct] || 0)
+          : _gsEjec.reduce((sum, gk) => sum + (_metaAcumPorG[gk] || 0), 0);
+        const _pctMetaAcumGlobalG = _metaAcumGlobalG > 0 ? Math.round((_ejecParaMeta / _metaAcumGlobalG) * 100) : 0;
+        const _diasUnicosCount = _diasUnicosEjecAll.size;
+        const _promEquipoPorDia = _diasUnicosCount > 0 ? (totEjecG / _diasUnicosCount) : 0;
 
         const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
         const setBar = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = Math.min(100, Math.max(0, pct)) + '%'; };
@@ -14411,22 +14559,45 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
         const _elAgendRec = document.getElementById('k-agend-reconcilia');
         if (_elAgendRec) {
-          if (esVistaHoyArrastre && (listAgendAtrasadosG.length > 0 || listAgendFueraVistaG.length > 0)) {
+          if (!_esDiaUnicoG) {
             _elAgendRec.classList.remove('hidden');
-            const _partsAg = [`${listAgendSoloFechaG.length} hoy`];
+            _elAgendRec.textContent = `Activas: ${listAgendTodosBaseG.length} · Cerradas: ${totEjecG} · Hoy: ${_agendHoyTotal + _ejecHoyTotal}`;
+            _elAgendRec.setAttribute('onclick', "event.stopPropagation(); seleccionarDiaRapido('HOY');");
+            _elAgendRec.title = `Histórico total: ${listAgendTodosBaseG.length} activas + ${totEjecG} ejecutadas = ${totAgendG}. Hoy (${hoyISO}): ${_agendHoyTotal} act. + ${_ejecHoyTotal} ejec. Toca para filtrar solo HOY.`;
+          } else if (esVistaHoyArrastre && (listAgendAtrasadosG.length > 0 || listAgendFueraVistaG.length > 0)) {
+            _elAgendRec.classList.remove('hidden');
+            const _partsAg = [`${listAgendSoloFechaG.length} act.`, `${listEjecDiaG.length} ejec.`];
             if (listAgendAtrasadosG.length > 0) _partsAg.push(`+${listAgendAtrasadosG.length} ant.${listAgendAtrasTerOkG.length > 0 ? ' (' + listAgendAtrasTerOkG.length + 'T)' : ''}`);
             const _futPart = listAgendFueraVistaG.length > 0 ? ` · +${listAgendFueraVistaG.length} fut.` : '';
-            _elAgendRec.textContent = `${_partsAg.join(' ')}${_futPart} (= ${listAgendTodosBaseG.length} App)`;
+            _elAgendRec.textContent = `${_partsAg.join(' ')}${_futPart} (= ${listAgendTodosBaseG.length} act. App)`;
             _elAgendRec.setAttribute('onclick', `event.stopPropagation(); filtrarDesdeTarjetaKpi('${listAgendAtrasadosG.length > 0 ? 'AGENDADOS_ATRASADOS' : 'AGENDADOS_FUTURAS'}', false);`);
-            _elAgendRec.title = `Cuadre Agendados Hoy (${fechaEval}): ${listAgendSoloFechaG.length} hoy + ${listAgendAtrasadosG.length} atrasadas incluidas = ${listAgendDiaG.length} en tarjeta • + ${listAgendFueraVistaG.length} futura(s) = ${listAgendTodosBaseG.length} ag. en App.`;
+            _elAgendRec.title = `Cuadre Agendados Hoy (${fechaEval}): ${listAgendSoloFechaG.length} hoy + ${listAgendAtrasadosG.length} atrasadas incluidas + ${listEjecDiaG.length} ejec. hoy = ${totAgendG} en tarjeta • + ${listAgendFueraVistaG.length} futura(s).`;
           } else if (listAgendFueraVistaG.length > 0) {
             _elAgendRec.classList.remove('hidden');
             const _extraAgOkT = listAgendOtrasTerOkG.length > 0 ? ` · ${listAgendOtrasTerOkG.length} OK T.` : '';
-            _elAgendRec.textContent = `+${listAgendFueraVistaG.length} otra fecha${_extraAgOkT} (= ${listAgendTodosBaseG.length} App)`;
+            _elAgendRec.textContent = `${listAgendDiaG.length} act. · ${listEjecDiaG.length} ejec. · +${listAgendFueraVistaG.length} otra fecha${_extraAgOkT}`;
             _elAgendRec.setAttribute('onclick', "event.stopPropagation(); filtrarDesdeTarjetaKpi('AGENDADOS_OTRAS_FECHAS', false);");
             _elAgendRec.title = `En ${fechaEval} hay ${listAgendDiaG.length} ag. activos + ${listAgendFueraVistaG.length} en otra fecha = ${listAgendTodosBaseG.length} en Agend. App.`;
           } else {
-            _elAgendRec.classList.add('hidden');
+            _elAgendRec.classList.remove('hidden');
+            _elAgendRec.textContent = `${listAgendDiaG.length} act. · ${listEjecDiaG.length} ejec. en ${fechaEval.slice(5)}`;
+            _elAgendRec.removeAttribute('onclick');
+            _elAgendRec.title = `Desglose del día ${fechaEval}: ${listAgendDiaG.length} agendadas activas + ${listEjecDiaG.length} ejecutadas.`;
+          }
+        }
+        const _elEjecRec = document.getElementById('k-ejec-reconcilia');
+        if (_elEjecRec) {
+          _elEjecRec.classList.remove('hidden');
+          if (!_esDiaUnicoG) {
+            const _metaAcTxt = _metaAcumGlobalG > 0 ? ` · Meta acum.: ${_ejecParaMeta}/${_metaAcumGlobalG} (${_pctMetaAcumGlobalG}%)` : '';
+            _elEjecRec.textContent = `Prom.: ${formatearPromedioCO(_promEquipoPorDia)}/d (${_diasUnicosCount}d)${_metaAcTxt}`;
+            _elEjecRec.setAttribute('onclick', "event.stopPropagation(); seleccionarDiaRapido('HOY');");
+            _elEjecRec.title = `Promedio diario del equipo sobre ${_diasUnicosCount} día(s) con cierres. Hoy (${hoyISO}): ${_ejecHoyParaMeta} ejec. Toca para ver solo HOY.`;
+          } else {
+            const _histEjecTot = baseFiltradaG.filter(c => c['Estado Gestion'] === 'Ejecutado').length;
+            _elEjecRec.textContent = `Día ${fechaEval.slice(5)} · Total hist.: ${_histEjecTot}`;
+            _elEjecRec.removeAttribute('onclick');
+            _elEjecRec.title = `En ${fechaEval} van ${totEjecG} ejecutadas (meta del día: ${_metaTotalG}). Acumulado histórico: ${_histEjecTot}.`;
           }
         }
         const _elNoEjRec = document.getElementById('k-noejec-reconcilia');
@@ -14477,22 +14648,34 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         if (_chipMetaG) {
           const _puedeEdMeta = puedeAgendarPQR(sesionActual);
           const _lapizMeta = _puedeEdMeta ? ' ✏️' : '';
-          _chipMetaG.textContent = _pesoEvalG === 0
-            ? `📅 No hábil (${_ejecParaMeta})${_lapizMeta}`
-            : `🎯 ${_ejecParaMeta}/${_metaTotalG} (${_pctMetaTotalG}%)${_pesoEvalG === 0.5 ? ' ½d' : ''}${_lapizMeta}`;
-          _chipMetaG.title = `Meta diaria por gestor: ${_metaG} (${gSelAct ? simplifG(gSelAct) : _numGestoresMeta + ' gestores'})${_sufijoDiaG}${_puedeEdMeta ? ' • Clic para editar' : ''}`;
+          if (!_esDiaUnicoG) {
+            _chipMetaG.textContent = _pesoHoyCO === 0
+              ? `Hoy: ${_ejecHoyParaMeta} (No hábil)${_lapizMeta}`
+              : `Hoy: ${_ejecHoyParaMeta}/${_metaHoyTotalG} (${_pctMetaHoyG}%)${_pesoHoyCO === 0.5 ? ' ½d' : ''}${_lapizMeta}`;
+            _chipMetaG.title = `Progreso diario de HOY (${hoyISO}): ${_ejecHoyParaMeta}/${_metaHoyTotalG} (${_pctMetaHoyG}%). Meta base por gestor: ${_metaBaseG}. Acumulado real: ${_ejecParaMeta}/${_metaAcumGlobalG} (${_pctMetaAcumGlobalG}%)${_puedeEdMeta ? ' • Clic para editar meta' : ''}`;
+          } else {
+            _chipMetaG.textContent = _pesoEvalG === 0
+              ? `📅 No hábil (${_ejecParaMeta})${_lapizMeta}`
+              : `🎯 ${_ejecParaMeta}/${_metaTotalG} (${_pctMetaTotalG}%)${_pesoEvalG === 0.5 ? ' ½d' : ''}${_lapizMeta}`;
+            _chipMetaG.title = `Meta diaria por gestor: ${_metaG} (${gSelAct ? simplifG(gSelAct) : _numGestoresMeta + ' gestores'})${_sufijoDiaG}${_puedeEdMeta ? ' • Clic para editar' : ''}`;
+          }
         }
 
         setBar('b-pend', totPlanG > 0 ? Math.round((totPendG / totPlanG) * 100) : 0);
-        setBar('b-agend', totPlanG > 0 ? Math.round((totAgendG / totPlanG) * 100) : 0);
+        setBar('b-agend', !_esDiaUnicoG ? (totAgendG > 0 ? Math.round((listAgendTodosBaseG.length / totAgendG) * 100) : 0) : (totPlanG > 0 ? Math.round((totAgendG / totPlanG) * 100) : 0));
         setBar('b-noejec', totAgendG > 0 ? Math.round((totNoEjecG / totAgendG) * 100) : 0);
-        setBar('b-ejec', _pctMetaTotalG);
+        setBar('b-ejec', !_esDiaUnicoG ? _pctMetaAcumGlobalG : _pctMetaTotalG);
         setBar('b-pct', totPctG);
 
         document.querySelectorAll('.kpi-compact').forEach(el => {
           const flt = el.getAttribute('data-kpi-filter');
           const esPct = el.id === 'kpiCardPct';
-          const activa = esPct ? false : (flt === fIzqAct);
+          let activa = esPct ? false : (flt === fIzqAct);
+          if (!puedeAgendarPQR(sesionActual)) {
+            if (el.id === 'kpiCardEjec') activa = (typeof filtroListaSoloTerreno !== 'undefined' && filtroListaSoloTerreno === 'EJECUTADOS');
+            else if (el.id === 'kpiCardAgend') activa = (typeof filtroListaSoloTerreno !== 'undefined' && filtroListaSoloTerreno === 'AGENDADOS');
+            else activa = false;
+          }
           el.classList.toggle('kpi-active', activa);
         });
       })();
@@ -14797,21 +14980,18 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           return dA !== dB ? dA.localeCompare(dB) : claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b));
         });
 
-      // Si el Supervisor entra en "Hoy" y hoy tiene 0 citas programadas pero sí existen rutas agendadas activas en la base,
-      // mostrar automáticamente todas las rutas agendadas activas en el mapa para que nunca vea el mapa vacío.
-      if (sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil === 'SUPERVISOR' && fFecha === hoyISO && rutaActiva.length === 0 && agend.length > 0) {
-        fFecha = '';
+      // Solo en el primer ingreso del Supervisor: si HOY no tiene ni citas activas NI ejecutadas,
+      // mostrar automáticamente las rutas activas programadas en otras fechas (y mantener KPIs sincronizados).
+      if (!supervisorAutoSwitchTodosHecho && sesionActual && esRolSupervisor(sesionActual) && fFecha === hoyISO && rutaActiva.length === 0 && ejecFiltradas.length === 0 && agend.length > 0) {
+        supervisorAutoSwitchTodosHecho = true;
         const inpR = document.getElementById('fechaRuta');
         if (inpR) inpR.value = '';
         const btnH = document.getElementById('btnDiaHoy');
         const btnT = document.getElementById('btnDiaTodos');
         if (btnH) btnH.classList.remove('active');
         if (btnT) btnT.classList.add('active');
-        rutaActiva = [...agend].sort((a, b) => {
-          const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
-          const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
-          return dA !== dB ? dA.localeCompare(dB) : claveRutaPreAgendamiento(a).localeCompare(claveRutaPreAgendamiento(b));
-        });
+        renderAll();
+        return;
       }
 
       document.getElementById('cnt-ruta').textContent = rutaActiva.length;
@@ -14932,11 +15112,43 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         ? `<div style="text-align:center; padding:22px 16px; background:#f0f9ff; border:1.5px solid #7dd3fc; border-radius:14px;">
              <div style="font-size:13.5px; font-weight:800; color:#0369a1; margin-bottom:6px;">📅 No hay citas agendadas para ${sanitizarTexto(fFecha)}</div>
              <div style="font-size:12px; color:#334155; margin-bottom:10px;">Pero existen <strong>${agend.length} visita(s) agendada(s)</strong> en otras fechas para este filtro.</div>
-             <button type="button" onclick="seleccionarDiaRapido('TODOS')" class="btn b-dark" style="background:#0284c7; padding:8px 14px;">👁️ Mostrar Todas las Rutas Agendadas (${agend.length})</button>
+             <button type="button" onclick="seleccionarDiaRapido('TODOS')" class="btn b-dark" style="background:#0284c7; padding:8px 14px;">Mostrar Todas las Rutas Agendadas (${agend.length})</button>
            </div>`
         : '<p style="text-align:center; color:#64748b; padding:24px; font-size:13px;">Sin inspecciones agendadas o ejecutadas para los filtros seleccionados.</p>';
 
-      document.getElementById('listaRuta').innerHTML = (tarjetasActivasHtml + tarjetasOportunidadesHtml + tarjetasEjecHtml) || avisoOtrasFechasHtml;
+      const _esSoloLectLista = Boolean(sesionActual && !puedeAgendarPQR(sesionActual));
+      let _bannerFiltroLista = '';
+      let _htmlFinalLista = tarjetasActivasHtml + tarjetasOportunidadesHtml + tarjetasEjecHtml;
+      if (_esSoloLectLista && filtroListaSoloTerreno === 'EJECUTADOS') {
+        const _esTodosFecha = !fFecha;
+        const _lblDiaEx = fEjec ? (fEjec === hoyISO ? 'Hoy' : fEjec.slice(5)) : 'Hoy';
+        if (_esTodosFecha && mostrarTodasEjecListaSup) {
+          const _ejecTodasOrd = [...todasEjec].sort((a, b) => {
+            const dA = `${normalizarFechaCitaColombia(a['Fecha Cita']) || '0000-00-00'} ${parseHora(a['Hora_Ejecucion'] || a['Hora Ejecucion'] || '') || a['Hora Cita'] || '00:00'}`;
+            const dB = `${normalizarFechaCitaColombia(b['Fecha Cita']) || '0000-00-00'} ${parseHora(b['Hora_Ejecucion'] || b['Hora Ejecucion'] || '') || b['Hora Cita'] || '00:00'}`;
+            return dB.localeCompare(dA);
+          });
+          const _lim = _ejecTodasOrd.slice(0, 120);
+          const _cntMap = {};
+          const _htmlAll = _lim.map(c => {
+            const gKey = String(c['Funcionario Asignado'] || 'SIN ASIGNAR').toUpperCase().trim();
+            _cntMap[gKey] = (_cntMap[gKey] || 0) + 1;
+            return cardHtml(c, 'EJECUTADA_TERRENO', _cntMap[gKey]);
+          }).join('');
+          _bannerFiltroLista = `<div style="padding:7px 10px; background:#ecfdf5; border:1px solid #6ee7b7; border-radius:10px; font-size:11.2px; font-weight:800; color:#065f46; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;"><span>Ejecutadas (todas): ${_lim.length}${_ejecTodasOrd.length > _lim.length ? ' de ' + _ejecTodasOrd.length : ''}</span><span style="display:inline-flex; gap:4px;"><button type="button" onclick="mostrarTodasEjecListaSup=false; renderAll();" class="btn b-call" style="padding:2px 8px; font-size:10.5px;">Solo ${_lblDiaEx}</button><button type="button" onclick="filtroListaSoloTerreno='AMBOS'; mostrarTodasEjecListaSup=false; renderAll();" class="btn b-call" style="padding:2px 8px; font-size:10.5px;">Ver todo</button></span></div>`;
+          _htmlFinalLista = _htmlAll || `<p style="text-align:center; color:#64748b; padding:18px; font-size:12.5px;">Sin ejecuciones registradas.</p>`;
+        } else {
+          const _btnVerTodas = (_esTodosFecha && todasEjec.length > ejecFiltradas.length)
+            ? `<button type="button" onclick="mostrarTodasEjecListaSup=true; renderAll();" class="btn b-green" style="padding:2px 8px; font-size:10.5px;">Ver todas (${todasEjec.length})</button>`
+            : '';
+          _bannerFiltroLista = `<div style="padding:7px 10px; background:#ecfdf5; border:1px solid #6ee7b7; border-radius:10px; font-size:11.2px; font-weight:800; color:#065f46; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;"><span>Ejecutadas ${_lblDiaEx}: ${ejecFiltradas.length}</span><span style="display:inline-flex; gap:4px;">${_btnVerTodas}<button type="button" onclick="filtroListaSoloTerreno='AMBOS'; renderAll();" class="btn b-call" style="padding:2px 8px; font-size:10.5px;">Ver todo</button></span></div>`;
+          _htmlFinalLista = tarjetasEjecHtml || `<p style="text-align:center; color:#64748b; padding:18px; font-size:12.5px;">Sin ejecuciones para ${sanitizarTexto(fEjec || 'la fecha seleccionada')}.</p>`;
+        }
+      } else if (_esSoloLectLista && filtroListaSoloTerreno === 'AGENDADOS') {
+        _bannerFiltroLista = `<div style="padding:7px 10px; background:#f0f9ff; border:1px solid #7dd3fc; border-radius:10px; font-size:11.2px; font-weight:800; color:#0369a1; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;"><span>Agendadas activas: ${rutaActiva.length}</span><button type="button" onclick="filtroListaSoloTerreno='AMBOS'; renderAll();" class="btn b-call" style="padding:2px 8px; font-size:10.5px;">Ver todo</button></div>`;
+        _htmlFinalLista = tarjetasActivasHtml || avisoOtrasFechasHtml;
+      }
+      document.getElementById('listaRuta').innerHTML = _bannerFiltroLista + (_htmlFinalLista || avisoOtrasFechasHtml);
 
       verificarAlertasAgendadoEnTerrenoParaOficina();
       actualizarBadgesBdClientes();
@@ -15912,7 +16124,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
               return `
                 <div style="display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid #93c5fd; border-radius:8px; padding:3px 6px;">
                   <img src="${u}" onclick="verFotoEnPantallaCompleta('${localId}', 'Caso_${casoSafe}_Foto_${i + 1}')" style="width:28px; height:28px; object-fit:cover; border-radius:5px; cursor:pointer;" title="Toca para ampliar" />
-                  <button type="button" onclick="verFotoEnPantallaCompleta('${localId}', 'Caso_${casoSafe}_Foto_${i + 1}')" class="btn b-call" style="padding:3px 6px; font-size:10.5px;">👁️ Ver ${i + 1}</button>
+                  <button type="button" onclick="verFotoEnPantallaCompleta('${localId}', 'Caso_${casoSafe}_Foto_${i + 1}')" class="btn b-call" style="padding:3px 6px; font-size:10.5px;">Ver ${i + 1}</button>
                   <button type="button" onclick="descargarFotoLocalAlTelefono('${localId}', 'Caso_${casoSafe}_Foto_${i + 1}.jpg')" class="btn b-green" style="padding:3px 7px; font-size:10.5px;">📥 Guardar</button>
                 </div>`;
             }
@@ -15923,7 +16135,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
               return `
                 <div style="display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid #93c5fd; border-radius:8px; padding:3px 6px;">
                   <img src="${enBDLocal}" onclick="verFotoEnPantallaCompleta('${fid}', 'Caso_${casoSafe}_Foto_${i + 1}')" style="width:28px; height:28px; object-fit:cover; border-radius:5px; cursor:pointer;" title="Toca para ampliar" />
-                  <button type="button" onclick="verFotoEnPantallaCompleta('${fid}', 'Caso_${casoSafe}_Foto_${i + 1}')" class="btn b-call" style="padding:3px 6px; font-size:10.5px;">👁️ Ver ${i + 1}</button>
+                  <button type="button" onclick="verFotoEnPantallaCompleta('${fid}', 'Caso_${casoSafe}_Foto_${i + 1}')" class="btn b-call" style="padding:3px 6px; font-size:10.5px;">Ver ${i + 1}</button>
                   <button type="button" onclick="descargarFotoLocalAlTelefono('${fid}', 'Caso_${casoSafe}_Foto_${i + 1}.jpg')" class="btn b-green" style="padding:3px 7px; font-size:10.5px;">📥 Guardar</button>
                 </div>`;
             }
@@ -16030,7 +16242,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
               <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn b-map">🗺️ Mapa</a>
 
               ${!puedeAgendarPQR(sesionActual) && sesionActual && (sesionActual.rol === 'AUDITORIA' || esRolSupervisor(sesionActual)) ? `
-                <button onclick="abrirDrawer('${casoSafe}', 'CONSULTA')" class="btn b-call" style="background:#eef2ff; color:#312e81; border:1px solid #c7d2fe;">👁️ Ver Detalle</button>
+                <button onclick="abrirDrawer('${casoSafe}', 'CONSULTA')" class="btn b-call" style="background:#eef2ff; color:#312e81; border:1px solid #c7d2fe;">Ver Detalle</button>
               ` : `
                 ${esOportunidad ? `
                   <button onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" class="btn b-green" title="Capturar y marcar ejecutado ahora mismo con GPS">⚡ Ejecutar Ya</button>
@@ -16818,7 +17030,7 @@ Escribe una observación breve (opcional):`, limpiarObservacionVisible(c['Observ
       });
       if (btnGuardarDr) btnGuardarDr.classList.toggle('hidden', soloConsulta);
       if (soloConsulta) {
-        document.getElementById('dr-id').textContent = `👁️ Consulta #${current['Caso']}`;
+        document.getElementById('dr-id').textContent = `Consulta #${current['Caso']}`;
       }
 
       actualizarTextoIntentos();
@@ -20598,7 +20810,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
                     ${puedeDictaminarRod ? `
                       <button type="button" onclick="dictaminarRodamientoSupervisor('${sanitizarTexto(r.id)}', 'APROBADO PARA PAGO')" class="btn b-green" style="padding:6px 12px; font-size:11.5px;">✅ Aprobar Pago de Rodamiento</button>
                       <button type="button" onclick="dictaminarRodamientoSupervisor('${sanitizarTexto(r.id)}', 'RECHAZADO')" class="btn b-call" style="padding:6px 12px; font-size:11.5px; background:#fee2e2; color:#991b1b;">🚫 Rechazar / Pedir Nuevos</button>
-                    ` : `<span style="font-size:11px; font-weight:800; color:#0e7490; background:#e0f2fe; border:1px solid #7dd3fc; padding:4px 9px; border-radius:99px;">👁️ En seguimiento por Supervisión</span>`}
+                    ` : `<span style="font-size:11px; font-weight:800; color:#0e7490; background:#e0f2fe; border:1px solid #7dd3fc; padding:4px 9px; border-radius:99px;">En seguimiento por Supervisión</span>`}
                   </div>
                 </div>
               `;
@@ -20667,7 +20879,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
             ${imgSrc ? `
               <div style="margin-top:6px; display:flex; align-items:center; gap:8px;">
                 ${dItem.base64 ? `<img src="${dItem.base64}" onclick="verFotoNovedadGestorFull(this.src, '${sanitizarTexto(def.titulo)}')" style="width:54px; height:42px; object-fit:cover; border-radius:6px; border:1px solid #94a3b8; cursor:pointer;" />` : ''}
-                <button type="button" onclick="${dItem.base64 ? `verFotoNovedadGestorFull('${dItem.base64}', '${sanitizarTexto(def.titulo)}')` : `window.open('${sanitizarTexto(dItem.urlDrive)}', '_blank')`}" class="btn b-call" style="padding:4px 8px; font-size:10.5px;">👁️ Ver Escaneo</button>
+                <button type="button" onclick="${dItem.base64 ? `verFotoNovedadGestorFull('${dItem.base64}', '${sanitizarTexto(def.titulo)}')` : `window.open('${sanitizarTexto(dItem.urlDrive)}', '_blank')`}" class="btn b-call" style="padding:4px 8px; font-size:10.5px;">Ver Escaneo</button>
               </div>
             ` : ''}
             ${controlesCargaHtml}
@@ -21608,7 +21820,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
                   ${encontrado ? '🔄 Actualizar Foto' : '📷 Tomar Foto Obligatoria'}
                 </button>
                 ${encontrado && encontrado.fotoBase64 ? `
-                  <button type="button" onclick="verFotoMarcaDeAguaCompleta('${encontrado.id}')" class="btn b-map" style="padding:8px 10px; font-size:11.5px;" title="Ver foto con sello GPS">👁️</button>
+                  <button type="button" onclick="verFotoMarcaDeAguaCompleta('${encontrado.id}')" class="btn b-map" style="padding:8px 10px; font-size:11.5px;" title="Ver foto con sello GPS">Ver</button>
                 ` : ''}
               </div>
             </div>
