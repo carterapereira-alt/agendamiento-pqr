@@ -25,7 +25,7 @@
   " />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>GESTION RENOVADORA v1.29.4 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
+  <title>GESTION RENOVADORA v1.29.5 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
@@ -1985,11 +1985,14 @@
   
 /* === v1.28 CORPORATE POLISH === */
 /* === v1.28 BARRA VERTICAL DE HERRAMIENTAS + 5 FILTROS LIMPIOS === */
-#panelEscritorio {
+#panelEscritorio:not(.hidden) {
   display: flex !important;
   flex-direction: row !important;
   align-items: stretch !important;
   overflow: hidden !important;
+}
+#panelEscritorio.hidden {
+  display: none !important;
 }
 .esc-action-rail {
   width: 86px;
@@ -2147,7 +2150,7 @@
 .qf-tab.is-zero { opacity: 0.72; }
 
 @media (max-width: 680px) {
-  #panelEscritorio { flex-direction: column !important; }
+  #panelEscritorio:not(.hidden) { flex-direction: column !important; }
   .esc-action-rail {
     width: 100%;
     flex: 0 0 auto;
@@ -3159,6 +3162,39 @@ section.kpi-bar.kpi-bar-solo-terreno .kpi-mini-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
 
+/* v1.29.5: Blindaje total — Terreno, Supervisor y roles sin agendamiento nunca ven panelEscritorio ni herramientas de oficina */
+.workspace.solo-terreno #panelEscritorio,
+body.v295-sin-escritorio-pqr #panelEscritorio,
+body.v295-sin-escritorio-pqr .esc-action-rail,
+body.v295-sin-escritorio-pqr .esc-tabs-acciones-busq,
+body.v295-sin-escritorio-pqr .esc-comunas-row,
+body.v295-sin-escritorio-pqr #quickTabsFiltro,
+body.v295-sin-escritorio-pqr #v29BtnAcciones,
+body.v295-sin-escritorio-pqr #buscador,
+body.v295-sin-escritorio-pqr #filtroComuna,
+body.v295-sin-escritorio-pqr #chipsComunasRapidas,
+body.v295-sin-escritorio-pqr #kpiBarResumenToggle,
+body.v295-sin-escritorio-pqr #v29TimelineBar {
+  display: none !important;
+}
+body.v295-sin-escritorio-pqr #chip-meta-diaria {
+  cursor: default !important;
+}
+@media (max-width: 640px) {
+  section.kpi-bar.kpi-bar-solo-terreno .kpi-compact-head {
+    flex-wrap: wrap !important;
+    row-gap: 4px !important;
+  }
+  section.kpi-bar.kpi-bar-solo-terreno .kpi-lbl-txt {
+    white-space: normal !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+  }
+  section.kpi-bar.kpi-bar-solo-terreno .kpi-head-chips {
+    justify-content: flex-start !important;
+  }
+}
+
 /* Fila unificada de pestañas + Acciones + Buscador en Agendamiento */
 .esc-tabs-acciones-busq {
   padding: 7px 10px;
@@ -3968,7 +4004,7 @@ section.kpi-bar.kpi-bar-solo-terreno .kpi-mini-grid {
   <main id="workspace" class="workspace">
 
     <!-- COLUMNA IZQUIERDA (ESCRITORIO) -->
-    <section id="panelEscritorio" class="panel">
+    <section id="panelEscritorio" class="panel hidden">
       <aside class="esc-action-rail" aria-label="Herramientas de agendamiento">
         <div class="esc-action-rail-lbl">Acciones</div>
         <button type="button" onclick="abrirModalBdClientes()" class="rail-btn rail-bd" title="Ver auditoría de coordenadas (Celda / Dirección Estandarizada) y actualizar BD Clientes">
@@ -8691,9 +8727,15 @@ section.kpi-bar.kpi-bar-solo-terreno .kpi-mini-grid {
       const _bGM = document.getElementById('barraGestorInicioMovil');
       if (_bGM) _bGM.classList.add('hidden');
       if (_hintReub) _hintReub.classList.toggle('hidden', !esOfi);
+      document.body.classList.toggle('v295-sin-escritorio-pqr', !puedeAgendarPQR(ses));
 
-      if (ses.rol === 'TERRENO') {
+      if (ses.rol === 'TERRENO' || esRolSupervisor(ses)) {
         bloqueoTerreno = true;
+        document.body.classList.remove('v29-escritorio-limpio', 'v29-acciones-abiertas', 'v29-alertas-abiertas', 'v29-kpi-colapsado');
+        const _pEscTer = document.getElementById('panelEscritorio'); if (_pEscTer) _pEscTer.classList.add('hidden');
+        const _wsTer = document.getElementById('workspace'); if (_wsTer) _wsTer.classList.add('solo-terreno');
+        const _v29AccT = document.getElementById('v29BtnAcciones'); if (_v29AccT) _v29AccT.classList.add('hidden');
+        const _v29StrT = document.getElementById('kpiBarResumenToggle'); if (_v29StrT) _v29StrT.classList.add('hidden');
         if (_kpiBarEl) _kpiBarEl.classList.add('kpi-bar-solo-terreno');
         document.getElementById('panelAuditoria').classList.add('hidden');
         document.getElementById('btnSubirExcel').classList.add('hidden');
@@ -8782,6 +8824,8 @@ section.kpi-bar.kpi-bar-solo-terreno .kpi-mini-grid {
       } else {
         // Únicamente OFICINA (Agendamiento PQR) y ALEXANDER RODRIGUEZ (Acceso Total)
         bloqueoTerreno = false;
+        const _v29AccE = document.getElementById('v29BtnAcciones'); if (_v29AccE) _v29AccE.classList.remove('hidden');
+        const _v29StrE = document.getElementById('kpiBarResumenToggle'); if (_v29StrE) _v29StrE.classList.remove('hidden');
         sel.value = 'JUAN CAMILO MORA RENGIFO';
         sel.classList.remove('hidden');
         actualizarChipsUsuarioMapa('JUAN CAMILO MORA RENGIFO', false);
@@ -8874,6 +8918,7 @@ section.kpi-bar.kpi-bar-solo-terreno .kpi-mini-grid {
       if (secCtl) secCtl.classList.add('hidden');
       const mbNav = document.getElementById('mobileBottomNav');
       if (mbNav) mbNav.classList.add('hidden');
+      document.body.classList.remove('v295-sin-escritorio-pqr');
       document.getElementById('inpClave').value = '';
       document.getElementById('inpNombreAgendador').value = '';
       verificarCampoNombreOficina();
@@ -9740,6 +9785,7 @@ section.kpi-bar.kpi-bar-solo-terreno .kpi-mini-grid {
 
     function abrirModalBdClientes() {
       if (bloquearAccionSiSupervisor('actualizar la base de datos de clientes')) return;
+      if (!puedeAgendarPQR(sesionActual)) return alert('🔒 Solo Oficina (Agendamiento) o Alexander Rodriguez pueden gestionar la BD de Coordenadas.');
       actualizarBadgesBdClientes();
       document.getElementById('msgProgresoBdClientes').textContent = '';
       document.getElementById('modalBdClientes').classList.remove('hidden');
@@ -12528,6 +12574,7 @@ Nota rápida (opcional):`,
       modoActual = modo;
       const ws = document.getElementById('workspace');
       const pEsc = document.getElementById('panelEscritorio');
+      document.body.classList.toggle('v295-sin-escritorio-pqr', !puedeEsc);
       if (modo === 'TERRENO' || !puedeEsc) {
         if (pEsc) pEsc.classList.add('hidden');
         if (ws) ws.classList.add('solo-terreno');
@@ -13713,6 +13760,16 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       }
       renderAll();
       const panelEsc = document.getElementById('panelEscritorio');
+      if (!puedeAgendarPQR(sesionActual)) {
+        if (panelEsc) panelEsc.classList.add('hidden');
+        const destino = (filtro === 'EJECUTADOS_DIA')
+          ? (document.getElementById('listaRuta') || document.getElementById('panelTerreno'))
+          : (document.getElementById('seccionCronometro') || document.getElementById('panelTerreno'));
+        if (destino && window.innerWidth <= 1024) {
+          destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
       if (panelEsc && window.innerWidth <= 1024) {
         panelEsc.classList.remove('hidden');
         panelEsc.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -13730,6 +13787,16 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       if (typeof actualizarChipsUsuarioMapa === 'function' && selG) actualizarChipsUsuarioMapa(selG.value, esInd);
       renderAll();
       const panelEsc = document.getElementById('panelEscritorio');
+      if (!puedeAgendarPQR(sesionActual)) {
+        if (panelEsc) panelEsc.classList.add('hidden');
+        const destino = (filtro === 'EJECUTADOS_DIA')
+          ? (document.getElementById('listaRuta') || document.getElementById('panelTerreno'))
+          : (document.getElementById('seccionCronometro') || document.getElementById('panelTerreno'));
+        if (destino && window.innerWidth <= 1024) {
+          destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
       if (panelEsc && window.innerWidth <= 1024) {
         panelEsc.classList.remove('hidden');
         panelEsc.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -13987,6 +14054,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
     }
 
     function editarMetaDiariaRapida() {
+      if (!puedeAgendarPQR(sesionActual)) return;
       const actual = obtenerMetaDiariaActual();
       const valStr = prompt('Editar Meta Diaria Lunes–Viernes por gestor (Sábados = media meta automática):', String(actual));
       if (valStr === null) return;
@@ -14003,6 +14071,12 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       if (sel) sel.value = 'AGENDADOS_VENCIDOS';
       renderAll();
       const panel = document.getElementById('panelEscritorio');
+      if (!puedeAgendarPQR(sesionActual)) {
+        if (panel) panel.classList.add('hidden');
+        const dest = document.getElementById('seccionCronometro') || document.getElementById('panelTerreno');
+        if (dest) dest.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -14011,6 +14085,12 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       if (sel) sel.value = 'URGENTES_8DIAS';
       renderAll();
       const panelEsc = document.getElementById('panelEscritorio');
+      if (!puedeAgendarPQR(sesionActual)) {
+        if (panelEsc) panelEsc.classList.add('hidden');
+        const dest = document.getElementById('seccionCronometro') || document.getElementById('panelTerreno');
+        if (dest) dest.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       if (panelEsc) panelEsc.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -14395,10 +14475,12 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
         const _chipMetaG = document.getElementById('chip-meta-diaria');
         if (_chipMetaG) {
+          const _puedeEdMeta = puedeAgendarPQR(sesionActual);
+          const _lapizMeta = _puedeEdMeta ? ' ✏️' : '';
           _chipMetaG.textContent = _pesoEvalG === 0
-            ? `📅 No hábil (${_ejecParaMeta}) ✏️`
-            : `🎯 ${_ejecParaMeta}/${_metaTotalG} (${_pctMetaTotalG}%)${_pesoEvalG === 0.5 ? ' ½d' : ''} ✏️`;
-          _chipMetaG.title = `Meta diaria por gestor: ${_metaG} (${gSelAct ? simplifG(gSelAct) : _numGestoresMeta + ' gestores'})${_sufijoDiaG} • Clic para editar`;
+            ? `📅 No hábil (${_ejecParaMeta})${_lapizMeta}`
+            : `🎯 ${_ejecParaMeta}/${_metaTotalG} (${_pctMetaTotalG}%)${_pesoEvalG === 0.5 ? ' ½d' : ''}${_lapizMeta}`;
+          _chipMetaG.title = `Meta diaria por gestor: ${_metaG} (${gSelAct ? simplifG(gSelAct) : _numGestoresMeta + ' gestores'})${_sufijoDiaG}${_puedeEdMeta ? ' • Clic para editar' : ''}`;
         }
 
         setBar('b-pend', totPlanG > 0 ? Math.round((totPendG / totPlanG) * 100) : 0);
@@ -23880,7 +23962,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     function exportarRespaldoConfigV17() {
       if (!esRolSistemas()) return bloquearAccionSiSupervisor('exportar el respaldo de configuración');
       const backup = {
-        version: 'v1.29.4',
+        version: 'v1.29.5',
         exportadoEn: new Date().toISOString(),
         exportadoPor: sesionActual ? sesionActual.nombreDisplay : 'SISTEMAS',
         vinculaciones: vinculacionesMapV17,
@@ -25190,6 +25272,7 @@ setTimeout(actualizarHubResumenMensual, 1200);
 
     function v29ToggleAccionesMenu(ev) {
       if (ev) ev.stopPropagation();
+      if (!puedeAgendarPQR(sesionActual)) return;
       document.body.classList.remove('v29-alertas-abiertas');
       document.body.classList.toggle('v29-acciones-abiertas');
     }
