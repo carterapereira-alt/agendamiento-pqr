@@ -2127,6 +2127,70 @@
 .btn-ruta-pqr-hero.is-auditoria .btn-ruta-pqr-sub {
   color: rgba(224, 231, 255, 0.94);
 }
+.btn-ruta-pqr-hero.is-supervisor {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #0e7490 100%);
+  box-shadow:
+    0 12px 26px -6px rgba(14, 116, 144, 0.42),
+    0 4px 10px -2px rgba(15, 23, 42, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.btn-ruta-pqr-hero.is-supervisor:hover {
+  box-shadow:
+    0 16px 32px -6px rgba(14, 116, 144, 0.50),
+    0 6px 14px -2px rgba(15, 23, 42, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+.btn-ruta-pqr-hero.is-supervisor:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+.btn-ruta-pqr-hero.is-supervisor .btn-ruta-pqr-sub {
+  color: rgba(207, 250, 254, 0.94);
+}
+.btn-ruta-pqr-hero.is-flota {
+  background: linear-gradient(135deg, #78350f 0%, #b45309 50%, #d97706 100%);
+  box-shadow:
+    0 12px 26px -6px rgba(180, 83, 9, 0.44),
+    0 4px 10px -2px rgba(120, 53, 15, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.btn-ruta-pqr-hero.is-flota:hover {
+  box-shadow:
+    0 16px 32px -6px rgba(180, 83, 9, 0.52),
+    0 6px 14px -2px rgba(120, 53, 15, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+.btn-ruta-pqr-hero.is-flota:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+}
+.btn-ruta-pqr-hero.is-flota .btn-ruta-pqr-sub {
+  color: rgba(254, 243, 199, 0.95);
+}
+.btn-ruta-pqr-hero.is-superadmin {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 48%, #0f766e 100%);
+  box-shadow:
+    0 12px 26px -6px rgba(30, 27, 75, 0.48),
+    0 4px 10px -2px rgba(15, 118, 110, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+.btn-ruta-pqr-hero.is-superadmin:hover {
+  box-shadow:
+    0 16px 32px -6px rgba(30, 27, 75, 0.56),
+    0 6px 14px -2px rgba(15, 118, 110, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.40);
+}
+.btn-ruta-pqr-hero.is-superadmin:focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 2px;
+}
+.btn-ruta-pqr-hero.is-superadmin .btn-ruta-pqr-sub {
+  color: rgba(224, 231, 255, 0.95);
+}
+@media (max-width: 820px) {
+  #mobileBottomNav.mb-cols-2 { grid-template-columns: repeat(2, 1fr) !important; }
+  #mobileBottomNav.mb-cols-1 { grid-template-columns: 1fr !important; }
+}
 #hubPqrCardMain {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -2248,7 +2312,7 @@
 
       <!-- TARJETA PRINCIPAL ÚNICA: TU RUTA PQR / AGENDAMIENTO PQR -->
       <div id="hubPqrCardMain" style="margin-top:12px; background:#ffffff; border:2px solid #235d3a; border-radius:20px; padding:18px 16px; box-shadow:0 10px 26px -6px rgba(27,67,50,0.16); text-align:left;">
-        <div onclick="seleccionarSeccionTrabajo('PQR')" class="hub-pqr-header-row">
+        <div onclick="abrirModuloPrincipalHub()" class="hub-pqr-header-row">
           <div style="display:flex; align-items:center; gap:14px; flex:1; min-width:0;">
             <img id="hubPqrIcon" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%20width%3D%2296%22%20height%3D%2296%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bgPqr%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23EFF6FF%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23DBEAFE%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22motoGrad%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284C7%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231D4ED8%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url%28%23bgPqr%29%22%20stroke%3D%22%2393C5FD%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Cpath%20d%3D%22M16%2074%20C28%2056%2C%2052%2064%2C%2062%2044%20C68%2032%2C%2074%2026%2C%2080%2022%22%20fill%3D%22none%22%20stroke%3D%22%2394A3B8%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M16%2074%20C28%2056%2C%2052%2064%2C%2062%2044%20C68%2032%2C%2074%2026%2C%2080%2022%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.6%22%20stroke-dasharray%3D%224%204%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M74%2012%20C67.5%2012%2063%2016.5%2063%2022.5%20C63%2030%2074%2039%2074%2039%20C74%2039%2085%2030%2085%2022.5%20C85%2016.5%2080.5%2012%2074%2012%20Z%22%20fill%3D%22%2310B981%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.8%22/%3E%0A%20%20%3Ctext%20x%3D%2274%22%20y%3D%2225.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22Inter%2C%20Arial%2C%20sans-serif%22%20font-weight%3D%22900%22%20font-size%3D%229.5%22%20fill%3D%22%23FFFFFF%22%20letter-spacing%3D%22-0.3%22%3E15%3C/text%3E%0A%20%20%3Cg%20transform%3D%22translate%2814%2C%2034%29%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2211%22%20cy%3D%2227%22%20r%3D%226.5%22%20fill%3D%22%230F172A%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2211%22%20cy%3D%2227%22%20r%3D%222.5%22%20fill%3D%22%2394A3B8%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2237%22%20cy%3D%2227%22%20r%3D%226.5%22%20fill%3D%22%230F172A%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2237%22%20cy%3D%2227%22%20r%3D%222.5%22%20fill%3D%22%2394A3B8%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M11%2027%20L19%2018%20L31%2018%20L37%2027%20M27%2012%20L33%2018%22%20fill%3D%22none%22%20stroke%3D%22url%28%23motoGrad%29%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Crect%20x%3D%2213%22%20y%3D%2215%22%20width%3D%2211%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%231E3A8A%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2223%22%20cy%3D%226%22%20r%3D%224.5%22%20fill%3D%22%230284C7%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M24%205%20L28%205.5%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M21%2011%20L19%2017%20L28%2016%22%20fill%3D%22none%22%20stroke%3D%22%231B4332%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%220%22%20y1%3D%2219%22%20x2%3D%226%22%20y2%3D%2219%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Cline%20x1%3D%222%22%20y1%3D%2224%22%20x2%3D%227%22%20y2%3D%2224%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E" class="hub-icon-img" style="width:60px; height:60px; mix-blend-mode:normal; flex-shrink:0;" alt="Ruta PQR en moto" />
             <div>
@@ -2260,7 +2324,7 @@
             </div>
           </div>
         </div>
-        <button type="button" id="btnRealizarRutaPQR" class="btn-ruta-pqr-hero" onclick="event.stopPropagation(); seleccionarSeccionTrabajo('PQR');">
+        <button type="button" id="btnRealizarRutaPQR" class="btn-ruta-pqr-hero" onclick="event.stopPropagation(); abrirModuloPrincipalHub();">
           <span id="hubPqrBtnIconWrap" class="btn-ruta-pqr-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="6" cy="18" r="2.5"></circle>
@@ -2321,18 +2385,25 @@
 
       <!-- CONTENEDOR OCULTO POR DEFECTO: RUTERO CONTRATO Y NOVEDAD GESTOR -->
       <div id="hubOtrosProcesosBox" class="hub-cards-grid hidden" style="margin-top:10px;">
-        <button type="button" onclick="seleccionarSeccionTrabajo('GESTIONRUTERO')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:16px; padding:14px 12px;">
+        <button type="button" id="hubCardRuteroContrato" onclick="seleccionarSeccionTrabajo('GESTIONRUTERO')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #235d3a; border-radius:16px; padding:14px 12px;">
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%20width%3D%2296%22%20height%3D%2296%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bgCat%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F291E%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%231B4332%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23235D3A%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22goldAcc%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2334D399%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23059669%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22roofGrad%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFFFF%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23D1FAE5%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url%28%23bgCat%29%22%20stroke%3D%22%236EE7B7%22%20stroke-width%3D%222%22/%3E%0A%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%2235%22%20fill%3D%22none%22%20stroke%3D%22%2334D399%22%20stroke-width%3D%221.2%22%20stroke-dasharray%3D%223%203%22%20opacity%3D%220.65%22/%3E%0A%20%20%3Cpolygon%20points%3D%2248%2C54%2076%2C66%2048%2C78%2020%2C66%22%20fill%3D%22%23064E3B%22%20stroke%3D%22%2334D399%22%20stroke-width%3D%221.8%22/%3E%0A%20%20%3Cline%20x1%3D%2234%22%20y1%3D%2260%22%20x2%3D%2262%22%20y2%3D%2272%22%20stroke%3D%22%236EE7B7%22%20stroke-width%3D%221%22%20opacity%3D%220.5%22/%3E%0A%20%20%3Cline%20x1%3D%2262%22%20y1%3D%2260%22%20x2%3D%2234%22%20y2%3D%2272%22%20stroke%3D%22%236EE7B7%22%20stroke-width%3D%221%22%20opacity%3D%220.5%22/%3E%0A%20%20%3Cpolygon%20points%3D%2248%2C34%2066%2C43%2066%2C61%2048%2C70%22%20fill%3D%22%23A7F3D0%22/%3E%0A%20%20%3Cpolygon%20points%3D%2248%2C34%2030%2C43%2030%2C61%2048%2C70%22%20fill%3D%22url%28%23roofGrad%29%22/%3E%0A%20%20%3Cpolygon%20points%3D%2248%2C25%2068%2C36%2048%2C46%2028%2C36%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%2310B981%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Crect%20x%3D%2235%22%20y%3D%2246%22%20width%3D%224.5%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%231B4332%22/%3E%0A%20%20%3Crect%20x%3D%2241.5%22%20y%3D%2249%22%20width%3D%224.5%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%231B4332%22/%3E%0A%20%20%3Crect%20x%3D%2251%22%20y%3D%2249%22%20width%3D%224.5%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%23065F46%22/%3E%0A%20%20%3Crect%20x%3D%2257.5%22%20y%3D%2246%22%20width%3D%224.5%22%20height%3D%225%22%20rx%3D%221%22%20fill%3D%22%23065F46%22/%3E%0A%20%20%3Ccircle%20cx%3D%2269%22%20cy%3D%2224%22%20r%3D%2210%22%20fill%3D%22url%28%23goldAcc%29%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.8%22/%3E%0A%20%20%3Cpath%20d%3D%22M65%2024%20L68%2027%20L74%2021%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E" class="hub-icon-img" style="width:52px; height:52px; mix-blend-mode:normal;" alt="Rutero Contrato" />
           <strong style="font-size:14.5px; color:#1b3b2b; margin-top:2px;">RUTERO CONTRATO</strong>
           <span class="hub-card-desc" style="font-size:11px; color:#475569; line-height:1.3;">Consulta instantánea por dirección, posibles contratos y esquineros.</span>
           <span class="hub-card-cta" style="background:#235d3a; color:#fff; padding:5px 12px; border-radius:10px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Contratos →</span>
         </button>
 
-        <button type="button" onclick="seleccionarSeccionTrabajo('NOVEDAD_GESTOR')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #d97706; border-radius:16px; padding:14px 12px;">
+        <button type="button" id="hubCardNovedadGestor" onclick="seleccionarSeccionTrabajo('NOVEDAD_GESTOR')" class="hub-card-btn" style="background:#ffffff; border:1.8px solid #d97706; border-radius:16px; padding:14px 12px;">
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2096%2096%22%20width%3D%2296%22%20height%3D%2296%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bgNov%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFFBEB%22/%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FEF3C7%22/%3E%0A%20%20%20%20%3C/linearGradient%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url%28%23bgNov%29%22%20stroke%3D%22%23FCD34D%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%3Cpath%20d%3D%22M24%2078%20C24%2062%2C%2034%2055%2C%2045%2055%20C56%2055%2C%2064%2062%2C%2064%2078%20Z%22%20fill%3D%22%231B4332%22/%3E%0A%20%20%3Crect%20x%3D%2233%22%20y%3D%2257%22%20width%3D%224%22%20height%3D%2221%22%20fill%3D%22%23FBBF24%22/%3E%0A%20%20%3Crect%20x%3D%2251%22%20y%3D%2257%22%20width%3D%224%22%20height%3D%2221%22%20fill%3D%22%23FBBF24%22/%3E%0A%20%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2239%22%20r%3D%2213%22%20fill%3D%22%23FDBA74%22%20stroke%3D%22%239A3412%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2239%22%20r%3D%221.8%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2239%22%20r%3D%221.8%22%20fill%3D%22%231E293B%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2044%20Q44%2047.5%2048%2044%22%20fill%3D%22none%22%20stroke%3D%22%239A3412%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M30%2035%20C30%2024%2C%2058%2024%2C%2058%2035%20Z%22%20fill%3D%22%23F59E0B%22%20stroke%3D%22%23B45309%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3Crect%20x%3D%2227%22%20y%3D%2234%22%20width%3D%2234%22%20height%3D%223.5%22%20rx%3D%221.7%22%20fill%3D%22%23D97706%22/%3E%0A%20%20%3Cpath%20d%3D%22M58%2062%20L71%2050%22%20stroke%3D%22%231B4332%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2250%22%20r%3D%224%22%20fill%3D%22%23FDBA74%22/%3E%0A%20%20%3Cg%20transform%3D%22translate%2862%2C%2024%29%20rotate%2825%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%227%22%20y%3D%2210%22%20width%3D%225%22%20height%3D%2222%22%20rx%3D%222%22%20fill%3D%22%23475569%22%20stroke%3D%22%231E293B%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M4%204%20A6%206%200%201%201%2015%204%20L12%209%20L7%209%20Z%22%20fill%3D%22%2364748B%22%20stroke%3D%22%231E293B%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%229.5%22%20cy%3D%2230%22%20r%3D%221.5%22%20fill%3D%22%23CBD5E1%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E" class="hub-icon-img" style="width:52px; height:52px; mix-blend-mode:normal;" alt="Novedad Gestor" />
           <strong style="font-size:14.5px; color:#1b3b2b; margin-top:2px;">NOVEDAD GESTOR</strong>
           <span class="hub-card-desc" style="font-size:11px; color:#475569; line-height:1.3;">Registro de jornada y novedades técnicas en ruta.</span>
           <span class="hub-card-cta" style="background:#d97706; color:#fff; padding:5px 12px; border-radius:10px; font-size:11px; font-weight:800; margin-top:4px;">Entrar a Novedad →</span>
+        </button>
+
+        <button type="button" id="hubCardPlacasFlota" onclick="abrirModalGestionUsuariosEscritorio()" class="hub-card-btn solo-flota-admin hidden" style="background:#ffffff; border:1.8px solid #0e7490; border-radius:16px; padding:14px 12px;">
+          <div class="hub-milla-icon" style="width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg,#0f172a,#0e7490); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px;">🪪</div>
+          <strong id="hubPlacasTitulo" style="font-size:14px; color:#0f172a; margin-top:2px;">PLACAS Y DOCS MOTO</strong>
+          <span id="hubPlacasDesc" class="hub-card-desc" style="font-size:11px; color:#475569; line-height:1.3;">Placas, SOAT, Tecnomecánica, Licencias y correos de rodamiento.</span>
+          <span class="hub-card-cta" style="background:#0e7490; color:#fff; padding:5px 12px; border-radius:10px; font-size:11px; font-weight:800; margin-top:4px;">Administrar Flota →</span>
         </button>
 
         <button type="button" id="hubCardCentroControl" onclick="seleccionarSeccionTrabajo('CENTRO_CONTROL')" class="hub-card-btn solo-admin-ejecutivo hidden" style="background:#ffffff; border:1.8px solid #4338ca; border-radius:16px; padding:13px 16px;">
@@ -2409,11 +2480,11 @@
           </div>
           <button type="button" onclick="cerrarMenuHerramientasTop(); volverAlSelectorDeModulo()" class="tools-dd-item" style="color:#1b4332; background:#f0fdf4; margin-bottom:3px;">⬅️ Volver al Menú Principal</button>
           <button id="btnSubirExcel" type="button" onclick="cerrarMenuHerramientasTop(); document.getElementById('modalExcel').classList.remove('hidden')" class="tools-dd-item">📥 Cargar Base (Excel)</button>
-          <button id="btnCargarTerrenoTop" type="button" onclick="cerrarMenuHerramientasTop(); abrirModalCalendarioCargues(); setTimeout(() => { const el = document.getElementById('inpFileTerrenoXlsx'); if(el) el.click(); }, 150);" class="tools-dd-item solo-reporte-escritorio" style="color:#5b21b6;">📲 Cargar Ejecución Terreno (.xlsx)</button>
+          <button id="btnCargarTerrenoTop" type="button" onclick="cerrarMenuHerramientasTop(); abrirModalCalendarioCargues(); setTimeout(() => { const el = document.getElementById('inpFileTerrenoXlsx'); if(el) el.click(); }, 150);" class="tools-dd-item solo-agendamiento-escritorio hidden" style="color:#5b21b6;">📲 Cargar Ejecución Terreno (.xlsx)</button>
           <button id="btnExportarExcel" type="button" onclick="cerrarMenuHerramientasTop(); exportarReporteExcel()" class="tools-dd-item solo-reporte-escritorio">📤 Descargar Reporte Excel</button>
           <button id="btnRecuperarDrive" type="button" onclick="cerrarMenuHerramientasTop(); recuperarFotosDesdeDrive()" class="tools-dd-item">🔗 Recuperar Fotos Drive</button>
           <button type="button" onclick="cerrarMenuHerramientasTop(); descargarCopiaOfflineHtml()" class="tools-dd-item" style="color:#0369a1;">✈️ Guardar App Modo Avión</button>
-          <button id="btnCredenciales" type="button" onclick="cerrarMenuHerramientasTop(); abrirModalGestionUsuariosEscritorio()" class="tools-dd-item solo-reporte-escritorio">👥 Usuarios y Placas</button>
+          <button id="btnCredenciales" type="button" onclick="cerrarMenuHerramientasTop(); abrirModalGestionUsuariosEscritorio()" class="tools-dd-item solo-flota-admin hidden">🪪 Placas, Docs y Correos Flota</button>
           <button id="btnCrearPrueba" type="button" onclick="cerrarMenuHerramientasTop(); crearCasoDePrueba()" class="tools-dd-item qa-item">🧪 + Crear Caso Prueba (QA)</button>
           <div class="tools-dd-divider"></div>
           <button type="button" onclick="cerrarMenuHerramientasTop(); cerrarSesion()" class="tools-dd-item" style="color:#dc2626;">🚪 Cerrar Sesión</button>
@@ -2690,7 +2761,7 @@
           <button type="button" onclick="abrirModalReactivarCaso()" class="btn b-call" style="padding:5px 9px; font-size:11px; border:1px solid #cbd5e1;" title="Reactivar un caso que fue marcado como Ejecutado por error">↩️ Reactivar Caso</button>
           <button type="button" onclick="abrirModalReasignarCasos()" class="btn b-map" style="padding:5px 9px; font-size:11px; background:#6d28d9; color:#fff;" title="Reasignar 1 o varios casos a otro gestor pegando solo el número">🔀 Reasignar Casos</button>
           <button type="button" onclick="abrirModalIncapacidadGestor()" class="btn b-amber" style="padding:5px 9px; font-size:11px;" title="Enviar aviso masivo por WhatsApp si un gestor se incapacita">🏥 Incapacidad Gestor</button>
-          <button type="button" onclick="seleccionarSeccionTrabajo('CENTRO_CONTROL')" class="btn b-dark solo-admin-ejecutivo hidden" style="padding:5px 10px; font-size:11px; background:#312e81;" title="Módulo exclusivo Coordinadora y Líder Digital">📊 Centro Ejecutivo &amp; Gemini →</button>
+          <button type="button" onclick="seleccionarSeccionTrabajo('CENTRO_CONTROL')" class="btn b-dark solo-admin-ejecutivo hidden" style="padding:5px 10px; font-size:11px; background:#312e81;" title="Módulo exclusivo Alexander Rodriguez (Acceso Total)">📊 Centro Ejecutivo &amp; Gemini →</button>
         </div>
         <select id="filtroIzq" onchange="renderAll()" class="inp">
           <option value="POR_AGENDAR">Pendientes por Agendar</option>
@@ -2773,7 +2844,7 @@
             <!-- Mapa 2: Pendientes por agendar en zona -->
             <span id="barraMapa2Terreno" class="hidden" style="display:inline-flex; align-items:center; gap:5px;">
               <button type="button" id="btnToggleMapa2" onclick="toggleMapa2Oportunidades()" class="btn-mapa2" style="padding:4px 9px; font-size:11px;">
-                🧭 Por Agendar en Zona (<span id="cnt-mapa2-oportunidades">0</span>)
+                🧭 <span id="lblBtnToggleMapa2">Por Agendar en Zona</span> (<span id="cnt-mapa2-oportunidades">0</span>)
               </button>
               <label style="display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:700; color:#92400e; cursor:pointer; background:#fffbeb; padding:3px 7px; border-radius:8px; border:1px solid #fcd34d;" title="Filtrar solo los que caben en tu tiempo libre actual">
                 <input type="checkbox" id="chkSoloCabenHueco" onchange="renderAll()" /> En hueco
@@ -3405,6 +3476,9 @@
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btnNgAbrirPlacasAdmin" onclick="abrirModalGestionUsuariosEscritorio()" class="btn solo-flota-admin hidden" style="background:#0e7490; color:#fff; border:1px solid rgba(255,255,255,0.35); padding:6px 12px; font-size:11.5px; font-weight:800;">
+          🪪 Placas, Docs y Correos
+        </button>
         <span id="ngGpsLivePill" style="background:rgba(255,255,255,0.16); padding:6px 12px; border-radius:99px; font-size:11.5px; font-weight:800;">
           📍 Verificando dirección de referencia...
         </span>
@@ -3475,7 +3549,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
           <div>
             <strong style="font-size:12.5px; color:#0c4a6e;">📑 Documentación Legal (SOAT, Tecnomecánica, Licencia Moto y Conducción)</strong>
-            <div style="font-size:11px; color:#475569;">Si ya fueron anexados y aprobados por Oficina, no debes volver a enviarlos hasta su fecha de vencimiento del próximo año.</div>
+            <div style="font-size:11px; color:#475569;">Si ya fueron anexados y aprobados por Control de Flota / Supervisor, no debes volver a enviarlos hasta su fecha de vencimiento del próximo año.</div>
           </div>
           <span id="badgeEstadoDocsGeneral" style="background:#e0f2fe; color:#0369a1; padding:3px 9px; border-radius:99px; font-size:11px; font-weight:800;">Verificando...</span>
         </div>
@@ -3560,7 +3634,7 @@
           </div>
         </div>
 
-        <!-- Bandeja de Aprobación del Supervisor (Solo visible para SUPERVISOR / ESCRITORIO / AUDITORIA) -->
+        <!-- Bandeja de Aprobación de Rodamiento (Exclusiva para Flota/Novedades, Supervisor y Alexander — NO Oficina) -->
         <div id="bandejaSupervisorRodamiento" class="hidden" style="margin-top:12px; border-top:1.5px dashed #c084fc; padding-top:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
             <strong style="font-size:13px; color:#581c87;">🛡️ Bandeja del Supervisor • Revisión y Aprobación Pago de Rodamiento</strong>
@@ -3603,7 +3677,7 @@
       </div>
 
       <!-- Tabla histórica de kilometraje y diferencias por días laborados (Solo módulo de escritorio) -->
-      <div id="preopHistorialReportesBox" class="solo-reporte-escritorio hidden" style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px;">
+      <div id="preopHistorialReportesBox" class="solo-flota-reporte hidden" style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
           <strong style="font-size:12.5px; color:#0f172a;">📈 Control de Kilometraje y Diferencias por Días Laborados</strong>
           <button type="button" onclick="exportarPreoperacionalCSV()" class="btn b-call" style="padding:4px 10px; font-size:11px;">📤 Exportar Preoperacional CSV</button>
@@ -3714,9 +3788,18 @@
     <div class="ng-panel">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <h3 style="font-size:14.5px; font-weight:900; color:#0f172a;">📋 3. Historial de Jornada y Novedades (<span id="ngFechaBitacoraLbl">Hoy</span>)</h3>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <select id="ngFiltroGestor" onchange="renderSeccionNovedadGestor()" class="inp hidden" style="padding:4px 8px; font-size:12px; font-weight:700;" title="Filtrar novedades y kilometraje por gestor">
+            <option value="TODOS">🌐 Todos los Gestores</option>
+            <option value="JUAN CAMILO MORA RENGIFO">Juan Camilo Mora</option>
+            <option value="JEFERSON TOLOZA TOLOZA">Jeferson Toloza</option>
+            <option value="ELIANA RUIZ">Eliana Ruiz</option>
+            <option value="MARTHA BENITEZ">Martha Benítez</option>
+            <option value="DEIVIS BALZA">Deivis Balza</option>
+            <option value="GESTOR PRUEBA">Gestor Prueba (QA)</option>
+          </select>
           <input type="date" id="ngFechaFiltro" onchange="renderSeccionNovedadGestor()" class="inp" style="padding:4px 8px; font-size:12px;" />
-          <button type="button" id="btnExportarNovedadesGestorCSV" onclick="exportarNovedadesGestorCSV()" class="btn b-call solo-reporte-escritorio hidden" style="padding:5px 10px; font-size:11.5px;">📤 Exportar CSV</button>
+          <button type="button" id="btnExportarNovedadesGestorCSV" onclick="exportarNovedadesGestorCSV()" class="btn b-call solo-flota-reporte hidden" style="padding:5px 10px; font-size:11.5px;">📤 Exportar CSV</button>
         </div>
       </div>
       <div id="ngListaBitacora" style="display:flex; flex-direction:column; gap:9px;"></div>
@@ -4009,7 +4092,7 @@
               <button type="button" onclick="consultarGeminiOperativo()" id="btnEnviarGeminiExec" class="btn b-dark" style="background:#4f46e5; padding:8px 14px;">✨ Analizar</button>
             </div>
             <div id="ccRespuestaGeminiBox" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px; font-size:12.5px; color:#0f172a; line-height:1.55; min-height:220px; max-height:310px; overflow-y:auto; white-space:pre-line;">
-              👋 Hola <strong>Coordinadora / Líder Digital</strong>. Selecciona una consulta rápida o escribe tu pregunta para analizar en tiempo real toda la operación de Ruta PQR, Catastral y GPS.
+              👋 Hola <strong>Alexander Rodriguez</strong>. Selecciona una consulta rápida o escribe tu pregunta para analizar en tiempo real toda la operación de Ruta PQR, Flota, Catastral y GPS.
             </div>
           </div>
         </div>
@@ -4252,12 +4335,12 @@
   </div>
 
   <!-- MODAL GESTIÓN DE USUARIOS, PLACAS Y CONFIGURACIÓN (SOLO MÓDULO ESCRITORIO) -->
-  <div id="modalCredenciales" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="modalCredenciales" class="modal-center hidden" style="z-index:1200;" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-box" style="max-width:760px; max-height:90vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:8px;">
         <div>
-          <h3 style="font-size:16.5px; font-weight:900; color:#0f172a;">👥 Administración de Usuarios, Contraseñas y Placas (Escritorio)</h3>
-          <p style="font-size:11.5px; color:var(--muted); margin-top:2px;">Crea usuarios nuevos, asigna o edita su placa de moto/vehículo, cambia contraseñas o elimina cuentas.</p>
+          <h3 id="tituloModalCredenciales" style="font-size:16.5px; font-weight:900; color:#0f172a;">🪪 Gestión de Placas, Documentos Moto y Correos de Flota</h3>
+          <p id="subtituloModalCredenciales" style="font-size:11.5px; color:var(--muted); margin-top:2px;">Asigna placas y celulares de alerta, valida SOAT/Tecnomecánica/Licencias y configura los correos de rodamiento.</p>
         </div>
         <button onclick="document.getElementById('modalCredenciales').classList.add('hidden')" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
       </div>
@@ -4316,15 +4399,16 @@
             <label style="display:block; font-size:10.5px; font-weight:800; color:#475569; margin-bottom:3px;">ROL / ACCESO *</label>
             <select id="admUsrRol" class="fc" style="font-weight:700;">
               <option value="TERRENO">🛵 Gestor Terreno</option>
-              <option value="SUPERVISOR">🛡️ Supervisor Terreno</option>
-              <option value="ESCRITORIO">🖥️ Oficina / Escritorio</option>
-              <option value="AUDITORIA">📊 Consulta / Auditoría</option>
+              <option value="SUPERVISOR">🛡️ Supervisor (Rutas + Flota/Novedades)</option>
+              <option value="FLOTA">🪪 Flota, Placas y Novedades (Sin Agendamiento)</option>
+              <option value="AUDITORIA">📊 Consulta / Auditoría (Solo Lectura)</option>
+              <option value="ESCRITORIO">🖥️ Oficina / Agendamiento PQR</option>
             </select>
           </div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:7px; margin-top:10px;">
-          <button type="button" onclick="limpiarFormularioUsuarioAdmin()" class="btn b-call" style="padding:7px 12px;">Limpiar</button>
-          <button type="button" onclick="guardarUsuarioDesdeEscritorio()" class="btn b-green" style="padding:7px 14px;">💾 Guardar Usuario y Placa</button>
+          <button type="button" id="btnLimpiarUsrAdmin" onclick="limpiarFormularioUsuarioAdmin()" class="btn b-call" style="padding:7px 12px;">Limpiar</button>
+          <button type="button" id="btnGuardarUsrAdmin" onclick="guardarUsuarioDesdeEscritorio()" class="btn b-green" style="padding:7px 14px;">💾 Guardar Cambios</button>
         </div>
       </div>
 
@@ -4362,7 +4446,7 @@
             <tr>
               <th>Nombre / Perfil</th>
               <th>Usuario</th>
-              <th>Clave</th>
+              <th id="thClaveUsuariosAdmin">Clave</th>
               <th>Placa</th>
               <th>Docs Moto</th>
               <th style="text-align:right;">Acciones</th>
@@ -4380,7 +4464,7 @@
   </div>
 
   <!-- MODAL VISOR RÁPIDO DE EVIDENCIA DESDE BD MÓVIL -->
-  <div id="modalVisorFoto" class="modal-center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="modalVisorFoto" class="modal-center hidden" style="z-index:1300;" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-box" style="max-width:520px; text-align:center; padding:16px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 id="visorFotoTitulo" style="font-size:14.5px; font-weight:800;">📸 Evidencia</h3>
@@ -5134,10 +5218,10 @@
     const ALMUERZO_TOPE_SALIDA_MIN = 13 * 60 + 20;
 
     const USUARIOS_SISTEMA = {
-      'oficina':     { pass: 'gestion2026', rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Operador Oficina GESTIONPQR', userRutero: 'clondonog' },
-      'clondonog':   { pass: '1234',        rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Carlos Mario Londoño', userRutero: 'clondonog' },
-      'supervisor':  { pass: 'sup2026',     rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Supervisor Terreno', userRutero: 'arodriguezb' },
-      'arodriguezb': { pass: '1234',        rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Alexander Rodriguez', userRutero: 'arodriguezb' },
+      'oficina':     { pass: 'gestion2026', rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Operador Oficina GESTIONPQR', userRutero: 'clondonog', esAdminEjecutivo: false, esSuperAdmin: false },
+      'clondonog':   { pass: '1234',        rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Carlos Mario Londoño', userRutero: 'clondonog', esAdminEjecutivo: false, esSuperAdmin: false },
+      'supervisor':  { pass: 'sup2026',     rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Supervisor Terreno', userRutero: 'supervisor' },
+      'arodriguezb': { pass: '1234',        rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Alexander Rodriguez', userRutero: 'arodriguezb', esAdminEjecutivo: true, esSuperAdmin: true },
       'juancamilo':  { pass: 'jc2026',      rol: 'TERRENO',    perfil: 'JUAN CAMILO MORA RENGIFO', nombreDisplay: 'Juan Camilo Mora', userRutero: 'jmorar' },
       'jmorar':      { pass: '1234',        rol: 'TERRENO',    perfil: 'JUAN CAMILO MORA RENGIFO', nombreDisplay: 'Juan Camilo Mora', userRutero: 'jmorar' },
       'jeferson':    { pass: 'jt2026',      rol: 'TERRENO',    perfil: 'JEFERSON TOLOZA TOLOZA', nombreDisplay: 'Jeferson Toloza', userRutero: 'jtolozat' },
@@ -5152,10 +5236,76 @@
       'ngaitanm':    { pass: '1234',        rol: 'TERRENO',    perfil: 'SUPERVISOR', nombreDisplay: 'Néstor Gaitán (Supervisor)', userRutero: 'ngaitanm' },
       'prueba':      { pass: 'test2026',    rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', placa: '2026', userRutero: 'pruebas' },
       'pruebas':     { pass: '1234',        rol: 'TERRENO',    perfil: 'GESTOR PRUEBA', nombreDisplay: 'Gestor Prueba (QA)', placa: '2026', userRutero: 'pruebas' },
-      'auditoria':   { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Coordinación e Indicadores', userRutero: 'auditoria' },
-      'coordinadora':{ pass: 'coord2026',   rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Coordinadora Operativa', userRutero: 'coordinadora', esAdminEjecutivo: true },
-      'liderdigital':{ pass: 'lider2026',   rol: 'ESCRITORIO', perfil: 'TODOS', nombreDisplay: 'Líder Digital', userRutero: 'liderdigital', esAdminEjecutivo: true }
+      'auditoria':   { pass: 'audit2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Coordinación e Indicadores', userRutero: 'auditoria', esAdminEjecutivo: false, esSuperAdmin: false },
+      'coordinadora':{ pass: 'coord2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Coordinadora Operativa', userRutero: 'coordinadora', esAdminEjecutivo: false, esSuperAdmin: false },
+      'liderdigital':{ pass: 'lider2026',   rol: 'AUDITORIA',  perfil: 'TODOS', nombreDisplay: 'Líder Digital', userRutero: 'liderdigital', esAdminEjecutivo: false, esSuperAdmin: false }
     };
+
+    // === REGLAS CENTRALES DE SEGREGACIÓN DE PROCESOS Y PERMISOS (v16) ===
+    function esUsuarioOficina(ses) {
+      const s = ses || sesionActual;
+      if (!s) return false;
+      return String(s.user || '').toLowerCase().trim() === 'oficina';
+    }
+
+    function esAlexanderRodriguez(ses) {
+      const s = ses || sesionActual;
+      if (!s) return false;
+      return String(s.user || '').toLowerCase().trim() === 'arodriguezb';
+    }
+
+    function esRolSoloFlota(ses) {
+      const s = ses || sesionActual;
+      if (!s || esAlexanderRodriguez(s)) return false;
+      const rol = String(s.rol || '').toUpperCase().trim();
+      return rol === 'FLOTA' || rol === 'NOVEDADES';
+    }
+
+    function puedeAgendarPQR(ses) {
+      return esUsuarioOficina(ses) || esAlexanderRodriguez(ses);
+    }
+
+    function esUsuarioFlotaYNovedades(ses) {
+      const s = ses || sesionActual;
+      if (!s || esUsuarioOficina(s)) return false;
+      if (esAlexanderRodriguez(s)) return true;
+      const rol = String(s.rol || '').toUpperCase().trim();
+      const perfil = String(s.perfil || '').toUpperCase().trim();
+      return rol === 'FLOTA' || rol === 'NOVEDADES' || perfil === 'SUPERVISOR';
+    }
+
+    function puedeAccederModuloNovedades(ses) {
+      const s = ses || sesionActual;
+      if (!s || esUsuarioOficina(s)) return false;
+      if (esUsuarioFlotaYNovedades(s)) return true;
+      return String(s.rol || '').toUpperCase().trim() === 'TERRENO';
+    }
+
+    function puedeGestionarPlacasYUsuarios(ses) {
+      const s = ses || sesionActual;
+      if (!s || esUsuarioOficina(s)) return false;
+      if (esAlexanderRodriguez(s)) return true;
+      return esUsuarioFlotaYNovedades(s) && window.innerWidth > 820;
+    }
+
+    function puedeExportarFlotaNovedades(ses) {
+      return esUsuarioFlotaYNovedades(ses) && window.innerWidth > 820;
+    }
+
+    function aplicarInvariantesRolUsuario(uKey, obj) {
+      const k = String(uKey || '').toLowerCase().trim();
+      if (!obj) return obj;
+      if (k === 'arodriguezb') {
+        return { ...obj, rol: 'ESCRITORIO', perfil: 'TODOS', esAdminEjecutivo: true, esSuperAdmin: true, activo: true };
+      }
+      if (k === 'oficina') {
+        return { ...obj, rol: 'ESCRITORIO', perfil: 'TODOS', esAdminEjecutivo: false, esSuperAdmin: false, activo: true };
+      }
+      if (['clondonog', 'coordinadora', 'liderdigital', 'auditoria'].includes(k)) {
+        return { ...obj, rol: 'AUDITORIA', perfil: 'TODOS', esAdminEjecutivo: false, esSuperAdmin: false };
+      }
+      return { ...obj, esAdminEjecutivo: false, esSuperAdmin: false };
+    }
 
 
     const KEY_USUARIOS_CUSTOM = 'gestionpqr_usuarios_custom_v1';
@@ -5166,17 +5316,17 @@
     function obtenerUsuariosActivos() {
       const combinados = {};
       Object.entries(USUARIOS_SISTEMA).forEach(([k, v]) => {
-        if (!usuariosEliminadosSet.has(k)) {
-          combinados[k] = { ...v, placa: v.placa || '' };
+        if (!usuariosEliminadosSet.has(k) || k === 'oficina' || k === 'arodriguezb') {
+          combinados[k] = aplicarInvariantesRolUsuario(k, { ...v, placa: v.placa || '' });
         }
       });
       Object.entries(usuariosCustomMap).forEach(([k, v]) => {
-        if (!usuariosEliminadosSet.has(k) && v && v.activo !== false) {
-          combinados[k] = {
+        if ((!usuariosEliminadosSet.has(k) || k === 'oficina' || k === 'arodriguezb') && v && v.activo !== false) {
+          combinados[k] = aplicarInvariantesRolUsuario(k, {
             ...(combinados[k] || {}),
             ...v,
             placa: String(v.placa || '').toUpperCase().trim()
-          };
+          });
         }
       });
       return combinados;
@@ -5192,15 +5342,21 @@
           delete usuariosCustomMap[key];
         } else {
           usuariosEliminadosSet.delete(key);
-          usuariosCustomMap[key] = {
+          const rolSync = u.rol === 'SUPERVISOR' ? 'TERRENO' : (u.rol || 'TERRENO');
+          const perfilSync = u.rol === 'SUPERVISOR'
+            ? 'SUPERVISOR'
+            : (['ESCRITORIO', 'AUDITORIA', 'FLOTA', 'NOVEDADES'].includes(rolSync)
+                ? 'TODOS'
+                : String(u.perfil || u.nombreDisplay || key).toUpperCase().trim());
+          usuariosCustomMap[key] = aplicarInvariantesRolUsuario(key, {
             pass: String(u.pass || '1234').trim(),
-            rol: u.rol === 'SUPERVISOR' ? 'TERRENO' : (u.rol || 'TERRENO'),
-            perfil: u.rol === 'SUPERVISOR' ? 'SUPERVISOR' : (u.rol === 'ESCRITORIO' || u.rol === 'AUDITORIA' ? 'TODOS' : String(u.perfil || u.nombreDisplay || key).toUpperCase().trim()),
+            rol: rolSync,
+            perfil: perfilSync,
             nombreDisplay: String(u.nombreDisplay || key).trim(),
             placa: String(u.placa || '').toUpperCase().trim(),
             userRutero: key,
             activo: true
-          };
+          });
         }
       });
       localStorage.setItem(KEY_USUARIOS_CUSTOM, JSON.stringify(usuariosCustomMap));
@@ -5244,12 +5400,14 @@
       if (infoMovil) {
         infoMovil.innerHTML = lista.length
           ? `📧 Envío automático activo hacia: <strong>${lista.map(sanitizarTexto).join('</strong> y <strong>')}</strong>`
-          : `📧 Nota: El supervisor de escritorio puede configurar en <em>Usuarios y Placas</em> los 2 correos automáticos de destino.`;
+          : `📧 Nota: El responsable de Flota / Supervisor (o Alexander) configura en <em>Placas, Docs y Correos</em> los 2 correos automáticos de destino.`;
       }
     }
 
     async function guardarCorreosDestinoDesdeEscritorio() {
-      if (!esModoReporteEscritorioPermitido()) return;
+      if (!puedeGestionarPlacasYUsuarios()) {
+        return alert('🔒 Solo Control de Flota / Supervisor o Alexander Rodriguez pueden configurar los correos de rodamientos y documentos.');
+      }
       const c1 = document.getElementById('cfgCorreoDestino1').value.trim().toLowerCase();
       const c2 = document.getElementById('cfgCorreoDestino2').value.trim().toLowerCase();
       const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -5287,21 +5445,46 @@
       }
     }
 
+    function aplicarPermisosModalCredenciales() {
+      const esAlex = esAlexanderRodriguez();
+      const tit = document.getElementById('tituloModalCredenciales');
+      const sub = document.getElementById('subtituloModalCredenciales');
+      if (tit) tit.textContent = esAlex
+        ? '👥 Administración Total de Usuarios, Contraseñas, Placas y Docs'
+        : '🪪 Control de Flota • Placas, Documentos Moto y Correos';
+      if (sub) sub.textContent = esAlex
+        ? 'Acceso exclusivo Alexander Rodriguez: crea usuarios, cambia claves/roles, asigna placas y valida SOAT/Tecnomecánica.'
+        : 'Selecciona un usuario de la tabla para asignar o actualizar su placa, celular WhatsApp, correos y validar SOAT/Tecnomecánica.';
+      const btnLimp = document.getElementById('btnLimpiarUsrAdmin');
+      if (btnLimp) btnLimp.classList.toggle('hidden', !esAlex);
+      const thCl = document.getElementById('thClaveUsuariosAdmin');
+      if (thCl) thCl.classList.toggle('hidden', !esAlex);
+      ['admUsrLogin', 'admUsrNombre', 'admUsrClave', 'admUsrRol'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !esAlex;
+      });
+    }
+
     function abrirModalGestionUsuariosEscritorio() {
-      if (!esModoReporteEscritorioPermitido()) {
-        return alert('🖥️ La gestión de usuarios y placas solo está disponible desde el módulo de Escritorio.');
+      if (!puedeGestionarPlacasYUsuarios()) {
+        return alert('🔒 Este módulo de Placas, Documentos y Usuarios está separado de Agendamiento. Acceso exclusivo para Control de Flota / Supervisor o Alexander Rodriguez (en escritorio).');
       }
+      aplicarPermisosModalCredenciales();
+      if (typeof actualizarVistaCorreosConfigurados === 'function') actualizarVistaCorreosConfigurados();
       limpiarFormularioUsuarioAdmin();
       renderTablaUsuariosAdmin();
       document.getElementById('modalCredenciales').classList.remove('hidden');
     }
 
     function limpiarFormularioUsuarioAdmin() {
-      document.getElementById('tituloFormUsuarioAdmin').textContent = '➕ Crear o Configurar Usuario y Placa';
+      const esAlex = esAlexanderRodriguez();
+      document.getElementById('tituloFormUsuarioAdmin').textContent = esAlex
+        ? '➕ Crear o Configurar Usuario, Rol y Placa'
+        : '🪪 Selecciona un usuario abajo con "Editar Placa"';
       const inpU = document.getElementById('admUsrLogin');
       inpU.value = '';
-      inpU.readOnly = false;
-      inpU.style.background = '#fff';
+      inpU.readOnly = !esAlex;
+      inpU.style.background = esAlex ? '#fff' : '#f1f5f9';
       document.getElementById('admUsrNombre').value = '';
       document.getElementById('admUsrClave').value = '';
       document.getElementById('admUsrPlaca').value = '';
@@ -5310,48 +5493,66 @@
     }
 
     function editarUsuarioAdmin(uKey) {
+      if (!puedeGestionarPlacasYUsuarios()) return;
+      const esAlex = esAlexanderRodriguez();
       const activos = obtenerUsuariosActivos();
       const u = activos[uKey];
       if (!u) return;
-      document.getElementById('tituloFormUsuarioAdmin').textContent = `✏️ Editando Usuario: ${uKey}`;
+      document.getElementById('tituloFormUsuarioAdmin').textContent = esAlex
+        ? `✏️ Editando Usuario: ${uKey}`
+        : `🪪 Editando Placa y Celular de Flota: ${u.nombreDisplay} (${uKey})`;
       const inpU = document.getElementById('admUsrLogin');
       inpU.value = uKey;
       inpU.readOnly = true;
       inpU.style.background = '#f1f5f9';
       document.getElementById('admUsrNombre').value = u.nombreDisplay || '';
-      document.getElementById('admUsrClave').value = u.pass || '';
+      document.getElementById('admUsrClave').value = esAlex ? (u.pass || '') : '••••••';
       document.getElementById('admUsrPlaca').value = u.placa || localStorage.getItem(`gestionpqr_placa_${u.perfil}`) || localStorage.getItem(`gestionpqr_placa_${u.nombreDisplay}`) || '';
       if (document.getElementById('admUsrTelefono')) document.getElementById('admUsrTelefono').value = u.telefono || localStorage.getItem(`gestionpqr_tel_${u.perfil}`) || '';
       if (u.rol === 'ESCRITORIO') document.getElementById('admUsrRol').value = 'ESCRITORIO';
       else if (u.rol === 'AUDITORIA') document.getElementById('admUsrRol').value = 'AUDITORIA';
+      else if (u.rol === 'FLOTA' || u.rol === 'NOVEDADES') document.getElementById('admUsrRol').value = 'FLOTA';
       else if (u.perfil === 'SUPERVISOR') document.getElementById('admUsrRol').value = 'SUPERVISOR';
       else document.getElementById('admUsrRol').value = 'TERRENO';
+      if (!esAlex) document.getElementById('admUsrPlaca').focus();
     }
 
     async function guardarUsuarioDesdeEscritorio() {
-      if (!esModoReporteEscritorioPermitido()) return;
+      if (!puedeGestionarPlacasYUsuarios()) return;
+      const esAlex = esAlexanderRodriguez();
       const uKey = document.getElementById('admUsrLogin').value.trim().toLowerCase();
-      const nombre = document.getElementById('admUsrNombre').value.trim().replace(/[<>"']/g, '');
-      const clave = document.getElementById('admUsrClave').value.trim();
       const placa = document.getElementById('admUsrPlaca').value.trim().toUpperCase();
       const telefono = document.getElementById('admUsrTelefono') ? document.getElementById('admUsrTelefono').value.trim().replace(/\D/g, '') : '';
-      const rolSel = document.getElementById('admUsrRol').value;
+      const existente = obtenerUsuariosActivos()[uKey];
 
-      if (!uKey || uKey.length < 3) return alert('⚠️ Ingresa un nombre de usuario válido (mínimo 3 caracteres).');
+      if (!uKey || uKey.length < 3) return alert('⚠️ Selecciona o ingresa un usuario válido.');
+      if (!esAlex && !existente) {
+        return alert('🔒 Solo Alexander Rodriguez puede crear cuentas nuevas. Selecciona un usuario existente para editar su placa o celular.');
+      }
+
+      const nombre = esAlex
+        ? document.getElementById('admUsrNombre').value.trim().replace(/[<>"']/g, '')
+        : existente.nombreDisplay;
+      const clave = esAlex
+        ? document.getElementById('admUsrClave').value.trim()
+        : existente.pass;
+      const rolSel = esAlex
+        ? document.getElementById('admUsrRol').value
+        : (existente.perfil === 'SUPERVISOR' ? 'SUPERVISOR' : existente.rol);
+
       if (!nombre || nombre.length < 3) return alert('⚠️ Ingresa el nombre completo del funcionario.');
       if (!clave || clave.length < 3) return alert('⚠️ Ingresa una contraseña válida.');
 
-      const existente = obtenerUsuariosActivos()[uKey];
       const rolReal = (rolSel === 'SUPERVISOR') ? 'TERRENO' : rolSel;
       const perfilReal = (rolSel === 'SUPERVISOR')
         ? 'SUPERVISOR'
-        : ((rolSel === 'ESCRITORIO' || rolSel === 'AUDITORIA')
+        : (['ESCRITORIO', 'AUDITORIA', 'FLOTA', 'NOVEDADES'].includes(rolReal)
             ? 'TODOS'
             : (existente && existente.perfil && existente.perfil !== 'TODOS' && existente.perfil !== 'SUPERVISOR'
                 ? existente.perfil
                 : nombre.toUpperCase()));
 
-      const objUsuario = {
+      const objUsuario = aplicarInvariantesRolUsuario(uKey, {
         pass: clave,
         rol: rolReal,
         perfil: perfilReal,
@@ -5360,7 +5561,7 @@
         telefono: telefono,
         userRutero: (existente && existente.userRutero) ? existente.userRutero : uKey,
         activo: true
-      };
+      });
       if (telefono) {
         localStorage.setItem(`gestionpqr_tel_${perfilReal}`, telefono);
         localStorage.setItem(`gestionpqr_tel_${uKey}`, telefono);
@@ -5389,8 +5590,8 @@
               accion: 'GUARDAR_USUARIO_CONFIG',
               usuario: uKey,
               pass: clave,
-              rol: rolSel,
-              perfil: perfilReal,
+              rol: (objUsuario.perfil === 'SUPERVISOR' ? 'SUPERVISOR' : objUsuario.rol),
+              perfil: objUsuario.perfil,
               nombreDisplay: nombre,
               placa: placa,
               activo: true
@@ -5401,8 +5602,10 @@
     }
 
     async function eliminarUsuarioAdmin(uKey) {
-      if (!esModoReporteEscritorioPermitido()) return;
-      if (uKey === 'oficina') return alert('🛡️ El usuario maestro "oficina" no se puede eliminar.');
+      if (!esAlexanderRodriguez()) {
+        return alert('🔒 Solo Alexander Rodriguez puede eliminar cuentas de usuario.');
+      }
+      if (uKey === 'oficina' || uKey === 'arodriguezb') return alert(`🛡️ El usuario maestro "${uKey}" no se puede eliminar.`);
       if (!confirm(`¿Eliminar el usuario "${uKey}" del sistema?`)) return;
 
       usuariosEliminadosSet.add(uKey);
@@ -5429,20 +5632,30 @@
       if (!tbody) return;
       const activos = obtenerUsuariosActivos();
       const entries = Object.entries(activos);
+      const esAlex = esAlexanderRodriguez();
       tbody.innerHTML = entries.map(([uKey, u]) => {
         const placaAsignada = u.placa || localStorage.getItem(`gestionpqr_placa_${u.perfil}`) || localStorage.getItem(`gestionpqr_placa_${u.nombreDisplay}`) || '';
         const resumenDocs = obtenerResumenEstadoDocsUsuario(uKey);
+        const labelRol = uKey === 'arodriguezb'
+          ? '👑 Acceso Total'
+          : (uKey === 'oficina'
+              ? '🖥️ Agendamiento PQR'
+              : (u.rol === 'FLOTA' || u.rol === 'NOVEDADES'
+                  ? '🪪 Flota, Placas y Novedades'
+                  : (u.rol === 'AUDITORIA'
+                      ? '📊 Consulta / Auditoría'
+                      : (u.perfil === 'SUPERVISOR' ? '🛡️ Supervisor (Rutas + Flota)' : '🛵 Gestor Terreno'))));
         return `
           <tr>
-            <td><strong>${sanitizarTexto(u.nombreDisplay)}</strong><br/><span style="font-size:10px; color:#64748b;">${u.rol === 'ESCRITORIO' ? '🖥️ Oficina' : (u.rol === 'AUDITORIA' ? '📊 Auditoría' : (u.perfil === 'SUPERVISOR' ? '🛡️ Supervisor' : '🛵 Gestor'))}</span></td>
+            <td><strong>${sanitizarTexto(u.nombreDisplay)}</strong><br/><span style="font-size:10px; color:#64748b;">${labelRol}</span></td>
             <td><code>${sanitizarTexto(uKey)}</code></td>
-            <td><code>${sanitizarTexto(u.pass)}</code></td>
+            ${esAlex ? `<td><code>${sanitizarTexto(u.pass)}</code></td>` : ''}
             <td>${placaAsignada ? `<span style="background:#0f172a; color:#fff; padding:2px 7px; border-radius:6px; font-weight:800; font-size:11px;">${sanitizarTexto(placaAsignada)}</span>` : '<span style="color:#94a3b8; font-size:11px;">Sin placa</span>'}</td>
             <td><span style="font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:99px; background:${resumenDocs.bg}; color:${resumenDocs.color};">${resumenDocs.texto}</span></td>
             <td style="text-align:right; white-space:nowrap;">
               <button type="button" onclick="abrirValidacionDocsUsuarioAdmin('${sanitizarTexto(uKey)}')" class="btn b-amber" style="padding:3px 7px; font-size:11px;">📄 Docs</button>
-              <button type="button" onclick="editarUsuarioAdmin('${sanitizarTexto(uKey)}')" class="btn b-map" style="padding:3px 7px; font-size:11px;">✏️ Editar</button>
-              ${uKey !== 'oficina' ? `<button type="button" onclick="eliminarUsuarioAdmin('${sanitizarTexto(uKey)}')" class="btn b-call" style="padding:3px 7px; font-size:11px; background:#fee2e2; color:#991b1b;">🗑️</button>` : ''}
+              <button type="button" onclick="editarUsuarioAdmin('${sanitizarTexto(uKey)}')" class="btn b-map" style="padding:3px 7px; font-size:11px;">${esAlex ? '✏️ Editar' : '🪪 Placa'}</button>
+              ${esAlex && uKey !== 'oficina' && uKey !== 'arodriguezb' ? `<button type="button" onclick="eliminarUsuarioAdmin('${sanitizarTexto(uKey)}')" class="btn b-call" style="padding:3px 7px; font-size:11px; background:#fee2e2; color:#991b1b;">🗑️</button>` : ''}
             </td>
           </tr>
         `;
@@ -6317,11 +6530,23 @@
       iniciarRastreoGPS();
     }
 
+    function abrirModuloPrincipalHub() {
+      if (!sesionActual) return;
+      seleccionarSeccionTrabajo(esRolSoloFlota(sesionActual) ? 'NOVEDAD_GESTOR' : 'PQR');
+    }
+
     function seleccionarSeccionTrabajo(modulo) {
       if (!sesionActual) return;
-      if (modulo === 'CENTRO_CONTROL' && !esUsuarioAdminEjecutivo()) {
-        alert('🔒 Acceso exclusivo para los perfiles Coordinadora y Líder Digital.');
+      if (modulo === 'CENTRO_CONTROL' && !esAlexanderRodriguez(sesionActual)) {
+        alert('🔒 Acceso exclusivo para Alexander Rodriguez.');
+        modulo = esRolSoloFlota(sesionActual) ? 'NOVEDAD_GESTOR' : 'PQR';
+      }
+      if (modulo === 'NOVEDAD_GESTOR' && !puedeAccederModuloNovedades(sesionActual)) {
+        alert('🔒 El módulo de Placas, Preoperacional y Novedades es un proceso independiente de Agendamiento. Ingresa con un perfil de Flota/Novedades, Supervisor o Alexander Rodriguez.');
         modulo = 'PQR';
+      }
+      if (esRolSoloFlota(sesionActual) && (modulo === 'PQR' || modulo === 'GESTIONRUTERO' || modulo === 'MI_MILLA_EXTRA')) {
+        modulo = 'NOVEDAD_GESTOR';
       }
       moduloTrabajoActual = (modulo === 'GESTIONRUTERO' || modulo === 'NOVEDAD_GESTOR' || modulo === 'MI_MILLA_EXTRA' || modulo === 'CENTRO_CONTROL') ? modulo : 'PQR';
       sesionActual.moduloActivo = moduloTrabajoActual;
@@ -6460,13 +6685,18 @@
       const sel = document.getElementById('selGestor');
       const badgeFijo = document.getElementById('badgeInspectorFijo');
 
+      const esAlex = esAlexanderRodriguez(ses);
+      const esOfi = esUsuarioOficina(ses);
+      if (esRolSoloFlota(ses)) {
+        seleccionarSeccionTrabajo('NOVEDAD_GESTOR');
+        return;
+      }
       if (ses.rol === 'TERRENO') {
         bloqueoTerreno = true;
         document.getElementById('panelAuditoria').classList.add('hidden');
         document.getElementById('btnSubirExcel').classList.add('hidden');
         document.getElementById('btnRecuperarDrive').classList.add('hidden');
         document.getElementById('btnCrearPrueba').classList.add('hidden');
-        document.getElementById('btnCredenciales').classList.add('hidden');
         const _lnkEjT = document.getElementById('btnLinkEjecucionTop'); if (_lnkEjT) _lnkEjT.classList.add('hidden');
         document.getElementById('btnBajarFotosBD').classList.remove('hidden');
         document.getElementById('btnExportarExcel').classList.add('hidden');
@@ -6517,8 +6747,9 @@
           actualizarChipsUsuarioMapa(ses.perfil, true);
         }
         cambiarModo('TERRENO');
-      } else if (ses.rol === 'AUDITORIA') {
-        bloqueoTerreno = false;
+      } else if (!puedeAgendarPQR(ses)) {
+        // AUDITORIA y cualquier otro usuario que NO sea oficina ni Alexander Rodriguez: SOLO CONSULTA (sin panelEscritorio)
+        bloqueoTerreno = true;
         sel.value = 'JUAN CAMILO MORA RENGIFO';
         sel.classList.remove('hidden');
         actualizarChipsUsuarioMapa('JUAN CAMILO MORA RENGIFO', false);
@@ -6530,7 +6761,6 @@
         document.getElementById('btnSubirExcel').classList.add('hidden');
         document.getElementById('btnRecuperarDrive').classList.add('hidden');
         document.getElementById('btnCrearPrueba').classList.add('hidden');
-        document.getElementById('btnCredenciales').classList.remove('hidden');
         document.getElementById('btnBajarFotosBD').classList.add('hidden');
         document.getElementById('btnExportarExcel').classList.remove('hidden');
         document.getElementById('kpiCardPend').classList.remove('hidden');
@@ -6542,27 +6772,28 @@
         document.getElementById('barSelectorDia').classList.remove('hidden');
         document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
         document.getElementById('barraUsuariosMapa').classList.add('hidden');
-          document.getElementById('barraGestorInicioMovil').classList.remove('hidden');
+        document.getElementById('barraGestorInicioMovil').classList.remove('hidden');
         document.getElementById('contadorEjecutadosPorGestor').classList.add('hidden');
         document.getElementById('seccionCronometro').classList.remove('hidden');
         document.getElementById('barraMapa2Terreno').classList.remove('hidden');
-        document.getElementById('headerTitle').textContent = '📊 Consola de Indicadores y Gestión Operativa • GESTIONPQR';
+        document.getElementById('headerTitle').textContent = '📊 Consola de Indicadores (Solo Consulta) • GESTIONPQR';
         const _lnkEjA = document.getElementById('btnLinkEjecucionTop'); if (_lnkEjA) _lnkEjA.classList.remove('hidden');
-        cambiarModo('ESCRITORIO');
+        aplicarVisibilidadReportesSoloEscritorio();
+        cambiarModo('TERRENO');
       } else {
+        // Únicamente OFICINA (Agendamiento PQR) y ALEXANDER RODRIGUEZ (Acceso Total)
         bloqueoTerreno = false;
         sel.value = 'JUAN CAMILO MORA RENGIFO';
         sel.classList.remove('hidden');
         actualizarChipsUsuarioMapa('JUAN CAMILO MORA RENGIFO', false);
-        badgeFijo.textContent = `🖥️ ${ses.nombreDisplay}`;
+        badgeFijo.textContent = esAlex ? `👑 ${ses.nombreDisplay} (Acceso Total)` : `🖥️ ${ses.nombreDisplay} • Agendamiento`;
         badgeFijo.classList.remove('hidden');
-        document.getElementById('panelAuditoria').classList.add('hidden');
+        document.getElementById('panelAuditoria').classList.toggle('hidden', !esAlex);
         const _pEscOk = document.getElementById('panelEscritorio'); if (_pEscOk) _pEscOk.classList.remove('hidden');
         const _wsOk = document.getElementById('workspace'); if (_wsOk) _wsOk.classList.remove('solo-terreno');
         document.getElementById('btnSubirExcel').classList.remove('hidden');
         document.getElementById('btnRecuperarDrive').classList.remove('hidden');
         document.getElementById('btnCrearPrueba').classList.remove('hidden');
-        document.getElementById('btnCredenciales').classList.remove('hidden');
         document.getElementById('btnBajarFotosBD').classList.add('hidden');
         document.getElementById('btnExportarExcel').classList.remove('hidden');
         document.getElementById('kpiCardPend').classList.remove('hidden');
@@ -6574,12 +6805,15 @@
         document.getElementById('barSelectorDia').classList.remove('hidden');
         document.getElementById('barFiltroEjecutadas').classList.remove('hidden');
         document.getElementById('barraUsuariosMapa').classList.add('hidden');
-          document.getElementById('barraGestorInicioMovil').classList.remove('hidden');
+        document.getElementById('barraGestorInicioMovil').classList.remove('hidden');
         document.getElementById('contadorEjecutadosPorGestor').classList.remove('hidden');
         document.getElementById('seccionCronometro').classList.remove('hidden');
         document.getElementById('barraMapa2Terreno').classList.remove('hidden');
-        document.getElementById('headerTitle').textContent = '🖥️ Consola de Programación y Rutas • GESTIONPQR';
+        document.getElementById('headerTitle').textContent = esAlex
+          ? '👑 Acceso Total • Agendamiento, Auditoría y Control • GESTIONPQR'
+          : (esOfi ? '🖥️ Agendamiento PQR • Oficina' : '🖥️ Consola de Programación y Rutas • GESTIONPQR');
         const _lnkEjE = document.getElementById('btnLinkEjecucionTop'); if (_lnkEjE) _lnkEjE.classList.remove('hidden');
+        aplicarVisibilidadReportesSoloEscritorio();
         cambiarModo('ESCRITORIO');
       }
 
@@ -7866,6 +8100,7 @@
 
     // === REACTIVAR CASO MARCADO COMO EJECUTADO POR ERROR ===
     function abrirModalReactivarCaso() {
+      if (!puedeAgendarPQR(sesionActual)) return alert('🔒 Solo Oficina (Agendamiento) o Alexander Rodriguez pueden reactivar casos PQR.');
       document.getElementById('inpReactivarCasoId').value = '';
       document.getElementById('previewCasoReactivarBox').innerHTML = 'Ingresa el número de caso para ver su estado actual.';
       document.getElementById('modalReactivarCaso').classList.remove('hidden');
@@ -7929,6 +8164,7 @@
 
     // === CONTINGENCIA POR INCAPACIDAD DE GESTOR (AVISO MASIVO WHATSAPP + REAGENDAMIENTO) ===
     function abrirModalIncapacidadGestor() {
+      if (!puedeAgendarPQR(sesionActual)) return alert('🔒 Solo Oficina (Agendamiento) o Alexander Rodriguez pueden reprogramar citas por incapacidad.');
       const selGestorActual = document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'JUAN CAMILO MORA RENGIFO';
       const selIncap = document.getElementById('selGestorIncapacitado');
       if (selIncap && selGestorActual !== 'TODOS' && selGestorActual !== 'GESTOR PRUEBA') {
@@ -8429,7 +8665,7 @@
       `;
       btns.innerHTML = `
         <button type="button" onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" class="btn b-green" style="padding:5px 9px; font-size:11px; border:1px solid #fff;">⚡ Capturar y Ejecutar Ya</button>
-        <button type="button" onclick="agendarExpressEnTerreno('${casoSafe}', 'AGENDAR_HOY')" class="btn b-amber" style="padding:5px 9px; font-size:11px;">📅 Agendar Hoy</button>
+        ${puedeAgendarPQR(sesionActual) ? `<button type="button" onclick="agendarExpressEnTerreno('${casoSafe}', 'AGENDAR_HOY')" class="btn b-amber" style="padding:5px 9px; font-size:11px;">📅 Agendar Hoy</button>` : ''}
         <button type="button" onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'CERRADO')" class="btn b-call" style="padding:5px 8px; font-size:11px;">🔒 Cerrado</button>
         <button type="button" onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'DESOCUPADO')" class="btn b-call" style="padding:5px 8px; font-size:11px;">🏚️ Desocupado</button>
         <button type="button" onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'NO ATIENDE')" class="btn b-call" style="padding:5px 8px; font-size:11px;">📵 No atiende</button>
@@ -8439,6 +8675,10 @@
 
     // 3. Captura Express en Sitio (1 Clic)
     async function agendarExpressEnTerreno(id, tipo) {
+      if (tipo !== 'EJECUTAR_AHORA' && !puedeAgendarPQR(sesionActual)) {
+        alert('🔒 Solo el perfil Oficina (Agendamiento) o Alexander Rodriguez pueden agendar visitas.');
+        return;
+      }
       const c = casos.find(x => String(x['Caso']) === String(id));
       if (!c) return;
 
@@ -9163,12 +9403,11 @@ Nota rápida (opcional):`,
               <span style="font-size:11px; color:#475569;">📋 ${sanitizarTexto(p['Motivo 2'] || p['Proceso'] || '')}</span><br/>
               <div style="margin-top:7px; display:flex; gap:4px; flex-wrap:wrap;">
                 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p['Dirección'] + ', ' + p['Barrio'] + ', Cali, Colombia')}" target="_blank" rel="noopener noreferrer" style="background:#2563eb; color:#fff; padding:4px 7px; border-radius:6px; text-decoration:none; font-size:10.5px; font-weight:700;">🗺️ Ir</a>
-                ${sesionActual && sesionActual.rol === 'ESCRITORIO'
+                ${puedeAgendarPQR(sesionActual)
                   ? `<button onclick="abrirDrawer('${casoSafe}', false)" style="background:#0284c7; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">📅 Agendar desde Oficina</button>`
                   : (sesionActual && sesionActual.rol === 'AUDITORIA'
                       ? `<button onclick="verCasoDesdeMapa('${casoSafe}')" style="background:#312e81; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">👁️ Ver Caso</button>`
                       : `<button onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" style="background:#059669; color:#fff; border:none; padding:4px 7px; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">⚡ Ejecutar Ya</button>
-                         <button onclick="abrirDrawer('${casoSafe}', 'TERRENO_OPORTUNIDAD')" style="background:#d97706; color:#fff; border:none; padding:4px 7px; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">📅 Agendar</button>
                          <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'CERRADO')" style="background:#475569; color:#fff; border:none; padding:4px 6px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;">🔒 Cerrado</button>
                          <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'DESOCUPADO')" style="background:#64748b; color:#fff; border:none; padding:4px 6px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;">🏚️ Desocupado</button>
                          <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'NO ATIENDE')" style="background:#334155; color:#fff; border:none; padding:4px 6px; border-radius:6px; font-size:10px; font-weight:700; cursor:pointer;">📵 No atiende</button>`)}
@@ -9351,16 +9590,19 @@ Nota rápida (opcional):`,
     }
 
     function cambiarModo(modo) {
-      if (bloqueoTerreno && modo === 'ESCRITORIO') return;
+      const puedeEsc = puedeAgendarPQR(sesionActual);
+      if ((bloqueoTerreno || !puedeEsc) && modo === 'ESCRITORIO') {
+        modo = 'TERRENO';
+      }
       modoActual = modo;
       const ws = document.getElementById('workspace');
       const pEsc = document.getElementById('panelEscritorio');
-      if (modo === 'TERRENO') {
-        pEsc.classList.add('hidden');
-        ws.classList.add('solo-terreno');
+      if (modo === 'TERRENO' || !puedeEsc) {
+        if (pEsc) pEsc.classList.add('hidden');
+        if (ws) ws.classList.add('solo-terreno');
       } else {
-        pEsc.classList.remove('hidden');
-        ws.classList.remove('solo-terreno');
+        if (pEsc) pEsc.classList.remove('hidden');
+        if (ws) ws.classList.remove('solo-terreno');
       }
       renderAll();
     }
@@ -10304,11 +10546,11 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       if (selF) selF.value = 'TODOS_CON_EJECUTADOS';
       if (busq) busq.value = String(casoId || '').trim();
       renderAll();
-      if (sesionActual && sesionActual.rol === 'TERRENO') {
-        abrirDrawer(casoId, false);
-      } else {
+      if (puedeAgendarPQR(sesionActual)) {
         const panelEsc = document.getElementById('panelEscritorio');
         if (panelEsc) panelEsc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        abrirDrawer(casoId, 'CONSULTA');
       }
     }
 
@@ -11008,7 +11250,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const txtEl = document.getElementById('txtAlertaTerrenoOficina');
       if (!bannerEl || !txtEl) return;
 
-      if (!sesionActual || sesionActual.rol !== 'ESCRITORIO') {
+      if (!puedeAgendarPQR(sesionActual)) {
         bannerEl.classList.add('hidden');
         return;
       }
@@ -12003,7 +12245,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           ) : (yaAgendado ? `
             <div class="alerta-evidencia" style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
               <span>⚠️ Caso agendado sin foto de evidencia en la hoja (verifica columna <code>Evidencia_URL</code>).</span>
-              <button type="button" onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="padding:3px 8px; font-size:10.5px; background:#dc2626;">📎 Adjuntar Foto</button>
+              ${puedeAgendarPQR(sesionActual) ? `<button type="button" onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="padding:3px 8px; font-size:10.5px; background:#dc2626;">📎 Adjuntar Foto</button>` : ''}
             </div>
           ` : '')}
 
@@ -12028,29 +12270,29 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
               ${telCels.map((tc, i) => `<a href="${tc.waUri}&text=${waMsg}" target="_blank" rel="noopener noreferrer" onclick="sumarIntentoSilencioso('${casoSafe}')" class="btn b-wa" style="padding:7px 9px;" title="Mensaje por WhatsApp${telCels.length > 1 ? ' #' + (i + 1) : ''}"><svg width="15" height="15" viewBox="0 0 24 24" fill="#15803d" style="flex-shrink:0;"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm-3.5 8.5h7v1.5h-7V10.5zm0 3h4.8V15H8.54v-1.5z"/></svg>💬${telCels.length > 1 ? ' ' + (i + 1) : ''}</a>`).join('')}
               <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn b-map">🗺️ Mapa</a>
 
-              ${sesionActual && sesionActual.rol === 'AUDITORIA' ? `
-                <button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-call" style="background:#eef2ff; color:#312e81; border:1px solid #c7d2fe;">👁️ Ver Detalle</button>
+              ${!puedeAgendarPQR(sesionActual) && sesionActual && sesionActual.rol === 'AUDITORIA' ? `
+                <button onclick="abrirDrawer('${casoSafe}', 'CONSULTA')" class="btn b-call" style="background:#eef2ff; color:#312e81; border:1px solid #c7d2fe;">👁️ Ver Detalle</button>
               ` : `
                 ${esOportunidad ? `
                   <button onclick="agendarExpressEnTerreno('${casoSafe}', 'EJECUTAR_AHORA')" class="btn b-green" title="Capturar y marcar ejecutado ahora mismo con GPS">⚡ Ejecutar Ya</button>
-                  <button onclick="agendarExpressEnTerreno('${casoSafe}', 'AGENDAR_HOY')" class="btn b-amber" title="Agendar hoy en 1 clic sin foto obligatoria">📅 Agendar Hoy</button>
-                  <button onclick="abrirDrawer('${casoSafe}', 'TERRENO_OPORTUNIDAD')" class="btn b-dark" style="background:#d97706;" title="Elegir fecha, jornada u hora específica">🕒 Elegir Hora</button>
+                  ${puedeAgendarPQR(sesionActual) ? `<button onclick="agendarExpressEnTerreno('${casoSafe}', 'AGENDAR_HOY')" class="btn b-amber" title="Agendar hoy en 1 clic sin foto obligatoria">📅 Agendar Hoy</button>` : ''}
+                  ${puedeAgendarPQR(sesionActual) ? `<button onclick="abrirDrawer('${casoSafe}', 'TERRENO_OPORTUNIDAD')" class="btn b-dark" style="background:#d97706;" title="Elegir fecha, jornada u hora específica">🕒 Elegir Hora</button>` : ''}
                   <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'CERRADO')" class="btn b-call" style="border:1px solid #cbd5e1; padding:6px 8px;" title="Marcar predio Cerrado">🔒 Cerrado</button>
                   <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'DESOCUPADO')" class="btn b-call" style="border:1px solid #cbd5e1; padding:6px 8px;" title="Marcar predio Desocupado">🏚️ Desocupado</button>
                   <button onclick="registrarNovedadTerrenoDirecto('${casoSafe}', 'NO ATIENDE')" class="btn b-call" style="border:1px solid #cbd5e1; padding:6px 8px;" title="Marcar No atiende en predio">📵 No atiende</button>
                 ` : ''}
-                ${esTerreno && est === 'Agendado' && (!sesionActual || sesionActual.perfil === 'SUPERVISOR') ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir fecha, hora, gestor o datos de esta cita">✏️ Modificar</button>` : ''}
-                ${esTerreno && est === 'Agendado' ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
-                ${esTerreno && est === 'Agendado' ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green">✅ Ya Ejecutada</button>` : ''}
-                ${contexto === 'EJECUTADA_TERRENO' && !bloqueoTerreno ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;">✏️ Modificar</button>` : ''}
+                ${esTerreno && est === 'Agendado' && puedeAgendarPQR(sesionActual) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir fecha, hora, gestor o datos de esta cita">✏️ Modificar</button>` : ''}
+                ${esTerreno && est === 'Agendado' && puedeAgendarPQR(sesionActual) ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
+                ${esTerreno && est === 'Agendado' && (!sesionActual || sesionActual.perfil !== 'SUPERVISOR' || puedeAgendarPQR(sesionActual)) ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green">✅ Ya Ejecutada</button>` : ''}
+                ${contexto === 'EJECUTADA_TERRENO' && puedeAgendarPQR(sesionActual) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;">✏️ Modificar</button>` : ''}
 
-                ${contexto === 'ESCRITORIO' ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
-                ${contexto === 'ESCRITORIO' && (yaAgendado || esEjec || esDesiste) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
-                ${contexto === 'ESCRITORIO' && !esDesiste ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
-                ${contexto === 'ESCRITORIO' && !esEjec && !esDesiste ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green" title="Marcar caso como ejecutado directamente desde escritorio">✅ Ejecutada</button>` : ''}
-                ${contexto === 'ESCRITORIO' && !esEjec && !esDesiste ? `<button onclick="marcarClienteDesisteRapido('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;" title="Marcar que Veolia informó que el cliente desiste del proceso">✖ Desiste</button>` : ''}
-                ${contexto === 'ESCRITORIO' && esCasoDePrueba(c) ? `<button onclick="eliminarCasoDePrueba('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#b91c1c;" title="Eliminar este caso de prueba">🗑️ Borrar Prueba</button>` : ''}
-                ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && !yaAgendado && !esEjec && !esDesiste ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
+                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
+                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && (yaAgendado || esEjec || esDesiste) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
+                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esDesiste ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
+                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esEjec && !esDesiste ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green" title="Marcar caso como ejecutado directamente desde escritorio">✅ Ejecutada</button>` : ''}
+                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esEjec && !esDesiste ? `<button onclick="marcarClienteDesisteRapido('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;" title="Marcar que Veolia informó que el cliente desiste del proceso">✖ Desiste</button>` : ''}
+                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && esCasoDePrueba(c) ? `<button onclick="eliminarCasoDePrueba('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#b91c1c;" title="Eliminar este caso de prueba">🗑️ Borrar Prueba</button>` : ''}
+                ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && puedeAgendarPQR(sesionActual) && !yaAgendado && !esEjec && !esDesiste ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
               `}
             </div>
           </div>
@@ -12152,31 +12394,105 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
     function esModoReporteEscritorioPermitido() {
       if (!sesionActual) return false;
+      if (esRolSoloFlota(sesionActual)) return false;
       const esPerfilOficina = sesionActual.rol === 'ESCRITORIO' || sesionActual.rol === 'AUDITORIA';
       const esPantallaEscritorio = window.innerWidth > 820;
       return esPerfilOficina && esPantallaEscritorio;
     }
 
     function esUsuarioAdminEjecutivo() {
-      if (!sesionActual) return false;
-      const u = String(sesionActual.user || '').toLowerCase().trim();
-      const cuenta = obtenerUsuariosActivos()[u];
-      return u === 'coordinadora' || u === 'liderdigital' || Boolean(cuenta && cuenta.esAdminEjecutivo);
+      return esAlexanderRodriguez(sesionActual);
     }
 
     function aplicarVisibilidadReportesSoloEscritorio() {
-      const permitido = esModoReporteEscritorioPermitido();
+      const esDesktop = window.innerWidth > 820;
+      const permitidoRep = esModoReporteEscritorioPermitido();
       document.querySelectorAll('.solo-reporte-escritorio').forEach(el => {
-        el.classList.toggle('hidden', !permitido);
+        el.classList.toggle('hidden', !permitidoRep);
+      });
+      const esAgendDesk = puedeAgendarPQR(sesionActual) && esDesktop;
+      document.querySelectorAll('.solo-agendamiento-escritorio').forEach(el => {
+        el.classList.toggle('hidden', !esAgendDesk);
+      });
+      const esFlotaAdm = puedeGestionarPlacasYUsuarios(sesionActual);
+      document.querySelectorAll('.solo-flota-admin').forEach(el => {
+        el.classList.toggle('hidden', !esFlotaAdm);
+      });
+      const esFlotaRep = puedeExportarFlotaNovedades(sesionActual);
+      document.querySelectorAll('.solo-flota-reporte').forEach(el => {
+        el.classList.toggle('hidden', !esFlotaRep);
       });
       const esExec = esUsuarioAdminEjecutivo();
       document.querySelectorAll('.solo-admin-ejecutivo').forEach(el => {
         el.classList.toggle('hidden', !esExec);
       });
+
+      // Visibilidad dinámica de navegación por proceso (Agendamiento vs Flota/Novedades)
+      const soloFlota = esRolSoloFlota(sesionActual);
+      const puedeNov = puedeAccederModuloNovedades(sesionActual);
+      const btnSwPqr = document.getElementById('btnSwitchPQR');
+      const btnSwRut = document.getElementById('btnSwitchRutero');
+      const btnSwNov = document.getElementById('btnSwitchNovedad');
+      if (btnSwPqr) btnSwPqr.classList.toggle('hidden', soloFlota);
+      if (btnSwRut) btnSwRut.classList.toggle('hidden', soloFlota);
+      if (btnSwNov) btnSwNov.classList.toggle('hidden', !puedeNov);
+
+      const cardRut = document.getElementById('hubCardRuteroContrato');
+      const cardNov = document.getElementById('hubCardNovedadGestor');
+      if (cardRut) cardRut.classList.toggle('hidden', soloFlota);
+      if (cardNov) cardNov.classList.toggle('hidden', !puedeNov);
+
+      const btnCred = document.getElementById('btnCredenciales');
+      if (btnCred) {
+        btnCred.textContent = esExec
+          ? '👥 Usuarios, Contraseñas y Placas'
+          : '🪪 Placas, Docs y Correos Flota';
+      }
+      if (soloFlota) {
+        ['btnSubirExcel', 'btnRecuperarDrive', 'btnCrearPrueba', 'btnExportarExcel', 'btnLinkEjecucionTop', 'btnBajarFotosBD'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        const badgeF = document.getElementById('badgeInspectorFijo');
+        if (badgeF && sesionActual) {
+          badgeF.textContent = `🪪 ${sesionActual.nombreDisplay} • Flota y Novedades`;
+          badgeF.classList.remove('hidden');
+        }
+      }
+
+      const mbPqr = document.getElementById('mbTabPQR');
+      const mbCat = document.getElementById('mbTabCatastral');
+      const mbNov = document.getElementById('mbTabNovedad');
+      const mbNav = document.getElementById('mobileBottomNav');
+      if (mbPqr) mbPqr.classList.toggle('hidden', soloFlota);
+      if (mbCat) mbCat.classList.toggle('hidden', soloFlota);
+      if (mbNov) mbNov.classList.toggle('hidden', !puedeNov);
+      if (mbNav) {
+        const visibles = [mbPqr, mbCat, mbNov].filter(el => el && !el.classList.contains('hidden')).length;
+        mbNav.classList.remove('mb-cols-1', 'mb-cols-2');
+        if (visibles === 1) mbNav.classList.add('mb-cols-1');
+        else if (visibles === 2) mbNav.classList.add('mb-cols-2');
+      }
+
+      const btnToggleOtros = document.getElementById('btnToggleOtrosProcesos');
+      if (btnToggleOtros) {
+        const itemsVisibles = [
+          cardRut && !cardRut.classList.contains('hidden'),
+          cardNov && !cardNov.classList.contains('hidden'),
+          esFlotaAdm,
+          esExec
+        ].filter(Boolean).length;
+        btnToggleOtros.classList.toggle('hidden', itemsVisibles === 0);
+      }
+
+      const lblMapa2 = document.getElementById('lblBtnToggleMapa2');
+      if (lblMapa2) {
+        lblMapa2.textContent = puedeAgendarPQR(sesionActual) ? 'Por Agendar en Zona' : 'Pendientes en Zona';
+      }
     }
 
     function exportarPreoperacionalCSV() {
-      if (!esModoReporteEscritorioPermitido()) return alert('🖥️ Los reportes solo se ejecutan desde el módulo de Escritorio (no desde móvil).');
+      if (!puedeExportarFlotaNovedades()) return alert('🔒 El reporte preoperacional y de kilometraje es exclusivo de Control de Flota / Supervisor o Alexander Rodriguez (en escritorio).');
       const lista = obtenerHistorialPreopOrdenado('TODOS', null);
       if (!lista.length) {
         alert('Aún no hay registros preoperacionales guardados.');
@@ -12300,6 +12616,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
     }
 
     function abrirModalReasignarCasos() {
+      if (!puedeAgendarPQR(sesionActual)) return alert('🔒 Solo Oficina (Agendamiento) o Alexander Rodriguez pueden reasignar casos PQR.');
       document.getElementById('inpReasignarCasosIds').value = '';
       document.getElementById('msgReasignarCasos').innerHTML = '';
       document.getElementById('modalReasignarCasos').classList.remove('hidden');
@@ -12427,6 +12744,9 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       if (!c) return;
       const esGestorTerrenoReal = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
       if (!esGestorTerrenoReal) {
+        if (!puedeAgendarPQR(sesionActual)) {
+          return alert('🔒 Solo el gestor asignado o Oficina / Alexander Rodriguez pueden cerrar casos.');
+        }
         abrirModalCierreEscritorio(c);
         return;
       }
@@ -12495,6 +12815,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
     }
 
     async function marcarClienteDesisteRapido(id) {
+      if (!puedeAgendarPQR(sesionActual)) return alert('🔒 Solo Oficina (Agendamiento) o Alexander Rodriguez pueden marcar desistimientos.');
       const c = casos.find(x => String(x['Caso']) === String(id));
       if (!c) return;
       const obsRaw = prompt(
@@ -12559,9 +12880,10 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
     function abrirDrawer(id, modo = false) {
       current = casos.find(c => String(c['Caso']) === String(id));
       if (!current) return;
-      const esModificar = modo === 'MODIFICAR';
-      const modoReagendar = modo === true;
-      modoAgendamientoTerreno = (modo === 'TERRENO_OPORTUNIDAD') || (sesionActual && sesionActual.rol === 'TERRENO');
+      const soloConsulta = modo === 'CONSULTA' || !puedeAgendarPQR(sesionActual);
+      const esModificar = !soloConsulta && modo === 'MODIFICAR';
+      const modoReagendar = !soloConsulta && modo === true;
+      modoAgendamientoTerreno = false;
       modoModificacionDirecta = esModificar;
 
       const boxJornada = document.getElementById('boxJornadaTerreno');
@@ -12705,17 +13027,31 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
 
       document.getElementById('dr-orden').value = current['Orden Ruta'] || current._seq || '';
 
+      const btnGuardarDr = document.getElementById('btnGuardar');
+      ['dr-gestor', 'dr-contratos', 'dr-fecha', 'dr-estado', 'dr-orden', 'dr-obs', 'fileEvidencia'].forEach(elId => {
+        const el = document.getElementById(elId);
+        if (el) el.disabled = soloConsulta ? true : (elId === 'dr-fecha' ? bloqueoHorarioDrawer : false);
+      });
+      if (btnGuardarDr) btnGuardarDr.classList.toggle('hidden', soloConsulta);
+      if (soloConsulta) {
+        document.getElementById('dr-id').textContent = `👁️ Consulta #${current['Caso']}`;
+      }
+
       actualizarTextoIntentos();
       verificarReglaEvidencia();
-      actualizarDisponibilidadHoraria(!yaEstabaAgendado || modoReagendar);
+      actualizarDisponibilidadHoraria(!soloConsulta && (!yaEstabaAgendado || modoReagendar));
       document.getElementById('drawerBg').classList.remove('hidden');
     }
 
     function cerrarDrawer() {
       document.getElementById('drawerBg').classList.add('hidden');
       document.getElementById('dr-hora').value = '';
-      document.getElementById('dr-gestor').disabled = false;
-      document.getElementById('dr-contratos').disabled = false;
+      ['dr-gestor', 'dr-contratos', 'dr-fecha', 'dr-estado', 'dr-orden', 'dr-obs', 'fileEvidencia'].forEach(elId => {
+        const el = document.getElementById(elId);
+        if (el) el.disabled = false;
+      });
+      const btnGuardarDr = document.getElementById('btnGuardar');
+      if (btnGuardarDr) btnGuardarDr.classList.remove('hidden');
       evidenciasNuevasLista = [];
       current = null;
     }
@@ -12828,8 +13164,8 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
 
     async function guardarCaso() {
       if (!current) return;
-      if (sesionActual && sesionActual.rol === 'AUDITORIA') {
-        alert('📊 Perfil en modo Consulta: No se permiten modificaciones en la base operativa.');
+      if (!puedeAgendarPQR(sesionActual)) {
+        alert('🔒 Solo el perfil Oficina (Agendamiento) o Alexander Rodriguez pueden agendar o modificar citas PQR.');
         return;
       }
       const est = document.getElementById('dr-estado').value;
@@ -13168,8 +13504,18 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
     const sesionGuardada = localStorage.getItem('gestionpqr_sesion') || sessionStorage.getItem('gestionpqr_sesion');
     if (sesionGuardada) {
       try {
-        sesionActual = JSON.parse(sesionGuardada);
-        if (sesionActual.moduloActivo === 'GESTIONRUTERO' || sesionActual.moduloActivo === 'NOVEDAD_GESTOR' || sesionActual.moduloActivo === 'PQR') {
+        const sesParsed = JSON.parse(sesionGuardada);
+        const ctaActual = obtenerUsuariosActivos()[String(sesParsed.user || '').toLowerCase().trim()];
+        if (ctaActual) {
+          sesParsed.rol = ctaActual.rol;
+          sesParsed.perfil = ctaActual.perfil;
+          if (!esUsuarioOficina(sesParsed) && ctaActual.nombreDisplay) sesParsed.nombreDisplay = ctaActual.nombreDisplay;
+        }
+        sesionActual = sesParsed;
+        localStorage.setItem('gestionpqr_sesion', JSON.stringify(sesionActual));
+        if (esRolSoloFlota(sesionActual)) {
+          seleccionarSeccionTrabajo('NOVEDAD_GESTOR');
+        } else if (['GESTIONRUTERO', 'NOVEDAD_GESTOR', 'PQR', 'CENTRO_CONTROL'].includes(sesionActual.moduloActivo)) {
           seleccionarSeccionTrabajo(sesionActual.moduloActivo);
         } else {
           mostrarSelectorDeModulo(sesionActual);
@@ -14023,7 +14369,7 @@ Escribe una observación breve (opcional):`, c['Observacion'] || textoDefault);
         usuarioActual = {
           usuario: sesPqr.userRutero || sesPqr.user,
           nombre: sesPqr.perfil !== 'TODOS' && sesPqr.perfil !== 'SUPERVISOR' ? sesPqr.perfil : sesPqr.nombreDisplay,
-          permisos: (sesPqr.rol === 'ESCRITORIO' || sesPqr.rol === 'AUDITORIA' || sesPqr.perfil === 'SUPERVISOR') ? 'ADMON' : (sesPqr.user === 'prueba' ? 'PRUEBAS' : 'INSPECTOR')
+          permisos: (puedeAgendarPQR(sesPqr) || sesPqr.rol === 'AUDITORIA' || sesPqr.perfil === 'SUPERVISOR') ? 'ADMON' : (sesPqr.user === 'prueba' ? 'PRUEBAS' : 'INSPECTOR')
         };
         localStorage.setItem("rutero_user_v2", JSON.stringify(usuarioActual));
         mostrarAppPrincipal();
@@ -14653,7 +14999,7 @@ function actualizarEstadoRed(online) {
 
       const btnAsig = document.getElementById('btnToggleAsignarRutaCat');
       if (btnAsig && sesionActual) {
-        const puedeAsignar = sesionActual.rol === 'ESCRITORIO' || sesionActual.rol === 'AUDITORIA' || sesionActual.perfil === 'SUPERVISOR';
+        const puedeAsignar = puedeAgendarPQR(sesionActual) || sesionActual.rol === 'AUDITORIA' || sesionActual.perfil === 'SUPERVISOR';
         btnAsig.classList.toggle('hidden', !puedeAsignar);
       }
 
@@ -16012,7 +16358,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
         return { codigo: 'FALTA', texto: '📤 Pendiente por anexar', bg: '#fef3c7', color: '#92400e', requiereCarga: true };
       }
       if (d.estado === 'RECHAZADO') {
-        return { codigo: 'RECHAZADO', texto: `🚫 Rechazado por Oficina: ${d.motivoRechazo || 'Documento inválido/ilegible'}`, bg: '#fee2e2', color: '#991b1b', requiereCarga: true };
+        return { codigo: 'RECHAZADO', texto: `🚫 Rechazado por Flota / Supervisor: ${d.motivoRechazo || 'Documento inválido/ilegible'}`, bg: '#fee2e2', color: '#991b1b', requiereCarga: true };
       }
       const hoyISO = obtenerFechaLocalISO(0);
       if (d.vencimiento && hoyISO >= d.vencimiento) {
@@ -16029,7 +16375,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       }
       return {
         codigo: 'EN_REVISION',
-        texto: d.vencimiento ? `⏳ Anexado • En validación Oficina (Vence: ${d.vencimiento})` : '⏳ Anexado • En validación Oficina',
+        texto: d.vencimiento ? `⏳ Anexado • En validación Flota (Vence: ${d.vencimiento})` : '⏳ Anexado • En validación Flota',
         bg: '#e0f2fe',
         color: '#0369a1',
         requiereCarga: false
@@ -16284,6 +16630,9 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     }
 
     async function dictaminarRodamientoSupervisor(idRod, nuevoEstado) {
+      if (!esUsuarioFlotaYNovedades(sesionActual)) {
+        return alert('🔒 Solo Control de Flota / Supervisor o Alexander Rodriguez pueden aprobar o rechazar rodamientos.');
+      }
       const reg = mapaRodamientosMensual[idRod];
       if (!reg || !sesionActual) return;
 
@@ -16390,8 +16739,8 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
         renderPreviewsRodamientoTemp();
       }
 
-      // Bandeja de Aprobación para Supervisor / Escritorio / Auditoría
-      const esSupervisorOAdmin = sesionActual.perfil === 'SUPERVISOR' || sesionActual.rol === 'ESCRITORIO' || sesionActual.rol === 'AUDITORIA';
+      // Bandeja de Aprobación exclusiva para Flota / Novedades, Supervisor y Alexander (NO Oficina ni Auditoría)
+      const esSupervisorOAdmin = esUsuarioFlotaYNovedades(sesionActual);
       const bandejaSup = document.getElementById('bandejaSupervisorRodamiento');
       const listaSup = document.getElementById('listaSupervisorRodamientos');
       const cntSup = document.getElementById('cntRodamientosPendientesSup');
@@ -16485,7 +16834,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
           ? `<div style="font-size:11px; color:#1e40af; font-weight:700; margin-top:4px;">No requiere cargue por ser moto nueva según ley.</div>`
           : (esAprobadoYNoVencido
               ? `<div style="font-size:11px; color:#166534; font-weight:700; margin-top:5px;">
-                   🔒 Documento aprobado por Oficina. Se solicitará nuevamente al vencer${dItem.vencimiento ? ' el <strong>' + sanitizarTexto(dItem.vencimiento) + '</strong>' : ''}.
+                   🔒 Documento aprobado por Flota / Supervisor. Se solicitará nuevamente al vencer${dItem.vencimiento ? ' el <strong>' + sanitizarTexto(dItem.vencimiento) + '</strong>' : ''}.
                  </div>`
               : `<div style="margin-top:6px; display:flex; flex-direction:column; gap:5px;">
                    ${def.requiereVencimiento ? `
@@ -16567,7 +16916,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       mapaDocsUsuarios[uKey] = docs;
       localStorage.setItem(KEY_DOCS_VEHICULOS, JSON.stringify(mapaDocsUsuarios));
       renderDocumentosVehiculoMovil();
-      setSync('ok', `✅ ${def ? def.titulo : 'Documento'} anexado y enviado a revisión de Oficina`);
+      setSync('ok', `✅ ${def ? def.titulo : 'Documento'} anexado y enviado a revisión de Flota / Supervisor`);
       sincronizarDocsUsuarioConNube(uKey, docs);
     }
 
@@ -16595,7 +16944,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
     // === VALIDACIÓN DE DOCUMENTOS DESDE ESCRITORIO (ANTIFRAUDE Y FECHAS DE VENCIMIENTO) ===
     function abrirValidacionDocsUsuarioAdmin(uKey) {
-      if (!esModoReporteEscritorioPermitido()) return;
+      if (!puedeGestionarPlacasYUsuarios()) return alert('🔒 Solo Control de Flota / Supervisor o Alexander Rodriguez pueden validar documentos vehiculares.');
       usuarioValidandoDocsAdmin = uKey;
       const u = obtenerUsuariosActivos()[uKey] || { nombreDisplay: uKey };
       const docs = obtenerDocsUsuario(uKey);
@@ -16609,7 +16958,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     }
 
     function guardarFechasMatriculaAdmin() {
-      if (!usuarioValidandoDocsAdmin) return;
+      if (!puedeGestionarPlacasYUsuarios() || !usuarioValidandoDocsAdmin) return;
       const docs = obtenerDocsUsuario(usuarioValidandoDocsAdmin);
       docs.fechaMatricula = document.getElementById('admDocMatricula').value || '';
       docs.modeloAnio = document.getElementById('admDocModelo').value || '';
@@ -16667,7 +17016,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     }
 
     function dictaminarDocumentoAdmin(docId, nuevoEstado) {
-      if (!usuarioValidandoDocsAdmin) return;
+      if (!puedeGestionarPlacasYUsuarios() || !usuarioValidandoDocsAdmin) return;
       const uKey = usuarioValidandoDocsAdmin;
       const docs = obtenerDocsUsuario(uKey);
       const dItem = docs[docId] || {};
@@ -16688,7 +17037,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
         const motivo = prompt('Motivo del rechazo (Ej: Documento alterado/falso, QR no coincide en RUNT, foto borrosa, vencido):', 'Documento ilegible o inconsistente en verificación RUNT');
         if (motivo === null) return;
         dItem.estado = 'RECHAZADO';
-        dItem.motivoRechazo = String(motivo).replace(/[<>"']/g, '').trim() || 'Documento rechazado por Oficina';
+        dItem.motivoRechazo = String(motivo).replace(/[<>"']/g, '').trim() || 'Documento rechazado por Flota / Supervisor';
       }
 
       docs[docId] = dItem;
@@ -17022,6 +17371,8 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
         inpFecha.value = obtenerFechaLocalISO(0);
       }
       await cargarRegistrosNovedadGestorLocal();
+      if (typeof renderSeccionRodamientoMensual === 'function') renderSeccionRodamientoMensual();
+      if (typeof renderDocumentosVehiculoMovil === 'function') renderDocumentosVehiculoMovil();
       renderSeccionNovedadGestor();
 
       const pill = document.getElementById('ngGpsLivePill');
@@ -17350,12 +17701,16 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 
       aplicarVisibilidadReportesSoloEscritorio();
       // Renderizar tabla histórica de kilometraje y diferencias por días laborados
+      const selNgFiltro = document.getElementById('ngFiltroGestor');
+      const esGestorFlotaAdmin = esUsuarioFlotaYNovedades(sesionActual);
+      if (selNgFiltro) selNgFiltro.classList.toggle('hidden', !esGestorFlotaAdmin);
+
       const tbodyKm = document.getElementById('preopTablaKmBody');
       if (tbodyKm) {
-        const esGestorIndivKm = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+        const esGestorIndivKm = !esGestorFlotaAdmin;
         const filtroGestorKm = esGestorIndivKm
-          ? sesionActual.perfil
-          : (document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'TODOS');
+          ? (sesionActual ? sesionActual.perfil : 'TODOS')
+          : (selNgFiltro ? selNgFiltro.value : 'TODOS');
         const histKm = obtenerHistorialPreopOrdenado(filtroGestorKm, null).slice().reverse();
         if (!histKm.length) {
           tbodyKm.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:14px; color:#64748b;">Aún no hay registros preoperacionales ni de kilometraje.</td></tr>';
@@ -17384,10 +17739,10 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       const lblFecha = document.getElementById('ngFechaBitacoraLbl');
       if (lblFecha) lblFecha.textContent = fechaSel;
 
-      const esGestorIndiv = sesionActual && sesionActual.rol === 'TERRENO' && sesionActual.perfil !== 'SUPERVISOR';
+      const esGestorIndiv = !esGestorFlotaAdmin;
       const gestorFiltro = esGestorIndiv
-        ? sesionActual.perfil
-        : (document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'TODOS');
+        ? (sesionActual ? sesionActual.perfil : 'TODOS')
+        : (selNgFiltro ? selNgFiltro.value : 'TODOS');
 
       const registrosDia = registrosNovedadGestor.filter(r => {
         if (r.fecha !== fechaSel) return false;
@@ -17470,7 +17825,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     }
 
     function exportarNovedadesGestorCSV() {
-      if (!esModoReporteEscritorioPermitido()) return alert('🖥️ Los reportes solo se ejecutan desde el módulo de Escritorio (no desde móvil).');
+      if (!puedeExportarFlotaNovedades()) return alert('🔒 El reporte de novedades y jornada es exclusivo de Control de Flota / Supervisor o Alexander Rodriguez (en escritorio).');
       if (!registrosNovedadGestor.length) {
         alert('No hay registros de jornada o novedades para exportar.');
         return;
@@ -19163,10 +19518,14 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
 <script>
 function obtenerModoHubPQR(ses) {
   if (!ses) return 'TERRENO';
+  var u = String(ses.user || '').toLowerCase().trim();
   var rol = String(ses.rol || '').toUpperCase().trim();
   var perfil = String(ses.perfil || '').toUpperCase().trim();
+  if (u === 'arodriguezb') return 'SUPERADMIN';
+  if (u === 'oficina') return 'OFICINA';
+  if (rol === 'FLOTA' || rol === 'NOVEDADES') return 'FLOTA';
   if (rol === 'AUDITORIA' || rol === 'AUDITOR') return 'AUDITORIA';
-  if (rol === 'ESCRITORIO' || rol === 'OFICINA' || rol === 'ADMIN' || perfil === 'SUPERVISOR' || perfil === 'TODOS') return 'OFICINA';
+  if (perfil === 'SUPERVISOR' || rol === 'SUPERVISOR') return 'SUPERVISOR';
   return 'TERRENO';
 }
 
@@ -19189,7 +19548,37 @@ function aplicarModoHubPorRol(ses) {
   }
 
   var cfg;
-  if (modo === 'OFICINA') {
+  if (modo === 'SUPERADMIN') {
+    cfg = {
+      cls: 'is-superadmin',
+      borderColor: '#1e1b4b',
+      imgSrc: 'data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2096%2096%22%20width=%2296%22%20height=%2296%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22bgAdm%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%%22%20stop-color=%22%23EEF2FF%22/%3E%3Cstop%20offset=%22100%%22%20stop-color=%22%23CCFBF1%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22shAdm%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%%22%20stop-color=%22%231E1B4B%22/%3E%3Cstop%20offset=%22100%%22%20stop-color=%22%230F766E%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%224%22%20y=%224%22%20width=%2288%22%20height=%2288%22%20rx=%2222%22%20fill=%22url%28%23bgAdm%29%22%20stroke=%22%235EEAD4%22%20stroke-width=%222.5%22/%3E%3Cpath%20d=%22M48%2016%20L75%2026%20V47%20C75%2064%2063%2075%2048%2081%20C33%2075%2021%2064%2021%2047%20V26%20Z%22%20fill=%22url%28%23shAdm%29%22%20stroke=%22%23FFFFFF%22%20stroke-width=%222.4%22/%3E%3Cpath%20d=%22M48%2033%20L52.3%2041.7%20L62%2043.1%20L55%2049.9%20L56.6%2059.5%20L48%2054.9%20L39.4%2059.5%20L41%2049.9%20L34%2043.1%20L43.7%2041.7%20Z%22%20fill=%22%235EEAD4%22/%3E%3C/svg%3E',
+      imgAlt: 'Acceso total plataforma',
+      titulo: 'ACCESO TOTAL • GESTIONPQR',
+      subtitulo: 'Agendamiento, auditoría, flota/placas, novedades y centro ejecutivo.',
+      btnTitle: 'Entrar con Acceso Total',
+      btnSub: 'Control integral de todos los módulos y usuarios',
+      btnSvg: '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'
+        + '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9.5C8 18.5 5 15.5 5 11V6l7-3z"></path>'
+        + '<circle cx="12" cy="11" r="2.5" stroke="#5eead4" stroke-width="2.2"></circle>'
+        + '</svg>'
+    };
+  } else if (modo === 'FLOTA') {
+    cfg = {
+      cls: 'is-flota',
+      borderColor: '#b45309',
+      imgSrc: 'data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2096%2096%22%20width=%2296%22%20height=%2296%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22bgFlota%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%%22%20stop-color=%22%23FFFBEB%22/%3E%3Cstop%20offset=%22100%%22%20stop-color=%22%23FEF3C7%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22shFlota%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%%22%20stop-color=%22%2378350F%22/%3E%3Cstop%20offset=%22100%%22%20stop-color=%22%23D97706%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%224%22%20y=%224%22%20width=%2288%22%20height=%2288%22%20rx=%2222%22%20fill=%22url%28%23bgFlota%29%22%20stroke=%22%23FCD34D%22%20stroke-width=%222.5%22/%3E%3Crect%20x=%2216%22%20y=%2225%22%20width=%2264%22%20height=%2236%22%20rx=%228%22%20fill=%22%23FFFFFF%22%20stroke=%22%23B45309%22%20stroke-width=%223%22/%3E%3Crect%20x=%2222%22%20y=%2231%22%20width=%2252%22%20height=%2219%22%20rx=%224%22%20fill=%22%23FEF3C7%22/%3E%3Ctext%20x=%2248%22%20y=%2245%22%20text-anchor=%22middle%22%20font-family=%22Inter,%20Arial,%20sans-serif%22%20font-weight=%22900%22%20font-size=%2213%22%20fill=%22%2378350F%22%3EABC-12D%3C/text%3E%3Ccircle%20cx=%2271%22%20cy=%2267%22%20r=%2214%22%20fill=%22url%28%23shFlota%29%22%20stroke=%22%23FFFFFF%22%20stroke-width=%223%22/%3E%3Cpath%20d=%22M65.5%2067.5%20L69.5%2071.5%20L77%2063.5%22%20fill=%22none%22%20stroke=%22%23FFFFFF%22%20stroke-width=%223%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E',
+      imgAlt: 'Flota, placas y novedades',
+      titulo: 'FLOTA, PLACAS Y NOVEDADES',
+      subtitulo: 'Placas, preoperacionales, kilometraje, SOAT, rodamiento y jornada.',
+      btnTitle: 'Gestionar Flota y Novedades',
+      btnSub: 'Aprobar rodamientos • Revisar novedades y preoperacionales',
+      btnSvg: '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'
+        + '<rect x="3" y="6" width="18" height="12" rx="2.5"></rect>'
+        + '<line x1="7" y1="12" x2="17" y2="12" stroke="#fde68a" stroke-width="2.2"></line>'
+        + '</svg>'
+    };
+  } else if (modo === 'OFICINA') {
     cfg = {
       cls: 'is-oficina',
       borderColor: '#235d3a',
@@ -19214,15 +19603,30 @@ function aplicarModoHubPorRol(ses) {
       borderColor: '#3730a3',
       imgSrc: 'data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2096%2096%22%20width=%2296%22%20height=%2296%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22bgAud%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%23EEF2FF%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%23E0E7FF%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22barAud%22%20x1=%220%22%20y1=%221%22%20x2=%220%22%20y2=%220%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%23312E81%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%234F46E5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%224%22%20y=%224%22%20width=%2288%22%20height=%2288%22%20rx=%2222%22%20fill=%22url%28%23bgAud%29%22%20stroke=%22%23A5B4FC%22%20stroke-width=%222.5%22/%3E%3Crect%20x=%2217%22%20y=%2218%22%20width=%2262%22%20height=%2258%22%20rx=%2211%22%20fill=%22%23FFFFFF%22%20stroke=%22%233730A3%22%20stroke-width=%222.6%22/%3E%3Crect%20x=%2227%22%20y=%2249%22%20width=%2210%22%20height=%2218%22%20rx=%223%22%20fill=%22%23A5B4FC%22/%3E%3Crect%20x=%2243%22%20y=%2238%22%20width=%2210%22%20height=%2229%22%20rx=%223%22%20fill=%22%236366F1%22/%3E%3Crect%20x=%2259%22%20y=%2229%22%20width=%2210%22%20height=%2238%22%20rx=%223%22%20fill=%22url%28%23barAud%29%22/%3E%3Cpath%20d=%22M27%2042%20L45%2031%20L56%2035%20L70%2023%22%20fill=%22none%22%20stroke=%22%2310B981%22%20stroke-width=%223.2%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2270%22%20cy=%2223%22%20r=%223.5%22%20fill=%22%2310B981%22%20stroke=%22%23FFFFFF%22%20stroke-width=%221.5%22/%3E%3Ccircle%20cx=%2273%22%20cy=%2269%22%20r=%2213%22%20fill=%22%2310B981%22%20stroke=%22%23FFFFFF%22%20stroke-width=%223%22/%3E%3Cpath%20d=%22M67.5%2069.2%20L71.2%2072.8%20L78.8%2065.2%22%20fill=%22none%22%20stroke=%22%23FFFFFF%22%20stroke-width=%223%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E',
       imgAlt: 'Control e indicadores PQR',
-      titulo: 'CONTROL Y RUTAS PQR',
-      subtitulo: 'Indicadores operativos, seguimiento y agendamiento por gestor.',
-      btnTitle: 'Supervisar y Agendar PQR',
+      titulo: 'CONTROL E INDICADORES PQR',
+      subtitulo: 'Indicadores operativos, auditoría y seguimiento por gestor.',
+      btnTitle: 'Ver Indicadores PQR',
       btnSub: 'Consola de indicadores • Seguimiento y mapa en vivo',
       btnSvg: '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'
         + '<line x1="5" y1="20" x2="5" y2="13"></line>'
         + '<line x1="12" y1="20" x2="12" y2="7" stroke="#a5b4fc" stroke-width="2.3"></line>'
         + '<line x1="19" y1="20" x2="19" y2="10"></line>'
         + '<polyline points="4 11 10 6 15 9 20 4" stroke="#6ee7b7" stroke-width="2.1"></polyline>'
+        + '</svg>'
+    };
+  } else if (modo === 'SUPERVISOR') {
+    cfg = {
+      cls: 'is-supervisor',
+      borderColor: '#0e7490',
+      imgSrc: 'data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2096%2096%22%20width=%2296%22%20height=%2296%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22bgSup%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%%22%20stop-color=%22%23ECFEFF%22/%3E%3Cstop%20offset=%22100%%22%20stop-color=%22%23E0F2FE%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22shSup%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%%22%20stop-color=%22%230F172A%22/%3E%3Cstop%20offset=%22100%%22%20stop-color=%22%230E7490%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%224%22%20y=%224%22%20width=%2288%22%20height=%2288%22%20rx=%2222%22%20fill=%22url%28%23bgSup%29%22%20stroke=%22%2367E8F9%22%20stroke-width=%222.5%22/%3E%3Cpath%20d=%22M48%2016%20L75%2026%20V47%20C75%2064%2063%2075%2048%2081%20C33%2075%2021%2064%2021%2047%20V26%20Z%22%20fill=%22url%28%23shSup%29%22%20stroke=%22%23FFFFFF%22%20stroke-width=%222.4%22/%3E%3Cpath%20d=%22M35%2055%20L43%2046%20L51%2051%20L61%2038%22%20fill=%22none%22%20stroke=%22%2367E8F9%22%20stroke-width=%223.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2235%22%20cy=%2255%22%20r=%223.4%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2243%22%20cy=%2246%22%20r=%223.4%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2251%22%20cy=%2251%22%20r=%223.4%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2261%22%20cy=%2238%22%20r=%224.2%22%20fill=%22%2334D399%22%20stroke=%22%23FFFFFF%22%20stroke-width=%221.6%22/%3E%3C/svg%3E',
+      imgAlt: 'Supervisión de rutas PQR',
+      titulo: 'SUPERVISIÓN DE RUTAS',
+      subtitulo: 'Seguimiento de todas las rutas, novedades y avance por gestor.',
+      btnTitle: 'Supervisar Rutas PQR',
+      btnSub: 'Mapa en vivo de gestores • Seguimiento y control del día',
+      btnSvg: '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'
+        + '<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9.5C8 18.5 5 15.5 5 11V6l7-3z"></path>'
+        + '<polyline points="8.5 12 10.8 14.3 15.5 9.5" stroke="#67e8f9" stroke-width="2.3"></polyline>'
         + '</svg>'
     };
   } else {
@@ -19240,9 +19644,14 @@ function aplicarModoHubPorRol(ses) {
   }
 
   if (btn) {
-    btn.classList.remove('is-oficina', 'is-auditoria');
+    btn.classList.remove('is-oficina', 'is-auditoria', 'is-supervisor', 'is-flota', 'is-superadmin');
     if (cfg.cls) btn.classList.add(cfg.cls);
   }
+  var wrapMensual = document.getElementById('hubResumenMensualWrap');
+  var badgeVivo = document.getElementById('hubBadgeEnVivo');
+  var esFlotaVista = (modo === 'FLOTA');
+  if (wrapMensual) wrapMensual.style.display = esFlotaVista ? 'none' : '';
+  if (badgeVivo) badgeVivo.style.display = esFlotaVista ? 'none' : 'inline-flex';
   if (card) card.style.borderColor = cfg.borderColor;
   if (iconImg && cfg.imgSrc) {
     iconImg.setAttribute('src', cfg.imgSrc);
@@ -19258,8 +19667,13 @@ function aplicarModoHubPorRol(ses) {
 function actualizarHintOtrosProcesosHub() {
   var hint = document.getElementById('hubOtrosProcesosHint');
   if (!hint) return;
-  var esExec = (typeof esUsuarioAdminEjecutivo === 'function') && esUsuarioAdminEjecutivo();
-  hint.textContent = esExec ? 'Contratos • Novedad • Panel' : 'Contratos • Novedad';
+  var modo = (typeof obtenerModoHubPQR === 'function' && typeof sesionActual !== 'undefined') ? obtenerModoHubPQR(sesionActual) : 'TERRENO';
+  if (modo === 'SUPERADMIN') hint.textContent = 'Contratos • Novedad • Placas • Panel';
+  else if (modo === 'OFICINA') hint.textContent = 'Contratos';
+  else if (modo === 'FLOTA') hint.textContent = 'Placas y Docs Moto';
+  else if (modo === 'SUPERVISOR') hint.textContent = 'Contratos • Novedad • Placas';
+  else if (modo === 'AUDITORIA') hint.textContent = 'Contratos';
+  else hint.textContent = 'Contratos • Novedad';
 }
 
 function toggleOtrosProcesosHub(forzarCerrar) {
@@ -19488,6 +19902,11 @@ function actualizarHubResumenMensual() {
     // Detectar usuario activo y si es supervisor/oficina/admin (usa sesionActual.perfil real)
     var sesion = (typeof sesionActual !== 'undefined' && sesionActual) ? sesionActual : null;
     var rol = sesion ? String(sesion.rol || '').toUpperCase().trim() : '';
+    if (rol === 'FLOTA' || rol === 'NOVEDADES') {
+      if (wrap) wrap.style.display = 'none';
+      if (badge) badge.style.display = 'none';
+      return;
+    }
     var perfilUsuario = sesion ? String(sesion.perfil || '').toUpperCase().trim() : '';
     var nombreUsuario = sesion ? String(sesion.perfil || sesion.nombre || sesion.gestor || sesion.nombreDisplay || sesion.user || '').toUpperCase().trim() : '';
     var nombreUsuarioNorm = normalizarNombreHub(nombreUsuario);
