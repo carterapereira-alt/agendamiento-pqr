@@ -1,5 +1,3 @@
-index_v1.29.html
-100 %
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -19,15 +17,15 @@ index_v1.29.html
     script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com;
     style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com;
-    img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://unpkg.com https://drive.google.com https://lh3.googleusercontent.com;
-    connect-src 'self' https://*.basemaps.cartocdn.com https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org https://generativelanguage.googleapis.com https://unpkg.com https://cdn.jsdelivr.net;
+    img-src 'self' data: blob: https://server.arcgisonline.com https://services.arcgisonline.com https://unpkg.com https://drive.google.com https://lh3.googleusercontent.com;
+    connect-src 'self' https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org https://generativelanguage.googleapis.com https://unpkg.com https://cdn.jsdelivr.net;
     object-src 'none';
     base-uri 'self';
     form-action 'self';
   " />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>GESTION RENOVADORA v1.29 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
+  <title>GESTION RENOVADORA v1.29.2 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
@@ -530,7 +528,7 @@ index_v1.29.html
 
     .pin-ruta-wrap {
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-      width: 64px; height: 50px; pointer-events: auto;
+      width: 84px; height: 50px; pointer-events: auto;
     }
     .pin-hora-badge {
       background: #0f172a; color: #fff; border: 1.5px solid #fff;
@@ -3098,7 +3096,7 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card .badge-ans {
 }
 .v29-toast button:hover { background: #059669; }
 
-/* === v1.29-v2 PULIDO VISUAL: CÁPSULA UNIFICADA SOBRE EL MAPA + ALMUERZO EN TIMELINE + RUTA OPTIMIZADA === */
+/* === v1.29.2 PULIDO VISUAL: CÁPSULA UNIFICADA SOBRE EL MAPA + ALMUERZO EN TIMELINE + MAPA ESRI SIN LÍNEAS === */
 body.v29-escritorio-limpio #panelTerreno .map-card {
   border-radius: 16px;
   overflow: hidden;
@@ -3862,7 +3860,6 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
             </div>
           </div>
           <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-            <button type="button" id="v29BtnOptimizarRuta" onclick="v29AbrirModalOptimizarRuta()" class="v29-btn-ghost is-emerald v29-solo-escritorio" title="Sugerir el mejor orden de visita usando Nearest-Neighbor + 2-opt (no altera fecha, hora ni fotos)">✨ Optimizar</button>
             <button type="button" id="btnBajarFotosBD" onclick="sincronizarFotosBDMovilEnSegundoPlano(true)" class="btn b-dark hidden" style="padding:4px 8px; font-size:11px; background:#0369a1;" title="Descargar todas las fotos de evidencia al celular">💾 Fotos BD</button>
             <a id="btnRutaGoogleMaps" href="#" target="_blank" rel="noopener noreferrer" class="btn b-map" style="padding:4px 9px; font-size:11px;" title="Abrir recorrido completo en Google Maps">
               🧭 Google Maps
@@ -7694,8 +7691,6 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
     let modoFiltroEjecutadas = 'NINGUNO';
 
     let mapaUnificado = null;
-    let capaRutasLineas = null;
-    let capaRutaOptimizada = null;
     let capaMarcadores = null;
     let capaMapa2Oportunidades = null;
     let capaHeatmap = null;
@@ -10241,37 +10236,113 @@ body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-
       return resAprox;
     }
 
+    function crearCapaArcGisResiliente(servicio, atribucion, avisoId) {
+      const urlPrimaria = `https://server.arcgisonline.com/ArcGIS/rest/services/${servicio}/MapServer/tile/{z}/{y}/{x}`;
+      const urlEspejo = `https://services.arcgisonline.com/ArcGIS/rest/services/${servicio}/MapServer/tile/{z}/{y}/{x}`;
+      const capa = L.tileLayer(urlPrimaria, {
+        attribution: atribucion,
+        maxZoom: 19,
+        maxNativeZoom: 18,
+        updateWhenIdle: true,
+        keepBuffer: 2
+      });
+      let erroresTile = 0;
+      let usoEspejo = false;
+      capa.on('tileload', () => {
+        if (erroresTile > 0) erroresTile = 0;
+        const aviso = document.getElementById(avisoId);
+        if (aviso) aviso.classList.add('hidden');
+      });
+      capa.on('tileerror', () => {
+        erroresTile += 1;
+        if (!usoEspejo && erroresTile >= 4) {
+          usoEspejo = true;
+          erroresTile = 0;
+          capa.setUrl(urlEspejo);
+        } else if (usoEspejo && erroresTile >= 8) {
+          const cont = document.getElementById('mapaUnificado');
+          if (cont && !document.getElementById(avisoId)) {
+            const div = document.createElement('div');
+            div.id = avisoId;
+            div.style.cssText = 'position:absolute;left:10px;bottom:10px;z-index:500;background:rgba(15,23,42,0.88);color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;pointer-events:none;';
+            div.textContent = '⚠️ Sin respuesta del mapa base. Revisa tu conexión o cambia de capa.';
+            cont.appendChild(div);
+          } else {
+            const aviso = document.getElementById(avisoId);
+            if (aviso) aviso.classList.remove('hidden');
+          }
+        }
+      });
+      return capa;
+    }
+
     function inicializarMapaUnificado() {
       if (mapaUnificado) return;
       if (typeof L === 'undefined') return;
-      const capaPositron = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '© OpenStreetMap • © CARTO',
-        subdomains: 'abcd',
-        maxZoom: 20
-      });
-      const capaCalles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors',
-        maxZoom: 19
-      });
-      const capaSatelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: '© Esri Satélite',
-        maxZoom: 19
-      });
+      // Mapas base Esri ArcGIS (sin API key y sin bloqueo por política de OpenStreetMap)
+      const capaCalles = crearCapaArcGisResiliente(
+        'World_Street_Map',
+        'Tiles &copy; Esri',
+        'avisoTileMapaBase'
+      );
+      const capaClaro = crearCapaArcGisResiliente(
+        'World_Topo_Map',
+        'Tiles &copy; Esri',
+        'avisoTileMapaBase'
+      );
+      const capaSatelite = crearCapaArcGisResiliente(
+        'World_Imagery',
+        'Tiles &copy; Esri Satélite',
+        'avisoTileMapaBase'
+      );
+
+      const claveBaseGuardada = (() => {
+        try { return localStorage.getItem('gr_mapa_capa_base') || 'calles'; } catch (e) { return 'calles'; }
+      })();
+      const mapaCapasPorClave = { calles: capaCalles, claro: capaClaro, satelite: capaSatelite };
+      const capaInicial = mapaCapasPorClave[claveBaseGuardada] || capaCalles;
+
+      const capasBaseControl = {
+        '🗺️ Calles (Esri)': capaCalles,
+        '🧭 Claro (Esri)': capaClaro,
+        '🛰️ Satélite (Esri)': capaSatelite
+      };
+      const nombreCapaPorInstancia = new Map([
+        [capaCalles, 'calles'],
+        [capaClaro, 'claro'],
+        [capaSatelite, 'satelite']
+      ]);
 
       mapaUnificado = L.map('mapaUnificado', {
         center: [3.4216, -76.4920],
         zoom: 13,
-        layers: [capaPositron]
+        layers: [capaInicial]
       });
 
-      L.control.layers({ '✨ Mapa Limpio (Positron)': capaPositron, '🗺️ OpenStreetMap': capaCalles, '🛰️ Satélite': capaSatelite }).addTo(mapaUnificado);
-      capaRutasLineas = L.layerGroup().addTo(mapaUnificado);
-      capaRutaOptimizada = L.layerGroup().addTo(mapaUnificado);
+      mapaUnificado.on('baselayerchange', (ev) => {
+        const clave = nombreCapaPorInstancia.get(ev.layer);
+        if (clave) {
+          try { localStorage.setItem('gr_mapa_capa_base', clave); } catch (e) {}
+        }
+        const aviso = document.getElementById('avisoTileMapaBase');
+        if (aviso) aviso.classList.add('hidden');
+      });
+
+      L.control.layers(capasBaseControl).addTo(mapaUnificado);
       capaMarcadores = L.layerGroup().addTo(mapaUnificado);
       capaMapa2Oportunidades = L.layerGroup().addTo(mapaUnificado);
       capaHeatmap = L.layerGroup().addTo(mapaUnificado);
       mapaUnificado.on('popupopen', () => { popupMapaAbierto = true; });
       mapaUnificado.on('popupclose', () => { popupMapaAbierto = false; });
+      const _elMapa = document.getElementById('mapaUnificado');
+      if (_elMapa && !_elMapa._v29ResizeBound) {
+        _elMapa._v29ResizeBound = true;
+        _elMapa.addEventListener('transitionend', () => {
+          if (mapaUnificado) mapaUnificado.invalidateSize();
+        });
+      }
+      setTimeout(() => { if (mapaUnificado) mapaUnificado.invalidateSize(); }, 250);
+      setTimeout(() => { if (mapaUnificado) mapaUnificado.invalidateSize(); }, 650);
     }
 
     function toggleMapa2Oportunidades() {
@@ -11000,7 +11071,6 @@ Nota rápida (opcional):`,
       const itemsOportunidades = [];
       const puntosTotales = [];
       const colaGeocodificarBg = [];
-      const rutasPorGestor = {};
       const contadoresPorGestor = {};
       const ubicacionesOcupadas = [];
 
@@ -11033,11 +11103,6 @@ Nota rápida (opcional):`,
         contadoresPorGestor[gestorKey] = (contadoresPorGestor[gestorKey] || 0) + 1;
         const numParadaGestor = contadoresPorGestor[gestorKey];
 
-        if (!rutasPorGestor[gestorKey]) {
-          rutasPorGestor[gestorKey] = { color: COLORES_GESTOR[gestorKey] || '#0f172a', coords: [] };
-        }
-        rutasPorGestor[gestorKey].coords.push(coords);
-
         const pinColor = getColorGestor(gestorKey, 'Agendado');
         const nombreCorto = sanitizarTexto(gestorKey.split(' ').slice(0, 2).join(' '));
         const distM = obtenerDistanciaGestorAPredio(p);
@@ -11046,15 +11111,25 @@ Nota rápida (opcional):`,
         const ventana = formatearVentanaCita(p['Hora Cita'], nCont);
         const casoSafe = sanitizarTexto(p['Caso']);
 
+        const _hoyPinIso = obtenerFechaLocalISO(0);
+        const _fechaRefPin = (typeof fechaRutaModo !== 'undefined' && fechaRutaModo !== 'TODOS' && document.getElementById('fechaRuta') && document.getElementById('fechaRuta').value)
+          ? document.getElementById('fechaRuta').value
+          : _hoyPinIso;
+        const _fechaCitaPinNorm = normalizarFechaCitaColombia(p['Fecha Cita']);
+        const _prefFechaPin = (_fechaCitaPinNorm && _fechaCitaPinNorm !== _fechaRefPin)
+          ? `${_fechaCitaPinNorm.slice(8, 10)}/${_fechaCitaPinNorm.slice(5, 7)} · `
+          : '';
         const horaPin = p['Hora Cita'] ? sanitizarTexto(p['Hora Cita']) : '';
+        const badgePinTxt = _prefFechaPin ? `${_prefFechaPin}${horaPin || 's/h'}` : horaPin;
+        const _esAtrasadoPin = Boolean(_fechaCitaPinNorm && _fechaCitaPinNorm < _hoyPinIso);
         const icono = L.divIcon({
           className: '',
           html: `<div class="pin-ruta-wrap">
-                   ${horaPin ? `<div class="pin-hora-badge" style="border-color:${pinColor};">${horaPin}</div>` : ''}
+                   ${badgePinTxt ? `<div class="pin-hora-badge" style="border-color:${_esAtrasadoPin ? '#dc2626' : pinColor};${_esAtrasadoPin ? ' background:#991b1b;' : ''}">${badgePinTxt}</div>` : ''}
                    <div class="pin-numero" style="background:${pinColor};">${numParadaGestor}</div>
                  </div>`,
-          iconSize: [64, 50],
-          iconAnchor: [32, 35]
+          iconSize: [84, 50],
+          iconAnchor: [42, 35]
         });
 
         const infoBdPopAct = obtenerInfoPredioDesdeBdClientes(p);
@@ -11395,31 +11470,6 @@ Nota rápida (opcional):`,
       }
 
       if (miGen !== mapaRenderGenId || popupMapaAbierto) return;
-
-      if (capaRutasLineas) {
-        capaRutasLineas.clearLayers();
-        Object.keys(rutasPorGestor).forEach(gk => {
-          const rObj = rutasPorGestor[gk];
-          if (rObj && Array.isArray(rObj.coords) && rObj.coords.length >= 2) {
-            L.polyline(rObj.coords, {
-              color: '#ffffff',
-              weight: 6.5,
-              opacity: 0.85,
-              lineJoin: 'round',
-              lineCap: 'round',
-              interactive: false
-            }).addTo(capaRutasLineas);
-            L.polyline(rObj.coords, {
-              color: rObj.color || '#059669',
-              weight: 3.5,
-              opacity: 0.88,
-              lineJoin: 'round',
-              lineCap: 'round',
-              interactive: false
-            }).addTo(capaRutasLineas);
-          }
-        });
-      }
 
       const keysActivos = new Set();
       itemsPrincipales.forEach(it => {
@@ -21100,7 +21150,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       try {
         guardarCopiaLocalAppOffline();
         if ('caches' in window && navigator.onLine) {
-          const cache = await caches.open('gestion-renovadora-offline-v82');
+          const cache = await caches.open('gestion-renovadora-offline-v84');
           await cache.add(window.location.href.split('#')[0]);
           await Promise.allSettled([
             cache.add('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'),
@@ -22961,7 +23011,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     function exportarRespaldoConfigV17() {
       if (!esRolSistemas()) return bloquearAccionSiSupervisor('exportar el respaldo de configuración');
       const backup = {
-        version: 'v1.29',
+        version: 'v1.29.2',
         exportadoEn: new Date().toISOString(),
         exportadoPor: sesionActual ? sesionActual.nombreDisplay : 'SISTEMAS',
         vinculaciones: vinculacionesMapV17,
@@ -24230,40 +24280,17 @@ setTimeout(actualizarHubResumenMensual, 1200);
     </div>
   </div>
 
-  <!-- === v1.29 MODAL VISTA PREVIA OPTIMIZADOR DE RUTA (NEAREST-NEIGHBOR + 2-OPT) === -->
-  <div id="v29ModalOptimizar" class="modal-center hidden" onclick="if(event.target===this) v29CerrarModalOptimizar()">
-    <div class="modal-box" style="max-width:520px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-        <h3 style="font-size:16px; font-weight:900; color:#065f46;">✨ Optimizar orden de ruta</h3>
-        <button type="button" onclick="v29CerrarModalOptimizar()" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
-      </div>
-      <p style="font-size:12px; color:#475569; margin-bottom:10px; line-height:1.4;">
-        Calculado localmente (<em>Nearest-Neighbor + 2-opt</em>). <strong>Solo actualiza el campo <code>Orden Ruta</code></strong>; nunca cambia fecha, hora ni fotos de citas ya agendadas.
-      </p>
-      <div id="v29OptSummary" style="background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:12px; padding:10px 12px; font-size:12.5px; color:#064e3b; margin-bottom:10px;"></div>
-      <div id="v29OptList" style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; font-size:12px;"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-        <button type="button" onclick="v29LimpiarPreviewOptimizada()" class="btn b-call" style="margin-right:auto;" title="Quitar línea verde punteada de vista previa en el mapa">Ocultar vista previa</button>
-        <button type="button" onclick="v29CerrarModalOptimizar()" class="btn b-call">Cancelar</button>
-        <button type="button" id="v29BtnAplicarOpt" onclick="v29AplicarOrdenOptimizado()" class="btn b-green" style="padding:8px 14px;">✓ Aplicar orden sugerido</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- === v1.29 TOAST CON DESHACER === -->
+  <!-- === v1.29.1 TOAST === -->
   <div id="v29ToastUndo" class="v29-toast hidden" role="status" aria-live="polite">
     <span id="v29ToastMsg"></span>
-    <button type="button" id="v29ToastUndoBtn" class="hidden" onclick="v29EjecutarDeshacer()">↩️ Deshacer</button>
   </div>
 
   <script id="v29UiUpgrade">
-    // === v1.29-v2 MÓDULO NO DESTRUCTIVO: MAPA LIMPIO, TIMELINE 07:00-18:00 (SNAP 15m + ALMUERZO), OPTIMIZADOR CON PREVIEW Y CTRL+K ===
+    // === v1.29.2 MÓDULO NO DESTRUCTIVO: MAPA ESRI SIN LÍNEAS, TIMELINE 07:00-18:00 (SNAP 15m + ALMUERZO) Y CTRL+K ===
     let v29KpiColapsado = (localStorage.getItem('gr_v29_kpi_colapsado') ?? '1') === '1';
     let v29CardsCompact = (localStorage.getItem('gr_v29_cards_compact') ?? '1') === '1';
     let v29DraggedCasoId = null;
     let v29UltimaRutaActiva = [];
-    let v29PropuestaOrden = null;
-    let v29UndoSnapshotOrden = null;
     let v29ToastTimer = null;
     let v29CmdItemsActuales = [];
     let v29CmdSelectedIdx = 0;
@@ -24283,6 +24310,9 @@ setTimeout(actualizarHubResumenMensual, 1200);
       if (btnKpi) btnKpi.textContent = v29KpiColapsado ? '📊 Detalle KPIs ▾' : '📊 Ocultar KPIs ▴';
       const btnCards = document.getElementById('v29BtnCardsMode');
       if (btnCards) btnCards.textContent = v29CardsCompact ? '▤ Compacta' : '☰ Detalle';
+      if (typeof mapaUnificado !== 'undefined' && mapaUnificado) {
+        setTimeout(() => mapaUnificado.invalidateSize(), 260);
+      }
     }
 
     function v29ToggleKpiPanel() {
@@ -24628,178 +24658,22 @@ setTimeout(actualizarHubResumenMensual, 1200);
       v29MostrarToast(`Franja ${horaSlot} pre-seleccionada para #${casoId} • Verifica evidencia y guarda`);
     }
 
-    // === OPTIMIZADOR DE RUTA LOCAL (NEAREST-NEIGHBOR + 2-OPT) CON VISTA PREVIA PUNTEADA ===
-    function v29DistanciaTotalRutaKm(lista) {
-      let totM = 0;
-      for (let i = 0; i < lista.length - 1; i++) {
-        totM += calcularDistanciaMetros(lista[i].coords[0], lista[i].coords[1], lista[i + 1].coords[0], lista[i + 1].coords[1]);
-      }
-      return totM / 1000;
-    }
-
-    function v29OptimizarSecuencia(nodos) {
-      if (nodos.length <= 2) return [...nodos];
-      const restantes = nodos.slice(1);
-      const ruta = [nodos[0]];
-      while (restantes.length) {
-        const ult = ruta[ruta.length - 1];
-        let bestI = 0;
-        let bestD = Infinity;
-        for (let i = 0; i < restantes.length; i++) {
-          const d = calcularDistanciaMetros(ult.coords[0], ult.coords[1], restantes[i].coords[0], restantes[i].coords[1]);
-          if (d < bestD) { bestD = d; bestI = i; }
-        }
-        ruta.push(restantes.splice(bestI, 1)[0]);
-      }
-      let mejoro = true;
-      let iter = 0;
-      while (mejoro && iter < 40) {
-        mejoro = false;
-        iter++;
-        for (let i = 1; i < ruta.length - 1; i++) {
-          for (let j = i + 1; j < ruta.length; j++) {
-            const dActual = calcularDistanciaMetros(ruta[i - 1].coords[0], ruta[i - 1].coords[1], ruta[i].coords[0], ruta[i].coords[1]) +
-                            (j + 1 < ruta.length ? calcularDistanciaMetros(ruta[j].coords[0], ruta[j].coords[1], ruta[j + 1].coords[0], ruta[j + 1].coords[1]) : 0);
-            const dNuevo = calcularDistanciaMetros(ruta[i - 1].coords[0], ruta[i - 1].coords[1], ruta[j].coords[0], ruta[j].coords[1]) +
-                           (j + 1 < ruta.length ? calcularDistanciaMetros(ruta[i].coords[0], ruta[i].coords[1], ruta[j + 1].coords[0], ruta[j + 1].coords[1]) : 0);
-            if (dNuevo + 5 < dActual) {
-              const seg = ruta.slice(i, j + 1).reverse();
-              ruta.splice(i, seg.length, ...seg);
-              mejoro = true;
-            }
-          }
-        }
-      }
-      return ruta;
-    }
-
-    function v29DibujarPreviewOptimizada(optimizada) {
-      if (typeof capaRutaOptimizada === 'undefined' || !capaRutaOptimizada) return;
-      capaRutaOptimizada.clearLayers();
-      if (!Array.isArray(optimizada) || optimizada.length < 2) return;
-      const pts = optimizada.map(n => n.coords);
-      L.polyline(pts, {
-        color: '#059669',
-        weight: 4,
-        opacity: 0.92,
-        dashArray: '8, 7',
-        lineJoin: 'round',
-        lineCap: 'round',
-        interactive: false
-      }).addTo(capaRutaOptimizada);
-    }
-
-    function v29LimpiarPreviewOptimizada() {
-      if (typeof capaRutaOptimizada !== 'undefined' && capaRutaOptimizada) {
-        capaRutaOptimizada.clearLayers();
-      }
-      v29MostrarToast('Vista previa optimizada ocultada');
-    }
-
-    function v29AbrirModalOptimizarRuta() {
-      if (!puedeAgendarPQR(sesionActual)) return;
-      const g = document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'TODOS';
-      if (g === 'TODOS') {
-        alert('Selecciona un gestor específico arriba del mapa para optimizar su recorrido.');
-        return;
-      }
-      const nodos = (v29UltimaRutaActiva || [])
-        .filter(c => c['Estado Gestion'] === 'Agendado' && String(c['Funcionario Asignado'] || '').toUpperCase().trim() === g)
-        .map(c => ({ casoObj: c, coords: obtenerCoordsBaseRapido(c) }))
-        .filter(n => n.coords && !isNaN(n.coords[0]) && !isNaN(n.coords[1]));
-
-      if (nodos.length < 3) {
-        alert('Se necesitan al menos 3 paradas agendadas activas para calcular una mejora de ruta.');
-        return;
-      }
-
-      const kmAntes = v29DistanciaTotalRutaKm(nodos);
-      const optimizada = v29OptimizarSecuencia(nodos);
-      const kmDespues = v29DistanciaTotalRutaKm(optimizada);
-      const ahorroKm = Math.max(0, kmAntes - kmDespues);
-      const ahorroPct = kmAntes > 0 ? Math.round((ahorroKm / kmAntes) * 100) : 0;
-
-      v29PropuestaOrden = { gestor: g, antes: nodos, despues: optimizada };
-      v29DibujarPreviewOptimizada(optimizada);
-
-      const sumEl = document.getElementById('v29OptSummary');
-      const lstEl = document.getElementById('v29OptList');
-      const btnAp = document.getElementById('v29BtnAplicarOpt');
-      if (sumEl) {
-        sumEl.innerHTML = ahorroKm > 0.05
-          ? `<strong>Recorrido actual:</strong> ${kmAntes.toFixed(1)} km → <strong>Optimizado (línea punteada verde):</strong> ${kmDespues.toFixed(1)} km<br/>🎯 <strong>Ahorro estimado: ${ahorroKm.toFixed(1)} km (${ahorroPct}%)</strong>`
-          : `✅ La ruta actual de <strong>${kmAntes.toFixed(1)} km</strong> ya está prácticamente óptima.`;
-      }
-      if (lstEl) {
-        lstEl.innerHTML = optimizada.map((n, i) => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 9px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
-            <span><strong style="color:#065f46;">#${i + 1}</strong> · Caso <strong>#${sanitizarTexto(n.casoObj['Caso'])}</strong> — ${sanitizarTexto(n.casoObj['Barrio'] || '')}</span>
-            <small style="color:#64748b;">${sanitizarTexto(n.casoObj['Hora Cita'] || '')}</small>
-          </div>
-        `).join('');
-      }
-      if (btnAp) btnAp.disabled = (ahorroKm <= 0.05);
-      document.getElementById('v29ModalOptimizar').classList.remove('hidden');
-    }
-
-    function v29CerrarModalOptimizar() {
-      document.getElementById('v29ModalOptimizar').classList.add('hidden');
-    }
-
-    async function v29AplicarOrdenOptimizado() {
-      if (!v29PropuestaOrden) return;
-      const { antes, despues } = v29PropuestaOrden;
-      v29UndoSnapshotOrden = antes.map(n => ({ caso: String(n.casoObj['Caso']), orden: n.casoObj['Orden Ruta'] || '' }));
-      v29CerrarModalOptimizar();
-      v29DibujarPreviewOptimizada(despues);
-      for (let i = 0; i < despues.length; i++) {
-        const c = despues[i].casoObj;
-        v29MostrarToast(`Guardando Orden Ruta ${i + 1}/${despues.length} (#${c['Caso']})...`);
-        await enviarPayloadConRespaldoOffline({
-          accion: 'ACTUALIZAR',
-          Caso: c['Caso'],
-          'Orden Ruta': i + 1
-        }, c);
-      }
-      v29PropuestaOrden = null;
-      v29MostrarToast('✨ Orden Ruta optimizado guardado (sin alterar horas ni fotos)', true);
-    }
-
-    async function v29EjecutarDeshacer() {
-      if (!Array.isArray(v29UndoSnapshotOrden) || !v29UndoSnapshotOrden.length) return;
-      const snap = v29UndoSnapshotOrden;
-      v29UndoSnapshotOrden = null;
-      for (let i = 0; i < snap.length; i++) {
-        const s = snap[i];
-        const c = casos.find(x => String(x['Caso']) === s.caso);
-        if (!c) continue;
-        await enviarPayloadConRespaldoOffline({ accion: 'ACTUALIZAR', Caso: c['Caso'], 'Orden Ruta': s.orden }, c);
-      }
-      v29LimpiarPreviewOptimizada();
-      v29MostrarToast('↩️ Orden Ruta anterior restaurado');
-    }
-
-    function v29MostrarToast(msg, conDeshacer = false) {
+    function v29MostrarToast(msg) {
       const t = document.getElementById('v29ToastUndo');
       const m = document.getElementById('v29ToastMsg');
-      const b = document.getElementById('v29ToastUndoBtn');
-      if (!t || !m || !b) return;
+      if (!t || !m) return;
       m.textContent = msg;
-      b.classList.toggle('hidden', !conDeshacer);
       t.classList.remove('hidden');
       if (v29ToastTimer) clearTimeout(v29ToastTimer);
       v29ToastTimer = setTimeout(() => {
         t.classList.add('hidden');
-        if (conDeshacer) v29UndoSnapshotOrden = null;
-      }, conDeshacer ? 8000 : 4000);
+      }, 4000);
     }
 
     // === PALETA DE COMANDOS CTRL+K ===
     function v29ConstruirItemsCmd(query) {
       const q = String(query || '').toLowerCase().trim();
       const accionesBase = [
-        { label: '✨ Optimizar orden de ruta', tag: 'Mapa', run: () => v29AbrirModalOptimizarRuta() },
-        { label: '🧹 Ocultar línea optimizada en mapa', tag: 'Mapa', run: () => v29LimpiarPreviewOptimizada() },
         { label: '🎯 Centrar mapa en los pines', tag: 'Mapa', run: () => centrarEnMiGps() },
         { label: '⛶ Ampliar / reducir mapa', tag: 'Mapa', run: () => toggleExpandirMapa() },
         { label: '🔥 Activar / ocultar Mapa de Calor', tag: 'Mapa', run: () => toggleMapaCalor() },
@@ -24911,7 +24785,6 @@ setTimeout(actualizarHubResumenMensual, 1200);
         }
       } else if (e.key === 'Escape') {
         v29CerrarCmdPalette();
-        v29CerrarModalOptimizar();
         document.body.classList.remove('v29-acciones-abiertas');
       }
     });
@@ -24925,4 +24798,4 @@ setTimeout(actualizarHubResumenMensual, 1200);
 
 </body>
 </html>
-Mostrando index_v1.29.html.
+Mostrando index.html.
