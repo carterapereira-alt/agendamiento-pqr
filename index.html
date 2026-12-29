@@ -1,4 +1,4 @@
-index_v1.28.html
+index_v1.29.html
 100 %
 <!DOCTYPE html>
 <html lang="es">
@@ -19,15 +19,15 @@ index_v1.28.html
     script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com;
     style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com;
-    img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://unpkg.com https://drive.google.com https://lh3.googleusercontent.com;
-    connect-src 'self' https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org https://generativelanguage.googleapis.com https://unpkg.com https://cdn.jsdelivr.net;
+    img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://unpkg.com https://drive.google.com https://lh3.googleusercontent.com;
+    connect-src 'self' https://*.basemaps.cartocdn.com https://script.google.com https://script.googleusercontent.com https://nominatim.openstreetmap.org https://generativelanguage.googleapis.com https://unpkg.com https://cdn.jsdelivr.net;
     object-src 'none';
     base-uri 'self';
     form-action 'self';
   " />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>GESTION RENOVADORA v1.28 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
+  <title>GESTION RENOVADORA v1.29 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
@@ -2654,6 +2654,487 @@ index_v1.28.html
   }
 }
 
+
+/* === v1.29 INTERFAZ LIMPIA, MAPA MINIMALISTA, TIMELINE DRAG & DROP, CTRL+K Y HOVER SYNC === */
+body.v29-escritorio-limpio #kpiBarResumenToggle {
+  display: flex !important;
+}
+#kpiBarResumenToggle {
+  display: none;
+  max-width: 1560px;
+  margin: 8px auto 0;
+  padding: 0 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v29-kpi-strip {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid #d1e2d8;
+  border-radius: 12px;
+  padding: 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 3px 12px -4px rgba(15, 23, 42, 0.08);
+  font-size: 11.5px;
+  color: #0f172a;
+}
+.v29-kpi-strip-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.v29-strip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2.5px 8px;
+  border-radius: 99px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  font-weight: 700;
+  font-size: 11px;
+  color: #334155;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: all 0.13s ease;
+}
+.v29-strip-pill:hover { background: #e2e8f0; border-color: #94a3b8; }
+.v29-strip-pill strong { font-weight: 900; color: #0f172a; }
+.v29-strip-pill.is-ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.v29-strip-pill.is-ok strong { color: #047857; }
+.v29-strip-pill.is-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.v29-strip-pill.is-warn strong { color: #b45309; }
+.v29-strip-pill.is-pct { background: #0f172a; border-color: #0f172a; color: #e2e8f0; }
+.v29-strip-pill.is-pct strong { color: #38bdf8; }
+.v29-strip-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.v29-btn-ghost {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: all 0.13s ease;
+}
+.v29-btn-ghost:hover { background: #e2e8f0; border-color: #64748b; }
+.v29-btn-ghost.is-emerald { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.v29-btn-ghost.is-emerald:hover { background: #d1fae5; }
+.v29-btn-ghost.is-alert { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+.v29-btn-ghost.is-alert.has-crit { background: #fef2f2; border-color: #f87171; color: #991b1b; }
+.v29-btn-ghost.is-primary { background: #143626; border-color: #143626; color: #ffffff; }
+.v29-btn-ghost.is-primary:hover { background: #1b4332; }
+.v29-btn-ghost.is-kbd kbd {
+  background: #e2e8f0;
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 9.5px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  color: #334155;
+}
+
+/* Colapso suave de KPIs en Escritorio (Terreno individual NO afectado) */
+body.v29-escritorio-limpio.v29-kpi-colapsado section.kpi-bar {
+  display: none !important;
+}
+
+/* Ocultar barras de alerta apiladas en Escritorio y mostrarlas bajo demanda */
+body.v29-escritorio-limpio:not(.v29-alertas-abiertas) #barAlertaAtrasadosKpi,
+body.v29-escritorio-limpio:not(.v29-alertas-abiertas) #barTerrenoPendientesAviso {
+  display: none !important;
+}
+
+/* Eliminar riel fijo 86px en Escritorio y volverlo popover ⚡ Acciones */
+body.v29-escritorio-limpio #panelEscritorio {
+  position: relative !important;
+  flex-direction: column !important;
+  overflow: visible !important;
+}
+body.v29-escritorio-limpio #panelEscritorio .esc-action-rail {
+  display: none !important;
+}
+body.v29-escritorio-limpio.v29-acciones-abiertas #panelEscritorio .esc-action-rail {
+  display: flex !important;
+  position: absolute !important;
+  top: 54px !important;
+  right: 12px !important;
+  width: 224px !important;
+  flex: none !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  padding: 10px !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 20px 44px -10px rgba(15, 23, 42, 0.28) !important;
+  z-index: 420 !important;
+}
+body.v29-escritorio-limpio.v29-acciones-abiertas #panelEscritorio .esc-action-rail .esc-action-rail-lbl {
+  text-align: left !important;
+  padding-left: 4px !important;
+}
+body.v29-escritorio-limpio.v29-acciones-abiertas #panelEscritorio .esc-action-rail .rail-btn {
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  padding: 8px 10px !important;
+  gap: 8px !important;
+}
+body.v29-escritorio-limpio.v29-acciones-abiertas #panelEscritorio .esc-action-rail .rail-txt {
+  font-size: 11.5px !important;
+  flex: 1 !important;
+}
+body.v29-escritorio-limpio.v29-acciones-abiertas #panelEscritorio .esc-action-rail .rail-sub {
+  margin-left: auto !important;
+}
+body.v29-escritorio-limpio #panelEscritorio .esc-main-col {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* Proporción 35% / 65% equilibrada en Escritorio */
+@media (min-width: 1025px) {
+  body.v29-escritorio-limpio .workspace:not(.solo-terreno) {
+    grid-template-columns: minmax(340px, 0.72fr) minmax(0, 1.48fr) !important;
+    gap: 14px !important;
+  }
+  body.v29-escritorio-limpio #mapaUnificado {
+    height: 525px !important;
+  }
+}
+
+/* Cápsula limpia sobre el mapa en Escritorio */
+body.v29-escritorio-limpio #panelTerreno .map-card {
+  position: relative;
+}
+body.v29-escritorio-limpio #panelTerreno .gps-status-bar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(10px) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 7px 12px !important;
+}
+body.v29-escritorio-limpio #contadorEjecutadosPorGestor {
+  background: rgba(248, 250, 252, 0.95) !important;
+  padding: 5px 12px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+body.v29-escritorio-limpio #barraCapasCompactaMapa {
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 5px 12px !important;
+}
+
+/* Controles exclusivos Escritorio */
+.v29-solo-escritorio { display: none; }
+body.v29-escritorio-limpio .v29-solo-escritorio { display: inline-flex; }
+
+/* Tarjetas aireadas y minimalistas en Escritorio (modo Compacta) */
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card {
+  padding: 10px 12px !important;
+  gap: 5px !important;
+  border-radius: 12px !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-expanded) .v29-hide-compact {
+  display: none !important;
+}
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-expanded) .dir-title {
+  font-size: 13.5px !important;
+  line-height: 1.25 !important;
+}
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-expanded) .sub-info {
+  font-size: 11.8px !important;
+  color: #475569 !important;
+}
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-expanded) .actions {
+  padding-top: 6px !important;
+  border-top: 1px solid #f1f5f9 !important;
+}
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card .badge-ans {
+  font-size: 9.5px !important;
+  padding: 1px 6px !important;
+}
+.v29-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+.v29-btn-more {
+  background: #f8fafc;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v29-btn-more:hover { background: #e2e8f0; color: #0f172a; }
+.card[draggable="true"] { cursor: grab; }
+.card.v29-dragging {
+  opacity: 0.55;
+  transform: scale(0.985);
+  border: 2px dashed #059669 !important;
+  cursor: grabbing;
+}
+
+/* Hover bidireccional Card <-> Pin del Mapa */
+.card.v29-card-hover {
+  border-color: #059669 !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35), 0 8px 20px -6px rgba(5, 150, 105, 0.25) !important;
+  transform: translateY(-1px);
+}
+.v29-pin-hover .pin-numero,
+.v29-pin-hover .pin-check-verde,
+.v29-pin-hover .pin-opor-dot {
+  transform: scale(1.28) !important;
+  box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.35), 0 6px 16px rgba(15, 23, 42, 0.45) !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+}
+.v29-pin-hover { z-index: 9999 !important; }
+
+/* Timeline Drag & Drop (07:00 - 17:00) exclusivo Escritorio */
+.v29-timeline-bar {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 8px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v29-tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #475569;
+  font-weight: 700;
+}
+.v29-tl-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  overflow-x: auto;
+  padding-bottom: 3px;
+  scrollbar-width: thin;
+}
+.v29-tl-block {
+  flex: 0 0 auto;
+  min-width: 92px;
+  border-radius: 9px;
+  padding: 5px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  border: 1.5px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #0f172a;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.v29-tl-block:hover { transform: translateY(-1px); box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.25); }
+.v29-tl-block.is-exec { background: #eef2ff; border-color: #a5b4fc; color: #312e81; }
+.v29-tl-block.is-gap {
+  background: #f0fdf4;
+  border: 1.5px dashed #34d399;
+  color: #065f46;
+  min-width: 106px;
+  align-items: center;
+  text-align: center;
+}
+.v29-tl-block.is-gap:hover,
+.v29-tl-block.is-gap.v29-drop-over {
+  background: #dcfce7;
+  border-color: #059669;
+  border-style: solid;
+  transform: scale(1.03);
+}
+.v29-tl-block.is-gap.v29-best-gap {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  border: 2px solid #059669;
+  color: #064e3b;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+  animation: pulse 1.2s infinite;
+}
+.v29-tl-sub { font-size: 9px; font-weight: 600; opacity: 0.85; white-space: nowrap; }
+@media (max-width: 820px) {
+  .v29-timeline-bar, #kpiBarResumenToggle, .v29-solo-escritorio { display: none !important; }
+}
+
+/* Paleta de Comandos Ctrl+K */
+.v29-cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(4px);
+  z-index: 1200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 11vh 14px 16px;
+}
+.v29-cmd-box {
+  width: 100%;
+  max-width: 560px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px;
+  box-shadow: 0 28px 60px -12px rgba(15, 23, 42, 0.45);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.v29-cmd-inp {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 15px 18px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #0f172a;
+  outline: none;
+  background: #f8fafc;
+}
+.v29-cmd-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v29-cmd-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 9px 12px;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #0f172a;
+}
+.v29-cmd-item:hover,
+.v29-cmd-item.is-selected {
+  background: #ecfdf5;
+  color: #064e3b;
+}
+.v29-cmd-item small {
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.v29-cmd-foot {
+  padding: 7px 14px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  font-size: 10.5px;
+  color: #64748b;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Toast flotante con Deshacer */
+.v29-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 16px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.45);
+  z-index: 1250;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.v29-toast button {
+  background: #10b981;
+  color: #ffffff;
+  border: none;
+  border-radius: 99px;
+  padding: 4px 11px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v29-toast button:hover { background: #059669; }
+
+/* === v1.29-v2 PULIDO VISUAL: CÁPSULA UNIFICADA SOBRE EL MAPA + ALMUERZO EN TIMELINE + RUTA OPTIMIZADA === */
+body.v29-escritorio-limpio #panelTerreno .map-card {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #d1e2d8;
+}
+body.v29-escritorio-limpio #panelTerreno .gps-status-bar,
+body.v29-escritorio-limpio #contadorEjecutadosPorGestor,
+body.v29-escritorio-limpio #barraCapasCompactaMapa {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid #edf2f7 !important;
+}
+body.v29-escritorio-limpio #barraCapasCompactaMapa {
+  border-bottom: 1px solid #dbe6df !important;
+}
+.v29-tl-block.is-lunch {
+  background: #fff7ed;
+  border: 1.5px dashed #fdba74;
+  color: #9a3412;
+  min-width: 112px;
+  align-items: center;
+  text-align: center;
+  cursor: default;
+}
+.v29-tl-block.is-lunch:hover {
+  transform: none;
+  box-shadow: none;
+}
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-expanded) .card-top {
+  gap: 4px !important;
+}
+body.v29-escritorio-limpio.v29-cards-compact #listaLlamadas .card:not(.v29-card-expanded) .badge-st {
+  font-size: 9.5px !important;
+  padding: 2px 7px !important;
+}
+
   </style>
 </head>
 <body>
@@ -2862,7 +3343,7 @@ index_v1.28.html
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v1.28)
+          🔄 Actualizar App (v1.29)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -2887,7 +3368,7 @@ index_v1.28.html
           <path d="M20 8.5C15.1 8.5 11.2 12.4 11.2 17.2C11.2 23.6 20 31.8 20 31.8C20 31.8 28.8 23.6 28.8 17.2C28.8 12.4 24.9 8.5 20 8.5Z" fill="#ecfdf5" opacity="0.96"/>
           <path d="M16.2 17.8L18.9 20.5L24.2 14.8" stroke="#15803d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span style="display:inline-flex; align-items:center; gap:5px; font-weight:900; font-size:12.5px; letter-spacing:0.3px; color:#143626; white-space:nowrap;">GESTIÓN RENOVADORA <small style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:1px 6px; border-radius:6px; font-size:9.5px; font-weight:900; letter-spacing:0.2px;">v1.28</small></span>
+        <span style="display:inline-flex; align-items:center; gap:5px; font-weight:900; font-size:12.5px; letter-spacing:0.3px; color:#143626; white-space:nowrap;">GESTIÓN RENOVADORA <small style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:1px 6px; border-radius:6px; font-size:9.5px; font-weight:900; letter-spacing:0.2px;">v1.29</small></span>
       </div>
       <span id="badgeRolActivoV17" class="badge-rol-topbar-v17 hidden" style="margin-left:0;"></span>
       <div>
@@ -2996,7 +3477,27 @@ index_v1.28.html
     </div>
   </div>
 
-  <!-- ESTADÍSTICAS EN VIVO (COMPACTAS E INTERACTIVAS v1.28) -->
+  <!-- FRANJA RESUMEN COMPACTA v1.29 (COLAPSA KPIs EN ESCRITORIO • TERRENO NO AFECTADO) -->
+  <div id="kpiBarResumenToggle" aria-label="Resumen operativo compacto">
+    <div class="v29-kpi-strip">
+      <div class="v29-kpi-strip-metrics" id="v29KpiMetricsLine">
+        <span class="v29-strip-pill" onclick="filtrarDesdeTarjetaKpi('TOTAL_PLANEACION')">Plan: <strong id="v29-k-plan">0</strong></span>
+        <span class="v29-strip-pill" onclick="filtrarDesdeTarjetaKpi('POR_AGENDAR')">Por Ag.: <strong id="v29-k-pend">0</strong></span>
+        <span class="v29-strip-pill" onclick="filtrarDesdeTarjetaKpi('AGENDADOS_DIA')">Hoy: <strong id="v29-k-agend">0</strong></span>
+        <span class="v29-strip-pill is-warn" onclick="filtrarDesdeTarjetaKpi('AGENDADOS_VENCIDOS')">No Ejec: <strong id="v29-k-noejec">0</strong></span>
+        <span class="v29-strip-pill is-ok" onclick="filtrarDesdeTarjetaKpi('EJECUTADOS_DIA')">Ejec: <strong id="v29-k-ejec">0</strong></span>
+        <span class="v29-strip-pill is-pct" onclick="filtrarDesdeTarjetaKpi('AGENDADOS_DIA')"><strong id="v29-k-pct">0%</strong></span>
+      </div>
+      <div class="v29-strip-actions">
+        <button type="button" id="v29BtnAlertasStrip" onclick="v29ToggleAlertas()" class="v29-btn-ghost is-alert hidden" title="Mostrar u ocultar alertas de atrasados y diferencias con Excel Terreno">⚠️ Alertas</button>
+        <button type="button" onclick="dispararCargaExcelTerreno()" class="v29-btn-ghost solo-agendamiento-escritorio hidden" title="Cargar Informe Consolidado de Terreno (.xlsx)">📥 Excel Terr.</button>
+        <button type="button" onclick="abrirModalConciliacionTerrenoDirecto()" class="v29-btn-ghost" title="Conciliar Agendamiento vs Terreno">⚖️ Conciliar</button>
+        <button type="button" id="btnToggleKpiPanel" onclick="v29ToggleKpiPanel()" class="v29-btn-ghost is-primary">📊 Detalle KPIs ▾</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTADÍSTICAS EN VIVO (COLAPSABLES E INTERACTIVAS v1.29) -->
   <section class="kpi-bar">
     <div class="kpi-mini-grid">
       <div class="kpi kpi-compact" id="kpiCardPlan" data-kpi-filter="TOTAL_PLANEACION" onclick="filtrarDesdeTarjetaKpi('TOTAL_PLANEACION')" title="Clic para ver todos los casos de planeación (pendientes + agendados/ejecutados del día, sin Desiste)" style="border-left-color:#4f46e5;">
@@ -3281,9 +3782,14 @@ index_v1.28.html
       </aside>
       <div class="esc-main-col">
       <div class="panel-head">
-        <div style="display:flex; flex-direction:column; gap:2px;">
-          <h2>📞 1. Clientes por Llamar y Agendar <span class="count-pill" id="cnt-llamadas">0</span></h2>
-          <span style="font-size:11px; color:#64748b; font-weight:600;">Ordenados por barrio y cercanía para optimizar la ruta del gestor</span>
+        <div style="display:flex; flex-direction:column; gap:2px; min-width:0;">
+          <h2>📞 Agendamiento <span class="count-pill" id="cnt-llamadas">0</span></h2>
+          <span style="font-size:11px; color:#64748b; font-weight:600;">Ordenados por cercanía • Arrastra al timeline del mapa</span>
+        </div>
+        <div class="v29-solo-escritorio" style="align-items:center; gap:5px; flex-wrap:wrap;">
+          <button type="button" onclick="v29AbrirCmdPalette()" class="v29-btn-ghost is-kbd" title="Abrir buscador y paleta de comandos (Ctrl+K)">🔍 <kbd>Ctrl+K</kbd></button>
+          <button type="button" id="v29BtnCardsMode" onclick="v29ToggleCardsCompact()" class="v29-btn-ghost" title="Alternar tarjetas limpias compactas o con todo el detalle">▤ Compacta</button>
+          <button type="button" id="v29BtnAcciones" onclick="v29ToggleAccionesMenu(event)" class="v29-btn-ghost is-primary" title="BD Coords, Reactivar, Reasignar, Incapacidad y Centro Ejecutivo">⚡ Acciones ▾</button>
         </div>
       </div>
       <div id="quickTabsFiltro" class="quick-tabs-bar" role="tablist" aria-label="Filtros rápidos diarios"></div>
@@ -3356,6 +3862,7 @@ index_v1.28.html
             </div>
           </div>
           <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            <button type="button" id="v29BtnOptimizarRuta" onclick="v29AbrirModalOptimizarRuta()" class="v29-btn-ghost is-emerald v29-solo-escritorio" title="Sugerir el mejor orden de visita usando Nearest-Neighbor + 2-opt (no altera fecha, hora ni fotos)">✨ Optimizar</button>
             <button type="button" id="btnBajarFotosBD" onclick="sincronizarFotosBDMovilEnSegundoPlano(true)" class="btn b-dark hidden" style="padding:4px 8px; font-size:11px; background:#0369a1;" title="Descargar todas las fotos de evidencia al celular">💾 Fotos BD</button>
             <a id="btnRutaGoogleMaps" href="#" target="_blank" rel="noopener noreferrer" class="btn b-map" style="padding:4px 9px; font-size:11px;" title="Abrir recorrido completo en Google Maps">
               🧭 Google Maps
@@ -3426,6 +3933,7 @@ index_v1.28.html
         <div id="contenedorMapaVisual">
           <div id="mapaUnificado"></div>
         </div>
+        <div id="v29TimelineBar" class="v29-timeline-bar hidden" aria-label="Línea de tiempo inteligente de agendamiento 07:00 a 17:00"></div>
       </div>
 
       <!-- HISTORIAL CRONOLÓGICO DE AGENDADOS -->
@@ -4713,7 +5221,7 @@ index_v1.28.html
 
         <div class="cc-rep-card" style="border-top:4px solid #047857; background:linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);">
           <div>
-            <span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">EJECUTIVO v1.28 • CRUZADO</span>
+            <span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">EJECUTIVO v1.29 • CRUZADO</span>
             <h4 style="font-size:15px; font-weight:900; color:#064e3b; margin-top:8px;">🧬 Libro Ejecutivo Integral Multipestaña (.XLSX)</h4>
             <p style="font-size:12px; color:#334155; margin-top:4px; line-height:1.4;">Un solo Excel con <strong>6 hojas vinculadas</strong>: Resumen Cruzado (Score), Casos PQR, Preoperacional y KM, Alertas Documentales de Flota, Jornada/Novedades y Traza de Auditoría.</p>
           </div>
@@ -7186,6 +7694,8 @@ index_v1.28.html
     let modoFiltroEjecutadas = 'NINGUNO';
 
     let mapaUnificado = null;
+    let capaRutasLineas = null;
+    let capaRutaOptimizada = null;
     let capaMarcadores = null;
     let capaMapa2Oportunidades = null;
     let capaHeatmap = null;
@@ -9734,6 +10244,11 @@ index_v1.28.html
     function inicializarMapaUnificado() {
       if (mapaUnificado) return;
       if (typeof L === 'undefined') return;
+      const capaPositron = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap • © CARTO',
+        subdomains: 'abcd',
+        maxZoom: 20
+      });
       const capaCalles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
         maxZoom: 19
@@ -9746,10 +10261,12 @@ index_v1.28.html
       mapaUnificado = L.map('mapaUnificado', {
         center: [3.4216, -76.4920],
         zoom: 13,
-        layers: [capaCalles]
+        layers: [capaPositron]
       });
 
-      L.control.layers({ '🗺️ Mapa Callejero': capaCalles, '🛰️ Satélite': capaSatelite }).addTo(mapaUnificado);
+      L.control.layers({ '✨ Mapa Limpio (Positron)': capaPositron, '🗺️ OpenStreetMap': capaCalles, '🛰️ Satélite': capaSatelite }).addTo(mapaUnificado);
+      capaRutasLineas = L.layerGroup().addTo(mapaUnificado);
+      capaRutaOptimizada = L.layerGroup().addTo(mapaUnificado);
       capaMarcadores = L.layerGroup().addTo(mapaUnificado);
       capaMapa2Oportunidades = L.layerGroup().addTo(mapaUnificado);
       capaHeatmap = L.layerGroup().addTo(mapaUnificado);
@@ -10150,6 +10667,10 @@ Nota rápida (opcional):`,
       if (bloquearAccionSiSupervisor('registrar novedades de predio')) return;
       const c = casos.find(x => String(x['Caso']) === String(id));
       if (!c) return;
+      if (['Agendado', 'Ejecutado', 'Cliente Desiste'].includes(c['Estado Gestion'])) {
+        alert('🛡️ Este caso ya está "' + c['Estado Gestion'] + '". Para proteger la cita agendada y sus evidencias, usa las opciones de la cita o avisa a Oficina.');
+        return;
+      }
       const motivo = String(motivoRaw || 'CERRADO').toUpperCase().trim();
 
       const hoy = obtenerFechaLocalISO(0);
@@ -10875,10 +11396,41 @@ Nota rápida (opcional):`,
 
       if (miGen !== mapaRenderGenId || popupMapaAbierto) return;
 
+      if (capaRutasLineas) {
+        capaRutasLineas.clearLayers();
+        Object.keys(rutasPorGestor).forEach(gk => {
+          const rObj = rutasPorGestor[gk];
+          if (rObj && Array.isArray(rObj.coords) && rObj.coords.length >= 2) {
+            L.polyline(rObj.coords, {
+              color: '#ffffff',
+              weight: 6.5,
+              opacity: 0.85,
+              lineJoin: 'round',
+              lineCap: 'round',
+              interactive: false
+            }).addTo(capaRutasLineas);
+            L.polyline(rObj.coords, {
+              color: rObj.color || '#059669',
+              weight: 3.5,
+              opacity: 0.88,
+              lineJoin: 'round',
+              lineCap: 'round',
+              interactive: false
+            }).addTo(capaRutasLineas);
+          }
+        });
+      }
+
       const keysActivos = new Set();
       itemsPrincipales.forEach(it => {
         keysActivos.add(it.keyId);
-        upsertMarcadorPersistente(marcadoresPersistentes, capaMarcadores, it.keyId, it.coords, it.icon, it.popupHtml, it.zOffset);
+        const _mk = upsertMarcadorPersistente(marcadoresPersistentes, capaMarcadores, it.keyId, it.coords, it.icon, it.popupHtml, it.zOffset);
+        if (_mk && !_mk._v29HoverBound && (it.keyId.startsWith('ACT_') || it.keyId.startsWith('EJEC_'))) {
+          _mk._v29HoverBound = true;
+          const _cId = it.keyId.replace(/^(ACT|EJEC)_/, '');
+          _mk.on('mouseover', () => v29HighlightCard(_cId, true));
+          _mk.on('mouseout', () => v29HighlightCard(_cId, false));
+        }
       });
       Object.keys(marcadoresPersistentes).forEach(k => {
         if (!keysActivos.has(k)) {
@@ -10891,7 +11443,13 @@ Nota rápida (opcional):`,
         const keysOporActivos = new Set();
         itemsOportunidades.forEach(it => {
           keysOporActivos.add(it.keyId);
-          upsertMarcadorPersistente(marcadoresOporPersistentes, capaMapa2Oportunidades, it.keyId, it.coords, it.icon, it.popupHtml, it.zOffset);
+          const _mkOp = upsertMarcadorPersistente(marcadoresOporPersistentes, capaMapa2Oportunidades, it.keyId, it.coords, it.icon, it.popupHtml, it.zOffset);
+          if (_mkOp && !_mkOp._v29HoverBound && it.keyId.startsWith('OPOR_')) {
+            _mkOp._v29HoverBound = true;
+            const _cIdOp = it.keyId.replace(/^OPOR_/, '');
+            _mkOp.on('mouseover', () => v29HighlightCard(_cIdOp, true));
+            _mkOp.on('mouseout', () => v29HighlightCard(_cIdOp, false));
+          }
         });
         Object.keys(marcadoresOporPersistentes).forEach(k => {
           if (!keysOporActivos.has(k)) {
@@ -10996,9 +11554,13 @@ Nota rápida (opcional):`,
       if (modo === 'TERRENO' || !puedeEsc) {
         if (pEsc) pEsc.classList.add('hidden');
         if (ws) ws.classList.add('solo-terreno');
+        document.body.classList.remove('v29-escritorio-limpio', 'v29-acciones-abiertas', 'v29-alertas-abiertas');
+        if (typeof v29AplicarPreferenciasVisuales === 'function') v29AplicarPreferenciasVisuales();
       } else {
         if (pEsc) pEsc.classList.remove('hidden');
         if (ws) ws.classList.remove('solo-terreno');
+        document.body.classList.add('v29-escritorio-limpio');
+        if (typeof v29AplicarPreferenciasVisuales === 'function') v29AplicarPreferenciasVisuales();
       }
       renderAll();
     }
@@ -13377,6 +13939,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       verificarAlertasAgendadoEnTerrenoParaOficina();
       actualizarBadgesBdClientes();
       renderPanelAuditoria();
+      if (typeof v29SincronizarInterfazPostRender === 'function') v29SincronizarInterfazPostRender(rutaActiva, ejecFiltradas);
     }
 
     function verificarAlertasAgendadoEnTerrenoParaOficina() {
@@ -14371,26 +14934,28 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const totalFotosMostrar = urlsFotos.length || fotosTemp.length;
 
       return `
-        <div class="card ${esOportunidad ? 'oportunidad-card' : (esDesiste ? 'desistida' : (esEjec ? 'ejecutada' : (yaAgendado && !esTerreno ? 'agendada-card' : (!esTerreno && vencePronto ? 'prio-alta' : ''))))}" style="${esOportunidad ? '' : borderStyle}">
+        <div class="card ${esOportunidad ? 'oportunidad-card' : (esDesiste ? 'desistida' : (esEjec ? 'ejecutada' : (yaAgendado && !esTerreno ? 'agendada-card' : (!esTerreno && vencePronto ? 'prio-alta' : ''))))}" data-caso="${casoSafe}" data-ctx="${contexto}" draggable="${contexto === 'ESCRITORIO' && !yaAgendado && !esEjec && !esDesiste && puedeAgendarPQR(sesionActual) ? 'true' : 'false'}" onmouseenter="v29HighlightPin('${casoSafe}', true)" onmouseleave="v29HighlightPin('${casoSafe}', false)" ondragstart="v29OnDragStartCard(event, '${casoSafe}')" ondragend="v29OnDragEndCard(event)" style="${esOportunidad ? '' : borderStyle}">
           <div class="card-top">
             <div>
               <span class="badge-seq" style="background:${esDesiste ? '#dc2626' : (esEjec ? '#4f46e5' : (esTerreno ? colorGestor : '#090e1a'))};">${etiquetaOrden}</span>
               ${esEjec && c['Hora_Ejecucion'] ? `<span class="badge-hora" style="background:#e0e7ff; color:#312e81; border:1px solid #a5b4fc;">✔ Cerró: ${sanitizarTexto(c['Hora_Ejecucion'])}</span>` : ''}
               ${(() => { const _fcN = normalizarFechaCitaColombia(c['Fecha Cita']); const _esVenc = (c['Estado Gestion'] === 'Agendado' && _fcN && _fcN < obtenerFechaLocalISO(0)); return ventanaTexto ? `<span class="badge-hora" style="${_esVenc ? 'background:#fee2e2; color:#991b1b; border:1px solid #f87171;' : ''}">${_fcN ? '📅 ' + sanitizarTexto(_fcN) + ' • ' : ''}⏰ ${sanitizarTexto(ventanaTexto)}${_esVenc ? ' (Vencido)' : ''}</span>` : ''; })()}
-              ${nCont >= 2 ? `<span class="badge-multi">🏢 ${durInfo.etiqueta}</span>` : ''}
-              ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
+              ${(() => { const _tOk = obtenerRegistroTerrenoCaso(c).ok; const _dotColor = esDesiste ? '#dc2626' : (esEjec ? '#4f46e5' : (vencePronto ? '#dc2626' : (_tOk ? '#f59e0b' : '#10b981'))); const _dotTip = esDesiste ? 'Cliente desiste' : (esEjec ? 'Ejecutado' : (vencePronto ? 'Prioridad ANS / Urgente' : (_tOk ? 'OK en Excel Terreno' : 'Estado normal'))); return `<span class="v29-status-dot v29-solo-escritorio" style="background:${_dotColor};" title="${_dotTip}"></span>`; })()}<strong style="font-size:12px; color:#2563eb; margin-left:4px;">#${casoSafe}</strong>
               ${c._pendienteSync ? `<span class="badge-offline-item">📴 Guardado sin señal</span>` : ''}
-              <strong style="font-size:12px; color:#2563eb; margin-left:5px;">#${casoSafe}</strong>
-              ${esCasoDePrueba(c) ? `<span style="background:#7c3aed; color:#fff; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">🧪 PRUEBA QA (NO SUMA)</span>` : ''}
-              ${metaOportunidad ? `<span class="badge-cercania-nivel ${metaOportunidad.claseNivel}">${metaOportunidad.etiquetaNivel}</span>` : ''}
-              ${metaOportunidad && metaOportunidad.casosMismoEdificio > 1 ? `<span class="badge-multi" style="margin-left:3px;">🏢 ${metaOportunidad.casosMismoEdificio} casos en este punto</span>` : ''}
-              ${metaOportunidad ? (metaOportunidad.cabeEnHueco
-                ? `<span style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 6px; border-radius:99px; font-size:10px; font-weight:800; margin-left:3px;">✅ Cabe en tu hueco (${metaOportunidad.durMin}m)</span>`
-                : `<span style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:2px 6px; border-radius:99px; font-size:10px; font-weight:700; margin-left:3px;">⏳ Requiere ${metaOportunidad.durMin}m</span>`) : ''}
-              ${String(c['Observacion'] || '').toUpperCase().includes('AGENDADO EN TERRENO') ? `<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">🛵 Agendado en Terreno</span>` : ''}
-              ${esCierreEnEscritorio(c) ? `<span style="background:#e0e7ff; color:#312e81; border:1.5px solid #6366f1; padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:900; margin-left:4px;">🖥️ Cerrada en Escritorio • Por: ${sanitizarTexto(extraerInfoCierreEscritorio(c))}</span>` : ''}
-              ${radBadgeHtml}
               ${vencePronto ? `<span class="badge-ans">${ansTexto}</span>` : ''}
+              <span class="${contexto === 'ESCRITORIO' ? 'v29-hide-compact' : ''}">
+                ${nCont >= 2 ? `<span class="badge-multi">🏢 ${durInfo.etiqueta}</span>` : ''}
+                ${distFmt ? `<span class="badge-dist ${distFmt.enSitio ? 'en-sitio' : ''}">${distFmt.texto}</span>` : ''}
+                ${esCasoDePrueba(c) ? `<span style="background:#7c3aed; color:#fff; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">🧪 PRUEBA QA (NO SUMA)</span>` : ''}
+                ${metaOportunidad ? `<span class="badge-cercania-nivel ${metaOportunidad.claseNivel}">${metaOportunidad.etiquetaNivel}</span>` : ''}
+                ${metaOportunidad && metaOportunidad.casosMismoEdificio > 1 ? `<span class="badge-multi" style="margin-left:3px;">🏢 ${metaOportunidad.casosMismoEdificio} casos en este punto</span>` : ''}
+                ${metaOportunidad ? (metaOportunidad.cabeEnHueco
+                  ? `<span style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 6px; border-radius:99px; font-size:10px; font-weight:800; margin-left:3px;">✅ Cabe en tu hueco (${metaOportunidad.durMin}m)</span>`
+                  : `<span style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:2px 6px; border-radius:99px; font-size:10px; font-weight:700; margin-left:3px;">⏳ Requiere ${metaOportunidad.durMin}m</span>`) : ''}
+                ${String(c['Observacion'] || '').toUpperCase().includes('AGENDADO EN TERRENO') ? `<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800; margin-left:4px;">🛵 Agendado en Terreno</span>` : ''}
+                ${esCierreEnEscritorio(c) ? `<span style="background:#e0e7ff; color:#312e81; border:1.5px solid #6366f1; padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:900; margin-left:4px;">🖥️ Cerrada en Escritorio • Por: ${sanitizarTexto(extraerInfoCierreEscritorio(c))}</span>` : ''}
+                ${radBadgeHtml}
+              </span>
             </div>
             <span class="badge-st ${stCls}">${esDesiste ? '✖ CLIENTE DESISTE' : (esEjec ? '✔ EJECUTADA' : (yaAgendado ? '🗓️ AGENDADO' : sanitizarTexto(est)))}</span>
           </div>
@@ -14406,9 +14971,8 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
               ) : ''}
             </div>
             <div class="sub-info"><strong>${sanitizarTexto(c['Nombre del contacto'])}</strong> ${tels.length ? '• 📱 ' + tels.map(x => `${sanitizarTexto(x.limpio)} (${x.tipo})`).join(' / ') : ''}</div>
-            <div class="motivo-txt">${sanitizarTexto(c['Proceso'])} • ${sanitizarTexto(c['Motivo 2'])} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + sanitizarTexto(String(c['FECHA LIMITE RADICADO']).slice(0,10)) : ''}</div>
-            ${renderBadgeRutaFormap(c)} ${renderBadgeCoordAprox(c)}
-          ${renderBloqueContratosYUnidades(c, infoBdCard, casoSafe)}
+            <div class="motivo-txt ${contexto === 'ESCRITORIO' ? 'v29-hide-compact' : ''}">${sanitizarTexto(c['Proceso'])} • ${sanitizarTexto(c['Motivo 2'])} ${c['FECHA LIMITE RADICADO'] ? '• Límite: ' + sanitizarTexto(String(c['FECHA LIMITE RADICADO']).slice(0,10)) : ''}</div>
+            <div class="${contexto === 'ESCRITORIO' ? 'v29-hide-compact' : ''}">${renderBadgeRutaFormap(c)} ${renderBadgeCoordAprox(c)}${renderBloqueContratosYUnidades(c, infoBdCard, casoSafe)}</div>
           </div>
 
           ${c['Fecha Cita'] ? `<div style="font-size:12px; font-weight:700; color:${esEjec ? '#312e81' : '#0369a1'};">🗓️ Fecha: ${sanitizarTexto(c['Fecha Cita'])} ${ventanaTexto ? '• ' + sanitizarTexto(ventanaTexto) : ''} ${c['Hora_Ejecucion'] ? '• ✓ Cierre: ' + sanitizarTexto(c['Hora_Ejecucion']) : ''}</div>` : ''}
@@ -14431,7 +14995,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           ` : '')}
 
           ${contexto === 'ESCRITORIO' ? `
-            <div class="intentos-bar">
+            <div class="intentos-bar v29-hide-compact">
               <span>📞 Intentos: <strong>${Number(c['Intentos_Llamada'] || 0)}</strong></span>
               ${c['Fecha_Primer_Intento'] ? `<span>• 1.er contacto: ${sanitizarTexto(String(c['Fecha_Primer_Intento']).slice(0,10))}</span>` : ''}
               <span>• 📸 Fotos adjuntas: <strong>${urlsFotos.length} / 4</strong></span>
@@ -14480,11 +15044,12 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
                 ${esTerreno && est === 'Agendado' && (!sesionActual || sesionActual.perfil !== 'SUPERVISOR' || puedeAgendarPQR(sesionActual)) ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green">✅ Ya Ejecutada</button>` : ''}
                 ${contexto === 'EJECUTADA_TERRENO' && puedeAgendarPQR(sesionActual) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;">✏️ Modificar</button>` : ''}
 
-                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
+                ${contexto === 'ESCRITORIO' ? `<button type="button" onclick="event.stopPropagation(); v29ToggleCardExpand(this)" class="v29-btn-more v29-solo-escritorio" title="Mostrar u ocultar detalles completos del caso">⋯ Más</button>` : ''}
+                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) ? `<button onclick="abrirModalBitacora('${casoSafe}')" class="btn b-call v29-hide-compact" style="border:1px solid #cbd5e1;" title="Registrar llamada no contestada o novedad de línea">📝 Llamada / Nota</button>` : ''}
                 ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && (yaAgendado || esEjec || esDesiste) ? `<button onclick="abrirDrawer('${casoSafe}', 'MODIFICAR')" class="btn b-dark" style="background:#2563eb;" title="Corregir gestor, fecha, hora, contratos o estado">✏️ Modificar</button>` : ''}
                 ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esDesiste ? `<button onclick="abrirDrawer('${casoSafe}', true)" class="btn b-amber">🔄 Reagendar</button>` : ''}
                 ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esEjec && !esDesiste ? `<button onclick="marcarEjecutadaRapido('${casoSafe}')" class="btn b-green" title="Marcar caso como ejecutado directamente desde escritorio">✅ Ejecutada</button>` : ''}
-                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esEjec && !esDesiste ? `<button onclick="marcarClienteDesisteRapido('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;" title="Marcar que Veolia informó que el cliente desiste del proceso">✖ Desiste</button>` : ''}
+                ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && !esEjec && !esDesiste ? `<button onclick="marcarClienteDesisteRapido('${casoSafe}')" class="btn b-call v29-hide-compact" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;" title="Marcar que Veolia informó que el cliente desiste del proceso">✖ Desiste</button>` : ''}
                 ${contexto === 'ESCRITORIO' && puedeAgendarPQR(sesionActual) && esCasoDePrueba(c) ? `<button onclick="eliminarCasoDePrueba('${casoSafe}')" class="btn b-call" style="background:#fee2e2; color:#b91c1c;" title="Eliminar este caso de prueba">🗑️ Borrar Prueba</button>` : ''}
                 ${contexto !== 'TERRENO' && contexto !== 'EJECUTADA_TERRENO' && puedeAgendarPQR(sesionActual) && !yaAgendado && !esEjec && !esDesiste ? `<button onclick="abrirDrawer('${casoSafe}', false)" class="btn b-dark">📅 Agendar</button>` : ''}
               `}
@@ -15097,7 +15662,7 @@ Escribe una observación breve (opcional):`, limpiarObservacionVisible(c['Observ
       const soloConsulta = modo === 'CONSULTA' || !puedeAgendarPQR(sesionActual);
       const esModificar = !soloConsulta && modo === 'MODIFICAR';
       const modoReagendar = !soloConsulta && modo === true;
-      modoAgendamientoTerreno = false;
+      modoAgendamientoTerreno = (modo === 'TERRENO_OPORTUNIDAD');
       modoModificacionDirecta = esModificar;
 
       const boxJornada = document.getElementById('boxJornadaTerreno');
@@ -15182,7 +15747,7 @@ Escribe una observación breve (opcional):`, limpiarObservacionVisible(c['Observ
 
       document.getElementById('dr-id').textContent = esModificar
         ? `✏️ Modificar #${current['Caso']}`
-        : (modoReagendar ? `🔄 Reagendar #${current['Caso']}` : `Caso #${current['Caso']}`);
+        : (modoReagendar ? `🔄 Reagendar #${current['Caso']}` : (modoAgendamientoTerreno ? `🛵 Terreno #${current['Caso']}` : `Caso #${current['Caso']}`));
       document.getElementById('dr-multi-badge').textContent = `🏢 ${durInfo.etiqueta}`;
       document.getElementById('dr-prio').textContent = current['ALERTA PROGRAMACION'] || '';
       document.getElementById('dr-nombre').textContent = current['Nombre del contacto'];
@@ -15220,7 +15785,11 @@ Escribe una observación breve (opcional):`, limpiarObservacionVisible(c['Observ
         document.getElementById('dr-obs').value = _obsReagV ? `${_obsReagV} | Reagendado: ` : 'Reagendado: ';
       } else {
         inpFecha.value = current['Fecha Cita'] || obtenerFechaLocalISO(0);
-        hiddenHora.value = current['Hora Cita'] || '';
+        if (modoAgendamientoTerreno && !yaEstabaAgendado) {
+          hiddenHora.value = (jornadaTerrenoSeleccionada === 'JORNADA TARDE') ? '14:30' : (current['Hora Cita'] || '');
+        } else {
+          hiddenHora.value = current['Hora Cita'] || '';
+        }
         document.getElementById('dr-estado').value = yaEstabaAgendado ? 'Agendado' : (['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(current['Estado Gestion']) ? 'Agendado' : current['Estado Gestion']);
         document.getElementById('dr-obs').value = limpiarObservacionVisible(current['Observacion']);
 
@@ -15254,7 +15823,7 @@ Escribe una observación breve (opcional):`, limpiarObservacionVisible(c['Observ
 
       actualizarTextoIntentos();
       verificarReglaEvidencia();
-      actualizarDisponibilidadHoraria(!soloConsulta && (!yaEstabaAgendado || modoReagendar));
+      actualizarDisponibilidadHoraria(!soloConsulta && (!yaEstabaAgendado || modoReagendar) && !(modoAgendamientoTerreno && jornadaTerrenoSeleccionada === 'JORNADA TARDE' && document.getElementById('dr-hora').value));
       document.getElementById('drawerBg').classList.remove('hidden');
     }
 
@@ -20531,7 +21100,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       try {
         guardarCopiaLocalAppOffline();
         if ('caches' in window && navigator.onLine) {
-          const cache = await caches.open('gestion-renovadora-offline-v80');
+          const cache = await caches.open('gestion-renovadora-offline-v82');
           await cache.add(window.location.href.split('#')[0]);
           await Promise.allSettled([
             cache.add('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'),
@@ -22392,7 +22961,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     function exportarRespaldoConfigV17() {
       if (!esRolSistemas()) return bloquearAccionSiSupervisor('exportar el respaldo de configuración');
       const backup = {
-        version: 'v1.28',
+        version: 'v1.29',
         exportadoEn: new Date().toISOString(),
         exportadoPor: sesionActual ? sesionActual.nombreDisplay : 'SISTEMAS',
         vinculaciones: vinculacionesMapV17,
@@ -23616,7 +24185,7 @@ setTimeout(actualizarHubResumenMensual, 1200);
 </script>
 
 
-  <!-- MODAL RÁPIDO: REAGENDAR ATRASADOS DE DÍAS ANTERIORES (v1.28) -->
+  <!-- MODAL RÁPIDO: REAGENDAR ATRASADOS DE DÍAS ANTERIORES (v1.29) -->
   <div id="modalReagendarAtrasados" class="modal-center hidden" style="z-index:960;">
     <div class="modal-box" style="max-width:440px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
@@ -23648,6 +24217,712 @@ setTimeout(actualizarHubResumenMensual, 1200);
     </div>
   </div>
 
+
+  <!-- === v1.29 PALETA DE COMANDOS CTRL+K === -->
+  <div id="v29CmdPalette" class="v29-cmd-backdrop hidden" onclick="if(event.target===this) v29CerrarCmdPalette()">
+    <div class="v29-cmd-box" role="dialog" aria-modal="true" aria-label="Paleta de comandos rápida">
+      <input type="text" id="v29CmdInput" class="v29-cmd-inp" placeholder="Escribe un #caso, cliente, barrio, gestor o acción (ej. optimizar, reasignar, terreno)..." oninput="v29RenderCmdList()" onkeydown="v29CmdKeyDown(event)" autocomplete="off" />
+      <div id="v29CmdList" class="v29-cmd-list"></div>
+      <div class="v29-cmd-foot">
+        <span>↑↓ navegar • Enter ejecutar</span>
+        <span>Esc cerrar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- === v1.29 MODAL VISTA PREVIA OPTIMIZADOR DE RUTA (NEAREST-NEIGHBOR + 2-OPT) === -->
+  <div id="v29ModalOptimizar" class="modal-center hidden" onclick="if(event.target===this) v29CerrarModalOptimizar()">
+    <div class="modal-box" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h3 style="font-size:16px; font-weight:900; color:#065f46;">✨ Optimizar orden de ruta</h3>
+        <button type="button" onclick="v29CerrarModalOptimizar()" style="border:none; background:none; font-size:22px; cursor:pointer;">&times;</button>
+      </div>
+      <p style="font-size:12px; color:#475569; margin-bottom:10px; line-height:1.4;">
+        Calculado localmente (<em>Nearest-Neighbor + 2-opt</em>). <strong>Solo actualiza el campo <code>Orden Ruta</code></strong>; nunca cambia fecha, hora ni fotos de citas ya agendadas.
+      </p>
+      <div id="v29OptSummary" style="background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:12px; padding:10px 12px; font-size:12.5px; color:#064e3b; margin-bottom:10px;"></div>
+      <div id="v29OptList" style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; font-size:12px;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" onclick="v29LimpiarPreviewOptimizada()" class="btn b-call" style="margin-right:auto;" title="Quitar línea verde punteada de vista previa en el mapa">Ocultar vista previa</button>
+        <button type="button" onclick="v29CerrarModalOptimizar()" class="btn b-call">Cancelar</button>
+        <button type="button" id="v29BtnAplicarOpt" onclick="v29AplicarOrdenOptimizado()" class="btn b-green" style="padding:8px 14px;">✓ Aplicar orden sugerido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- === v1.29 TOAST CON DESHACER === -->
+  <div id="v29ToastUndo" class="v29-toast hidden" role="status" aria-live="polite">
+    <span id="v29ToastMsg"></span>
+    <button type="button" id="v29ToastUndoBtn" class="hidden" onclick="v29EjecutarDeshacer()">↩️ Deshacer</button>
+  </div>
+
+  <script id="v29UiUpgrade">
+    // === v1.29-v2 MÓDULO NO DESTRUCTIVO: MAPA LIMPIO, TIMELINE 07:00-18:00 (SNAP 15m + ALMUERZO), OPTIMIZADOR CON PREVIEW Y CTRL+K ===
+    let v29KpiColapsado = (localStorage.getItem('gr_v29_kpi_colapsado') ?? '1') === '1';
+    let v29CardsCompact = (localStorage.getItem('gr_v29_cards_compact') ?? '1') === '1';
+    let v29DraggedCasoId = null;
+    let v29UltimaRutaActiva = [];
+    let v29PropuestaOrden = null;
+    let v29UndoSnapshotOrden = null;
+    let v29ToastTimer = null;
+    let v29CmdItemsActuales = [];
+    let v29CmdSelectedIdx = 0;
+
+    function v29EsEscritorioActivo() {
+      return document.body.classList.contains('v29-escritorio-limpio') && window.innerWidth > 820;
+    }
+
+    function v29AplicarPreferenciasVisuales() {
+      if (!document.body.classList.contains('v29-escritorio-limpio')) {
+        document.body.classList.remove('v29-kpi-colapsado', 'v29-cards-compact', 'v29-acciones-abiertas', 'v29-alertas-abiertas');
+        return;
+      }
+      document.body.classList.toggle('v29-kpi-colapsado', v29KpiColapsado);
+      document.body.classList.toggle('v29-cards-compact', v29CardsCompact);
+      const btnKpi = document.getElementById('btnToggleKpiPanel');
+      if (btnKpi) btnKpi.textContent = v29KpiColapsado ? '📊 Detalle KPIs ▾' : '📊 Ocultar KPIs ▴';
+      const btnCards = document.getElementById('v29BtnCardsMode');
+      if (btnCards) btnCards.textContent = v29CardsCompact ? '▤ Compacta' : '☰ Detalle';
+    }
+
+    function v29ToggleKpiPanel() {
+      v29KpiColapsado = !v29KpiColapsado;
+      localStorage.setItem('gr_v29_kpi_colapsado', v29KpiColapsado ? '1' : '0');
+      v29AplicarPreferenciasVisuales();
+      if (typeof mapaUnificado !== 'undefined' && mapaUnificado) {
+        setTimeout(() => mapaUnificado.invalidateSize(), 160);
+      }
+    }
+
+    function v29ToggleCardsCompact() {
+      v29CardsCompact = !v29CardsCompact;
+      localStorage.setItem('gr_v29_cards_compact', v29CardsCompact ? '1' : '0');
+      v29AplicarPreferenciasVisuales();
+    }
+
+    function v29ToggleAccionesMenu(ev) {
+      if (ev) ev.stopPropagation();
+      document.body.classList.remove('v29-alertas-abiertas');
+      document.body.classList.toggle('v29-acciones-abiertas');
+    }
+
+    function v29ToggleAlertas() {
+      document.body.classList.remove('v29-acciones-abiertas');
+      const abiertas = document.body.classList.toggle('v29-alertas-abiertas');
+      if (abiertas) {
+        const barA = document.getElementById('barAlertaAtrasadosKpi');
+        if (barA && !barA.classList.contains('hidden')) {
+          barA.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function v29ToggleCardExpand(btn) {
+      const card = btn.closest('.card');
+      if (!card) return;
+      const exp = card.classList.toggle('v29-card-expanded');
+      btn.textContent = exp ? '▴ Menos' : '⋯ Más';
+    }
+
+    document.addEventListener('click', (e) => {
+      if (document.body.classList.contains('v29-acciones-abiertas')) {
+        if (!e.target.closest('.esc-action-rail') && !e.target.closest('#v29BtnAcciones')) {
+          document.body.classList.remove('v29-acciones-abiertas');
+        }
+      }
+    });
+
+    function v29SincronizarInterfazPostRender(rutaActiva, ejecFiltradas) {
+      v29UltimaRutaActiva = Array.isArray(rutaActiva) ? rutaActiva : [];
+      const mapIds = [
+        ['k-plan', 'v29-k-plan'],
+        ['k-pend', 'v29-k-pend'],
+        ['k-agend', 'v29-k-agend'],
+        ['k-noejec', 'v29-k-noejec'],
+        ['k-ejec', 'v29-k-ejec'],
+        ['k-pct', 'v29-k-pct']
+      ];
+      mapIds.forEach(([srcId, dstId]) => {
+        const s = document.getElementById(srcId);
+        const d = document.getElementById(dstId);
+        if (s && d) d.textContent = s.textContent;
+      });
+
+      const barA = document.getElementById('barAlertaAtrasadosKpi');
+      const barT = document.getElementById('barTerrenoPendientesAviso');
+      const btnAl = document.getElementById('v29BtnAlertasStrip');
+      const hayA = barA && !barA.classList.contains('hidden');
+      const hayT = barT && !barT.classList.contains('hidden');
+      if (btnAl) {
+        const mostrarAl = Boolean(hayA || hayT);
+        btnAl.classList.toggle('hidden', !mostrarAl);
+        btnAl.classList.toggle('has-crit', Boolean(hayA));
+        const cant = (hayA ? 1 : 0) + (hayT ? 1 : 0);
+        btnAl.textContent = `⚠️ ${cant} alerta${cant > 1 ? 's' : ''} / cuadre ▾`;
+      }
+
+      v29RenderTimeline(v29UltimaRutaActiva, Array.isArray(ejecFiltradas) ? ejecFiltradas : []);
+    }
+
+    // === HOVER BIDIRECCIONAL CARD <-> MAP PIN ===
+    function v29ObtenerMarcadorPorCaso(casoId) {
+      const k1 = 'ACT_' + casoId;
+      const k2 = 'EJEC_' + casoId;
+      const k3 = 'OPOR_' + casoId;
+      if (typeof marcadoresPersistentes !== 'undefined') {
+        if (marcadoresPersistentes[k1]) return marcadoresPersistentes[k1].marker;
+        if (marcadoresPersistentes[k2]) return marcadoresPersistentes[k2].marker;
+      }
+      if (typeof marcadoresOporPersistentes !== 'undefined' && marcadoresOporPersistentes[k3]) {
+        return marcadoresOporPersistentes[k3].marker;
+      }
+      return null;
+    }
+
+    function v29HighlightPin(casoId, activo) {
+      const mk = v29ObtenerMarcadorPorCaso(casoId);
+      if (!mk) return;
+      const el = mk.getElement ? mk.getElement() : null;
+      if (el) el.classList.toggle('v29-pin-hover', Boolean(activo));
+      if (activo && mk.setZIndexOffset) mk.setZIndexOffset(1500);
+      else if (!activo && mk.setZIndexOffset) mk.setZIndexOffset(100);
+    }
+
+    function v29HighlightCard(casoId, activo) {
+      const rawId = String(casoId);
+      const escaped = (typeof CSS !== 'undefined' && CSS.escape)
+        ? CSS.escape(rawId)
+        : rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+      document.querySelectorAll(`.card[data-caso="${escaped}"]`).forEach(el => {
+        el.classList.toggle('v29-card-hover', Boolean(activo));
+      });
+    }
+
+    function v29EnfocarCasoEnMapa(casoId) {
+      const mk = v29ObtenerMarcadorPorCaso(casoId);
+      if (mk && typeof mapaUnificado !== 'undefined' && mapaUnificado) {
+        const ll = mk.getLatLng();
+        mapaUnificado.setView(ll, Math.max(mapaUnificado.getZoom(), 15), { animate: true });
+        mk.openPopup();
+      }
+    }
+
+    // === TIMELINE 07:00 - 18:00 CON SNAP DE 15 MIN, FRANJA ALMUERZO Y DRAG & DROP ===
+    function v29SnapArriba15(mins) {
+      return Math.ceil(mins / 15) * 15;
+    }
+
+    function v29AgregarHuecoConAlmuerzo(items, cursorRaw, finRaw, refCoords) {
+      const almIni = (typeof ALMUERZO_INICIO_MIN !== 'undefined') ? ALMUERZO_INICIO_MIN : 13 * 60;
+      const almFin = (typeof ALMUERZO_FIN_MIN !== 'undefined') ? ALMUERZO_FIN_MIN : 14 * 60 + 20;
+      let ini = v29SnapArriba15(cursorRaw);
+      if (finRaw - ini < 30) return;
+
+      // Dividir automáticamente alrededor del bloque protegido de almuerzo
+      if (ini < almIni && finRaw > almIni) {
+        if (almIni - ini >= 30) {
+          items.push({ tipo: 'GAP', ini, fin: almIni, dur: almIni - ini, refCoords });
+        }
+        items.push({ tipo: 'LUNCH', ini: almIni, fin: Math.min(finRaw, almFin) });
+        const postAlm = v29SnapArriba15(Math.max(almFin, ini));
+        if (finRaw - postAlm >= 30) {
+          items.push({ tipo: 'GAP', ini: postAlm, fin: finRaw, dur: finRaw - postAlm, refCoords });
+        }
+        return;
+      }
+      if (ini >= almIni && ini < almFin) {
+        items.push({ tipo: 'LUNCH', ini, fin: Math.min(finRaw, almFin) });
+        const postAlm = v29SnapArriba15(almFin);
+        if (finRaw - postAlm >= 30) {
+          items.push({ tipo: 'GAP', ini: postAlm, fin: finRaw, dur: finRaw - postAlm, refCoords });
+        }
+        return;
+      }
+      items.push({ tipo: 'GAP', ini, fin: finRaw, dur: finRaw - ini, refCoords });
+    }
+
+    function v29CalcularBloquesTimeline(rutaActiva, ejecFiltradas) {
+      const inicioDia = 7 * 60;
+      const finDia = 18 * 60;
+      const selG = document.getElementById('selGestor');
+      const g = selG ? selG.value : 'TODOS';
+      const fRuta = document.getElementById('fechaRuta') ? document.getElementById('fechaRuta').value : '';
+      // Siempre filtrar a UNA sola fecha (fRuta o Hoy) para evitar mezclar días en modo "Todos"
+      const fechaEvalTL = fRuta || obtenerFechaLocalISO(0);
+
+      const citas = [...(rutaActiva || []), ...(ejecFiltradas || [])]
+        .filter(c => {
+          if (g !== 'TODOS' && String(c['Funcionario Asignado'] || '').toUpperCase().trim() !== g) return false;
+          const fcNorm = normalizarFechaCitaColombia(c['Fecha Cita']);
+          if (fcNorm !== fechaEvalTL) return false;
+          return true;
+        })
+        .map(c => {
+          const ini = horaAMinutos(c['Hora Cita']);
+          if (ini === null) return null;
+          const dur = calcularDuracionPorContratos(extraerCantidadContratos(c)).minutos;
+          return {
+            caso: String(c['Caso']),
+            dir: c['Dirección'] || '',
+            barrio: c['Barrio'] || '',
+            est: c['Estado Gestion'] || 'Agendado',
+            ini,
+            fin: Math.min(finDia + 60, ini + dur),
+            dur,
+            coords: obtenerCoordsBaseRapido(c)
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.ini - b.ini);
+
+      const items = [];
+      let cursor = inicioDia;
+      citas.forEach(ci => {
+        if (ci.ini - cursor >= 30) {
+          v29AgregarHuecoConAlmuerzo(items, cursor, ci.ini, ci.coords);
+        }
+        items.push({ tipo: 'CITA', ...ci });
+        cursor = Math.max(cursor, ci.fin);
+      });
+      if (finDia - cursor >= 30) {
+        const lastC = citas.length ? citas[citas.length - 1].coords : null;
+        v29AgregarHuecoConAlmuerzo(items, cursor, finDia, lastC);
+      }
+      return { items, totalCitas: citas.length, gestor: g, fecha: fechaEvalTL, esTodosFecha: !fRuta };
+    }
+
+    function v29RenderTimeline(rutaActiva, ejecFiltradas) {
+      const box = document.getElementById('v29TimelineBar');
+      if (!box) return;
+      if (!v29EsEscritorioActivo() || !puedeAgendarPQR(sesionActual)) {
+        box.classList.add('hidden');
+        return;
+      }
+      const tl = v29CalcularBloquesTimeline(rutaActiva, ejecFiltradas);
+      box.classList.remove('hidden');
+      const gCorto = tl.gestor === 'TODOS' ? 'Todos (elige gestor para arrastrar)' : tl.gestor.split(' ').slice(0, 2).join(' ');
+      const dragEnabled = tl.gestor !== 'TODOS';
+      const notaFecha = tl.esTodosFecha ? `${tl.fecha} · Hoy` : tl.fecha;
+
+      const bloquesHtml = tl.items.map(it => {
+        if (it.tipo === 'CITA') {
+          const isExec = it.est === 'Ejecutado';
+          const cid = sanitizarTexto(it.caso);
+          return `<div class="v29-tl-block ${isExec ? 'is-exec' : ''}" onclick="v29EnfocarCasoEnMapa('${cid}')" onmouseenter="v29HighlightPin('${cid}', true); v29HighlightCard('${cid}', true)" onmouseleave="v29HighlightPin('${cid}', false); v29HighlightCard('${cid}', false)" title="${sanitizarTexto(it.dir)} (${sanitizarTexto(it.barrio)}) • Clic para centrar en mapa">
+            <span>${minutesToHHMM(it.ini)} · #${cid}</span>
+            <span class="v29-tl-sub">${isExec ? '✔ Ejecutada' : sanitizarTexto(it.barrio || 'Agendada')}</span>
+          </div>`;
+        }
+        if (it.tipo === 'LUNCH') {
+          return `<div class="v29-tl-block is-lunch" title="Franja de almuerzo protegida (13:00–14:20)">
+            <span>🍽️ ${minutesToHHMM(it.ini)}</span>
+            <span class="v29-tl-sub">Almuerzo</span>
+          </div>`;
+        }
+        const horaSlot = minutesToHHMM(it.ini);
+        return `<div class="v29-tl-block is-gap" data-slot="${horaSlot}" data-ref-lat="${it.refCoords ? it.refCoords[0] : ''}" data-ref-lng="${it.refCoords ? it.refCoords[1] : ''}" ondragover="v29OnDragOverGap(event, this)" ondragleave="this.classList.remove('v29-drop-over')" ondrop="v29OnDropGap(event, '${horaSlot}', '${sanitizarTexto(tl.fecha)}')" title="Franja libre de ${it.dur} min (${horaSlot} - ${minutesToHHMM(it.fin)})${dragEnabled ? ' • Arrastra una tarjeta Por Agendar aquí' : ''}">
+          <span>+ ${horaSlot}</span>
+          <span class="v29-tl-sub">${dragEnabled ? 'Libre ' + it.dur + 'm' : it.dur + 'm libre'}</span>
+        </div>`;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="v29-tl-head">
+          <span>🕒 Timeline 07:00–18:00 • <strong>${sanitizarTexto(gCorto)}</strong> (${sanitizarTexto(notaFecha)})</span>
+          <span>${tl.totalCitas} cita(s) • ${dragEnabled ? 'Arrastra una tarjeta «Por Agendar» a un hueco verde' : 'Selecciona un gestor arriba para arrastrar citas'}</span>
+        </div>
+        <div class="v29-tl-strip">${bloquesHtml}</div>
+      `;
+    }
+
+    function v29OnDragStartCard(ev, casoId) {
+      v29DraggedCasoId = String(casoId);
+      const card = ev.currentTarget;
+      if (card) card.classList.add('v29-dragging');
+      if (ev.dataTransfer) {
+        ev.dataTransfer.setData('text/plain', String(casoId));
+        ev.dataTransfer.effectAllowed = 'move';
+      }
+      const c = casos.find(x => String(x['Caso']) === String(casoId));
+      const coordsC = c ? obtenerCoordsBaseRapido(c) : null;
+      if (!coordsC) return;
+      const gaps = Array.from(document.querySelectorAll('#v29TimelineBar .v29-tl-block.is-gap'));
+      let bestGap = null;
+      let bestDist = Infinity;
+      gaps.forEach(gEl => {
+        gEl.classList.remove('v29-best-gap');
+        const lat = parseFloat(gEl.getAttribute('data-ref-lat'));
+        const lng = parseFloat(gEl.getAttribute('data-ref-lng'));
+        if (!isNaN(lat) && !isNaN(lng)) {
+          const d = calcularDistanciaMetros(coordsC[0], coordsC[1], lat, lng);
+          if (d < bestDist) {
+            bestDist = d;
+            bestGap = gEl;
+          }
+        }
+      });
+      if (bestGap) {
+        bestGap.classList.add('v29-best-gap');
+        const sub = bestGap.querySelector('.v29-tl-sub');
+        if (sub) {
+          bestGap._origSub = sub.textContent;
+          sub.textContent = `🎯 ${(bestDist / 1000).toFixed(1)} km`;
+        }
+      }
+    }
+
+    function v29OnDragEndCard(ev) {
+      if (ev && ev.currentTarget) ev.currentTarget.classList.remove('v29-dragging');
+      document.querySelectorAll('#v29TimelineBar .v29-tl-block.is-gap').forEach(gEl => {
+        gEl.classList.remove('v29-best-gap', 'v29-drop-over');
+        if (gEl._origSub) {
+          const sub = gEl.querySelector('.v29-tl-sub');
+          if (sub) sub.textContent = gEl._origSub;
+          delete gEl._origSub;
+        }
+      });
+      v29DraggedCasoId = null;
+    }
+
+    function v29OnDragOverGap(ev, el) {
+      ev.preventDefault();
+      if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+      el.classList.add('v29-drop-over');
+    }
+
+    function v29OnDropGap(ev, horaSlot, fechaTarget) {
+      ev.preventDefault();
+      const casoId = (ev.dataTransfer && ev.dataTransfer.getData('text/plain')) || v29DraggedCasoId;
+      v29OnDragEndCard(null);
+      if (!casoId || !puedeAgendarPQR(sesionActual)) return;
+
+      const cObj = casos.find(x => String(x['Caso']) === String(casoId));
+      if (!cObj) return;
+      if (['Agendado', 'Ejecutado', 'Cliente Desiste'].includes(cObj['Estado Gestion'])) {
+        v29MostrarToast(`🛡️ #${casoId} ya está «${cObj['Estado Gestion']}» • Usa Modificar o Reagendar`);
+        return;
+      }
+
+      const selG = document.getElementById('selGestor');
+      const gestorSel = selG ? selG.value : 'TODOS';
+      if (gestorSel === 'TODOS') {
+        alert('Selecciona primero un gestor específico (ej. Juan Camilo o Jeferson) para asignar la franja horaria.');
+        return;
+      }
+
+      abrirDrawer(casoId, false);
+      const dG = document.getElementById('dr-gestor');
+      const dF = document.getElementById('dr-fecha');
+      const dE = document.getElementById('dr-estado');
+      const dH = document.getElementById('dr-hora');
+      if (dG) dG.value = gestorSel;
+      if (dF && fechaTarget) dF.value = fechaTarget;
+      if (dE) dE.value = 'Agendado';
+      if (dH) dH.value = horaSlot;
+      if (typeof actualizarDisponibilidadHoraria === 'function') actualizarDisponibilidadHoraria(false);
+      // Desplazar visualmente la grilla hasta la hora pre-seleccionada
+      setTimeout(() => {
+        const selBtn = document.querySelector('#gridHorasInteligente .slot-selected');
+        if (selBtn && selBtn.scrollIntoView) selBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 80);
+      v29MostrarToast(`Franja ${horaSlot} pre-seleccionada para #${casoId} • Verifica evidencia y guarda`);
+    }
+
+    // === OPTIMIZADOR DE RUTA LOCAL (NEAREST-NEIGHBOR + 2-OPT) CON VISTA PREVIA PUNTEADA ===
+    function v29DistanciaTotalRutaKm(lista) {
+      let totM = 0;
+      for (let i = 0; i < lista.length - 1; i++) {
+        totM += calcularDistanciaMetros(lista[i].coords[0], lista[i].coords[1], lista[i + 1].coords[0], lista[i + 1].coords[1]);
+      }
+      return totM / 1000;
+    }
+
+    function v29OptimizarSecuencia(nodos) {
+      if (nodos.length <= 2) return [...nodos];
+      const restantes = nodos.slice(1);
+      const ruta = [nodos[0]];
+      while (restantes.length) {
+        const ult = ruta[ruta.length - 1];
+        let bestI = 0;
+        let bestD = Infinity;
+        for (let i = 0; i < restantes.length; i++) {
+          const d = calcularDistanciaMetros(ult.coords[0], ult.coords[1], restantes[i].coords[0], restantes[i].coords[1]);
+          if (d < bestD) { bestD = d; bestI = i; }
+        }
+        ruta.push(restantes.splice(bestI, 1)[0]);
+      }
+      let mejoro = true;
+      let iter = 0;
+      while (mejoro && iter < 40) {
+        mejoro = false;
+        iter++;
+        for (let i = 1; i < ruta.length - 1; i++) {
+          for (let j = i + 1; j < ruta.length; j++) {
+            const dActual = calcularDistanciaMetros(ruta[i - 1].coords[0], ruta[i - 1].coords[1], ruta[i].coords[0], ruta[i].coords[1]) +
+                            (j + 1 < ruta.length ? calcularDistanciaMetros(ruta[j].coords[0], ruta[j].coords[1], ruta[j + 1].coords[0], ruta[j + 1].coords[1]) : 0);
+            const dNuevo = calcularDistanciaMetros(ruta[i - 1].coords[0], ruta[i - 1].coords[1], ruta[j].coords[0], ruta[j].coords[1]) +
+                           (j + 1 < ruta.length ? calcularDistanciaMetros(ruta[i].coords[0], ruta[i].coords[1], ruta[j + 1].coords[0], ruta[j + 1].coords[1]) : 0);
+            if (dNuevo + 5 < dActual) {
+              const seg = ruta.slice(i, j + 1).reverse();
+              ruta.splice(i, seg.length, ...seg);
+              mejoro = true;
+            }
+          }
+        }
+      }
+      return ruta;
+    }
+
+    function v29DibujarPreviewOptimizada(optimizada) {
+      if (typeof capaRutaOptimizada === 'undefined' || !capaRutaOptimizada) return;
+      capaRutaOptimizada.clearLayers();
+      if (!Array.isArray(optimizada) || optimizada.length < 2) return;
+      const pts = optimizada.map(n => n.coords);
+      L.polyline(pts, {
+        color: '#059669',
+        weight: 4,
+        opacity: 0.92,
+        dashArray: '8, 7',
+        lineJoin: 'round',
+        lineCap: 'round',
+        interactive: false
+      }).addTo(capaRutaOptimizada);
+    }
+
+    function v29LimpiarPreviewOptimizada() {
+      if (typeof capaRutaOptimizada !== 'undefined' && capaRutaOptimizada) {
+        capaRutaOptimizada.clearLayers();
+      }
+      v29MostrarToast('Vista previa optimizada ocultada');
+    }
+
+    function v29AbrirModalOptimizarRuta() {
+      if (!puedeAgendarPQR(sesionActual)) return;
+      const g = document.getElementById('selGestor') ? document.getElementById('selGestor').value : 'TODOS';
+      if (g === 'TODOS') {
+        alert('Selecciona un gestor específico arriba del mapa para optimizar su recorrido.');
+        return;
+      }
+      const nodos = (v29UltimaRutaActiva || [])
+        .filter(c => c['Estado Gestion'] === 'Agendado' && String(c['Funcionario Asignado'] || '').toUpperCase().trim() === g)
+        .map(c => ({ casoObj: c, coords: obtenerCoordsBaseRapido(c) }))
+        .filter(n => n.coords && !isNaN(n.coords[0]) && !isNaN(n.coords[1]));
+
+      if (nodos.length < 3) {
+        alert('Se necesitan al menos 3 paradas agendadas activas para calcular una mejora de ruta.');
+        return;
+      }
+
+      const kmAntes = v29DistanciaTotalRutaKm(nodos);
+      const optimizada = v29OptimizarSecuencia(nodos);
+      const kmDespues = v29DistanciaTotalRutaKm(optimizada);
+      const ahorroKm = Math.max(0, kmAntes - kmDespues);
+      const ahorroPct = kmAntes > 0 ? Math.round((ahorroKm / kmAntes) * 100) : 0;
+
+      v29PropuestaOrden = { gestor: g, antes: nodos, despues: optimizada };
+      v29DibujarPreviewOptimizada(optimizada);
+
+      const sumEl = document.getElementById('v29OptSummary');
+      const lstEl = document.getElementById('v29OptList');
+      const btnAp = document.getElementById('v29BtnAplicarOpt');
+      if (sumEl) {
+        sumEl.innerHTML = ahorroKm > 0.05
+          ? `<strong>Recorrido actual:</strong> ${kmAntes.toFixed(1)} km → <strong>Optimizado (línea punteada verde):</strong> ${kmDespues.toFixed(1)} km<br/>🎯 <strong>Ahorro estimado: ${ahorroKm.toFixed(1)} km (${ahorroPct}%)</strong>`
+          : `✅ La ruta actual de <strong>${kmAntes.toFixed(1)} km</strong> ya está prácticamente óptima.`;
+      }
+      if (lstEl) {
+        lstEl.innerHTML = optimizada.map((n, i) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 9px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+            <span><strong style="color:#065f46;">#${i + 1}</strong> · Caso <strong>#${sanitizarTexto(n.casoObj['Caso'])}</strong> — ${sanitizarTexto(n.casoObj['Barrio'] || '')}</span>
+            <small style="color:#64748b;">${sanitizarTexto(n.casoObj['Hora Cita'] || '')}</small>
+          </div>
+        `).join('');
+      }
+      if (btnAp) btnAp.disabled = (ahorroKm <= 0.05);
+      document.getElementById('v29ModalOptimizar').classList.remove('hidden');
+    }
+
+    function v29CerrarModalOptimizar() {
+      document.getElementById('v29ModalOptimizar').classList.add('hidden');
+    }
+
+    async function v29AplicarOrdenOptimizado() {
+      if (!v29PropuestaOrden) return;
+      const { antes, despues } = v29PropuestaOrden;
+      v29UndoSnapshotOrden = antes.map(n => ({ caso: String(n.casoObj['Caso']), orden: n.casoObj['Orden Ruta'] || '' }));
+      v29CerrarModalOptimizar();
+      v29DibujarPreviewOptimizada(despues);
+      for (let i = 0; i < despues.length; i++) {
+        const c = despues[i].casoObj;
+        v29MostrarToast(`Guardando Orden Ruta ${i + 1}/${despues.length} (#${c['Caso']})...`);
+        await enviarPayloadConRespaldoOffline({
+          accion: 'ACTUALIZAR',
+          Caso: c['Caso'],
+          'Orden Ruta': i + 1
+        }, c);
+      }
+      v29PropuestaOrden = null;
+      v29MostrarToast('✨ Orden Ruta optimizado guardado (sin alterar horas ni fotos)', true);
+    }
+
+    async function v29EjecutarDeshacer() {
+      if (!Array.isArray(v29UndoSnapshotOrden) || !v29UndoSnapshotOrden.length) return;
+      const snap = v29UndoSnapshotOrden;
+      v29UndoSnapshotOrden = null;
+      for (let i = 0; i < snap.length; i++) {
+        const s = snap[i];
+        const c = casos.find(x => String(x['Caso']) === s.caso);
+        if (!c) continue;
+        await enviarPayloadConRespaldoOffline({ accion: 'ACTUALIZAR', Caso: c['Caso'], 'Orden Ruta': s.orden }, c);
+      }
+      v29LimpiarPreviewOptimizada();
+      v29MostrarToast('↩️ Orden Ruta anterior restaurado');
+    }
+
+    function v29MostrarToast(msg, conDeshacer = false) {
+      const t = document.getElementById('v29ToastUndo');
+      const m = document.getElementById('v29ToastMsg');
+      const b = document.getElementById('v29ToastUndoBtn');
+      if (!t || !m || !b) return;
+      m.textContent = msg;
+      b.classList.toggle('hidden', !conDeshacer);
+      t.classList.remove('hidden');
+      if (v29ToastTimer) clearTimeout(v29ToastTimer);
+      v29ToastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        if (conDeshacer) v29UndoSnapshotOrden = null;
+      }, conDeshacer ? 8000 : 4000);
+    }
+
+    // === PALETA DE COMANDOS CTRL+K ===
+    function v29ConstruirItemsCmd(query) {
+      const q = String(query || '').toLowerCase().trim();
+      const accionesBase = [
+        { label: '✨ Optimizar orden de ruta', tag: 'Mapa', run: () => v29AbrirModalOptimizarRuta() },
+        { label: '🧹 Ocultar línea optimizada en mapa', tag: 'Mapa', run: () => v29LimpiarPreviewOptimizada() },
+        { label: '🎯 Centrar mapa en los pines', tag: 'Mapa', run: () => centrarEnMiGps() },
+        { label: '⛶ Ampliar / reducir mapa', tag: 'Mapa', run: () => toggleExpandirMapa() },
+        { label: '🔥 Activar / ocultar Mapa de Calor', tag: 'Mapa', run: () => toggleMapaCalor() },
+        { label: '📊 Mostrar / ocultar detalle KPIs', tag: 'Vista', run: () => v29ToggleKpiPanel() },
+        { label: '▤ Alternar tarjetas Compacta / Detalle', tag: 'Vista', run: () => v29ToggleCardsCompact() },
+        { label: '⚠️ Mostrar / ocultar alertas y cuadre', tag: 'Vista', run: () => v29ToggleAlertas() },
+        { label: '🗄️ BD Coords y auditoría', tag: 'Acción', run: () => abrirModalBdClientes() },
+        { label: '🔀 Reasignar casos a otro gestor', tag: 'Acción', run: () => abrirModalReasignarCasos() },
+        { label: '↩️ Reactivar caso cerrado por error', tag: 'Acción', run: () => abrirModalReactivarCaso() },
+        { label: '🏥 Incapacidad de gestor (WhatsApp)', tag: 'Acción', run: () => abrirModalIncapacidadGestor() },
+        { label: '📥 Cargar Excel Terreno (.xlsx)', tag: 'Excel', run: () => dispararCargaExcelTerreno() },
+        { label: '⚖️ Conciliar Agendamiento vs Terreno', tag: 'Excel', run: () => abrirModalConciliacionTerrenoDirecto() },
+        { label: '📅 Calendario / Matriz mensual', tag: 'Vista', run: () => abrirModalCalendarioCargues() },
+        { label: '📞 Filtro: Por Agendar', tag: 'Filtro', run: () => seleccionarFiltroEstructurado('POR_AGENDAR') },
+        { label: '🗓️ Filtro: Hoy', tag: 'Filtro', run: () => seleccionarFiltroEstructurado('AGENDADOS_DIA') },
+        { label: '⏪ Filtro: Atrasados', tag: 'Filtro', run: () => seleccionarFiltroEstructurado('AGENDADOS_ATRASADOS') },
+        { label: '✅ Filtro: Ejecutados Hoy', tag: 'Filtro', run: () => seleccionarFiltroEstructurado('EJECUTADOS_DIA') },
+        { label: '🚨 Filtro: Urgentes (+8 días)', tag: 'Filtro', run: () => seleccionarFiltroEstructurado('URGENTES_8DIAS') },
+        { label: '⚖️ Filtro: OK Terreno sin cerrar App', tag: 'Filtro', run: () => seleccionarFiltroEstructurado('SOLO_TERRENO_NO_APP') },
+        { label: '🌐 Gestor: Todos', tag: 'Gestor', run: () => seleccionarUsuarioMapa('TODOS') },
+        { label: '🛵 Gestor: Juan Camilo', tag: 'Gestor', run: () => seleccionarUsuarioMapa('JUAN CAMILO MORA RENGIFO') },
+        { label: '🛵 Gestor: Jeferson', tag: 'Gestor', run: () => seleccionarUsuarioMapa('JEFERSON TOLOZA TOLOZA') },
+        { label: '🛵 Gestor: Eliana', tag: 'Gestor', run: () => seleccionarUsuarioMapa('ELIANA RUIZ') },
+        { label: '🛵 Gestor: Martha', tag: 'Gestor', run: () => seleccionarUsuarioMapa('MARTHA BENITEZ') },
+        { label: '🛵 Gestor: Deivis', tag: 'Gestor', run: () => seleccionarUsuarioMapa('DEIVIS BALZA') }
+      ];
+      let out = accionesBase.filter(it => !q || it.label.toLowerCase().includes(q) || it.tag.toLowerCase().includes(q));
+      if (q.length >= 2 && Array.isArray(casos)) {
+        const qClean = q.replace(/^#/, '');
+        const matchCasos = casos.filter(c => {
+          const s = `${c['Caso'] || ''} ${c['Nombre del contacto'] || ''} ${c['Dirección'] || ''} ${c['Barrio'] || ''}`.toLowerCase();
+          return s.includes(qClean);
+        }).slice(0, 8);
+        matchCasos.forEach(c => {
+          out.push({
+            label: `📋 #${c['Caso']} — ${c['Dirección'] || ''} (${c['Barrio'] || ''})`,
+            tag: c['Estado Gestion'] || 'Caso',
+            run: () => abrirDrawer(c['Caso'], c['Estado Gestion'] === 'Agendado' ? 'MODIFICAR' : false)
+          });
+        });
+      }
+      return out.slice(0, 14);
+    }
+
+    function v29AbrirCmdPalette() {
+      if (!v29EsEscritorioActivo() || !puedeAgendarPQR(sesionActual)) return;
+      const box = document.getElementById('v29CmdPalette');
+      const inp = document.getElementById('v29CmdInput');
+      if (!box || !inp) return;
+      box.classList.remove('hidden');
+      inp.value = '';
+      v29CmdSelectedIdx = 0;
+      v29RenderCmdList();
+      setTimeout(() => inp.focus(), 20);
+    }
+
+    function v29CerrarCmdPalette() {
+      const box = document.getElementById('v29CmdPalette');
+      if (box) box.classList.add('hidden');
+    }
+
+    function v29RenderCmdList() {
+      const inp = document.getElementById('v29CmdInput');
+      const lst = document.getElementById('v29CmdList');
+      if (!lst) return;
+      v29CmdItemsActuales = v29ConstruirItemsCmd(inp ? inp.value : '');
+      if (v29CmdSelectedIdx >= v29CmdItemsActuales.length) v29CmdSelectedIdx = 0;
+      lst.innerHTML = v29CmdItemsActuales.length
+        ? v29CmdItemsActuales.map((it, i) => `
+            <button type="button" class="v29-cmd-item ${i === v29CmdSelectedIdx ? 'is-selected' : ''}" onclick="v29EjecutarCmd(${i})">
+              <span>${sanitizarTexto(it.label)}</span>
+              <small>${sanitizarTexto(it.tag)}</small>
+            </button>
+          `).join('')
+        : '<div style="padding:18px; text-align:center; color:#64748b; font-size:12.5px;">Sin coincidencias. Prueba con otro #caso o acción.</div>';
+    }
+
+    function v29EjecutarCmd(idx) {
+      const it = v29CmdItemsActuales[idx];
+      v29CerrarCmdPalette();
+      if (it && typeof it.run === 'function') it.run();
+    }
+
+    function v29CmdKeyDown(ev) {
+      if (ev.key === 'Escape') { ev.preventDefault(); v29CerrarCmdPalette(); return; }
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        v29CmdSelectedIdx = Math.min(v29CmdItemsActuales.length - 1, v29CmdSelectedIdx + 1);
+        v29RenderCmdList();
+        return;
+      }
+      if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        v29CmdSelectedIdx = Math.max(0, v29CmdSelectedIdx - 1);
+        v29RenderCmdList();
+        return;
+      }
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        v29EjecutarCmd(v29CmdSelectedIdx);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+        if (v29EsEscritorioActivo() && puedeAgendarPQR(sesionActual)) {
+          e.preventDefault();
+          v29AbrirCmdPalette();
+        }
+      } else if (e.key === 'Escape') {
+        v29CerrarCmdPalette();
+        v29CerrarModalOptimizar();
+        document.body.classList.remove('v29-acciones-abiertas');
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (document.body.classList.contains('v29-escritorio-limpio')) {
+        v29AplicarPreferenciasVisuales();
+      }
+    });
+  </script>
+
 </body>
 </html>
-Mostrando index_v1.28.html.
+Mostrando index_v1.29.html.
