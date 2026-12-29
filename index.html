@@ -25,7 +25,7 @@
   " />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>GESTION RENOVADORA v1.20 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
+  <title>GESTION RENOVADORA v1.21 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
@@ -141,7 +141,7 @@
     .btn-nav.sync-btn { background: #059669; border-color: #10b981; color: #fff; }
     .btn-nav.logout-btn { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; }
 
-    /* KPIs Compactos v1.20 — Cuadrícula 3x2 + Tarjeta Oscura Total Cargados */
+    /* KPIs Compactos v1.21 — Cuadrícula 3x2 + Tarjeta Oscura Total Cargados */
     .kpi-bar {
       max-width: 1560px; margin: 10px auto 0; padding: 0 16px;
       display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(360px, 1fr); gap: 10px;
@@ -1905,7 +1905,7 @@
     }
     .prog-bar-mini > div { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
   
-/* === v1.20 CORPORATE POLISH === */
+/* === v1.21 CORPORATE POLISH === */
 .kpi {
   border-radius: 12px !important;
   border: 1px solid #d1e2d8;
@@ -2596,7 +2596,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v1.20)
+          🔄 Actualizar App (v1.21)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -2621,7 +2621,7 @@
           <path d="M20 8.5C15.1 8.5 11.2 12.4 11.2 17.2C11.2 23.6 20 31.8 20 31.8C20 31.8 28.8 23.6 28.8 17.2C28.8 12.4 24.9 8.5 20 8.5Z" fill="#ecfdf5" opacity="0.96"/>
           <path d="M16.2 17.8L18.9 20.5L24.2 14.8" stroke="#15803d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span style="display:inline-flex; align-items:center; gap:5px; font-weight:900; font-size:12.5px; letter-spacing:0.3px; color:#143626; white-space:nowrap;">GESTIÓN RENOVADORA <small style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:1px 6px; border-radius:6px; font-size:9.5px; font-weight:900; letter-spacing:0.2px;">v1.20</small></span>
+        <span style="display:inline-flex; align-items:center; gap:5px; font-weight:900; font-size:12.5px; letter-spacing:0.3px; color:#143626; white-space:nowrap;">GESTIÓN RENOVADORA <small style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:1px 6px; border-radius:6px; font-size:9.5px; font-weight:900; letter-spacing:0.2px;">v1.21</small></span>
       </div>
       <span id="badgeRolActivoV17" class="badge-rol-topbar-v17 hidden" style="margin-left:0;"></span>
       <div>
@@ -2730,7 +2730,7 @@
     </div>
   </div>
 
-  <!-- ESTADÍSTICAS EN VIVO (COMPACTAS E INTERACTIVAS v1.20) -->
+  <!-- ESTADÍSTICAS EN VIVO (COMPACTAS E INTERACTIVAS v1.21) -->
   <section class="kpi-bar">
     <div class="kpi-mini-grid">
       <div class="kpi kpi-compact" id="kpiCardPlan" data-kpi-filter="TOTAL_PLANEACION" onclick="filtrarDesdeTarjetaKpi('TOTAL_PLANEACION')" title="Clic para ver todos los casos de planeación (pendientes + agendados/ejecutados del día, sin Desiste)" style="border-left-color:#4f46e5;">
@@ -4386,7 +4386,7 @@
 
         <div class="cc-rep-card" style="border-top:4px solid #047857; background:linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);">
           <div>
-            <span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">EJECUTIVO v1.20 • CRUZADO</span>
+            <span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">EJECUTIVO v1.21 • CRUZADO</span>
             <h4 style="font-size:15px; font-weight:900; color:#064e3b; margin-top:8px;">🧬 Libro Ejecutivo Integral Multipestaña (.XLSX)</h4>
             <p style="font-size:12px; color:#334155; margin-top:4px; line-height:1.4;">Un solo Excel con <strong>6 hojas vinculadas</strong>: Resumen Cruzado (Score), Casos PQR, Preoperacional y KM, Alertas Documentales de Flota, Jornada/Novedades y Traza de Auditoría.</p>
           </div>
@@ -5200,6 +5200,25 @@
     const IDB_STORE_COLA = 'cola_sync_offline';
     const IDB_STORE_CASOS = 'casos_offline_full';
     const IDB_STORE_META = 'meta_kv';
+    // === VARIABLES GLOBALES TERRENO Y REVERSE GEO (DECLARADAS AL INICIO PARA EVITAR TDZ) ===
+    const KEY_TERRENO_CONSOLIDADO = 'gestionpqr_terreno_consolidado_v1';
+    const KEY_TERRENO_META = 'gestionpqr_terreno_meta_v1';
+    let terrenoConsolidadoMap = {};
+    let terrenoMeta = null;
+    let terrenoSyncMensajeTmp = '';
+    let vistaConciliacionActiva = false;
+    let terrenoMostrarSubcomponentes = false;
+    let descargandoTerrenoCompletoBg = false;
+    let terrenoBroadcast = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        terrenoBroadcast = new BroadcastChannel('gestionpqr_terreno_sync_v1');
+      }
+    } catch (eBc) { terrenoBroadcast = null; }
+    let cacheReverseGeo = {};
+    try {
+      cacheReverseGeo = JSON.parse(localStorage.getItem('gestionpqr_revgeo_v1') || '{}') || {};
+    } catch (eRg) { cacheReverseGeo = {}; }
     const memoriaFotosLocal = {}; // Mapa en RAM: fileId -> dataUrl (base64)
     let colaOfflineCache = []; // Espejo en RAM de la cola IndexedDB para lectura síncrona rápida
     const descargasEnCurso = new Set();
@@ -5548,8 +5567,14 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payloadBase)
       });
+      if (!res.ok) {
+        throw new Error(`HTTP_${res.status}`);
+      }
       let respJson = null;
       try { respJson = await res.json(); } catch (eJson) {}
+      if (respJson && respJson.ok === false && /LOCK_TIMEOUT/i.test(String(respJson.error || ''))) {
+        throw new Error(String(respJson.error));
+      }
 
       if (fotosAdjuntas.length > 1) {
         for (let i = 1; i < fotosAdjuntas.length; i++) {
@@ -5583,25 +5608,74 @@
 
       for (const item of cola) {
         try {
+          if (item.accion === 'GUARDAR_TERRENO_CONSOLIDADO' && Array.isArray(item.registros)) {
+            const CHUNK_TBL = 2500;
+            const regs = item.registros;
+            const totalChunks = Math.max(1, Math.ceil(regs.length / CHUNK_TBL));
+            let okTbl = true;
+            for (let ci = 0; ci < totalChunks; ci++) {
+              const slice = regs.slice(ci * CHUNK_TBL, (ci + 1) * CHUNK_TBL);
+              const rChunk = await enviarUnItemALaNube({
+                accion: 'GUARDAR_TERRENO_CONSOLIDADO',
+                limpiarAntes: ci === 0,
+                reemplazarTodo: ci === 0,
+                appendLote: ci > 0,
+                esUltimoLote: ci === totalChunks - 1,
+                meta: item.meta || {},
+                registros: slice
+              });
+              if (!rChunk || rChunk.ok === false) {
+                if (rChunk && /LOCK_TIMEOUT/i.test(String(rChunk.error || ''))) {
+                  okTbl = false;
+                  break;
+                }
+                // Si el backend es antiguo y no reconoce la acción, no bloquear la cola
+                break;
+              }
+              if (typeof actualizarLineaSyncTerreno === 'function') {
+                actualizarLineaSyncTerreno(`☁️ Subiendo tabla (${ci + 1}/${totalChunks})...`, 'warn');
+              }
+            }
+            if (!okTbl) break;
+            await eliminarItemColaIDB(item.opId);
+            subidos++;
+            if (terrenoMeta) {
+              terrenoMeta.syncEstado = 'OK';
+              terrenoMeta.syncEn = new Date().toISOString();
+              if (typeof guardarTerrenoLocalYBroadcast === 'function') guardarTerrenoLocalYBroadcast(false);
+            }
+            continue;
+          }
           if (item.accion === 'SYNC_TERRENO_BATCH' && Array.isArray(item.items)) {
-            const pendientesLote = [];
-            const totalL = item.items.length;
+            const CHUNK_B = 100;
+            const totalItems = item.items.length;
+            let pendientesLote = [];
             let doneL = 0;
-            for (const sub of item.items) {
+            for (let bi = 0; bi < totalItems; bi += CHUNK_B) {
+              const sliceB = item.items.slice(bi, bi + CHUNK_B);
               try {
-                await enviarUnItemALaNube(sub);
-                doneL++;
+                const rb = await enviarUnItemALaNube({
+                  accion: 'SYNC_TERRENO_BATCH',
+                  soloSelloTerreno: item.soloSelloTerreno === true,
+                  items: sliceB
+                });
+                if (rb && rb.ok === false && /LOCK_TIMEOUT/i.test(String(rb.error || ''))) {
+                  pendientesLote = pendientesLote.concat(item.items.slice(bi));
+                  break;
+                }
+                doneL += sliceB.length;
                 if (typeof actualizarLineaSyncTerreno === 'function') {
-                  actualizarLineaSyncTerreno(`☁️ Subiendo cruce (${doneL}/${totalL})...`, 'warn');
+                  actualizarLineaSyncTerreno(`☁️ Subiendo sellos (${Math.min(doneL, totalItems)}/${totalItems})...`, 'warn');
                 }
               } catch (eSub) {
-                pendientesLote.push(sub);
+                pendientesLote = pendientesLote.concat(item.items.slice(bi));
+                break;
               }
             }
             if (pendientesLote.length === 0) {
               await eliminarItemColaIDB(item.opId);
               subidos++;
-              if (typeof terrenoMeta !== 'undefined' && terrenoMeta) {
+              if (terrenoMeta) {
                 terrenoMeta.syncEstado = 'OK';
                 terrenoMeta.syncEn = new Date().toISOString();
                 if (typeof guardarTerrenoLocalYBroadcast === 'function') guardarTerrenoLocalYBroadcast(false);
@@ -5613,11 +5687,6 @@
             continue;
           }
           const respJson = await enviarUnItemALaNube(item);
-          if (item.accion === 'GUARDAR_TERRENO_CONSOLIDADO') {
-            await eliminarItemColaIDB(item.opId);
-            subidos++;
-            continue;
-          }
           await eliminarItemColaIDB(item.opId);
           subidos++;
 
@@ -10980,9 +11049,10 @@ Nota rápida (opcional):`,
         // Sincronizar cruce Terreno desde nube (tabla dedicada si Apps Script la devuelve + sellos [TER_OK:...] en casos)
         if (typeof sincronizarTerrenoDesdeNubeYCasos === 'function') {
           sincronizarTerrenoDesdeNubeYCasos(
-            (!Array.isArray(rawData) && rawData.terrenoConsolidado) ? rawData.terrenoConsolidado : null,
+            (!Array.isArray(rawData) && Array.isArray(rawData.terrenoConsolidado)) ? rawData.terrenoConsolidado : null,
             (!Array.isArray(rawData) && rawData.terrenoMeta) ? rawData.terrenoMeta : null,
-            casos
+            casos,
+            Boolean(!Array.isArray(rawData) && rawData.terrenoTruncado)
           );
         }
 
@@ -11862,7 +11932,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             const gCanon = normalizarGestorCanonico(gKey) || gKey;
             const color = (typeof getColorGestor === 'function') ? getColorGestor(gKey) : '#64748b';
             const isAct = (fIzqAct === filtroTarjeta) && (gSelAct === gCanon);
-            const gSafe = sanitizarTexto(gCanon).replace(/'/g, "\\'");
+            const gSafe = sanitizarTexto(gCanon).replace(/&#39;/g, "\\'").replace(/'/g, "\\'");
             return `<button type="button" class="kpi-g-pill${isAct ? ' kpi-g-pill-active' : ''}" onclick="event.stopPropagation(); filtrarPorTarjetaYGestor('${filtroTarjeta}', '${gSafe}');" title="${sanitizarTexto(gKey)}: ${val}${suffix}${tooltipExtra ? ' • ' + tooltipExtra : ''} (Clic para filtrar)"><span class="kpi-g-dot" style="background:${color};"></span>${simplifG(gKey)}: <strong>${val}${suffix}</strong></button>`;
           }).join('');
         };
@@ -11908,7 +11978,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             const col = (typeof getColorGestor === 'function') ? getColorGestor(gk) : '#059669';
             const nomCorto = simplifG(gk);
             const isAct = (fIzqAct === 'EJECUTADOS_DIA') && (gSelAct === gCanon);
-            const gSafe = sanitizarTexto(gCanon).replace(/'/g, "\\'");
+            const gSafe = sanitizarTexto(gCanon).replace(/&#39;/g, "\\'").replace(/'/g, "\\'");
             if (_pesoEvalG === 0) {
               return `<button type="button" class="kpi-g-pill${isAct ? ' kpi-g-pill-active' : ''}" onclick="event.stopPropagation(); filtrarPorTarjetaYGestor('EJECUTADOS_DIA', '${gSafe}');" title="${sanitizarTexto(gk)}: ${cnt} (día no hábil CO)"><span class="kpi-g-dot" style="background:${col};"></span>${nomCorto}: <strong>${cnt}</strong></button>`;
             }
@@ -12005,7 +12075,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           const color = COLORES_GESTOR[gKey] || '#38bdf8';
           const shortName = simplificarPrimerNombre(gKey);
           const isActG = gSelNow === gCanon;
-          const gSafe = sanitizarTexto(gCanon).replace(/'/g, "\\'");
+          const gSafe = sanitizarTexto(gCanon).replace(/&#39;/g, "\\'").replace(/'/g, "\\'");
           return `<span class="${isActG ? 'kc-g-active' : ''}" onclick="event.stopPropagation(); filtrarSoloPorGestorKpi('${gSafe}');" style="display:inline-flex; align-items:center; gap:3px;" title="${sanitizarTexto(gKey)}: ${cnt} casos cargados (Clic para filtrar gestor)"><span style="width:6px; height:6px; border-radius:50%; background:${color}; display:inline-block;"></span>${shortName}: <strong>${cnt}</strong></span>`;
         }).join('');
       }
@@ -12026,7 +12096,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           `<div class="kc-chip kc-total${fIzq === 'CIERRE_UNICO' ? ' kc-chip-active' : ''}" onclick="event.stopPropagation(); filtrarDesdeTarjetaKpi('CIERRE_UNICO', true);" title="Cierre Único Real: Ejecutado App ∪ Terreno OK (BD) ∪ Desiste (coincide con barra de avance)"><span>Cierre Único</span><strong>${cruceReal.totalUnicos}/${cruceReal.totalCargados}</strong></div>` +
           `<div style="grid-column:1 / -1; margin-top:2px;"><div style="display:flex; justify-content:space-between; font-size:9.5px; color:#cbd5e1; margin-bottom:2px; letter-spacing:0.2px;"><span>Avance Real vs Cargados${cruceReal.terNoAgend > 0 ? ' • *' + cruceReal.terNoAgend + ' Terreno sin agendar' : ''}</span><strong style="color:#38bdf8;">${cruceReal.pctAvanceReal}%</strong></div><div class="prog" style="height:6px; background:rgba(255,255,255,0.14);"><div style="background:linear-gradient(90deg, #38bdf8, #34d399); width:${cruceReal.pctAvanceReal}%; box-shadow:0 0 10px rgba(56,189,248,0.55);"></div></div></div>`;
       }
-      if (typeof actualizarLineaSyncTerreno === 'function') actualizarLineaSyncTerreno();
+      try { if (typeof actualizarLineaSyncTerreno === 'function') actualizarLineaSyncTerreno(); } catch (eSyncLine) {}
 
       const urgentes8 = casos.filter(c => !esCasoDePrueba(c) && esUrgenteMas8Dias(c));
       const _elKReag = document.getElementById('k-reag'); if (_elKReag) _elKReag.textContent = urgentes8.length;
@@ -14633,10 +14703,14 @@ Escribe una observación breve (opcional):`, limpiarObservacionVisible(c['Observ
       reader.readAsBinaryString(file);
     }
 
-    cargarColaOfflineDesdeIDB();
-    actualizarIndicadorRedYCola();
-    activarEjecutadasHoy();
-    seleccionarDiaRapido('HOY');
+    try {
+      cargarColaOfflineDesdeIDB();
+      actualizarIndicadorRedYCola();
+    } catch (eInit1) { console.warn('Init cola offline:', eInit1); }
+    try {
+      activarEjecutadasHoy();
+      seleccionarDiaRapido('HOY');
+    } catch (eInit2) { console.warn('Init vista inicial:', eInit2); }
 
     const sesionGuardada = localStorage.getItem('gestionpqr_sesion') || sessionStorage.getItem('gestionpqr_sesion');
     if (sesionGuardada) {
@@ -17178,7 +17252,6 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     let registrosNovedadGestor = [];
     let modoCapturaNovedadActual = null; // { categoria: 'JORNADA'|'OPERATIVA', hito: 'INGRESO_TERRENO'|... }
     let fotoOperativaEstampadaTemp = null;
-    const cacheReverseGeo = JSON.parse(localStorage.getItem('gestionpqr_revgeo_v1') || '{}');
 
     const HITOS_JORNADA_DEF = [
       { id: 'INGRESO_TERRENO', titulo: 'Ingreso a Terreno', icono: '🌅', desc: 'Inicio de ruta operativa en campo' },
@@ -19598,12 +19671,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       renderCalendarioCargues();
     }
 
-    const KEY_TERRENO_CONSOLIDADO = 'gestionpqr_terreno_consolidado_v1';
-    const KEY_TERRENO_META = 'gestionpqr_terreno_meta_v1';
-    let terrenoConsolidadoMap = {}; // idCasoNormalizado -> { idCaso, fecha, funcionario, estado, resultado, lat, lng, subcomponentes, totalSubcomponentes }
-    let terrenoMeta = null; // { nombreArchivo, fechaCarga, totalFilas, completados, cruzadosAgend, actualizadoPor, syncEstado, syncEn }
-    let terrenoSyncMensajeTmp = '';
-    const terrenoBroadcast = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('gestionpqr_terreno_sync_v1') : null;
+    // (Constantes y estado Terreno movidos al inicio del script en v1.21 para evitar TDZ)
 
     function normalizarMapaTerrenoLegacy(rawMap) {
       const out = {};
@@ -19634,12 +19702,14 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     } catch (e) { terrenoConsolidadoMap = {}; terrenoMeta = null; }
 
     Promise.all([leerKVMovil('terreno_consolidado_v1'), leerKVMovil('terreno_meta_v1')]).then(([idbMap, idbMeta]) => {
-      if (idbMap && Object.keys(idbMap).length > Object.keys(terrenoConsolidadoMap).length) {
+      const yaTieneDatosLocal = Object.keys(terrenoConsolidadoMap || {}).length > 0;
+      const yaTieneMetaCloud = Boolean(terrenoMeta && terrenoMeta.origen === 'HOJA_TERRENO');
+      if (!yaTieneDatosLocal && !yaTieneMetaCloud && idbMap && Object.keys(idbMap).length > 0) {
         terrenoConsolidadoMap = normalizarMapaTerrenoLegacy(idbMap);
         if (idbMeta) terrenoMeta = idbMeta;
         if (typeof renderAll === 'function' && sesionActual) renderAll();
       }
-    });
+    }).catch(() => {});
 
     if (terrenoBroadcast) {
       terrenoBroadcast.onmessage = (ev) => {
@@ -19678,39 +19748,42 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     }
 
     function actualizarLineaSyncTerreno(mensajeOverride = '', tipo = '') {
-      const el = document.getElementById('terrenoSyncStatusLine');
-      if (!el) return;
-      if (mensajeOverride) {
-        terrenoSyncMensajeTmp = mensajeOverride;
-        el.textContent = mensajeOverride;
-        el.style.color = tipo === 'warn' ? '#fde68a' : (tipo === 'ok' ? '#6ee7b7' : '#cbd5e1');
-        return;
-      }
-      terrenoSyncMensajeTmp = '';
-      const cola = (typeof obtenerColaOffline === 'function') ? obtenerColaOffline() : [];
-      const pendTer = cola.some(x => x.opId === 'TERRENO_CONSOLIDADO_LATEST' || x.opId === 'TERRENO_CASOS_DELTA');
-      const totalKeys = Object.keys(terrenoConsolidadoMap || {}).length;
-      if (pendTer) {
-        el.textContent = navigator.onLine ? '🔄 Sincronizando Excel en línea...' : '📴 Excel guardado (subirá con señal)';
-        el.style.color = '#fde68a';
-        return;
-      }
-      if (!totalKeys && !terrenoMeta) {
-        el.textContent = 'Sin Excel de terreno';
-        el.style.color = '#94a3b8';
-        return;
-      }
-      if (terrenoMeta && terrenoMeta.nombreArchivo) {
-        const nomCorto = String(terrenoMeta.nombreArchivo).length > 18 ? String(terrenoMeta.nombreArchivo).slice(0, 15) + '…' : String(terrenoMeta.nombreArchivo);
-        const hora = terrenoMeta.fechaCarga ? String(terrenoMeta.fechaCarga).slice(11, 16) : '';
-        const icono = terrenoMeta.syncEstado === 'PENDIENTE' ? '📴' : '☁️';
-        el.textContent = `${icono} ${nomCorto}${hora ? ' • ' + hora : ''}`;
-        el.title = `Excel Terreno: ${terrenoMeta.nombreArchivo} | Actualizado por: ${terrenoMeta.actualizadoPor || 'N/A'} | Estado: ${terrenoMeta.syncEstado === 'PENDIENTE' ? 'Pendiente de señal' : 'Sincronizado en línea'}`;
-        el.style.color = terrenoMeta.syncEstado === 'PENDIENTE' ? '#fde68a' : '#6ee7b7';
-      } else {
-        el.textContent = `☁️ En línea (${totalKeys} reg.)`;
-        el.style.color = '#6ee7b7';
-      }
+      try {
+        const el = document.getElementById('terrenoSyncStatusLine');
+        if (!el) return;
+        if (mensajeOverride) {
+          terrenoSyncMensajeTmp = mensajeOverride;
+          el.textContent = mensajeOverride;
+          el.style.color = tipo === 'warn' ? '#fde68a' : (tipo === 'ok' ? '#6ee7b7' : '#cbd5e1');
+          return;
+        }
+        terrenoSyncMensajeTmp = '';
+        const cola = (typeof obtenerColaOffline === 'function') ? obtenerColaOffline() : [];
+        const pendTer = cola.some(x => x.opId === 'TERRENO_CONSOLIDADO_LATEST' || x.opId === 'TERRENO_CASOS_DELTA');
+        const totalKeys = Object.keys(terrenoConsolidadoMap || {}).length;
+        if (pendTer) {
+          el.textContent = navigator.onLine ? '🔄 Sincronizando Excel en línea...' : '📴 Excel guardado (subirá con señal)';
+          el.style.color = '#fde68a';
+          return;
+        }
+        if (!totalKeys && (!terrenoMeta || !terrenoMeta.nombreArchivo)) {
+          el.textContent = 'Sin Excel de terreno';
+          el.style.color = '#94a3b8';
+          el.title = 'Sin Excel consolidado de terreno cargado';
+          return;
+        }
+        if (terrenoMeta && terrenoMeta.nombreArchivo) {
+          const nomCorto = String(terrenoMeta.nombreArchivo).length > 18 ? String(terrenoMeta.nombreArchivo).slice(0, 15) + '…' : String(terrenoMeta.nombreArchivo);
+          const hora = terrenoMeta.fechaCarga ? String(terrenoMeta.fechaCarga).slice(11, 16) : '';
+          const icono = terrenoMeta.syncEstado === 'PENDIENTE' ? '📴' : '☁️';
+          el.textContent = `${icono} ${nomCorto}${hora ? ' • ' + hora : ''}`;
+          el.title = `Excel Terreno: ${terrenoMeta.nombreArchivo} | Actualizado por: ${terrenoMeta.actualizadoPor || 'N/A'} | Estado: ${terrenoMeta.syncEstado === 'PENDIENTE' ? 'Pendiente de señal' : 'Sincronizado en línea'}`;
+          el.style.color = terrenoMeta.syncEstado === 'PENDIENTE' ? '#fde68a' : '#6ee7b7';
+        } else {
+          el.textContent = `☁️ En línea (${totalKeys} reg.)`;
+          el.style.color = '#6ee7b7';
+        }
+      } catch (e) {}
     }
 
     function dispararCargaExcelTerreno() {
@@ -19731,54 +19804,106 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       renderConciliacionTerreno();
     }
 
-    function sincronizarTerrenoDesdeNubeYCasos(terrenoNube, metaNube, listaCasos) {
+    function firmaMapaTerreno(m) {
+      const keys = Object.keys(m || {}).sort();
+      let h = 2166136261;
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const x = m[k] || {};
+        const s = `${k}:${x.estado || ''}:${x.fecha || ''}:${Number(x.totalSubcomponentes || 0)}|`;
+        for (let j = 0; j < s.length; j++) {
+          h ^= s.charCodeAt(j);
+          h = Math.imul(h, 16777619);
+        }
+      }
+      return `${keys.length}_${(h >>> 0).toString(16)}`;
+    }
+
+    async function descargarTerrenoCompletoSiTruncado() {
+      if (descargandoTerrenoCompletoBg || !navigator.onLine) return;
+      descargandoTerrenoCompletoBg = true;
+      try {
+        const res = await fetch(`${API_URL}?accion=OBTENER_TERRENO_CONSOLIDADO`, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json && json.ok && Array.isArray(json.terrenoConsolidado)) {
+          terrenoConsolidadoMap = normalizarMapaTerrenoLegacy(json.terrenoConsolidado);
+          if (json.terrenoMeta) terrenoMeta = { ...json.terrenoMeta, syncEstado: 'OK' };
+          guardarTerrenoLocalYBroadcast(true);
+          if (typeof renderAll === 'function' && sesionActual) renderAll();
+        }
+      } catch (e) {} finally {
+        descargandoTerrenoCompletoBg = false;
+      }
+    }
+
+    function sincronizarTerrenoDesdeNubeYCasos(terrenoNube, metaNube, listaCasos, terrenoTruncado = false) {
       const cola = (typeof obtenerColaOffline === 'function') ? obtenerColaOffline() : [];
       const hayUploadLocalPend = cola.some(x => x.opId === 'TERRENO_CONSOLIDADO_LATEST' || x.opId === 'TERRENO_CASOS_DELTA');
       if (hayUploadLocalPend) return;
 
       let cambio = false;
-      if (terrenoNube && (Array.isArray(terrenoNube) ? terrenoNube.length > 0 : Object.keys(terrenoNube).length > 0)) {
+      const esHojaAutoritativa = Boolean(Array.isArray(terrenoNube) && metaNube && metaNube.origen === 'HOJA_TERRENO');
+
+      if (esHojaAutoritativa) {
         const nubeNorm = normalizarMapaTerrenoLegacy(terrenoNube);
-        if (JSON.stringify(Object.keys(nubeNorm).sort()) !== JSON.stringify(Object.keys(terrenoConsolidadoMap).sort()) || Object.keys(nubeNorm).length !== Object.keys(terrenoConsolidadoMap).length) {
+        if (firmaMapaTerreno(nubeNorm) !== firmaMapaTerreno(terrenoConsolidadoMap)) {
           terrenoConsolidadoMap = nubeNorm;
           cambio = true;
         }
-        if (metaNube) {
+        const metaSyncPrev = terrenoMeta ? `${terrenoMeta.syncEn || ''}|${terrenoMeta.nombreArchivo || ''}|${terrenoMeta.casosUnicos || 0}` : '';
+        const metaSyncNew = `${metaNube.syncEn || ''}|${metaNube.nombreArchivo || ''}|${metaNube.casosUnicos || 0}`;
+        if (metaSyncPrev !== metaSyncNew || (terrenoMeta && terrenoMeta.syncEstado !== 'OK')) {
           terrenoMeta = { ...metaNube, syncEstado: 'OK' };
           cambio = true;
         }
-      }
-
-      if (Array.isArray(listaCasos) && listaCasos.length) {
-        let sellosEncontrados = 0;
-        listaCasos.forEach(c => {
-          const s = extraerSelloTerrenoDeObs(c['Observacion']);
-          if (!s) return;
-          const idNorm = normIdCasoTerreno(c['Caso']);
-          if (!idNorm) return;
-          sellosEncontrados++;
-          const regS = {
-            idCaso: idNorm,
-            fecha: s.fecha || '',
-            funcionario: s.funcionario || normalizarGestorCanonico(c['Funcionario Asignado'] || ''),
-            estado: 'COMPLETADO',
-            resultado: '',
-            totalSubcomponentes: s.totalSubcomponentes || 0
-          };
-          if (!terrenoConsolidadoMap[idNorm] || !esEstadoTerrenoCompletado(terrenoConsolidadoMap[idNorm].estado)) {
-            terrenoConsolidadoMap[idNorm] = { ...(terrenoConsolidadoMap[idNorm] || {}), ...regS };
+        if (terrenoTruncado) {
+          descargarTerrenoCompletoSiTruncado();
+        }
+      } else {
+        if (terrenoNube && (Array.isArray(terrenoNube) ? terrenoNube.length > 0 : Object.keys(terrenoNube).length > 0)) {
+          const nubeNorm = normalizarMapaTerrenoLegacy(terrenoNube);
+          if (firmaMapaTerreno(nubeNorm) !== firmaMapaTerreno(terrenoConsolidadoMap)) {
+            terrenoConsolidadoMap = nubeNorm;
             cambio = true;
           }
-        });
-        if (sellosEncontrados > 0 && (!terrenoMeta || terrenoMeta.origen === 'NUBE_CASOS')) {
-          terrenoMeta = {
-            ...(terrenoMeta || {}),
-            nombreArchivo: (terrenoMeta && terrenoMeta.nombreArchivo) || 'Sincronizado en línea',
-            completados: Math.max(sellosEncontrados, Object.values(terrenoConsolidadoMap).filter(x => esEstadoTerrenoCompletado(x.estado)).length),
-            origen: 'NUBE_CASOS',
-            syncEstado: 'OK'
-          };
-          cambio = true;
+          if (metaNube) {
+            terrenoMeta = { ...metaNube, syncEstado: 'OK' };
+            cambio = true;
+          }
+        }
+
+        if (Array.isArray(listaCasos) && listaCasos.length) {
+          let sellosEncontrados = 0;
+          listaCasos.forEach(c => {
+            const s = extraerSelloTerrenoDeObs(c['Observacion']);
+            if (!s) return;
+            const idNorm = normIdCasoTerreno(c['Caso']);
+            if (!idNorm) return;
+            sellosEncontrados++;
+            const regS = {
+              idCaso: idNorm,
+              fecha: s.fecha || '',
+              funcionario: s.funcionario || normalizarGestorCanonico(c['Funcionario Asignado'] || ''),
+              estado: 'COMPLETADO',
+              resultado: '',
+              totalSubcomponentes: s.totalSubcomponentes || 0
+            };
+            if (!terrenoConsolidadoMap[idNorm] || !esEstadoTerrenoCompletado(terrenoConsolidadoMap[idNorm].estado)) {
+              terrenoConsolidadoMap[idNorm] = { ...(terrenoConsolidadoMap[idNorm] || {}), ...regS };
+              cambio = true;
+            }
+          });
+          if (sellosEncontrados > 0 && (!terrenoMeta || terrenoMeta.origen === 'NUBE_CASOS')) {
+            terrenoMeta = {
+              ...(terrenoMeta || {}),
+              nombreArchivo: (terrenoMeta && terrenoMeta.nombreArchivo) || 'Sincronizado en línea',
+              completados: Math.max(sellosEncontrados, Object.values(terrenoConsolidadoMap).filter(x => esEstadoTerrenoCompletado(x.estado)).length),
+              origen: 'NUBE_CASOS',
+              syncEstado: 'OK'
+            };
+            cambio = true;
+          }
         }
       }
 
@@ -19787,31 +19912,34 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       }
     }
 
-    async function sincronizarTerrenoEnLaNube(mapaNuevo, metaObj, deltaPayloads) {
-      const payloadTabla = {
+    async function sincronizarTerrenoEnLaNube(mapaNuevo, metaObj, deltaSellos) {
+      const registrosCompactos = Object.values(mapaNuevo || {}).map(x => ({
+        idCaso: x.idCaso,
+        fecha: x.fecha || '',
+        funcionario: x.funcionario || '',
+        estado: x.estado || 'PENDIENTE',
+        resultado: String(x.resultado || '').slice(0, 120),
+        totalSubcomponentes: Number(x.totalSubcomponentes || 0)
+      }));
+
+      const payloadTablaCola = {
         accion: 'GUARDAR_TERRENO_CONSOLIDADO',
         opId: 'TERRENO_CONSOLIDADO_LATEST',
         reemplazarTodo: true,
         meta: metaObj,
-        registros: Object.values(mapaNuevo || {}).map(x => ({
-          idCaso: x.idCaso,
-          fecha: x.fecha || '',
-          funcionario: x.funcionario || '',
-          estado: x.estado || 'PENDIENTE',
-          resultado: String(x.resultado || '').slice(0, 120),
-          totalSubcomponentes: Number(x.totalSubcomponentes || 0)
-        }))
+        registros: registrosCompactos
       };
 
       if (!navigator.onLine) {
         metaObj.syncEstado = 'PENDIENTE';
         guardarTerrenoLocalYBroadcast(true);
-        await encolarOperacionOffline(payloadTabla);
-        if (deltaPayloads.length) {
+        await encolarOperacionOffline(payloadTablaCola);
+        if (deltaSellos.length) {
           await encolarOperacionOffline({
             accion: 'SYNC_TERRENO_BATCH',
             opId: 'TERRENO_CASOS_DELTA',
-            items: deltaPayloads
+            soloSelloTerreno: true,
+            items: deltaSellos
           });
         }
         actualizarIndicadorRedYCola();
@@ -19819,42 +19947,66 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
         return { offline: true };
       }
 
-      actualizarLineaSyncTerreno(`☁️ Sincronizando ${deltaPayloads.length || 1} cambio(s)...`, 'warn');
+      // 1. Guardar hoja dedicada Terreno_Consolidado en lotes seguros (evita timeouts y bloqueos)
+      let tablaPendiente = false;
+      const CHUNK_TBL = 2500;
+      const totalChunks = Math.max(1, Math.ceil(registrosCompactos.length / CHUNK_TBL));
+      actualizarLineaSyncTerreno(`☁️ Subiendo tabla Terreno (1/${totalChunks})...`, 'warn');
       try {
-        await enviarUnItemALaNube(payloadTabla);
-      } catch (eTbl) {
-        await encolarOperacionOffline(payloadTabla);
-      }
-
-      const fallidos = [];
-      if (deltaPayloads.length) {
-        let done = 0;
-        const total = deltaPayloads.length;
-        const concurrency = 4;
-        let idx = 0;
-        const worker = async () => {
-          while (idx < total) {
-            const cur = idx++;
-            const item = deltaPayloads[cur];
-            try {
-              await enviarUnItemALaNube(item);
-            } catch (errItem) {
-              fallidos.push(item);
-            }
-            done++;
-            actualizarLineaSyncTerreno(`☁️ Sincronizando (${done}/${total})...`, 'warn');
+        for (let ci = 0; ci < totalChunks; ci++) {
+          const slice = registrosCompactos.slice(ci * CHUNK_TBL, (ci + 1) * CHUNK_TBL);
+          const respTbl = await enviarUnItemALaNube({
+            accion: 'GUARDAR_TERRENO_CONSOLIDADO',
+            limpiarAntes: ci === 0,
+            reemplazarTodo: ci === 0,
+            appendLote: ci > 0,
+            esUltimoLote: ci === totalChunks - 1,
+            meta: metaObj,
+            registros: slice
+          });
+          if (respTbl && respTbl.ok && respTbl.terrenoMeta) {
+            Object.assign(metaObj, respTbl.terrenoMeta);
           }
-        };
-        await Promise.all(Array.from({ length: Math.min(concurrency, total) }, () => worker()));
+          actualizarLineaSyncTerreno(`☁️ Tabla Terreno (${ci + 1}/${totalChunks})...`, 'warn');
+        }
+      } catch (eTbl) {
+        tablaPendiente = true;
+        await encolarOperacionOffline(payloadTablaCola);
       }
 
-      if (fallidos.length) {
+      // 2. Actualizar sellos [TER_OK:...] SOLO en la columna Observacion de Casos (sin pisar citas, estados ni fotos!)
+      let fallidos = [];
+      if (deltaSellos.length) {
+        const CHUNK_B = 100;
+        const totalD = deltaSellos.length;
+        let doneD = 0;
+        for (let bi = 0; bi < totalD; bi += CHUNK_B) {
+          const sliceD = deltaSellos.slice(bi, bi + CHUNK_B);
+          try {
+            actualizarLineaSyncTerreno(`☁️ Actualizando sellos (${Math.min(doneD + sliceD.length, totalD)}/${totalD})...`, 'warn');
+            await enviarUnItemALaNube({
+              accion: 'SYNC_TERRENO_BATCH',
+              soloSelloTerreno: true,
+              items: sliceD
+            });
+            doneD += sliceD.length;
+          } catch (errBatch) {
+            fallidos = fallidos.concat(deltaSellos.slice(bi));
+            break;
+          }
+        }
+      }
+
+      if (tablaPendiente || fallidos.length) {
         metaObj.syncEstado = 'PENDIENTE';
-        await encolarOperacionOffline({
-          accion: 'SYNC_TERRENO_BATCH',
-          opId: 'TERRENO_CASOS_DELTA',
-          items: fallidos
-        });
+        if (fallidos.length) {
+          await encolarOperacionOffline({
+            accion: 'SYNC_TERRENO_BATCH',
+            opId: 'TERRENO_CASOS_DELTA',
+            soloSelloTerreno: true,
+            items: fallidos
+          });
+        }
         guardarTerrenoLocalYBroadcast(true);
         actualizarIndicadorRedYCola();
         actualizarLineaSyncTerreno();
@@ -19862,11 +20014,12 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       }
 
       metaObj.syncEstado = 'OK';
-      metaObj.syncEn = new Date().toISOString();
+      metaObj.syncEn = metaObj.syncEn || new Date().toISOString();
+      metaObj.origen = metaObj.origen || 'HOJA_TERRENO';
       guardarTerrenoLocalYBroadcast(true);
       actualizarLineaSyncTerreno();
-      setSync('ok', `☁️ Cruce de Terreno sincronizado en línea (${deltaPayloads.length} caso(s) actualizados para PCs y móviles)`);
-      return { offline: false, actualizados: deltaPayloads.length };
+      setSync('ok', `☁️ Cruce de Terreno sincronizado en línea (${deltaSellos.length} caso(s) actualizados para PCs y móviles)`);
+      return { offline: false, actualizados: deltaSellos.length };
     }
 
     function construirDeltaSellosTerreno(mapaNuevo) {
@@ -19878,19 +20031,15 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
         const t = mapaNuevo[idNorm];
         const tOk = (t && esEstadoTerrenoCompletado(t.estado)) ? t : null;
         const obsPrev = String(c['Observacion'] || '');
-        const obsNueva = adjuntarSelloGpsEnObservacion(actualizarSelloTerrenoEnObs(obsPrev, tOk), c);
-        if (obsNueva !== obsPrev) {
+        const obsSinTer = obsPrev.replace(/\s*\[TER_OK:[^\]]*\]/g, '').trim();
+        const sello = construirSelloTerreno(tOk);
+        const obsNueva = sello ? (obsSinTer ? `${obsSinTer} ${sello}` : sello) : obsSinTer;
+        if (obsNueva !== obsPrev.trim()) {
           c['Observacion'] = obsNueva;
           delta.push({
-            accion: 'ACTUALIZAR',
             Caso: c['Caso'],
-            'Funcionario Asignado': c['Funcionario Asignado'] || '',
-            'Fecha Cita': c['Fecha Cita'] || '',
-            'Hora Cita': c['Hora Cita'] || '',
-            'Estado Gestion': c['Estado Gestion'] || 'Por Llamar',
-            'Orden Ruta': c['Orden Ruta'] || '',
-            'Observacion': obsNueva,
-            'Multicontrato': c['Multicontrato'] || 1
+            soloSelloTerreno: true,
+            selloTerreno: sello
           });
         }
       });
@@ -21083,7 +21232,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       const wsTraza = XLSX.utils.json_to_sheet(traza.length ? traza : [{ Info: 'Sin registros en bitácora' }]);
       XLSX.utils.book_append_sheet(wb, wsTraza, 'Traza_Sistemas');
 
-      XLSX.writeFile(wb, `Reporte_Ejecutivo_Renovadora_v20_${obtenerFechaLocalISO(0)}.xlsx`);
+      XLSX.writeFile(wb, `Reporte_Ejecutivo_Renovadora_v21_${obtenerFechaLocalISO(0)}.xlsx`);
       registrarTrazaSistemas('EXPORTAR_EXCEL_V17', `Descargó Excel Ejecutivo 6 hojas (${reales.length} casos PQR)`);
       setSync('ok', '📊 Excel Ejecutivo de 6 hojas descargado correctamente');
     }
@@ -21205,7 +21354,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     function exportarRespaldoConfigV17() {
       if (!esRolSistemas()) return bloquearAccionSiSupervisor('exportar el respaldo de configuración');
       const backup = {
-        version: 'v1.20',
+        version: 'v1.21',
         exportadoEn: new Date().toISOString(),
         exportadoPor: sesionActual ? sesionActual.nombreDisplay : 'SISTEMAS',
         vinculaciones: vinculacionesMapV17,
