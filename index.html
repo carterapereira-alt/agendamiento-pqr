@@ -25,7 +25,7 @@
   " />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>GESTION RENOVADORA v1.25 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
+  <title>GESTION RENOVADORA v1.26 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
@@ -141,7 +141,7 @@
     .btn-nav.sync-btn { background: #059669; border-color: #10b981; color: #fff; }
     .btn-nav.logout-btn { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; }
 
-    /* KPIs Compactos v1.25 — Cuadrícula 3x2 + Tarjeta Oscura Total Cargados */
+    /* KPIs Compactos v1.26 — Cuadrícula 3x2 + Tarjeta Oscura Total Cargados */
     .kpi-bar {
       max-width: 1560px; margin: 10px auto 0; padding: 0 16px;
       display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(360px, 1fr); gap: 10px;
@@ -200,7 +200,7 @@
     .sr-kpi-legacy.k-tot-noejec { background: #fef3c7; color: #92400e; }
     .sr-kpi-legacy.k-tot-ejec { background: #d1fae5; color: #065f46; }
     .sr-kpi-legacy.k-tot-pct { background: #0f172a; color: #38bdf8; }
-    .kpi-head-chips { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; flex-wrap: nowrap; }
+    .kpi-head-chips { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
     .bar-terreno-pend {
       padding: 6px 12px;
       background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
@@ -229,6 +229,8 @@
     .kpi-reconcilia-line:hover { background: #fee2e2; }
     .kpi-reconcilia-line.is-info { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
     .kpi-reconcilia-line.is-info:hover { background: #e0f2fe; }
+    .kpi-reconcilia-line.is-plan { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
+    .kpi-reconcilia-line.is-plan:hover { background: #e0e7ff; }
     .bar-alerta-atrasados {
       max-width: 1560px; margin: 8px auto 0; padding: 0 16px;
     }
@@ -1981,7 +1983,7 @@
     }
     .prog-bar-mini > div { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
   
-/* === v1.25 CORPORATE POLISH === */
+/* === v1.26 CORPORATE POLISH === */
 .kpi {
   border-radius: 12px !important;
   border: 1px solid #d1e2d8;
@@ -2672,7 +2674,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v1.25)
+          🔄 Actualizar App (v1.26)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -2697,7 +2699,7 @@
           <path d="M20 8.5C15.1 8.5 11.2 12.4 11.2 17.2C11.2 23.6 20 31.8 20 31.8C20 31.8 28.8 23.6 28.8 17.2C28.8 12.4 24.9 8.5 20 8.5Z" fill="#ecfdf5" opacity="0.96"/>
           <path d="M16.2 17.8L18.9 20.5L24.2 14.8" stroke="#15803d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span style="display:inline-flex; align-items:center; gap:5px; font-weight:900; font-size:12.5px; letter-spacing:0.3px; color:#143626; white-space:nowrap;">GESTIÓN RENOVADORA <small style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:1px 6px; border-radius:6px; font-size:9.5px; font-weight:900; letter-spacing:0.2px;">v1.25</small></span>
+        <span style="display:inline-flex; align-items:center; gap:5px; font-weight:900; font-size:12.5px; letter-spacing:0.3px; color:#143626; white-space:nowrap;">GESTIÓN RENOVADORA <small style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:1px 6px; border-radius:6px; font-size:9.5px; font-weight:900; letter-spacing:0.2px;">v1.26</small></span>
       </div>
       <span id="badgeRolActivoV17" class="badge-rol-topbar-v17 hidden" style="margin-left:0;"></span>
       <div>
@@ -2806,7 +2808,7 @@
     </div>
   </div>
 
-  <!-- ESTADÍSTICAS EN VIVO (COMPACTAS E INTERACTIVAS v1.25) -->
+  <!-- ESTADÍSTICAS EN VIVO (COMPACTAS E INTERACTIVAS v1.26) -->
   <section class="kpi-bar">
     <div class="kpi-mini-grid">
       <div class="kpi kpi-compact" id="kpiCardPlan" data-kpi-filter="TOTAL_PLANEACION" onclick="filtrarDesdeTarjetaKpi('TOTAL_PLANEACION')" title="Clic para ver todos los casos de planeación (pendientes + agendados/ejecutados del día, sin Desiste)" style="border-left-color:#4f46e5;">
@@ -2818,6 +2820,7 @@
           </div>
         </div>
         <div id="k-plan-gestores" class="kpi-gestor-pills"></div>
+        <div id="k-plan-reconcilia" class="kpi-reconcilia-line is-plan hidden" onclick="event.stopPropagation(); filtrarDesdeTarjetaKpi('AGENDADOS_ATRASADOS', false);"></div>
         <div class="prog prog-micro"><div id="b-plan" style="background:linear-gradient(90deg,#6366f1,#4f46e5); width:100%"></div></div>
       </div>
 
@@ -2854,6 +2857,7 @@
             <span class="sr-kpi-legacy k-tot-noejec" id="k-noejec" title="Agendados aún sin cierre en App según gestor y fecha activos">0</span>
             <span id="chip-noejec-otras" class="kpi-micro-chip hidden" onclick="event.stopPropagation(); filtrarDesdeTarjetaKpi('AGENDADOS_ATRASADOS', false);" style="background:#fee2e2; color:#991b1b; border-color:#f87171;" title="Agendados abiertos de días anteriores o de otra fecha">⏪ +0</span>
             <span id="chip-noejec-terreno" class="kpi-micro-chip hidden" onclick="event.stopPropagation(); filtrarDesdeTarjetaKpi('AGEND_TERRENO_OK', false);" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" title="Agendados no ejecutados en App que ya aparecen COMPLETADOS en Excel Terreno">📲 0 Terr.</span>
+            <span id="chip-noejec-excel" class="kpi-micro-chip hidden" onclick="event.stopPropagation(); filtrarDesdeTarjetaKpi('PEND_EN_EXCEL_TERRENO', false);" style="background:#fef9c3; color:#854d0e; border-color:#eab308;" title="Agendados no ejecutados que aparecen PENDIENTES en Excel Terreno">📋 0 Exc.</span>
             <span style="font-size:11px; flex-shrink:0;">⚠️</span>
           </div>
         </div>
@@ -3082,6 +3086,7 @@
           <option value="AGENDADOS_VENCIDOS">⚠️ Agendados No Ejecutados (Día)</option>
           <option value="AGENDADOS_ATRASADOS">⏪ Agendados Atrasados (Días anteriores sin ejecutar)</option>
           <option value="AGENDADOS_OTRAS_FECHAS">📆 Agendados en Otras Fechas (≠ fecha filtrada)</option>
+          <option value="AGENDADOS_FUTURAS">📅 Agendados en Fechas Futuras (&gt; hoy)</option>
           <option value="URGENTES_8DIAS">🚨 Urgentes (+8 días sin ejecutar)</option>
           <option value="AGENDADOS_TOTAL">📊 Agendados Totales (App: Agend. + Ejec.)</option>
           <option value="TERRENO_OK">📲 Ejecutados Terreno OK (Cruce Excel × Agend.)</option>
@@ -4489,7 +4494,7 @@
 
         <div class="cc-rep-card" style="border-top:4px solid #047857; background:linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);">
           <div>
-            <span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">EJECUTIVO v1.25 • CRUZADO</span>
+            <span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">EJECUTIVO v1.26 • CRUZADO</span>
             <h4 style="font-size:15px; font-weight:900; color:#064e3b; margin-top:8px;">🧬 Libro Ejecutivo Integral Multipestaña (.XLSX)</h4>
             <p style="font-size:12px; color:#334155; margin-top:4px; line-height:1.4;">Un solo Excel con <strong>6 hojas vinculadas</strong>: Resumen Cruzado (Score), Casos PQR, Preoperacional y KM, Alertas Documentales de Flota, Jornada/Novedades y Traza de Auditoría.</p>
           </div>
@@ -11757,6 +11762,14 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       renderAll();
     }
 
+    function esFechaEnVistaAgendamiento(fcCol, fechaEval, hoyISO, aplicaDia, est) {
+      if (!aplicaDia) return true;
+      if (fcCol === fechaEval) return true;
+      // Arrastre operativo para HOY: citas Agendadas de días anteriores aún abiertas se suman a la jornada actual
+      if (est === 'Agendado' && fechaEval === hoyISO && Boolean(fcCol) && fcCol < hoyISO) return true;
+      return false;
+    }
+
     function esUrgenteMas8Dias(c, mapaTer) {
       if (!c) return false;
       const est = String(c['Estado Gestion'] || '');
@@ -11861,6 +11874,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const fcCol = normalizarFechaCitaColombia(c['Fecha Cita']);
       const aplicaDia = Boolean(ctx && (ctx.fRutaRaw || ctx.esGestorIndividualTerreno));
       const fechaEval = (ctx && ctx.fechaEval) || '';
+      const hoyRef = (ctx && ctx.hoyISO) || obtenerFechaLocalISO(0);
       const idNorm = normIdCasoTerreno(c['Caso'] || c['caso'] || c['ID'] || c['Id Caso'] || c['PQR']);
       const keyRef = idNorm || c;
       const cr = ctx && ctx.cruceReal;
@@ -11871,11 +11885,11 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         if (est === 'Cliente Desiste') return false;
         if (!aplicaDia) return true;
         if (['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(est)) return true;
-        return ['Agendado', 'Ejecutado'].includes(est) && fcCol === fechaEval;
+        return ['Agendado', 'Ejecutado'].includes(est) && esFechaEnVistaAgendamiento(fcCol, fechaEval, hoyRef, aplicaDia, est);
       }
       if (fIzq === 'AGENDADOS_DIA') {
         if (!['Agendado', 'Ejecutado'].includes(est)) return false;
-        return aplicaDia ? (fcCol === fechaEval) : true;
+        return esFechaEnVistaAgendamiento(fcCol, fechaEval, hoyRef, aplicaDia, est);
       }
       if (fIzq === 'EJECUTADOS_DIA') {
         if (est !== 'Ejecutado') return false;
@@ -11883,15 +11897,17 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       }
       if (fIzq === 'AGENDADOS_VENCIDOS') {
         if (est !== 'Agendado') return false;
-        return aplicaDia ? (fcCol === fechaEval) : true;
+        return esFechaEnVistaAgendamiento(fcCol, fechaEval, hoyRef, aplicaDia, est);
       }
       if (fIzq === 'AGENDADOS_ATRASADOS') {
-        const hRef = (ctx && ctx.hoyISO) || obtenerFechaLocalISO(0);
-        return est === 'Agendado' && Boolean(fcCol) && fcCol < hRef;
+        return est === 'Agendado' && Boolean(fcCol) && fcCol < hoyRef;
       }
       if (fIzq === 'AGENDADOS_OTRAS_FECHAS') {
         if (est !== 'Agendado') return false;
         return aplicaDia ? (!fcCol || fcCol !== fechaEval) : true;
+      }
+      if (fIzq === 'AGENDADOS_FUTURAS') {
+        return est === 'Agendado' && Boolean(fcCol) && fcCol > hoyRef;
       }
       if (fIzq === 'AGENDADOS_TOTAL') return ['Agendado', 'Ejecutado'].includes(est);
       if (fIzq === 'TERRENO_OK') return cr ? cr.idsTerCruzadoAgend.has(keyRef) : false;
@@ -12267,25 +12283,25 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       const fRutaRaw = (document.getElementById('fechaRuta') && document.getElementById('fechaRuta').value) ? document.getElementById('fechaRuta').value : '';
       const fechaEval = esGestorIndividualTerreno ? hoyISO : (fRutaRaw || hoyISO);
-      const agendActivosDia = base.filter(c => c['Estado Gestion'] === 'Agendado' && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEval).length;
+      const aplicaDiaVista = Boolean(fRutaRaw || esGestorIndividualTerreno);
+      const esVistaHoyArrastre = aplicaDiaVista && (fechaEval === hoyISO);
+      const agendActivosDia = base.filter(c => {
+        if (c['Estado Gestion'] !== 'Agendado') return false;
+        return esFechaEnVistaAgendamiento(normalizarFechaCitaColombia(c['Fecha Cita']), fechaEval, hoyISO, aplicaDiaVista, 'Agendado');
+      }).length;
       const ejecDiaTotal = base.filter(c => c['Estado Gestion'] === 'Ejecutado' && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEval).length;
 
-      // 1. Total Agendados Día = Agendados activos de la fecha filtrada + Todos los ejecutados de esa fecha (incluye escritorio)
-      const kpiAgendCount = fRutaRaw || esGestorIndividualTerreno ? (agendActivosDia + ejecDiaTotal) : (agend.length + todasEjec.length);
+      // 1. Total Agendados Día = Agendados activos del día (+ atrasados si se consulta HOY) + Ejecutados del día
+      const kpiAgendCount = aplicaDiaVista ? (agendActivosDia + ejecDiaTotal) : (agend.length + todasEjec.length);
 
       // 2. Ejecutados (Filtro) = Todos los ejecutados de la fecha filtrada (terreno + escritorio)
-      const kpiEjecCount = fRutaRaw || esGestorIndividualTerreno ? ejecDiaTotal : todasEjec.length;
+      const kpiEjecCount = aplicaDiaVista ? ejecDiaTotal : todasEjec.length;
 
-      // 2b. No Ejecutados = Casos en estado 'Agendado' del día seleccionado (o de hoy) que aún no han sido ejecutados
-      // Se recalcula dinámicamente cada vez que se agenda o se ejecuta un caso: (Total Agendados Día - Ejecutados Día)
-      const noEjecutadosVencidos = base.filter(c => {
-        if (c['Estado Gestion'] !== 'Agendado') return false;
-        const fc = normalizarFechaCitaColombia(c['Fecha Cita']);
-        return (fRutaRaw || esGestorIndividualTerreno) ? (fc === fechaEval) : true;
-      }).length;
+      // 2b. No Ejecutados = Agendados del día (+ atrasados de días anteriores cuando se consulta HOY)
+      const noEjecutadosVencidos = aplicaDiaVista ? agendActivosDia : agend.length;
 
-      // 3. Total Planeación = Por Agendar + Total Agendados Día (sin duplicar No Ejecutados, que ya están dentro de Total Agendados Día)
-      const totalPlaneacion = (fRutaRaw || esGestorIndividualTerreno)
+      // 3. Total Planeación = Por Agendar + Total Agendados Día (incluye atrasados abiertos si es HOY; sin duplicar No Ejecutados)
+      const totalPlaneacion = aplicaDiaVista
         ? (pend.length + kpiAgendCount)
         : base.filter(c => c['Estado Gestion'] !== 'Cliente Desiste').length;
 
@@ -12345,33 +12361,39 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         const mapaTerKpi = obtenerMapaTerrenoActivo();
         const baseFiltradaG = base; // RESPETA SIEMPRE EL GESTOR SELECCIONADO (TODOS, Juan Camilo, Jeferson, QA, etc.)
         const pendTodosG = baseFiltradaG.filter(c => ['Por Llamar', 'Pendiente Validar', 'Reagendar +3 días'].includes(c['Estado Gestion']));
-        const listAgendDiaG = baseFiltradaG.filter(c => c['Estado Gestion'] === 'Agendado' && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEval);
-        const listEjecDiaG = baseFiltradaG.filter(c => c['Estado Gestion'] === 'Ejecutado' && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEval);
-        const listAgendKpiG = (fRutaRaw || esGestorIndividualTerreno) ? [...listAgendDiaG, ...listEjecDiaG] : baseFiltradaG.filter(c => c['Estado Gestion'] === 'Agendado' || c['Estado Gestion'] === 'Ejecutado');
-        const listEjecKpiG = (fRutaRaw || esGestorIndividualTerreno) ? listEjecDiaG : baseFiltradaG.filter(c => c['Estado Gestion'] === 'Ejecutado');
-        const listNoEjecKpiG = baseFiltradaG.filter(c => {
-          if (c['Estado Gestion'] !== 'Agendado') return false;
-          const fc = normalizarFechaCitaColombia(c['Fecha Cita']);
-          return (fRutaRaw || esGestorIndividualTerreno) ? (fc === fechaEval) : true;
-        });
-        const listNoEjecTerOkG = listNoEjecKpiG.filter(c => obtenerRegistroTerrenoCaso(c, mapaTerKpi).ok);
-        const listNoEjecPendExcG = listNoEjecKpiG.filter(c => obtenerRegistroTerrenoCaso(c, mapaTerKpi).pendEnExcel);
-        const listPendTerOkG = pendTodosG.filter(c => obtenerRegistroTerrenoCaso(c, mapaTerKpi).ok);
         const listAgendTodosBaseG = baseFiltradaG.filter(c => c['Estado Gestion'] === 'Agendado');
+        const listAgendSoloFechaG = listAgendTodosBaseG.filter(c => normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEval);
         const listAgendAtrasadosG = listAgendTodosBaseG.filter(c => {
           const fc = normalizarFechaCitaColombia(c['Fecha Cita']);
           return Boolean(fc) && fc < hoyISO;
         });
-        const listAgendOtrasFechasG = (fRutaRaw || esGestorIndividualTerreno)
+        const listAgendFuturasG = listAgendTodosBaseG.filter(c => {
+          const fc = normalizarFechaCitaColombia(c['Fecha Cita']);
+          return Boolean(fc) && fc > hoyISO;
+        });
+        const listAgendDiaG = esVistaHoyArrastre
+          ? listAgendTodosBaseG.filter(c => esFechaEnVistaAgendamiento(normalizarFechaCitaColombia(c['Fecha Cita']), fechaEval, hoyISO, true, 'Agendado'))
+          : listAgendSoloFechaG;
+        const listEjecDiaG = baseFiltradaG.filter(c => c['Estado Gestion'] === 'Ejecutado' && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEval);
+        const listAgendKpiG = aplicaDiaVista ? [...listAgendDiaG, ...listEjecDiaG] : baseFiltradaG.filter(c => c['Estado Gestion'] === 'Agendado' || c['Estado Gestion'] === 'Ejecutado');
+        const listEjecKpiG = aplicaDiaVista ? listEjecDiaG : baseFiltradaG.filter(c => c['Estado Gestion'] === 'Ejecutado');
+        const listNoEjecKpiG = aplicaDiaVista ? listAgendDiaG : listAgendTodosBaseG;
+        const listNoEjecTerOkG = listNoEjecKpiG.filter(c => obtenerRegistroTerrenoCaso(c, mapaTerKpi).ok);
+        const listNoEjecPendExcG = listNoEjecKpiG.filter(c => obtenerRegistroTerrenoCaso(c, mapaTerKpi).pendEnExcel);
+        const listPendTerOkG = pendTodosG.filter(c => obtenerRegistroTerrenoCaso(c, mapaTerKpi).ok);
+        const listAgendOtrasFechasG = aplicaDiaVista
           ? listAgendTodosBaseG.filter(c => {
               const fc = normalizarFechaCitaColombia(c['Fecha Cita']);
               return !fc || fc !== fechaEval;
             })
           : [];
+        const listAgendFueraVistaG = aplicaDiaVista
+          ? listAgendTodosBaseG.filter(c => !esFechaEnVistaAgendamiento(normalizarFechaCitaColombia(c['Fecha Cita']), fechaEval, hoyISO, true, 'Agendado'))
+          : [];
         const listAgendOtrasTerOkG = listAgendOtrasFechasG.filter(c => obtenerRegistroTerrenoCaso(c, mapaTerKpi).ok);
         const listAgendAtrasSinTerG = listAgendAtrasadosG.filter(c => !obtenerRegistroTerrenoCaso(c, mapaTerKpi).ok);
         const listAgendAtrasTerOkG = listAgendAtrasadosG.filter(c => obtenerRegistroTerrenoCaso(c, mapaTerKpi).ok);
-        const listPlanKpiG = (fRutaRaw || esGestorIndividualTerreno)
+        const listPlanKpiG = aplicaDiaVista
           ? [...pendTodosG, ...listAgendKpiG]
           : baseFiltradaG.filter(c => c['Estado Gestion'] !== 'Cliente Desiste');
 
@@ -12383,7 +12405,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           mPct[gk] = mAgend[gk] > 0 ? Math.round(((mEjec[gk] || 0) / mAgend[gk]) * 100) : 0;
         });
 
-        renderPillsG('k-plan-gestores', contarPorG(listPlanKpiG), '', 'TOTAL_PLANEACION', 'Pend. + Día');
+        renderPillsG('k-plan-gestores', contarPorG(listPlanKpiG), '', 'TOTAL_PLANEACION', esVistaHoyArrastre ? 'Pend. + Hoy + Atras.' : 'Pend. + Día');
         renderPillsG('k-pend-gestores', contarPorG(pendTodosG), '', 'POR_AGENDAR', 'Por agendar');
         renderPillsG('k-agend-gestores', mAgend, '', 'AGENDADOS_DIA', 'Agend. + Ejec. día');
         (() => {
@@ -12470,12 +12492,18 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
             _elNoEjChip.classList.remove('hidden');
             _elNoEjChip.textContent = `📲 ${listNoEjecTerOkG.length} Terr.`;
             _elNoEjChip.title = `${listNoEjecTerOkG.length} de los ${totNoEjecG} agendados no ejecutados ya aparecen COMPLETADOS en Excel Terreno (${totNoEjecG - listNoEjecTerOkG.length} realmente pendientes en campo). Clic para ver.`;
-          } else if (listNoEjecPendExcG.length > 0) {
-            _elNoEjChip.classList.remove('hidden');
-            _elNoEjChip.textContent = `📋 ${listNoEjecPendExcG.length} Excel`;
-            _elNoEjChip.title = `${listNoEjecPendExcG.length} agendados no ejecutados aparecen con estado PENDIENTE en Excel Terreno.`;
           } else {
             _elNoEjChip.classList.add('hidden');
+          }
+        }
+        const _elNoEjExcChip = document.getElementById('chip-noejec-excel');
+        if (_elNoEjExcChip) {
+          if (listNoEjecPendExcG.length > 0) {
+            _elNoEjExcChip.classList.remove('hidden');
+            _elNoEjExcChip.textContent = `📋 ${listNoEjecPendExcG.length} Excel`;
+            _elNoEjExcChip.title = `${listNoEjecPendExcG.length} de los ${totNoEjecG} agendados no ejecutados figuran como PENDIENTE en Excel Terreno.`;
+          } else {
+            _elNoEjExcChip.classList.add('hidden');
           }
         }
         const _elPendTerChip = document.getElementById('chip-pend-terreno');
@@ -12485,26 +12513,44 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           _elPendTerChip.title = `${listPendTerOkG.length} caso(s) en Por Agendar ya aparecen COMPLETADOS en Excel Terreno. Clic para ver.`;
         }
 
+        const _elPlanRec = document.getElementById('k-plan-reconcilia');
+        if (_elPlanRec) {
+          if (esVistaHoyArrastre && listAgendAtrasadosG.length > 0) {
+            _elPlanRec.classList.remove('hidden');
+            const _detPlanT = listAgendAtrasTerOkG.length > 0
+              ? `${listAgendAtrasSinTerG.length} s/ej. · ${listAgendAtrasTerOkG.length} OK T.`
+              : `${listAgendAtrasSinTerG.length} s/ej.`;
+            _elPlanRec.textContent = `Incluye ${listAgendAtrasadosG.length} ant. (${_detPlanT})`;
+            _elPlanRec.title = `Planeación Hoy (${fechaEval}): ${totPendG} por agendar + ${listAgendSoloFechaG.length + listEjecDiaG.length} de hoy + ${listAgendAtrasadosG.length} atrasada(s) de días anteriores = ${totPlanG}. Clic para ver atrasadas.`;
+          } else if (aplicaDiaVista && !esVistaHoyArrastre && listAgendAtrasadosG.length > 0) {
+            _elPlanRec.classList.remove('hidden');
+            _elPlanRec.textContent = `Además ${listAgendAtrasadosG.length} ant. sin cerrar`;
+            _elPlanRec.title = `Hay ${listAgendAtrasadosG.length} cita(s) atrasada(s) de días anteriores (ve a "Hoy" para incluirlas en Planeación). Clic para verlas.`;
+          } else {
+            _elPlanRec.classList.add('hidden');
+          }
+        }
+
         const _elNoEjOtrasChip = document.getElementById('chip-noejec-otras');
         if (_elNoEjOtrasChip) {
           const _nAtras = listAgendAtrasadosG.length;
-          const _nOtras = listAgendOtrasFechasG.length;
+          const _nFuera = listAgendFueraVistaG.length;
           if (_nAtras > 0) {
             _elNoEjOtrasChip.classList.remove('hidden');
             _elNoEjOtrasChip.style.background = '#fee2e2';
             _elNoEjOtrasChip.style.color = '#991b1b';
             _elNoEjOtrasChip.style.borderColor = '#f87171';
-            _elNoEjOtrasChip.textContent = `⏪ +${_nAtras} ant.`;
+            _elNoEjOtrasChip.textContent = esVistaHoyArrastre ? `⏪ ${_nAtras} ant.` : `⏪ +${_nAtras} ant.`;
             _elNoEjOtrasChip.setAttribute('onclick', "event.stopPropagation(); filtrarDesdeTarjetaKpi('AGENDADOS_ATRASADOS', false);");
-            _elNoEjOtrasChip.title = `${_nAtras} cita(s) agendada(s) de días anteriores sin cerrar en App (${listAgendAtrasSinTerG.length} sin ejecutar + ${listAgendAtrasTerOkG.length} ya OK en Terreno). Clic para ver.`;
-          } else if (_nOtras > 0) {
+            _elNoEjOtrasChip.title = `${_nAtras} cita(s) atrasada(s) de días anteriores (${listAgendAtrasSinTerG.length} sin ejecutar + ${listAgendAtrasTerOkG.length} ya OK en Terreno)${esVistaHoyArrastre ? ' • Ya incluidas en esta tarjeta' : ''}. Clic para ver.`;
+          } else if (_nFuera > 0) {
             _elNoEjOtrasChip.classList.remove('hidden');
             _elNoEjOtrasChip.style.background = '#e0f2fe';
             _elNoEjOtrasChip.style.color = '#0369a1';
             _elNoEjOtrasChip.style.borderColor = '#7dd3fc';
-            _elNoEjOtrasChip.textContent = `📆 +${_nOtras} otra`;
-            _elNoEjOtrasChip.setAttribute('onclick', "event.stopPropagation(); filtrarDesdeTarjetaKpi('AGENDADOS_OTRAS_FECHAS', false);");
-            _elNoEjOtrasChip.title = `${_nOtras} cita(s) agendada(s) en otras fechas distintas a ${fechaEval} (Total en App: ${listAgendTodosBaseG.length}). Clic para ver.`;
+            _elNoEjOtrasChip.textContent = esVistaHoyArrastre ? `📅 +${_nFuera} fut.` : `📆 +${_nFuera} otra`;
+            _elNoEjOtrasChip.setAttribute('onclick', `event.stopPropagation(); filtrarDesdeTarjetaKpi('${esVistaHoyArrastre ? 'AGENDADOS_FUTURAS' : 'AGENDADOS_OTRAS_FECHAS'}', false);`);
+            _elNoEjOtrasChip.title = `${_nFuera} cita(s) agendada(s) fuera de esta vista (Total en App: ${listAgendTodosBaseG.length}). Clic para ver.`;
           } else {
             _elNoEjOtrasChip.classList.add('hidden');
           }
@@ -12512,31 +12558,49 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
         const _elAgendRec = document.getElementById('k-agend-reconcilia');
         if (_elAgendRec) {
-          if (listAgendOtrasFechasG.length > 0) {
+          if (esVistaHoyArrastre && (listAgendAtrasadosG.length > 0 || listAgendFueraVistaG.length > 0)) {
             _elAgendRec.classList.remove('hidden');
-            const _extraAgOkT = listAgendOtrasTerOkG.length > 0 ? ` · ${listAgendOtrasTerOkG.length} OK Terr.` : '';
-            _elAgendRec.textContent = `+${listAgendOtrasFechasG.length} otra fecha${_extraAgOkT} (= ${listAgendTodosBaseG.length} ag. App)`;
-            _elAgendRec.title = `En ${fechaEval} hay ${listAgendDiaG.length} ag. activos + ${listAgendOtrasFechasG.length} en otra fecha = ${listAgendTodosBaseG.length} en Agend. App. Clic para ver.`;
+            const _partsAg = [`${listAgendSoloFechaG.length} hoy`];
+            if (listAgendAtrasadosG.length > 0) _partsAg.push(`+${listAgendAtrasadosG.length} ant.${listAgendAtrasTerOkG.length > 0 ? ' (' + listAgendAtrasTerOkG.length + 'T)' : ''}`);
+            const _futPart = listAgendFueraVistaG.length > 0 ? ` · +${listAgendFueraVistaG.length} fut.` : '';
+            _elAgendRec.textContent = `${_partsAg.join(' ')}${_futPart} (= ${listAgendTodosBaseG.length} App)`;
+            _elAgendRec.setAttribute('onclick', `event.stopPropagation(); filtrarDesdeTarjetaKpi('${listAgendAtrasadosG.length > 0 ? 'AGENDADOS_ATRASADOS' : 'AGENDADOS_FUTURAS'}', false);`);
+            _elAgendRec.title = `Cuadre Agendados Hoy (${fechaEval}): ${listAgendSoloFechaG.length} hoy + ${listAgendAtrasadosG.length} atrasadas incluidas = ${listAgendDiaG.length} en tarjeta • + ${listAgendFueraVistaG.length} futura(s) = ${listAgendTodosBaseG.length} ag. en App.`;
+          } else if (listAgendFueraVistaG.length > 0) {
+            _elAgendRec.classList.remove('hidden');
+            const _extraAgOkT = listAgendOtrasTerOkG.length > 0 ? ` · ${listAgendOtrasTerOkG.length} OK T.` : '';
+            _elAgendRec.textContent = `+${listAgendFueraVistaG.length} otra fecha${_extraAgOkT} (= ${listAgendTodosBaseG.length} App)`;
+            _elAgendRec.setAttribute('onclick', "event.stopPropagation(); filtrarDesdeTarjetaKpi('AGENDADOS_OTRAS_FECHAS', false);");
+            _elAgendRec.title = `En ${fechaEval} hay ${listAgendDiaG.length} ag. activos + ${listAgendFueraVistaG.length} en otra fecha = ${listAgendTodosBaseG.length} en Agend. App.`;
           } else {
             _elAgendRec.classList.add('hidden');
           }
         }
         const _elNoEjRec = document.getElementById('k-noejec-reconcilia');
         if (_elNoEjRec) {
-          if (listAgendOtrasFechasG.length > 0) {
+          if (esVistaHoyArrastre && (listAgendAtrasadosG.length > 0 || listAgendFueraVistaG.length > 0)) {
+            _elNoEjRec.classList.remove('hidden');
+            _elNoEjRec.classList.toggle('is-info', listAgendAtrasadosG.length === 0);
+            const _partsNE = [`${listAgendSoloFechaG.length} hoy`];
+            if (listAgendAtrasadosG.length > 0) _partsNE.push(`+ ${listAgendAtrasadosG.length} ant.`);
+            const _futPartNE = listAgendFueraVistaG.length > 0 ? ` · +${listAgendFueraVistaG.length} fut.` : '';
+            _elNoEjRec.textContent = `${_partsNE.join(' ')}${_futPartNE} (= ${listAgendTodosBaseG.length} App)`;
+            _elNoEjRec.setAttribute('onclick', `event.stopPropagation(); filtrarDesdeTarjetaKpi('${listAgendAtrasadosG.length > 0 ? 'AGENDADOS_ATRASADOS' : 'AGENDADOS_FUTURAS'}', false);`);
+            _elNoEjRec.title = `Incluye ${listAgendAtrasadosG.length} atrasada(s) (${listAgendAtrasSinTerG.length} s/ej. · ${listAgendAtrasTerOkG.length} OK Terr.) + ${listAgendSoloFechaG.length} de hoy = ${totNoEjecG}. Con ${listAgendFueraVistaG.length} futura(s) = ${listAgendTodosBaseG.length} en App.`;
+          } else if (listAgendFueraVistaG.length > 0) {
             _elNoEjRec.classList.remove('hidden');
             const _sonAtras = listAgendAtrasadosG.length > 0;
             _elNoEjRec.classList.toggle('is-info', !_sonAtras);
             const _etqOtras = _sonAtras
-              ? `+${listAgendAtrasadosG.length} atras.${listAgendOtrasFechasG.length > listAgendAtrasadosG.length ? ' / ' + listAgendOtrasFechasG.length + ' otras' : ''}`
-              : `+${listAgendOtrasFechasG.length} otra fecha`;
-            const _etqT = listAgendOtrasTerOkG.length > 0 ? ` (${listAgendOtrasTerOkG.length} OK Terr.)` : '';
+              ? `+${listAgendAtrasadosG.length} atras.${listAgendFueraVistaG.length > listAgendAtrasadosG.length ? ' / ' + listAgendFueraVistaG.length + ' otras' : ''}`
+              : `+${listAgendFueraVistaG.length} otra fecha`;
+            const _etqT = listAgendOtrasTerOkG.length > 0 ? ` (${listAgendOtrasTerOkG.length} OK T.)` : '';
             _elNoEjRec.textContent = `${_etqOtras}${_etqT} · Tot. App: ${listAgendTodosBaseG.length}`;
             _elNoEjRec.setAttribute('onclick', `event.stopPropagation(); filtrarDesdeTarjetaKpi('${_sonAtras ? 'AGENDADOS_ATRASADOS' : 'AGENDADOS_OTRAS_FECHAS'}', false);`);
-            _elNoEjRec.title = `Cuadre con Total Cargados: ${totNoEjecG} de ${fechaEval} + ${listAgendOtrasFechasG.length} de otra fecha = ${listAgendTodosBaseG.length} ag. en App. Clic para ver.`;
+            _elNoEjRec.title = `Cuadre con Total Cargados: ${totNoEjecG} de ${fechaEval} + ${listAgendFueraVistaG.length} de otra fecha = ${listAgendTodosBaseG.length} ag. en App. Clic para ver.`;
           } else if (listAgendAtrasadosG.length > 0) {
             _elNoEjRec.classList.remove('hidden', 'is-info');
-            _elNoEjRec.textContent = `Incluye ${listAgendAtrasadosG.length} atras. de días anteriores (${listAgendAtrasSinTerG.length} s/ej. · ${listAgendAtrasTerOkG.length} Terr.)`;
+            _elNoEjRec.textContent = `Incluye ${listAgendAtrasadosG.length} ant. (${listAgendAtrasSinTerG.length} s/ej. · ${listAgendAtrasTerOkG.length} OK T.)`;
             _elNoEjRec.setAttribute('onclick', "event.stopPropagation(); filtrarDesdeTarjetaKpi('AGENDADOS_ATRASADOS', false);");
             _elNoEjRec.title = 'Clic para filtrar solo las citas agendadas de días anteriores sin ejecutar';
           } else {
@@ -12639,10 +12703,11 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const elCargadosEjec = document.getElementById('k-cargados-ejec-resumen');
       if (elCargadosEjec) {
         const extraTerNoAgend = cruceReal.terNoAgend > 0 ? ` (+${cruceReal.terNoAgend} sin agendar en App)` : '';
-        const _agOtrasCnt = (fRutaRaw || esGestorIndividualTerreno)
-          ? base.filter(c => c['Estado Gestion'] === 'Agendado' && (!normalizarFechaCitaColombia(c['Fecha Cita']) || normalizarFechaCitaColombia(c['Fecha Cita']) !== fechaEval)).length
+        const _agFueraCnt = aplicaDiaVista
+          ? base.filter(c => c['Estado Gestion'] === 'Agendado' && !esFechaEnVistaAgendamiento(normalizarFechaCitaColombia(c['Fecha Cita']), fechaEval, hoyISO, true, 'Agendado')).length
           : 0;
-        const subAgendApp = `${cruceReal.ejecApp} ej. · ${cruceReal.agendActivos} ag.${_agOtrasCnt > 0 ? ' (' + _agOtrasCnt + ' otra)' : ''}`;
+        const _lblFueraDark = esVistaHoyArrastre ? 'fut.' : 'otra';
+        const subAgendApp = `${cruceReal.ejecApp} ej. · ${cruceReal.agendActivos} ag.${_agFueraCnt > 0 ? ' (' + _agFueraCnt + ' ' + _lblFueraDark + ')' : ''}`;
         const subTerOk = cruceReal.difTerNoApp > 0
           ? `${cruceReal.ambosCerrados} ambos · ${cruceReal.difTerNoApp} pend. App`
           : `${cruceReal.ambosCerrados} ambos${cruceReal.terNoAgend > 0 ? ' · +' + cruceReal.terNoAgend + ' s/ag' : ''}`;
@@ -12673,7 +12738,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
         const _urgAg = _urgCnt - _urgPorAg;
         const _extraUrgTer = urgentesEnTerreno.length > 0 ? ` • Además ${urgentesEnTerreno.length} ya OK en Terreno` : '';
         if (_urgCnt > 0) {
-          _chipUrg.textContent = _urgAg > 0 ? `🚨 ${_urgPorAg}+${_urgAg} urg.` : `🚨 ${_urgCnt} urg.`;
+          _chipUrg.textContent = _urgAg > 0 ? (_urgPorAg > 0 ? `🚨 ${_urgPorAg}+${_urgAg} urg.` : `🚨 ${_urgAg} ag. urg.`) : `🚨 ${_urgCnt} urg.`;
           _chipUrg.title = `${_urgCnt} caso(s) de ${g === 'TODOS' ? 'Todos' : simplificarNombreCortoKpi(g)} con +8 días hábiles sin ejecutar ni OK en Terreno (${_urgPorAg} Por Agendar + ${_urgAg} Agendados)${_extraUrgTer} • Clic para filtrar`;
           _chipUrg.style.background = '#fef2f2';
           _chipUrg.style.color = '#b91c1c';
@@ -12694,14 +12759,19 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       });
       const _agAtrasSinTerTop = _agAtrasTop.filter(c => !obtenerRegistroTerrenoCaso(c, mapaTerGlobal).ok);
       const _agAtrasTerOkTop = _agAtrasTop.filter(c => obtenerRegistroTerrenoCaso(c, mapaTerGlobal).ok);
-      const _agOtrasTop = (fRutaRaw || esGestorIndividualTerreno)
+      const _agFutTop = base.filter(c => {
+        if (c['Estado Gestion'] !== 'Agendado') return false;
+        const fc = normalizarFechaCitaColombia(c['Fecha Cita']);
+        return Boolean(fc) && fc > hoyISO;
+      });
+      const _agOtrasTop = aplicaDiaVista
         ? base.filter(c => {
             if (c['Estado Gestion'] !== 'Agendado') return false;
             const fc = normalizarFechaCitaColombia(c['Fecha Cita']);
             return !fc || fc !== fechaEval;
           })
         : [];
-      const _agDiaTop = (fRutaRaw || esGestorIndividualTerreno)
+      const _agDiaTop = aplicaDiaVista
         ? base.filter(c => c['Estado Gestion'] === 'Agendado' && normalizarFechaCitaColombia(c['Fecha Cita']) === fechaEval)
         : agend;
       const barAlertaTop = document.getElementById('barAlertaAtrasadosKpi');
@@ -12712,13 +12782,17 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           const scopeLbl = g === 'TODOS' ? 'Equipo' : simplificarNombreCortoKpi(g);
           const esCritico = (_agAtrasTop.length > 0) || (cruceReal.difTerNoApp > 0);
           const partesTxt = [];
-          if (fRutaRaw || esGestorIndividualTerreno) {
-            partesTxt.push(`<strong>Cuadre ${sanitizarTexto(scopeLbl)} (${fechaEval.slice(5)}):</strong> ${_agDiaTop.length} del día + ${_agOtrasTop.length} de otra fecha = <strong>${agend.length} ag. en App</strong>`);
+          if (esVistaHoyArrastre) {
+            const _enTarjetaHoy = _agDiaTop.length + _agAtrasTop.length;
+            const _futStr = _agFutTop.length > 0 ? ` + ${_agFutTop.length} fut.` : '';
+            partesTxt.push(`<strong>Cuadre ${sanitizarTexto(scopeLbl)} (${fechaEval.slice(5)}):</strong> ${_agDiaTop.length} hoy + ${_agAtrasTop.length} atras. (<strong>${_enTarjetaHoy} en tarjetas Hoy</strong>)${_futStr} = <strong>${agend.length} ag. App</strong>`);
+          } else if (aplicaDiaVista) {
+            partesTxt.push(`<strong>Cuadre ${sanitizarTexto(scopeLbl)} (${fechaEval.slice(5)}):</strong> ${_agDiaTop.length} del día + ${_agOtrasTop.length} de otra fecha = <strong>${agend.length} ag. App</strong>`);
           } else {
             partesTxt.push(`<strong>Cuadre ${sanitizarTexto(scopeLbl)} (Acum.):</strong> ${agend.length} ag. en App`);
           }
           if (_agAtrasTop.length > 0) {
-            partesTxt.push(`<span style="color:#991b1b;">⏪ <strong>${_agAtrasTop.length} atrasado(s)</strong> de días ant. (${_agAtrasSinTerTop.length} s/ejec. · ${_agAtrasTerOkTop.length} OK Terr.)</span>`);
+            partesTxt.push(`<span style="color:#991b1b;">⏪ <strong>${_agAtrasTop.length} atrasado(s)</strong> (${_agAtrasSinTerTop.length} s/ejec. · ${_agAtrasTerOkTop.length} OK Terr.)</span>`);
           }
           if (cruceReal.difTerNoApp > 0) {
             partesTxt.push(`<span style="color:#92400e;">⚖️ <strong>${cruceReal.difTerNoApp} OK en Terreno</strong> pend. cerrar en App</span>`);
@@ -12727,7 +12801,9 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
           if (_agAtrasTop.length > 0) {
             btnsTop.push(`<button type="button" class="baa-btn baa-danger" onclick="filtrarDesdeTarjetaKpi('AGENDADOS_ATRASADOS', true)">⏪ Ver atrasados (${_agAtrasTop.length})</button>`);
           }
-          if (_agOtrasTop.length > 0 && _agOtrasTop.length !== _agAtrasTop.length) {
+          if (esVistaHoyArrastre && _agFutTop.length > 0) {
+            btnsTop.push(`<button type="button" class="baa-btn baa-blue" onclick="filtrarDesdeTarjetaKpi('AGENDADOS_FUTURAS', true)">📅 Futuras (${_agFutTop.length})</button>`);
+          } else if (_agOtrasTop.length > 0 && _agOtrasTop.length !== _agAtrasTop.length) {
             btnsTop.push(`<button type="button" class="baa-btn baa-blue" onclick="filtrarDesdeTarjetaKpi('AGENDADOS_OTRAS_FECHAS', true)">📆 Otras fechas (${_agOtrasTop.length})</button>`);
           }
           if (puedeAgendarPQR(sesionActual) && cruceReal.difTerNoApp > 0) {
@@ -12855,7 +12931,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
 
       let fFecha = document.getElementById('fechaRuta').value;
       let rutaActiva = agend
-        .filter(c => !fFecha || normalizarFechaCitaColombia(c['Fecha Cita']) === fFecha)
+        .filter(c => esFechaEnVistaAgendamiento(normalizarFechaCitaColombia(c['Fecha Cita']), fFecha || hoyISO, hoyISO, Boolean(fFecha), 'Agendado'))
         .sort((a, b) => {
           const dA = `${a['Fecha Cita'] || '9999'} ${a['Hora Cita'] || '99:99'}`;
           const dB = `${b['Fecha Cita'] || '9999'} ${b['Hora Cita'] || '99:99'}`;
@@ -21925,7 +22001,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       const wsTraza = XLSX.utils.json_to_sheet(traza.length ? traza : [{ Info: 'Sin registros en bitácora' }]);
       XLSX.utils.book_append_sheet(wb, wsTraza, 'Traza_Sistemas');
 
-      XLSX.writeFile(wb, `Reporte_Ejecutivo_Renovadora_v25_${obtenerFechaLocalISO(0)}.xlsx`);
+      XLSX.writeFile(wb, `Reporte_Ejecutivo_Renovadora_v26_${obtenerFechaLocalISO(0)}.xlsx`);
       registrarTrazaSistemas('EXPORTAR_EXCEL_V17', `Descargó Excel Ejecutivo 6 hojas (${reales.length} casos PQR)`);
       setSync('ok', '📊 Excel Ejecutivo de 6 hojas descargado correctamente');
     }
@@ -22047,7 +22123,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     function exportarRespaldoConfigV17() {
       if (!esRolSistemas()) return bloquearAccionSiSupervisor('exportar el respaldo de configuración');
       const backup = {
-        version: 'v1.25',
+        version: 'v1.26',
         exportadoEn: new Date().toISOString(),
         exportadoPor: sesionActual ? sesionActual.nombreDisplay : 'SISTEMAS',
         vinculaciones: vinculacionesMapV17,
@@ -23271,7 +23347,7 @@ setTimeout(actualizarHubResumenMensual, 1200);
 </script>
 
 
-  <!-- MODAL RÁPIDO: REAGENDAR ATRASADOS DE DÍAS ANTERIORES (v1.25) -->
+  <!-- MODAL RÁPIDO: REAGENDAR ATRASADOS DE DÍAS ANTERIORES (v1.26) -->
   <div id="modalReagendarAtrasados" class="modal-center hidden" style="z-index:960;">
     <div class="modal-box" style="max-width:440px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
