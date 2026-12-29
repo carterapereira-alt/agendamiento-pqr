@@ -25,7 +25,7 @@
   " />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>GESTION RENOVADORA v1.24 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
+  <title>GESTION RENOVADORA v1.25 • Plataforma Integral Operativa, Sistemas, Catastral y GPS</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
@@ -141,7 +141,7 @@
     .btn-nav.sync-btn { background: #059669; border-color: #10b981; color: #fff; }
     .btn-nav.logout-btn { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.35); color: #fca5a5; }
 
-    /* KPIs Compactos v1.24 — Cuadrícula 3x2 + Tarjeta Oscura Total Cargados */
+    /* KPIs Compactos v1.25 — Cuadrícula 3x2 + Tarjeta Oscura Total Cargados */
     .kpi-bar {
       max-width: 1560px; margin: 10px auto 0; padding: 0 16px;
       display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(360px, 1fr); gap: 10px;
@@ -1981,7 +1981,7 @@
     }
     .prog-bar-mini > div { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
   
-/* === v1.24 CORPORATE POLISH === */
+/* === v1.25 CORPORATE POLISH === */
 .kpi {
   border-radius: 12px !important;
   border: 1px solid #d1e2d8;
@@ -2672,7 +2672,7 @@
 
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button type="button" onclick="forzarActualizacionAppSinBorrarBases()" class="btn b-green hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px;">
-          🔄 Actualizar App (v1.24)
+          🔄 Actualizar App (v1.25)
         </button>
         <button type="button" onclick="cerrarSesion()" class="btn b-call hub-logout-btn" style="flex:1; justify-content:center; padding:10px; font-size:12px; border:1px solid #cbd5e1; background:#ffffff;">
           Cerrar sesión
@@ -2697,7 +2697,7 @@
           <path d="M20 8.5C15.1 8.5 11.2 12.4 11.2 17.2C11.2 23.6 20 31.8 20 31.8C20 31.8 28.8 23.6 28.8 17.2C28.8 12.4 24.9 8.5 20 8.5Z" fill="#ecfdf5" opacity="0.96"/>
           <path d="M16.2 17.8L18.9 20.5L24.2 14.8" stroke="#15803d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span style="display:inline-flex; align-items:center; gap:5px; font-weight:900; font-size:12.5px; letter-spacing:0.3px; color:#143626; white-space:nowrap;">GESTIÓN RENOVADORA <small style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:1px 6px; border-radius:6px; font-size:9.5px; font-weight:900; letter-spacing:0.2px;">v1.24</small></span>
+        <span style="display:inline-flex; align-items:center; gap:5px; font-weight:900; font-size:12.5px; letter-spacing:0.3px; color:#143626; white-space:nowrap;">GESTIÓN RENOVADORA <small style="background:#dcfce7; color:#14532d; border:1px solid #86efac; padding:1px 6px; border-radius:6px; font-size:9.5px; font-weight:900; letter-spacing:0.2px;">v1.25</small></span>
       </div>
       <span id="badgeRolActivoV17" class="badge-rol-topbar-v17 hidden" style="margin-left:0;"></span>
       <div>
@@ -2806,7 +2806,7 @@
     </div>
   </div>
 
-  <!-- ESTADÍSTICAS EN VIVO (COMPACTAS E INTERACTIVAS v1.24) -->
+  <!-- ESTADÍSTICAS EN VIVO (COMPACTAS E INTERACTIVAS v1.25) -->
   <section class="kpi-bar">
     <div class="kpi-mini-grid">
       <div class="kpi kpi-compact" id="kpiCardPlan" data-kpi-filter="TOTAL_PLANEACION" onclick="filtrarDesdeTarjetaKpi('TOTAL_PLANEACION')" title="Clic para ver todos los casos de planeación (pendientes + agendados/ejecutados del día, sin Desiste)" style="border-left-color:#4f46e5;">
@@ -4489,7 +4489,7 @@
 
         <div class="cc-rep-card" style="border-top:4px solid #047857; background:linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);">
           <div>
-            <span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">EJECUTIVO v1.24 • CRUZADO</span>
+            <span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:800;">EJECUTIVO v1.25 • CRUZADO</span>
             <h4 style="font-size:15px; font-weight:900; color:#064e3b; margin-top:8px;">🧬 Libro Ejecutivo Integral Multipestaña (.XLSX)</h4>
             <p style="font-size:12px; color:#334155; margin-top:4px; line-height:1.4;">Un solo Excel con <strong>6 hojas vinculadas</strong>: Resumen Cruzado (Score), Casos PQR, Preoperacional y KM, Alertas Documentales de Flota, Jornada/Novedades y Traza de Auditoría.</p>
           </div>
@@ -11996,11 +11996,7 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const horaAhora = new Date().toTimeString().slice(0, 5);
       const operador = sesionActual ? sesionActual.nombreDisplay : 'Oficina';
       if (!omitirConfirm) {
-        const ok = confirm(`¿Cerrar el Caso #${c['Caso']} en la App como Ejecutado usando los datos de Terreno?
-
-• Fecha Terreno: ${fechaCierre}
-• Gestor: ${gestorCierre}
-• Dirección: ${c['Dirección'] || ''}`);
+        const ok = confirm(`¿Cerrar el Caso #${c['Caso']} en la App como Ejecutado usando los datos de Terreno?\n\n• Fecha Terreno: ${fechaCierre}\n• Gestor: ${gestorCierre}\n• Dirección: ${c['Dirección'] || ''}`);
         if (!ok) return false;
       }
       const obsConSello = actualizarSelloTerrenoEnObs(c['Observacion'], infoT.reg || { fecha: fechaCierre, funcionario: gestorCierre, estado: 'COMPLETADO', totalSubcomponentes: infoT.totalSubcomponentes || 0 });
@@ -12060,15 +12056,9 @@ Se limpiará este marcador y volverá a mostrarse cuando actualice su ruta.`)) {
       const resumenIds = pendientes.slice(0, 10).map(c => {
         const t = obtenerRegistroTerrenoCaso(c, mTer);
         return `• #${c['Caso']} (${c['Estado Gestion']} ${normalizarFechaCitaColombia(c['Fecha Cita']) || 's/f'}) → OK Terr. ${t.fecha || ''}`;
-      }).join('
-');
-      const masTxt = pendientes.length > 10 ? `
-... y ${pendientes.length - 10} más.` : '';
-      if (!confirm(`Se marcarán como "Ejecutado" en la App ${pendientes.length} caso(s) que ya aparecen COMPLETADOS en Terreno:
-
-${resumenIds}${masTxt}
-
-¿Confirmas cerrar estos casos ahora?`)) return;
+      }).join('\n');
+      const masTxt = pendientes.length > 10 ? `\n... y ${pendientes.length - 10} más.` : '';
+      if (!confirm(`Se marcarán como "Ejecutado" en la App ${pendientes.length} caso(s) que ya aparecen COMPLETADOS en Terreno:\n\n${resumenIds}${masTxt}\n\n¿Confirmas cerrar estos casos ahora?`)) return;
       let cerrados = 0;
       for (const c of pendientes) {
         const ok = await cerrarCasoDesdeTerreno(c['Caso'], true);
@@ -21935,7 +21925,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
       const wsTraza = XLSX.utils.json_to_sheet(traza.length ? traza : [{ Info: 'Sin registros en bitácora' }]);
       XLSX.utils.book_append_sheet(wb, wsTraza, 'Traza_Sistemas');
 
-      XLSX.writeFile(wb, `Reporte_Ejecutivo_Renovadora_v24_${obtenerFechaLocalISO(0)}.xlsx`);
+      XLSX.writeFile(wb, `Reporte_Ejecutivo_Renovadora_v25_${obtenerFechaLocalISO(0)}.xlsx`);
       registrarTrazaSistemas('EXPORTAR_EXCEL_V17', `Descargó Excel Ejecutivo 6 hojas (${reales.length} casos PQR)`);
       setSync('ok', '📊 Excel Ejecutivo de 6 hojas descargado correctamente');
     }
@@ -22057,7 +22047,7 @@ Descarga primero la Base Maestra Offline en el menú ☰ o escribe los números 
     function exportarRespaldoConfigV17() {
       if (!esRolSistemas()) return bloquearAccionSiSupervisor('exportar el respaldo de configuración');
       const backup = {
-        version: 'v1.24',
+        version: 'v1.25',
         exportadoEn: new Date().toISOString(),
         exportadoPor: sesionActual ? sesionActual.nombreDisplay : 'SISTEMAS',
         vinculaciones: vinculacionesMapV17,
@@ -23281,7 +23271,7 @@ setTimeout(actualizarHubResumenMensual, 1200);
 </script>
 
 
-  <!-- MODAL RÁPIDO: REAGENDAR ATRASADOS DE DÍAS ANTERIORES (v1.24) -->
+  <!-- MODAL RÁPIDO: REAGENDAR ATRASADOS DE DÍAS ANTERIORES (v1.25) -->
   <div id="modalReagendarAtrasados" class="modal-center hidden" style="z-index:960;">
     <div class="modal-box" style="max-width:440px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
